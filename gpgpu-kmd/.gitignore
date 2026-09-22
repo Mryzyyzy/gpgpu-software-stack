@@ -1,0 +1,13 @@
+# Linux Kbuild 自动生成的模块与依赖记录，不属于驱动源码。
+*.o
+*.ko
+*.mod
+*.mod.c
+*.cmd
+Module.symvers
+modules.order
+tests/gpgpu-2b-test
+tests/gpgpu-info
+tests/gpgpu-stress-test
+tests/gpgpu-terminal-test
+tests/gpgpu-bar2-bench

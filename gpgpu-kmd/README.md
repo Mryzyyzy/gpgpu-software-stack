@@ -1,0 +1,78 @@
+# GPGPU KMD（树外模块）
+
+这是教学 GPGPU 的 Linux 内核模块源码。它有意放在 Linux 源码树外，以便由
+`gpgpu-software-stack` Git 仓库独立跟踪；编译时仍使用 `linux-7.2` 提供的 Kbuild、配置和头文件。
+
+## 编译
+
+```bash
+# 进入本目录后，使用已配置好的 linux-7.2 构建 gpgpu.ko。
+make -C /home/yzy/work/gpgpu/linux-7.2 M="$PWD" modules
+```
+
+构建产物为当前目录的 `gpgpu.ko`。`*.o`、`*.cmd`、`gpgpu.mod.c` 等文件均为
+Kbuild 自动生成文件，已由 `.gitignore` 忽略，不需要阅读或提交。
+
+## Guest 验收
+
+```bash
+# 从工作区根目录执行，编译并把模块放入 Buildroot rootfs 的 /gpgpu.ko。
+bash gpgpu-software-stack/scripts/部署阶段2A测试模块.sh
+
+# 启动 QEMU 后，在 Buildroot guest 内加载模块。
+insmod /gpgpu.ko
+
+# 确认 PCI 驱动绑定、设备节点和 DMA MSI-X 自检中断。
+lspci -k -s 00:04.0
+ls -l /dev/gpgpu0
+cat /proc/interrupts | grep gpgpu
+
+# 验证阶段 2B/2C：BO、非页对齐 DMA、COMPUTE、WAIT/poll/REAP 与输入校验。
+/gpgpu-2b-test
+
+# 验证 UAPI 协商、双进程 BO 隔离、并发 DMA、SIGKILL 与 close 收尾。
+/gpgpu-info
+/gpgpu-stress-test
+
+# 用 debugfs 前后计数验证一个 DMA job 只敲一次 doorbell，并产生一次终态 IRQ。
+/gpgpu-terminal-test
+
+# 验证阶段 2D：最小 UMD、vector add、ReLU、8x8 GEMM、timeout/reset 和恢复提交。
+/gpgpu-smoke
+```
+
+## 阶段 2B/2C 接口
+
+公开 UAPI 位于 `include/uapi/linux/gpgpu.h`，字段和语义说明见
+[`../docs/gpgpu-uapi-v0.md`](../docs/gpgpu-uapi-v0.md)。当前已实现：
+
+- `GPGPU_IOCTL_GET_INFO`：协商 UAPI/设备 ABI、caps、VRAM、ring 容量和 args 大小；
+- `GPGPU_IOCTL_BO_CREATE`：以 4 KiB 粒度分配每文件私有 BO，返回 handle 和 mmap offset token；
+- `GPGPU_IOCTL_BO_DESTROY`：移除当前文件的 handle/token；
+- `GPGPU_IOCTL_MEMCPY`：异步 H2D/D2H，用户页只在 job 生命周期内短期 pin；
+- `GPGPU_IOCTL_SUBMIT`：以 kernel/args BO handle 和相对 offset 提交 COMPUTE；
+  kernel offset 必须 4 字节对齐，args 只能是对齐的 64B ABI 参数块；
+  指针类型参数通过 `address_arg_mask + bindings[]` 的 BO handle/相对 offset 传入，
+  KMD 在提交时写入内部 VRAM offset，UMD 不会得到该地址；
+- `GPGPU_IOCTL_WAIT`：只查询指定 job 的完成状态，不销毁 job；
+- `GPGPU_IOCTL_REAP`：按当前 file 的完成 FIFO 取 job ID、status 和 terminal seqno，
+  并在此时释放 job；完成但未 REAP 时 `poll()` 会返回 `POLLIN`。
+
+低 64 KiB VRAM 固定保留，不会被 BO allocator 使用。`../gpgpu-runtime/` 已提供
+线程安全的最小 UMD API 和三算子 smoke。
+
+## 可观察性与基线
+
+先挂载 debugfs、再加载模块，才能看到只读观察节点：
+
+```sh
+# debugfs 只用于查看 ring、job、BO、统计和最近错误，不参与正常工作。
+mkdir -p /sys/kernel/debug
+mount -t debugfs none /sys/kernel/debug
+insmod /gpgpu.ko
+cat /sys/kernel/debug/gpgpu0/stats
+```
+
+`events/gpgpu/` 提供 submit、complete、DMA-map、reset 四类 tracepoint。`/gpgpu-bar2-bench`
+记录 IO-backed BAR2 mmap 与分块 DMA 基线；当前 64 MiB 设备上 mmap 约 21-22 MiB/s、DMA 约
+1.0-1.1 GiB/s（受宿主负载影响），因此大块数据应走 DMA。

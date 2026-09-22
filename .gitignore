@@ -1,0 +1,17 @@
+# Linux Kbuild 生成文件。
+gpgpu-kmd/*.o
+gpgpu-kmd/*.ko
+gpgpu-kmd/*.mod
+gpgpu-kmd/*.mod.c
+gpgpu-kmd/*.cmd
+gpgpu-kmd/Module.symvers
+gpgpu-kmd/modules.order
+gpgpu-kmd/tests/gpgpu-2b-test
+gpgpu-kmd/tests/gpgpu-info
+gpgpu-kmd/tests/gpgpu-stress-test
+gpgpu-kmd/tests/gpgpu-terminal-test
+gpgpu-kmd/tests/gpgpu-bar2-bench
+
+# 用户态本地和交叉编译生成文件。
+gpgpu-runtime/*.o
+gpgpu-runtime/gpgpu-smoke
