@@ -8,6 +8,12 @@
 - gpgpu-runtime/：最小用户态 runtime 和 smoke 测试。
 - scripts/：Buildroot rootfs 部署、guest 回归和 BAR2 基准脚本。
 - docs/：QEMU 设备与 KMD 共用的 ABI/UAPI 文档。
+- docs/GPGPU代码阅读入门.md：UAPI、BO、queue、ring、DMA 和源码阅读路线。
+- docs/GPGPU寄存器手册.md：QEMU GPGPU 全部 BAR、寄存器、位定义和 devmem 验证方法。
+- docs/PCI配置空间与驱动反馈.md：Linux PCI 驱动启用设备、Bus Master 和 QEMU 反馈路径。
+- docs/加载驱动前后PCI状态对比.md：对比未加载 gpgpu.ko 和驱动上线后的 lspci 输出。
+- docs/KMD内核子系统与API详解.md：从当前 KMD 出发理解 PCI、DMA、IRQ、内存、并发和调试 API。
+- docs/Linux物理内存与PCIe地址空间入门.md：从 `/proc/iomem` 出发理解 RAM、BAR、ECAM、DMA 地址和 PCIe MMIO。
 - 项目总结文档/：阶段总结、调试手册、环境记录和面试复盘。
 
 QEMU 设备源码、Linux 内核、Buildroot 和阶段实现计划位于同级的 GPU-guide 仓库或工作区目录。

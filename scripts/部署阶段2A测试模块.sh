@@ -41,3 +41,9 @@ debugfs -w -R 'rm /gpgpu-smoke' "$rootfs" 2>/dev/null || true
 debugfs -w -R "write $smoke_bin /gpgpu-smoke" "$rootfs"
 
 printf '%s\n' '已部署 /gpgpu.ko、/gpgpu-info、/gpgpu-2b-test、/gpgpu-stress-test、/gpgpu-terminal-test、/gpgpu-bar2-bench 和 /gpgpu-smoke；guest 内先 insmod，再运行测试程序。'
+
+# # 清理 GPGPU 内核模块的 .o、.ko、.cmd 等生成文件
+# make -C /home/yzy/work/gpgpu/linux-7.2 M=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-kmd clean
+
+# # 清理测试程序的可执行文件
+# make -C /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-kmd/tests clean
