@@ -14,6 +14,7 @@ static void gpgpu_bo_release(struct kref *refcount)
 	/* 最后一个引用消失时，才把 VRAM 区间和设备引用一起归还。 */
 	struct gpgpu_bo *bo = container_of(refcount, struct gpgpu_bo, refcount);
 
+	/* gen_pool 管理的是 BAR2 内的“地址区间”，并不分配普通系统 RAM。 */
 	gen_pool_free(bo->gdev->vram_pool, bo->offset, bo->size);
 	atomic64_dec(&bo->gdev->active_bos);
 	atomic64_sub(bo->size, &bo->gdev->allocated_vram_bytes);
@@ -42,6 +43,7 @@ int gpgpu_bo_init(struct gpgpu_device *gdev)
 	if (gdev->vram_size <= GPGPU_VRAM_GUARD_BYTES)
 		return -EINVAL;
 
+	/* PAGE_SHIFT 令 allocator 的最小粒度为页，和 mmap 的最小粒度保持一致。 */
 	gdev->vram_pool = gen_pool_create(PAGE_SHIFT, -1);
 	if (!gdev->vram_pool)
 		return -ENOMEM;
@@ -118,6 +120,7 @@ int gpgpu_bo_create(struct gpgpu_file *gfile, u64 bytes,
 	}
 	bo->handle = id;
 	bo->mmap_id = token;
+	/* 新 BO 初始 kref=1 属于 handle；下面额外加一份给 mmap token。 */
 	ret = xa_err(xa_store(&gfile->bos, id, bo, GFP_KERNEL));
 	if (ret)
 		goto err_free_token;
@@ -169,6 +172,7 @@ int gpgpu_bo_destroy(struct gpgpu_file *gfile, u32 handle)
 static void gpgpu_vma_open(struct vm_area_struct *vma)
 {
 	/* 每个 VMA 都持有一份 BO 引用，防止用户还在访问时 BO 被释放。 */
+	/* fork 或 VMA 拆分都可能调用 open，因此每个实际 VMA 都独立持有 BO。 */
 	gpgpu_bo_get(vma->vm_private_data);
 }
 
@@ -213,8 +217,9 @@ int gpgpu_bo_mmap(struct gpgpu_file *gfile, struct vm_area_struct *vma)
 	vma->vm_ops = &gpgpu_vm_ops;
 	vma->vm_private_data = bo;
 	vma->vm_page_prot = pgprot_writecombine(vma->vm_page_prot);
+	/* 禁止 mremap 扩张、core dump 和普通匿名页语义；这是设备 MMIO 映射。 */
 	vm_flags_set(vma, VM_IO | VM_DONTEXPAND | VM_DONTDUMP);
-	/* BAR2 是设备 MMIO/VRAM 区域，直接把对应 PFN 映射到用户 VMA。 */
+	/* BAR2 物理页号加 BO 相对页偏移后，直接映射到用户 VMA；无需复制数据。 */
 	ret = remap_pfn_range(vma, vma->vm_start, phys >> PAGE_SHIFT,
 			      length, vma->vm_page_prot);
 	if (ret)

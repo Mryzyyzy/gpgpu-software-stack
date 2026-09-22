@@ -158,6 +158,7 @@ static int launch_wait(gpgpu_device *dev, const gpgpu_launch_info *info)
 {
 	gpgpu_job job;
 
+	/* 每个算子都遵循同一提交模型：Launch 返回 job，Wait 才保证其结果已写入输出 BO。 */
 	return check(gpgpuLaunchKernel(dev, info, &job), "提交 COMPUTE") ||
 	       check(gpgpuWait(dev, job, UINT64_MAX), "等待 COMPUTE");
 }
@@ -173,7 +174,11 @@ static int run_vector_add(gpgpu_device *dev)
 	unsigned int n = 0, tail_branch, exit_index, i;
 	int ret = -1;
 
-	/* 这段 RV32F 程序来自阶段 1B 已通过的 vector-add QTest。 */
+	/*
+	 * 这段 RV32F 程序来自阶段 1B 已通过的 vector-add QTest。
+	 * 参数槽依次为 A、B、C 的地址，元素个数 N，以及每个 block 的线性线程跨度。
+	 * 每个 lane 从 mhartid 取出自己的线性 tid；tid >= N 时跳到 ebreak，避免尾部越界。
+	 */
 	kernel[n++] = rv_i(0x03, 11, 0x2, 10, 0);
 	kernel[n++] = rv_i(0x03, 12, 0x2, 10, 8);
 	kernel[n++] = rv_i(0x03, 13, 0x2, 10, 16);
@@ -219,6 +224,7 @@ static int run_vector_add(gpgpu_device *dev)
 	    upload_wait(dev, a, input_a, sizeof(input_a)) ||
 	    upload_wait(dev, b, input_b, sizeof(input_b)))
 		goto out;
+	/* 2 个 block x 64 lane = 128 个逻辑线程，故意大于 N=97 来覆盖尾部屏蔽。 */
 	launch = (gpgpu_launch_info) {
 		.kernel = code, .args = arg_bo, .args_size = sizeof(args),
 		.grid = { 2, 1, 1 }, .block = { 64, 1, 1 }, .address_arg_mask = 0x07,
@@ -240,7 +246,10 @@ out:
 
 static int run_relu(gpgpu_device *dev)
 {
-	/* 用整数比较和分支实现 max(input[i], 0)，验证负数路径。 */
+	/*
+	 * 用整数比较和分支实现 max(input[i], 0)，验证负数路径。
+	 * 这里以 IEEE-754 位模式加载输入，再以 fmv/fcmp 选择原值或正零，因此也覆盖 -0.0。
+	 */
 	uint32_t kernel[48] = { 0 }, input[N_RELU], output[N_RELU], expected[N_RELU];
 	uint64_t args[8] = { 0, 0, N_RELU, 32, 0, 0, 0, 0 };
 	gpgpu_buffer *code = NULL, *arg_bo = NULL, *in = NULL, *out = NULL;
@@ -248,6 +257,7 @@ static int run_relu(gpgpu_device *dev)
 	unsigned int n = 0, tail, zero, jump, zero_index, exit_index, i;
 	int ret = -1;
 
+	/* 先从 a0 指向的参数块加载 input、output、N、每 block 线程数。 */
 	kernel[n++] = rv_i(0x03, 11, 0x2, 10, 0); kernel[n++] = rv_i(0x03, 12, 0x2, 10, 8);
 	kernel[n++] = rv_i(0x03, 13, 0x2, 10, 16); kernel[n++] = rv_i(0x03, 14, 0x2, 10, 24);
 	kernel[n++] = rv_csrrs(15, 0xf14); kernel[n++] = rv_i(0x13, 16, 0x7, 15, 31);
@@ -294,7 +304,11 @@ out_free:
 
 static int run_gemm(gpgpu_device *dev)
 {
-	/* 运行 8x8 整数 GEMM，并把结果和 CPU reference 逐元素比较。 */
+	/*
+	 * 运行 8x8 浮点 GEMM，并把结果和 CPU reference 逐元素比较。
+	 * 线程块二维坐标映射到 C[row][col]；每个 lane 在 k 循环中以 fmadd.s 累加，
+	 * 因而同时覆盖二维 grid/block、循环跳转、flw/fsw 和融合乘加。
+	 */
 	uint32_t kernel[64] = { 0 }, a_data[64], b_data[64], output[64], expected[64];
 	uint64_t args[8] = { 0, 0, 0, GEMM_DIM, GEMM_DIM, GEMM_DIM, 0, 0 };
 	gpgpu_buffer *code = NULL, *arg_bo = NULL, *a = NULL, *b = NULL, *c = NULL;
@@ -303,6 +317,7 @@ static int run_gemm(gpgpu_device *dev)
 	unsigned int row, col, k;
 	int ret = -1;
 
+	/* 参数槽为 A、B、C 的地址及矩阵 M/N/K；测试固定为 8，kernel 本身仍按参数计算。 */
 	kernel[n++] = rv_i(0x03, 11, 0x2, 10, 0); kernel[n++] = rv_i(0x03, 12, 0x2, 10, 8);
 	kernel[n++] = rv_i(0x03, 13, 0x2, 10, 16); kernel[n++] = rv_i(0x03, 14, 0x2, 10, 24);
 	kernel[n++] = rv_i(0x03, 15, 0x2, 10, 32); kernel[n++] = rv_i(0x03, 16, 0x2, 10, 40);
@@ -324,6 +339,7 @@ static int run_gemm(gpgpu_device *dev)
 	kernel[col_exit] = rv_b(0x7, 18, 15, (exit_index - col_exit) * 4);
 	kernel[loop_done] = rv_b(0x7, 20, 16, ((loop_jump + 1) - loop_done) * 4);
 	kernel[loop_jump] = rv_j(0, (loop - loop_jump) * 4);
+	/* CPU reference 是判定标准，不能拿 GPU 输出反过来验证自身。 */
 	for (row = 0; row < GEMM_DIM; row++) for (col = 0; col < GEMM_DIM; col++) {
 		a_data[row * GEMM_DIM + col] = f32_bits((float)(row - col));
 		b_data[row * GEMM_DIM + col] = f32_bits((float)(row + col - 5));
@@ -381,6 +397,7 @@ static int run_timeout_reset(gpgpu_device *dev)
 		fprintf(stderr, "timeout job 返回 %s，不是 TIMEOUT\n", gpgpuStatusString(status));
 		goto out;
 	}
+	/* timeout 会由 KMD 的 error IRQ 路径触发恢复；此处再请求 reset 验证接口幂等可用。 */
 	if (check(gpgpuReset(dev), "等待自动 reset 或执行受控 reset")) goto out;
 	ret = 0;
 out:
@@ -395,6 +412,7 @@ int main(void)
 	int ret = EXIT_FAILURE;
 
 	if (check(gpgpuOpen(&dev), "gpgpuOpen")) return EXIT_FAILURE;
+	/* timeout/reset 后再次运行 vector add，确认不是“报错后永远失效”的一次性设备。 */
 	if (run_reverse_wait(dev) || run_vector_add(dev) || run_relu(dev) || run_gemm(dev) || run_timeout_reset(dev) ||
 	    run_vector_add(dev))
 		goto out;

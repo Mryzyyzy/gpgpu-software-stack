@@ -23,6 +23,7 @@ static void gpgpu_device_release(struct kref *refcount)
 	struct gpgpu_device *gdev = container_of(refcount, struct gpgpu_device,
 						    refcount);
 
+	/* 到这里说明 PCI remove 引用和所有 file/BO 引用都已消失。 */
 	gpgpu_bo_fini(gdev);
 	kfree(gdev);
 }
@@ -44,6 +45,7 @@ static int gpgpu_begin_reset(struct gpgpu_device *gdev, s32 status)
 
 	mutex_lock(&gdev->lifecycle_lock);
 	if (gdev->state == GPGPU_STATE_ONLINE) {
+		/* 只有第一个触发者把 ONLINE 切走，其他人会等待同一轮 reset_done。 */
 		WRITE_ONCE(gdev->state, GPGPU_STATE_RESETTING);
 		gdev->reset_status = status;
 		reinit_completion(&gdev->reset_done);
@@ -64,6 +66,7 @@ static int gpgpu_finish_reset(struct gpgpu_device *gdev)
 	u64 generation;
 	int ret;
 
+	/* submit_lock 把“发布 descriptor”与“重配同一个 ring”变成互斥事务。 */
 	mutex_lock(&gdev->submit_lock);
 	/* 先让设备安静下来，再把所有旧 generation 的 job 送入 completed FIFO。 */
 	gpgpu_writel(gdev, GPGPU_REG_IRQ_ENABLE, 0);
@@ -79,6 +82,7 @@ static int gpgpu_finish_reset(struct gpgpu_device *gdev)
 	if (ret) {
 		WRITE_ONCE(gdev->state, GPGPU_STATE_DEAD);
 	} else {
+		/* generation 只在成功重建后递增，用户可据此判断旧异步上下文已经作废。 */
 		gdev->reset_generation++;
 		WRITE_ONCE(gdev->state, GPGPU_STATE_ONLINE);
 	}
@@ -146,6 +150,7 @@ static int gpgpu_open(struct inode *inode, struct file *file)
 	struct gpgpu_file *gfile;
 	int ret = 0;
 
+	/* 取设备引用必须和 ONLINE 检查在同一临界区，避免 remove 刚好释放 gdev。 */
 	mutex_lock(&gdev->lifecycle_lock);
 	if (gdev->state != GPGPU_STATE_ONLINE)
 		ret = -ENODEV;
@@ -194,6 +199,7 @@ static int gpgpu_release(struct inode *inode, struct file *file)
 
 	while (!gpgpu_job_reap(gfile, &(u64){ 0 }, &(s32){ 0 }, &(u64){ 0 }))
 		;
+	/* 所有 job 已从 xarray/FIFO 删除后，才能销毁 file 私有的 ID 与 BO capability 表。 */
 	ida_destroy(&gfile->job_ids);
 	xa_destroy(&gfile->jobs);
 	gpgpu_bo_close_file(gfile);
@@ -208,6 +214,7 @@ static int gpgpu_submit_lock(struct gpgpu_file *gfile)
 	struct gpgpu_device *gdev = gfile->gdev;
 	int ret = 0;
 
+	/* 成功返回时调用者拥有 submit_lock，必须在所有失败分支之外显式 unlock。 */
 	mutex_lock(&gdev->submit_lock);
 	if (READ_ONCE(gfile->closing))
 		ret = -ESHUTDOWN;
@@ -372,6 +379,7 @@ static __poll_t gpgpu_poll(struct file *file, poll_table *wait)
 	struct gpgpu_file *gfile = file->private_data;
 	__poll_t mask = 0;
 
+	/* poll_wait 只登记等待队列；真正的可读状态仍需在 object_lock 下重新检查。 */
 	poll_wait(file, &gfile->job_wq, wait);
 	mutex_lock(&gfile->object_lock);
 	if (!list_empty(&gfile->completed_jobs))
@@ -386,6 +394,7 @@ static __poll_t gpgpu_poll(struct file *file, poll_table *wait)
 }
 
 static const struct file_operations gpgpu_fops = {
+	/* miscdevice 将这些回调绑定到每个 /dev/gpgpu0 文件描述符。 */
 	.owner = THIS_MODULE,
 	.open = gpgpu_open,
 	.release = gpgpu_release,
@@ -463,6 +472,7 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
 	pci_set_drvdata(pdev, gdev);
 
 	ret = pcim_enable_device(pdev);
+	/* pcim_ 前缀表示 BAR 映射等 devres 资源会在 probe 失败/remove 时自动回收。 */
 	if (ret)
 		goto err_put;
 
@@ -473,6 +483,7 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
 		if (ret)
 			goto err_put;
 	}
+	/* 设置 Command.BusMaster，使 QEMU 设备经 pci_dma_read/write 访问 guest RAM。 */
 	pci_set_master(pdev);
 
 	/* pcim_iomap_regions 同时申请并映射三个 BAR，失败路径由 devres 自动回收。 */
@@ -482,6 +493,7 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
 	if (ret)
 		goto err_clear_master;
 	bars = pcim_iomap_table(pdev);
+	/* 表项按 BAR 编号索引；每个指针是内核虚拟 MMIO 地址，而非 PCI 物理地址。 */
 	gdev->bar0 = bars[GPGPU_BAR_CTRL];
 	gdev->bar2 = bars[GPGPU_BAR_VRAM];
 	gdev->bar4 = bars[GPGPU_BAR_DOORBELL];
@@ -515,6 +527,7 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
 	if (ret)
 		goto err_queue;
 
+	/* misc core 选一个空闲 minor，udev/Buildroot 据此创建 /dev/gpgpu0。 */
 	gdev->miscdev.minor = MISC_DYNAMIC_MINOR;
 	gdev->miscdev.name = "gpgpu0";
 	gdev->miscdev.fops = &gpgpu_fops;
@@ -558,6 +571,7 @@ static void gpgpu_remove(struct pci_dev *pdev)
 	WRITE_ONCE(gdev->state, GPGPU_STATE_REMOVING);
 	mutex_unlock(&gdev->lifecycle_lock);
 	misc_deregister(&gdev->miscdev);
+	/* 已打开 fd 不会被强行失效；它们持有的 gdev kref 会延后最终释放。 */
 	gpgpu_debugfs_fini(gdev);
 	cancel_work_sync(&gdev->reset_work);
 	gpgpu_abort_all_jobs(gdev, -EIO);

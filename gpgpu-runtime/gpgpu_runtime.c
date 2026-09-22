@@ -15,18 +15,18 @@
 
 struct gpgpu_device {
 	/* 一个 runtime device 对应一个 /dev/gpgpu0 fd 和一把 API 串行化锁。 */
-	int fd;
-	pthread_mutex_t lock;
-	uint64_t last_job_id;
-	gpgpu_device_info info;
-	struct gpgpu_completed_job *completed_cache;
+	int fd;                                  /* 打开设备得到的文件描述符。 */
+	pthread_mutex_t lock;                    /* 保护 fd、last_job_id 和完成缓存。 */
+	uint64_t last_job_id;                    /* 本 runtime 最近发布、尚未等待的 job。 */
+	gpgpu_device_info info;                  /* gpgpuOpen 协商得到的只读能力快照。 */
+	struct gpgpu_completed_job *completed_cache; /* 为适配 FIFO REAP 保存的提前完成项。 */
 };
 
 struct gpgpu_buffer {
 	/* 用户态只保存 KMD 返回的 file-private handle，不保存 VRAM 物理地址。 */
-	gpgpu_device *dev;
-	uint32_t handle;
-	size_t size;
+	gpgpu_device *dev; /* 所属 runtime；不能跨 device 或跨 fd 使用同一个 buffer。 */
+	uint32_t handle;   /* KMD 返回的 file-private BO capability。 */
+	size_t size;       /* 应用请求的逻辑大小；可能小于实际页对齐分配。 */
 };
 
 /*
@@ -35,9 +35,9 @@ struct gpgpu_buffer {
  * 在应用还没等待它时被“悄悄丢掉”。
  */
 struct gpgpu_completed_job {
-	struct gpgpu_completed_job *next;
-	uint64_t id;
-	gpgpu_status status;
+	struct gpgpu_completed_job *next; /* 简单链表；缓存项数量通常很小。 */
+	uint64_t id;                      /* 被提前 REAP 的 KMD job ID。 */
+	gpgpu_status status;              /* 已转换过 errno 的最终状态。 */
 };
 
 /* 将 Linux errno 收敛为 runtime 的少量跨平台状态码，调用者不必直接认识 errno。 */
@@ -56,6 +56,7 @@ static gpgpu_status gpgpu_status_from_errno(int error)
 		return GPGPU_STATUS_BUSY;
 	case ENODEV:
 	case ESHUTDOWN:
+		/* remove 或 close 后的 fd 不可恢复，调用者应停止使用该 device。 */
 		return GPGPU_STATUS_DEVICE_LOST;
 	default:
 		return GPGPU_STATUS_IO;
@@ -115,6 +116,7 @@ static gpgpu_status gpgpu_wait_locked(gpgpu_device *dev, uint64_t target,
 	gpgpu_status status;
 
 	if (gpgpu_take_completed_locked(dev, target, &status))
+		/* 目标 job 先前为了等待更靠后的 job 已被 REAP，此处直接返回缓存结果。 */
 		return status;
 	if (ioctl(dev->fd, GPGPU_IOCTL_WAIT, &wait) < 0)
 		return gpgpu_status_from_errno(errno);
@@ -146,6 +148,7 @@ static gpgpu_status gpgpu_wait_locked(gpgpu_device *dev, uint64_t target,
 			free(entry);
 			break;
 		}
+		/* 先完成的 job 不是错误；放入 runtime 缓存，直到应用显式等待它。 */
 		entry->id = reap.job_id;
 		entry->status = status;
 		entry->next = dev->completed_cache;
@@ -172,6 +175,7 @@ gpgpu_status gpgpuOpen(gpgpu_device **out)
 	if (!dev)
 		return GPGPU_STATUS_NO_MEMORY;
 	dev->fd = open("/dev/gpgpu0", O_RDWR | O_CLOEXEC);
+	/* O_CLOEXEC 防止应用 exec 新程序时无意把可访问 GPU 的 fd 继承过去。 */
 	if (dev->fd < 0) {
 		free(dev);
 		return gpgpu_status_from_errno(errno);
@@ -184,6 +188,7 @@ gpgpu_status gpgpuOpen(gpgpu_device **out)
 		free(dev);
 		return gpgpu_status_from_errno(error ? error : EPROTO);
 	}
+	/* 只在 UAPI 协商成功后初始化锁，失败路径只需关闭 fd 和释放 dev。 */
 	pthread_mutex_init(&dev->lock, NULL);
 	dev->info = (gpgpu_device_info) {
 		.uapi_version = info.uapi_version,
@@ -234,6 +239,7 @@ gpgpu_status gpgpuMalloc(gpgpu_device *dev, size_t size, gpgpu_buffer **out)
 	if (!dev || !out || !size || size > UINT32_MAX ||
 	    size > SIZE_MAX - 4095)
 		return GPGPU_STATUS_INVALID;
+	/* KMD BO allocator 以页为粒度；对应用仍保留未对齐的原始逻辑大小。 */
 	rounded = (size + 4095) & ~(size_t)4095;
 	if (rounded > UINT32_MAX)
 		return GPGPU_STATUS_INVALID;
@@ -301,6 +307,7 @@ static gpgpu_status gpgpu_memcpy(gpgpu_buffer *buffer, size_t offset,
 		.bytes = bytes,
 	};
 	pthread_mutex_lock(&buffer->dev->lock);
+	/* KMD 会 pin ptr 对应用户页并异步提交 DMA；runtime 不会也不能自己构造 descriptor。 */
 	if (ioctl(buffer->dev->fd, GPGPU_IOCTL_MEMCPY, &copy) < 0) {
 		pthread_mutex_unlock(&buffer->dev->lock);
 		return gpgpu_status_from_errno(errno);
@@ -350,6 +357,7 @@ gpgpu_status gpgpuLaunchKernel(gpgpu_device *dev,
 		.block = { info->block[0], info->block[1], info->block[2] },
 		.address_arg_mask = info->address_arg_mask,
 	};
+	/* 只有 mask 标记的槽被视为地址；其他槽可以存普通整数、float 位模式或长度。 */
 	for (i = 0; i < GPGPU_KERNEL_ARGS_SLOTS; i++) {
 		if (!(info->address_arg_mask & (1U << i)))
 			continue;
@@ -409,6 +417,7 @@ gpgpu_status gpgpuReset(gpgpu_device *dev)
 	if (!dev)
 		return GPGPU_STATUS_INVALID;
 	pthread_mutex_lock(&dev->lock);
+	/* reset 成功后旧 job 语义已终结，所以本地 last_job_id 必须清零。 */
 	if (ioctl(dev->fd, GPGPU_IOCTL_RESET, &reset) < 0) {
 		pthread_mutex_unlock(&dev->lock);
 		return gpgpu_status_from_errno(errno);

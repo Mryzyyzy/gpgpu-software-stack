@@ -15,6 +15,7 @@ static void gpgpu_job_release_resources(struct gpgpu_job *job)
 {
 	/* 清理顺序与申请顺序相反：先 unmap，再释放 SG，最后 unpin 用户页和 BO。 */
 	if (job->mapped) {
+		/* unmap 让 IOMMU/DMA API 撤销设备可见映射；此后硬件不可再使用 sgt。 */
 		dma_unmap_sgtable(&job->gdev->pdev->dev, &job->sgt, job->direction, 0);
 		job->mapped = false;
 	}
@@ -23,6 +24,7 @@ static void gpgpu_job_release_resources(struct gpgpu_job *job)
 		job->sgt_ready = false;
 	}
 	if (job->pages) {
+		/* D2H 已让设备写入这些页，必须在 unpin 时告诉内核它们需要回写。 */
 		if (job->dirty)
 			unpin_user_pages_dirty_lock(job->pages, job->npages, true);
 		else
@@ -67,6 +69,7 @@ int gpgpu_job_register(struct gpgpu_job *job)
 		return id;
 	}
 	job->job_id = id;
+	/* 先登记 job 再发布 doorbell；否则极快完成的 IRQ 找不到自己的软件对象。 */
 	ret = xa_err(xa_store(&gfile->jobs, id, job, GFP_KERNEL));
 	if (ret)
 		ida_free(&gfile->job_ids, id);
@@ -99,6 +102,7 @@ int gpgpu_dma_submit(struct gpgpu_file *gfile, u32 direction, u32 handle,
 		goto out_put_bo;
 	}
 	page_offset = offset_in_page(user_ptr);
+	/* 用户缓冲区可从页中间开始；span 覆盖首尾不对齐后实际需要 pin 的整页范围。 */
 	if (check_add_overflow(bytes, (u64)page_offset, &span) ||
 	    DIV_ROUND_UP_ULL(span, PAGE_SIZE) > INT_MAX) {
 		ret = -EOVERFLOW;
@@ -130,6 +134,7 @@ int gpgpu_dma_submit(struct gpgpu_file *gfile, u32 direction, u32 handle,
 
 	/* pin 必须从页首开始，但 SG 表仍保留 page_offset 和精确 bytes。 */
 	page_start = (unsigned long)user_ptr & PAGE_MASK;
+	/* FOLL_WRITE 只在 D2H 时需要，因为设备将修改这些用户页。 */
 	pinned = pin_user_pages_fast(page_start, job->npages,
 			job->dirty ? FOLL_WRITE : 0, job->pages);
 	if (pinned != job->npages) {
@@ -140,6 +145,7 @@ int gpgpu_dma_submit(struct gpgpu_file *gfile, u32 direction, u32 handle,
 		job->pages = NULL;
 		goto out_free_job;
 	}
+	/* SG 把可能物理不连续的用户页变成一份统一 DMA 传输描述。 */
 	ret = sg_alloc_table_from_pages(&job->sgt, job->pages, job->npages,
 				  page_offset, bytes, GFP_KERNEL);
 	if (ret)
@@ -153,6 +159,7 @@ int gpgpu_dma_submit(struct gpgpu_file *gfile, u32 direction, u32 handle,
 	ret = gpgpu_job_register(job);
 	if (ret)
 		goto out_free_job;
+	/* 此调用会写 descriptor、把 job 加入 pending_jobs，并最终敲 BAR4 doorbell。 */
 	ret = gpgpu_queue_submit_dma_job(job);
 	if (ret)
 		goto out_free_job;
@@ -228,6 +235,7 @@ int gpgpu_compute_submit(struct gpgpu_file *gfile, u32 kernel_handle,
 		job->args_offset = args_offset;
 		job->args_size = args_size;
 		/* 地址参数先由 handle+offset 描述，下面再写成设备可理解的 VRAM offset。 */
+		/* address_arg_mask 表示哪些 u64 参数槽保存“另一个 BO 内的地址”。 */
 		for (i = 0; i < GPGPU_KERNEL_ARGS_SLOTS; i++) {
 			struct gpgpu_bo *bound;
 			__le64 value;
@@ -256,6 +264,7 @@ int gpgpu_compute_submit(struct gpgpu_file *gfile, u32 kernel_handle,
 			}
 			job->bound_bos[i] = bound;
 			value = cpu_to_le64(bound->offset + bindings[i].offset);
+			/* 写入的是受控 VRAM offset，而非用户提供的裸指针。 */
 			memcpy_toio(job->gdev->bar2 + job->args_bo->offset +
 				    job->args_offset + i * sizeof(value), &value, sizeof(value));
 		}
@@ -296,6 +305,7 @@ void gpgpu_job_complete(struct gpgpu_device *gdev)
 	mutex_unlock(&gdev->pending_lock);
 	list_for_each_entry_safe(job, tmp, &done, pending_node) {
 		list_del(&job->pending_node);
+		/* terminal_seqno 已完成，DMA 不再引用用户页和 BO，可以安全归还资源。 */
 		gpgpu_job_release_resources(job);
 		job->status = 0;
 		atomic64_dec(&gdev->pending_job_count);
@@ -303,6 +313,7 @@ void gpgpu_job_complete(struct gpgpu_device *gdev)
 		trace_gpgpu_complete(job->job_id, job->status,
 				     ktime_get_ns() - job->submitted_at_ns);
 		mutex_lock(&job->gfile->object_lock);
+		/* job 变成 completed 后仍不能 kfree：WAIT/POLL/REAP 还需要读取其结果。 */
 		list_add_tail(&job->completed_node, &job->gfile->completed_jobs);
 		mutex_unlock(&job->gfile->object_lock);
 		wake_up_all(&job->gfile->job_wq);
@@ -383,6 +394,7 @@ int gpgpu_job_wait(struct gpgpu_file *gfile, u64 job_id, s64 timeout_ns,
 		mutex_unlock(&gfile->object_lock);
 		if (!timeout)
 			return -ETIMEDOUT;
+		/* 条件检查放在 wait_event 内可避免“检查完正好完成”造成永久睡眠。 */
 		timeout = wait_event_interruptible_timeout(gfile->job_wq,
 			!list_empty_careful(&gfile->completed_jobs), timeout);
 		if (timeout < 0)

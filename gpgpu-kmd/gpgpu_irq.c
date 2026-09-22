@@ -22,6 +22,7 @@ static irqreturn_t gpgpu_irq_top(int irq, void *data)
 	/* 本设备采用写 1 清除；先 ACK，避免电平型 pending 中断反复进入。 */
 	gpgpu_writel(gdev, GPGPU_REG_IRQ_ACK, status);
 	atomic64_inc(&gdev->interrupts);
+	/* 多条 MSI-X 可在下半部运行前抵达；atomic_or 把原因合并而非覆盖。 */
 	atomic_or(status, &gdev->pending_irq_bits);
 	return IRQ_WAKE_THREAD;
 }
@@ -30,9 +31,11 @@ static irqreturn_t gpgpu_irq_thread(int irq, void *data)
 {
 	/* 线程化下半部可以访问锁、完成队列和 reset workqueue。 */
 	struct gpgpu_device *gdev = data;
+	/* xchg 原子地“取走并清零”本轮原因，新的 IRQ 会为下一轮重新置位。 */
 	u32 reasons = atomic_xchg(&gdev->pending_irq_bits, 0);
 
 	/* 每类完成都读取 completed_seqno 并唤醒等待者，路径保持统一。 */
+	/* 先刷新完成边界，再将已完成 job 迁入 file 私有 completed FIFO。 */
 	gpgpu_queue_handle_irq(gdev);
 	gpgpu_job_complete(gdev);
 
@@ -61,6 +64,7 @@ int gpgpu_irq_init(struct gpgpu_device *gdev)
 	};
 	int i, ret;
 
+	/* min=max=3 表示本驱动不接受降级成更少 vector，也不回退 INTx/MSI。 */
 	ret = pci_alloc_irq_vectors(gdev->pdev, GPGPU_MSIX_VECTORS,
 				    GPGPU_MSIX_VECTORS, PCI_IRQ_MSIX);
 	if (ret < 0)
@@ -71,6 +75,7 @@ int gpgpu_irq_init(struct gpgpu_device *gdev)
 	}
 
 	for (i = 0; i < GPGPU_MSIX_VECTORS; i++) {
+		/* IRQF_ONESHOT 使内核在对应线程化处理结束前屏蔽该线，避免重入。 */
 		ret = request_threaded_irq(pci_irq_vector(gdev->pdev, i),
 					   gpgpu_irq_top, gpgpu_irq_thread,
 					   IRQF_ONESHOT, irq_names[i], gdev);

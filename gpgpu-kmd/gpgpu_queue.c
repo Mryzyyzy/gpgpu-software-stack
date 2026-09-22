@@ -21,7 +21,7 @@ static u64 gpgpu_read_completed_seqno(struct gpgpu_device *gdev)
 {
 	u32 hi_before, lo, hi_after;
 
-	/* 防止设备在两次 32 位读取之间更新高半部分，形成撕裂的 64 位值。 */
+	/* 读高-低-高：只有两次高半一致时，低半才属于同一个 64 位快照。 */
 	do {
 		hi_before = gpgpu_readl(gdev, GPGPU_REG_QUEUE_COMPLETED_HI);
 		lo = gpgpu_readl(gdev, GPGPU_REG_QUEUE_COMPLETED_LO);
@@ -49,7 +49,7 @@ static int gpgpu_queue_program_locked(struct gpgpu_device *gdev)
 	struct gpgpu_ring *ring = &gdev->ring;
 	u32 status;
 
-	/* RESET 清掉旧的 queue 状态、head/tail 和 QEMU 保存的序号。 */
+	/* 下面的写入顺序就是设备 ABI 的“建队列事务”：先停旧状态，再给完整配置，最后 ENABLE。 */
 	gpgpu_writel(gdev, GPGPU_REG_QUEUE_CTRL, GPGPU_QUEUE_CTRL_RESET);
 	gpgpu_writel(gdev, GPGPU_REG_QUEUE_CONTEXT, 0);
 	gpgpu_writel(gdev, GPGPU_REG_QUEUE_BASE_LO, lower_32_bits(ring->dma));
@@ -91,6 +91,7 @@ int gpgpu_queue_init(struct gpgpu_device *gdev)
 
 	ring->cpu = dma_alloc_coherent(&gdev->pdev->dev, bytes, &ring->dma,
 					DMA_BIDIRECTIONAL);
+	/* coherent 同时给出 CPU 指针和设备 DMA 地址，适合双方反复读写的 descriptor ring。 */
 	if (!ring->cpu)
 		return -ENOMEM;
 	memset(ring->cpu, 0, bytes);
@@ -150,6 +151,7 @@ void gpgpu_queue_handle_irq(struct gpgpu_device *gdev)
 	mutex_unlock(&ring->lock);
 
 	/* IRQ 可能早于 completed_seqno 更新抵达；唤醒者会主动轮询再确认一次。 */
+	/* complete_all 而非 complete：可能有多个提交者同时等待可用 ring 空间。 */
 	complete_all(&ring->irq_completion);
 	wake_up_all(&ring->space_wq);
 }
@@ -161,6 +163,7 @@ static u64 gpgpu_queue_append_locked(struct gpgpu_device *gdev, u8 opcode)
 	struct gpgpu_command_desc *desc;
 	u64 seqno = ring->next_seqno++;
 
+	/* tail_shadow 永不因回绕而清零；mask 只用于选择 256 槽数组中的物理位置。 */
 	desc = &ring->cpu[ring->tail_shadow & ring->mask];
 	memset(desc, 0, sizeof(*desc));
 	desc->version = cpu_to_le16(GPGPU_ABI_MAJOR);
@@ -191,7 +194,7 @@ static int gpgpu_queue_wait_seqno(struct gpgpu_device *gdev, u64 target)
 		if (time_after_eq(jiffies, deadline))
 			break;
 
-		/* 最多睡眠 20ms；每轮都会重新读寄存器，故不会依赖单次 IRQ。 */
+		/* 每轮都重新初始化 completion；随后即便错过 IRQ，20ms 后仍会主动读寄存器。 */
 		reinit_completion(&ring->irq_completion);
 		left = deadline - jiffies;
 		wait_for_completion_timeout(&ring->irq_completion,
@@ -220,6 +223,7 @@ static int gpgpu_queue_lock_space(struct gpgpu_device *gdev, u32 needed)
 		mutex_lock(&ring->lock);
 		gpgpu_queue_refresh_locked(gdev);
 		used = ring->tail_shadow - ring->head_shadow;
+		/* u32 自然回绕仍可正确得到差值，前提是生产者从不超过 ring 容量。 */
 		if (used + needed <= ring->entries)
 			return 0;
 		mutex_unlock(&ring->lock);
@@ -270,6 +274,7 @@ int gpgpu_queue_probe_selftest(struct gpgpu_device *gdev)
 	dma_desc->payload[GPGPU_DMA_PAYLOAD_DST_SPACE] = GPGPU_DMA_SPACE_VRAM;
 
 	/* descriptor 先全可见，再通知设备读取新的 tail，绝不能调换此顺序。 */
+	/* 发布屏障：保证 descriptor 的普通内存写在 doorbell MMIO 写之前对设备可见。 */
 	dma_wmb();
 	writel(ring->tail_shadow, gdev->bar4 + GPGPU_DOORBELL_QUEUE0);
 	mutex_unlock(&ring->lock);
