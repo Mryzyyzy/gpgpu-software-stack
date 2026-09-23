@@ -1,0 +1,31 @@
+# 技术文档索引
+
+这个目录放的是“当前代码仍以此为准”的技术文档：设备 ABI、Linux UAPI、寄存器约定、驱动与 PCIe 行为说明。阶段过程、踩坑记录和面试复盘在 [`../项目总结文档/`](../项目总结文档/README.md)。
+
+## 从哪里开始读
+
+| 你的问题 | 优先阅读 | 读完能解决什么 |
+| --- | --- | --- |
+| 完全看不懂 UAPI、BO、ring、doorbell | [GPGPU代码阅读入门.md](GPGPU代码阅读入门.md) | 建立术语、调用链和源码阅读顺序 |
+| 想知道设备有哪些 BAR、寄存器和 PCI 配置空间 | [GPGPU寄存器手册.md](GPGPU寄存器手册.md) | 用 `lspci`、`setpci`、`devmem` 验证硬件状态 |
+| 想理解 QEMU 与 KMD 之间的 descriptor/ring 协议 | [gpgpu-abi-v1.md](gpgpu-abi-v1.md) | 理解硬件可见 ABI、doorbell、DMA、完成与错误 |
+| 想理解 `/dev/gpgpu0` 的 ioctl、BO、mmap、WAIT/REAP | [gpgpu-uapi-v0.md](gpgpu-uapi-v0.md) | 理解应用、runtime 与 KMD 的边界 |
+| 想知道 `pcim_enable_device()`、`pci_set_master()` 的效果 | [PCI配置空间与驱动反馈.md](PCI配置空间与驱动反馈.md) | 从 Linux PCI API 跟到 QEMU 配置空间变化 |
+| 想看加载驱动前后 `lspci` 为什么不同 | [加载驱动前后PCI状态对比.md](加载驱动前后PCI状态对比.md) | 理解 Bus Master、MSI-X、IRQ、driver binding |
+| 想深入 KMD 的 PCI、DMA、IRQ、锁和引用计数 | [KMD内核子系统与API详解.md](KMD内核子系统与API详解.md) | 把当前代码连接到 Linux 内核子系统原理 |
+| 看不懂 `/proc/iomem`、BAR、ECAM、DMA 地址 | [Linux物理内存与PCIe地址空间入门.md](Linux物理内存与PCIe地址空间入门.md) | 区分虚拟、物理、DMA、MMIO 和 PCI BDF 地址 |
+
+## 运行和验证
+
+完整的 host 部署、QEMU 启动、guest 自动验收与 BAR2 基线流程在 [`../scripts/README.md`](../scripts/README.md)。推荐顺序是：
+
+1. 阅读 `GPGPU代码阅读入门.md`，先建立整体模型。
+2. 按脚本 README 部署并启动 QEMU。
+3. 在 guest 内运行 `sh /gpgpu-stage2-accept.sh`。
+4. 用 `GPGPU寄存器手册.md` 和“加载驱动前后 PCI 状态对比”回看每个可观察状态。
+
+## 文档边界
+
+- `gpgpu-abi-v1.md`：QEMU 设备与 KMD 共用的硬件协议，改动寄存器、descriptor 或 kernel args 时必须同步更新。
+- `gpgpu-uapi-v0.md`：用户态可见 ioctl 协议，改动 `include/uapi/linux/gpgpu.h` 时必须同步更新。
+- 其他文档用于解释、学习与调试，不替代代码和上述两份协议的数值定义。

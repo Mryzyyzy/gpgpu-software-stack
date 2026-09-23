@@ -6,8 +6,8 @@
 
 - gpgpu-kmd/：Linux 树外 PCIe KMD，负责 UAPI、BO、DMA、command ring、MSI-X 和错误恢复。
 - gpgpu-runtime/：最小用户态 runtime 和 smoke 测试。
-- scripts/：Buildroot rootfs 部署、guest 回归和 BAR2 基准脚本。
-- docs/：QEMU 设备与 KMD 共用的 ABI/UAPI 文档。
+- scripts/：host 部署、QEMU 启动、guest 回归和 BAR2 基准脚本，见 [scripts/README.md](scripts/README.md)。
+- docs/：QEMU 设备与 KMD 共用的 ABI/UAPI、寄存器和调试文档，见 [docs/README.md](docs/README.md)。
 - docs/GPGPU代码阅读入门.md：UAPI、BO、queue、ring、DMA 和源码阅读路线。
 - docs/GPGPU寄存器手册.md：QEMU GPGPU 全部 BAR、寄存器、位定义和 devmem 验证方法。
 - docs/PCI配置空间与驱动反馈.md：Linux PCI 驱动启用设备、Bus Master 和 QEMU 反馈路径。
@@ -21,9 +21,9 @@ QEMU 设备源码、Linux 内核、Buildroot 和阶段实现计划位于同级�
 ## 快速构建
 
 ```bash
-# 在工作区根目录执行，编译树外 KMD。
-make -C /home/yzy/work/gpgpu/linux-7.2 \
-  M=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-kmd modules
+# 在工作区根目录执行；KMD 的 .ko/.o/.cmd 都会写入 gpgpu-kmd/build/。
+make -C /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-kmd \
+  KDIR=/home/yzy/work/gpgpu/linux-7.2/build
 
 # 使用 Buildroot 交叉工具链构建用户态 runtime。
 make -C /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-runtime \
@@ -31,6 +31,9 @@ make -C /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-runtime \
 
 # 将模块和 guest 测试程序部署到 rootfs。
 bash /home/yzy/work/gpgpu/gpgpu-software-stack/scripts/部署阶段2A测试模块.sh
+
+# 启动 QEMU；guest 启动后可运行 sh /gpgpu-stage2-accept.sh 完整验收。
+bash /home/yzy/work/gpgpu/gpgpu-software-stack/scripts/启动QEMU-GPGPU.sh
 ```
 
-详细实现计划和 QEMU 启动方法见同级的 GPU-guide 仓库。
+QEMU 启动参数、host/guest 脚本边界和常用环境变量见 [scripts/README.md](scripts/README.md)。

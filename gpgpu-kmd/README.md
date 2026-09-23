@@ -6,18 +6,31 @@
 ## 编译
 
 ```bash
-# 进入本目录后，使用已配置好的 linux-7.2 构建 gpgpu.ko。
-make -C /home/yzy/work/gpgpu/linux-7.2 M="$PWD" modules
+# 进入本目录；KDIR 要指向已配置好的 Linux 输出目录。
+# 模块的所有生成物会进入本目录的 build/，而不是与 .c/.h 源码混在一起。
+make KDIR=/home/yzy/work/gpgpu/linux-7.2/build
 ```
 
-构建产物为当前目录的 `gpgpu.ko`。`*.o`、`*.cmd`、`gpgpu.mod.c` 等文件均为
-Kbuild 自动生成文件，已由 `.gitignore` 忽略，不需要阅读或提交。
+构建产物为 `build/gpgpu.ko`。`build/` 中的 `*.o`、`*.cmd`、`gpgpu.mod.c`、
+`Module.symvers` 等均为 Kbuild 自动生成文件，已由 `.gitignore` 忽略，不需要阅读或提交。
+
+```bash
+# 生成 clangd 的编译数据库；完成后 KMD 内的“转到定义”和“查找引用”才能正确工作。
+make KDIR=/home/yzy/work/gpgpu/linux-7.2/build compile_commands
+
+# 只删除 build/ 中的 Kbuild 产物；不会删除任何 .c、.h 或 UAPI 文件。
+make KDIR=/home/yzy/work/gpgpu/linux-7.2/build clean
+
+# guest 测试程序也集中在 build/tests/。
+make -C tests \
+  CC=/home/yzy/work/gpgpu/buildroot-2025.02/output/host/bin/x86_64-buildroot-linux-gnu-gcc
+```
 
 ## Guest 验收
 
 ```bash
 # 从工作区根目录执行，编译并把模块放入 Buildroot rootfs 的 /gpgpu.ko。
-bash gpgpu-software-stack/scripts/部署阶段2A测试模块.sh
+bash /home/yzy/work/gpgpu/gpgpu-software-stack/scripts/部署阶段2A测试模块.sh
 
 # 启动 QEMU 后，在 Buildroot guest 内加载模块。
 insmod /gpgpu.ko

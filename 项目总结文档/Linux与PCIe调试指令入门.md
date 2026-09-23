@@ -826,7 +826,7 @@ file 文件名
 
 ```sh
 # 查看内核镜像类型
-file /home/yzy/work/gpgpu/linux-7.2/arch/x86/boot/bzImage
+file /home/yzy/work/gpgpu/linux-7.2/build/arch/x86/boot/bzImage
 
 # 查看可执行文件类型
 file ./build/qemu-system-x86_64

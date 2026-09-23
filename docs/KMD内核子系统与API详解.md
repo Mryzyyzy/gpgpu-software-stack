@@ -142,13 +142,13 @@ gpgpu-y := gpgpu_drv.o gpgpu_queue.o gpgpu_irq.o gpgpu_bo.o gpgpu_dma.o \
 模块使用：
 
 ```sh
-# -C 指向已配置、已编译过的 Linux 内核树；M 指向外部模块源码目录。
-make -C /home/yzy/work/gpgpu/linux-7.2 \
-  M=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-kmd modules
+# KDIR 指向采用 O=build 后的 Linux 输出目录；模块产物集中写入 gpgpu-kmd/build/。
+make -C /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-kmd \
+  KDIR=/home/yzy/work/gpgpu/linux-7.2/build
 ```
 
 Kbuild 会复用内核的编译选项、头文件、配置、符号版本和 `modpost` 检查。它产出的
-`.o`、`.cmd`、`gpgpu.mod.c`、`Module.symvers` 都是构建中间物，不属于业务源码。
+`.o`、`.cmd`、`gpgpu.mod.c`、`Module.symvers` 都在 `gpgpu-kmd/build/`，是构建中间物，不属于业务源码。
 
 `MODULE_DEVICE_TABLE(pci, gpgpu_pci_ids)` 会为模块生成 PCI modalias 信息。桌面发行
 版可据此由 udev 自动加载匹配模块；当前 Buildroot 教学 guest 直接 `insmod /gpgpu.ko`，

@@ -1,4 +1,5 @@
 # Linux Kbuild 自动生成的模块与依赖记录，不属于驱动源码。
+build/
 *.o
 *.ko
 *.mod

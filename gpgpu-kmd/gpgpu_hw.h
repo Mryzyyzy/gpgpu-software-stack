@@ -2,7 +2,7 @@
 /*
  * QEMU 教学 GPGPU 的共享硬件 ABI。
  *
- * 这些数值必须和 QEMU 的 include/hw/gpgpu/gpgpu_abi.h 保持一致；
+ * 这些数值必须和 QEMU 的 hw/gpgpu/gpgpu_abi.h 保持一致；
  * guest 与设备之间传输的 descriptor 全部按小端序编码。
  */
 #ifndef _GPGPU_HW_H_

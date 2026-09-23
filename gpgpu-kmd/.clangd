@@ -1,0 +1,13 @@
+# KMD 的真实编译参数由 Linux Kbuild 生成在 build/compile_commands.json。
+# 没有它时，clangd 无法正确解析 __KERNEL__、生成头文件及架构相关的 include 路径，
+# 因而“转到定义”和错误诊断都会不可靠。
+CompileFlags:
+  CompilationDatabase: build
+  # 下列参数只被 GCC 使用，clangd 无法识别；删除它们不影响源码实际仍由 GCC/Kbuild 编译。
+  # 这样编辑器不会把“索引参数差异”误报成 KMD 的代码错误。
+  Remove:
+    - -mpreferred-stack-boundary=3
+    - -mindirect-branch=thunk-extern
+    - -mindirect-branch-register
+    - -fno-allow-store-data-races
+    - -fconserve-stack

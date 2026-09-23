@@ -5,7 +5,7 @@
 本文件描述已经实现的阶段 1A 提交 ABI。硬件可见常量定义在：
 
 ```text
-qemu-camp-2026-exper-Mryzyyzy/include/hw/gpgpu/gpgpu_abi.h
+qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi.h
 ```
 
 阶段 0 的 legacy `DISPATCH` 寄存器仍然存在，只为 camp 的 17 项测试兼容。新的软件栈应使用本文件规定的 command ring。

@@ -4,7 +4,7 @@
 寄存器定义以 QEMU 源码为准：
 
 - 设备状态和 legacy 寄存器：`qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.h`
-- 队列和 descriptor ABI：`qemu-camp-2026-exper-Mryzyyzy/include/hw/gpgpu/gpgpu_abi.h`
+- 队列和 descriptor ABI：`qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi.h`
 - 读写行为：`qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.c`
 
 ## 0. 一页总表：先查地址，再看后文
@@ -875,6 +875,6 @@ guest RAM 中真实可 DMA 的地址，并且 descriptor 必须符合 ABI；否�
 
 - [QEMU GPGPU 设备头文件](../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.h)
 - [QEMU GPGPU 设备实现](../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.c)
-- [QEMU 共享 ABI 头文件](../../qemu-camp-2026-exper-Mryzyyzy/include/hw/gpgpu/gpgpu_abi.h)
+- [QEMU 共享 ABI 头文件](../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi.h)
 - [GPGPU ABI v1 文档](gpgpu-abi-v1.md)
 - [Linux 与 PCIe 调试指令入门](../项目总结文档/Linux与PCIe调试指令入门.md)
