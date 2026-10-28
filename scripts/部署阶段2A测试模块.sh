@@ -19,7 +19,7 @@ runtime_dir="$workspace/gpgpu-software-stack/gpgpu-runtime"
 smoke_bin="$runtime_dir/gpgpu-smoke"
 guest_accept_script="$workspace/gpgpu-software-stack/scripts/guest阶段2完整验收.sh"
 guest_bar2_script="$workspace/gpgpu-software-stack/scripts/guest阶段2BAR2基线.sh"
-rootfs="$workspace/buildroot-2025.02/output/images/rootfs.ext2"
+rootfs="${ROOTFS:-$workspace/buildroot-2025.02/output/images/rootfs.ext2}"
 cross_cc="$workspace/buildroot-2025.02/output/host/bin/x86_64-buildroot-linux-gnu-gcc"
 
 # 尽早报出路径问题，避免花时间编译后才发现 rootfs 或交叉工具链不存在。

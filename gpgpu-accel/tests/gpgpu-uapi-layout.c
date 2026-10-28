@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: MIT
+#include <stddef.h>
+#include <stdio.h>
+#include <drm/gpgpu_accel.h>
+
+/* 同一文件分别用宿主机和 guest 工具链编译，检查 64 位字段的 ABI 对齐。 */
+_Static_assert(sizeof(struct drm_gpgpu_query) == 72, "query layout");
+_Static_assert(offsetof(struct drm_gpgpu_query, vram_bytes) == 48, "query alignment");
+_Static_assert(sizeof(struct drm_gpgpu_bo_create) == 32, "bo create layout");
+_Static_assert(sizeof(struct drm_gpgpu_bo_info) == 32, "bo info layout");
+_Static_assert(sizeof(struct drm_gpgpu_bo_mmap_offset) == 32, "mmap layout");
+_Static_assert(sizeof(struct drm_gpgpu_cpu_access) == 32, "cpu layout");
+_Static_assert(sizeof(struct drm_gpgpu_bind_op) == 32, "bind operation layout");
+_Static_assert(sizeof(struct drm_gpgpu_vm_bind) == 56, "bind request layout");
+_Static_assert(sizeof(struct drm_gpgpu_bo_access) == 8, "access entry layout");
+_Static_assert(sizeof(struct drm_gpgpu_submit) == 96, "submit layout");
+_Static_assert(sizeof(struct drm_gpgpu_copy) == 64, "copy layout");
+_Static_assert(sizeof(struct drm_gpgpu_context_status) == 40, "status layout");
+
+int main(void)
+{
+    puts("GPGPU UAPI 布局检查通过");
+    return 0;
+}

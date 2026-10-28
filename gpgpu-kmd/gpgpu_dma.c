@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /* 短期 pin 用户页，建立 DMA-mapped SG，并在 terminal seqno 后严格反向清理。 */
+#include <linux/dma-mapping.h> /* dma_map/unmap_sgtable：建立和撤销设备 DMA 地址。 */
 #include <linux/mm.h>
 #include <linux/module.h>
 #include <linux/overflow.h>

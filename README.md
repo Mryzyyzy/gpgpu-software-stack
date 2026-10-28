@@ -5,6 +5,7 @@
 仓库内容：
 
 - gpgpu-kmd/：Linux 树外 PCIe KMD，负责 UAPI、BO、DMA、command ring、MSI-X 和错误恢复。
+- [gpgpu-accel/](gpgpu-accel/README.md)：阶段 3A DRM/accel 驱动、构建配置与独立 guest 验收。
 - gpgpu-runtime/：最小用户态 runtime 和 smoke 测试。
 - scripts/：host 部署、QEMU 启动、guest 回归和 BAR2 基准脚本，见 [scripts/README.md](scripts/README.md)。
 - docs/：QEMU 设备与 KMD 共用的 ABI/UAPI、寄存器和调试文档，见 [docs/README.md](docs/README.md)。
