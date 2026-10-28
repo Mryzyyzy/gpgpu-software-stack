@@ -10,11 +10,12 @@
 | 想知道设备有哪些 BAR、寄存器和 PCI 配置空间 | [GPGPU寄存器手册.md](GPGPU寄存器手册.md) | 用 `lspci`、`setpci`、`devmem` 验证硬件状态 |
 | 想理解 QEMU 与 KMD 之间的 descriptor/ring 协议 | [gpgpu-abi-v1.md](gpgpu-abi-v1.md) | 理解硬件可见 ABI、doorbell、DMA、完成与错误 |
 | 想理解 `/dev/gpgpu0` 的 ioctl、BO、mmap、WAIT/REAP | [gpgpu-uapi-v0.md](gpgpu-uapi-v0.md) | 理解应用、runtime 与 KMD 的边界 |
-| 想看阶段 3 `/dev/accel/accel*` 的新接口 | [gpgpu-accel-uapi-v1.md](gpgpu-accel-uapi-v1.md) | 区分已实现 QUERY 与后续 BO/VM_BIND/SUBMIT |
-| 想看将来的设备两级页表与 descriptor v2 | [gpgpu-device-abi-v2.md](gpgpu-device-abi-v2.md) | 理解冻结的 GPUVA/PTE/reset 契约与尚未实现的部分 |
+| 想看阶段 3 `/dev/accel/accel*` 的新接口 | [gpgpu-accel-uapi-v1.md](gpgpu-accel-uapi-v1.md) | 理解已实现 QUERY/GEM/PRIME，区分后续 VM_BIND/SUBMIT |
+| 想看设备两级页表与 descriptor v2 | [gpgpu-device-abi-v2.md](gpgpu-device-abi-v2.md) | 区分已实现的实验 page walk 与后续完整 context/TLB/reset 协议 |
 | 想知道 `pcim_enable_device()`、`pci_set_master()` 的效果 | [PCI配置空间与驱动反馈.md](PCI配置空间与驱动反馈.md) | 从 Linux PCI API 跟到 QEMU 配置空间变化 |
 | 想看加载驱动前后 `lspci` 为什么不同 | [加载驱动前后PCI状态对比.md](加载驱动前后PCI状态对比.md) | 理解 Bus Master、MSI-X、IRQ、driver binding |
 | 想深入 KMD 的 PCI、DMA、IRQ、锁和引用计数 | [KMD内核子系统与API详解.md](KMD内核子系统与API详解.md) | 把当前代码连接到 Linux 内核子系统原理 |
+| 想复盘 GEM/PRIME 与设备页表这一轮的设计和问题 | [阶段3B与3D-1实现记录.md](阶段3B与3D-1实现记录.md) | 区分对象共享、GPUVA访问、真实问题和后续阶段边界 |
 | 看不懂 `/proc/iomem`、BAR、ECAM、DMA 地址 | [Linux物理内存与PCIe地址空间入门.md](Linux物理内存与PCIe地址空间入门.md) | 区分虚拟、物理、DMA、MMIO 和 PCI BDF 地址 |
 
 ## 运行和验证
@@ -31,5 +32,5 @@
 - `gpgpu-abi-v1.md`：QEMU 设备与 KMD 共用的硬件协议，改动寄存器、descriptor 或 kernel args 时必须同步更新。
 - `gpgpu-uapi-v0.md`：用户态可见 ioctl 协议，改动 `include/uapi/linux/gpgpu.h` 时必须同步更新。
 - `gpgpu-accel-uapi-v1.md`：新 DRM/accel UAPI，数值正本是 `include/uapi/drm/gpgpu_accel.h`。
-- `gpgpu-device-abi-v2.md`：后续设备 GPUVM 协议，数值正本是 `include/hw/gpgpu_abi_v2.h`；3A QEMU 尚未实现。
-- 其他文档用于解释、学习与调试，不替代代码和上述两份协议的数值定义。
+- `gpgpu-device-abi-v2.md`：设备 GPUVM 协议，数值正本是 `include/hw/gpgpu_abi_v2.h`；列明 3D-1 实验入口和未实现的部分。
+- 其他文档用于解释、学习与调试，不替代代码和上述协议的数值定义。

@@ -11,10 +11,12 @@
 #include <drm/drm_gem.h>
 #include <drm/drm_ioctl.h>
 #include <drm/gpgpu_accel.h>
+#include "gpgpu_gem.h"
 
 #define GPGPU_PCI_VENDOR 0x1234
 #define GPGPU_PCI_DEVICE 0x1337
 #define GPGPU_BAR_CTRL 0
+#define GPGPU_BAR_VRAM 2
 #define GPGPU_REG_ID 0x0000
 #define GPGPU_REG_CAPS 0x0008
 #define GPGPU_REG_VRAM_LO 0x000c
@@ -22,17 +24,6 @@
 #define GPGPU_REG_ABI 0x0014
 #define GPGPU_ID_MAGIC 0x47505055U
 #define GPGPU_ABI_V1 0x00010000U
-
-struct gpgpu_accel {
-    struct drm_device drm;
-    struct pci_dev *pdev;
-    void __iomem *bar0;
-    atomic64_t next_context_id;
-};
-
-struct gpgpu_file {
-    u64 logical_context_id;
-};
 
 static int gpgpu_open(struct drm_device *drm, struct drm_file *file)
 {
@@ -45,12 +36,18 @@ static int gpgpu_open(struct drm_device *drm, struct drm_file *file)
 
     /* 3A 只有逻辑 ID，不能将它提交给尚不支持 GPUVM 的 v1 硬件。 */
     ctx->logical_context_id = atomic64_inc_return(&gpu->next_context_id);
+    mutex_init(&ctx->bo_lock);
+    INIT_LIST_HEAD(&ctx->bos);
     file->driver_priv = ctx;
     return 0;
 }
 
 static void gpgpu_postclose(struct drm_device *drm, struct drm_file *file)
 {
+    struct gpgpu_file *ctx = file->driver_priv;
+
+    /* DRM 已先关闭所有 GEM handle，close 回调负责 CPU FINI 与计费回收。 */
+    WARN_ON(!list_empty(&ctx->bos) || ctx->bo_handles || ctx->bo_bytes);
     kfree(file->driver_priv);
 }
 
@@ -83,10 +80,10 @@ static int gpgpu_query(struct drm_device *drm, void *data,
 
     query->device_abi = abi;
     query->device_caps = caps;
-    /* 3A 未注册 BO/VM_BIND/SUBMIT；GPUVA 参数仅是下一版规范。 */
-    query->accel_caps = 0;
+    /* 3B 仅开放 BO 与 SYSTEM PRIME，尚未提供可执行 GPUVA 或任务。 */
+    query->accel_caps = GPGPU_ACCEL_CAP_BO | GPGPU_ACCEL_CAP_PRIME;
     query->gpuva_bits = 0;
-    query->page_size = 0;
+    query->page_size = GPGPU_ACCEL_PAGE_SIZE;
     query->max_contexts = 1;
     query->max_bind_ops = 0;
     query->max_pending_jobs = 0;
@@ -98,15 +95,34 @@ static int gpgpu_query(struct drm_device *drm, void *data,
 
 static const struct drm_ioctl_desc gpgpu_ioctls[] = {
     DRM_IOCTL_DEF_DRV(GPGPU_QUERY, gpgpu_query, 0),
+    DRM_IOCTL_DEF_DRV(GPGPU_BO_CREATE, gpgpu_bo_create, 0),
+    DRM_IOCTL_DEF_DRV(GPGPU_BO_INFO, gpgpu_bo_info, 0),
+    DRM_IOCTL_DEF_DRV(GPGPU_BO_MMAP_OFFSET, gpgpu_bo_mmap_offset, 0),
+    DRM_IOCTL_DEF_DRV(GPGPU_CPU_PREP, gpgpu_cpu_prep, 0),
+    DRM_IOCTL_DEF_DRV(GPGPU_CPU_FINI, gpgpu_cpu_fini, 0),
 };
 
-DEFINE_DRM_ACCEL_FOPS(gpgpu_fops);
+static const struct file_operations gpgpu_fops = {
+    .owner = THIS_MODULE,
+    .open = accel_open,
+    .release = drm_release,
+    .unlocked_ioctl = drm_ioctl,
+    .compat_ioctl = drm_compat_ioctl,
+    .poll = drm_poll,
+    .read = drm_read,
+    .llseek = noop_llseek,
+    .mmap = gpgpu_gem_mmap,
+    .fop_flags = FOP_UNSIGNED_OFFSET,
+};
 
 static const struct drm_driver gpgpu_drm_driver = {
     .driver_features = DRIVER_COMPUTE_ACCEL | DRIVER_GEM |
                        DRIVER_SYNCOBJ | DRIVER_SYNCOBJ_TIMELINE,
     .open = gpgpu_open,
     .postclose = gpgpu_postclose,
+    .gem_create_object = gpgpu_system_alloc,
+    .gem_prime_import = gpgpu_prime_import,
+    .gem_prime_import_sg_table = gpgpu_prime_import_sg,
     .ioctls = gpgpu_ioctls,
     .num_ioctls = ARRAY_SIZE(gpgpu_ioctls),
     .fops = &gpgpu_fops,
@@ -119,12 +135,15 @@ static const struct drm_driver gpgpu_drm_driver = {
 static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
 {
     struct gpgpu_accel *gpu;
+    u64 vram_bytes;
+    u32 abi;
     int ret;
 
     ret = pcim_enable_device(pdev);
     if (ret)
         return ret;
-    ret = pcim_iomap_regions(pdev, BIT(GPGPU_BAR_CTRL), "gpgpu_accel");
+    ret = pcim_iomap_regions(pdev, BIT(GPGPU_BAR_CTRL) | BIT(GPGPU_BAR_VRAM),
+                             "gpgpu_accel");
     if (ret)
         return ret;
 
@@ -135,9 +154,32 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
 
     gpu->pdev = pdev;
     gpu->bar0 = pcim_iomap_table(pdev)[GPGPU_BAR_CTRL];
+    gpu->vram = pcim_iomap_table(pdev)[GPGPU_BAR_VRAM];
+    abi = readl(gpu->bar0 + GPGPU_REG_ABI);
     if (readl(gpu->bar0 + GPGPU_REG_ID) != GPGPU_ID_MAGIC ||
-        readl(gpu->bar0 + GPGPU_REG_ABI) != GPGPU_ABI_V1)
+        (abi >> 16) != 1 || (abi & 0xffff) > 1)
         return -ENODEV;
+
+    /* 设备报告的容量不能越过 BAR；4 KiB GPU 页与当前 CPU 页必须一致。 */
+    vram_bytes = (u64)readl(gpu->bar0 + GPGPU_REG_VRAM_HI) << 32 |
+                 readl(gpu->bar0 + GPGPU_REG_VRAM_LO);
+    if (PAGE_SIZE != GPGPU_ACCEL_PAGE_SIZE ||
+        !(pci_resource_flags(pdev, GPGPU_BAR_VRAM) & IORESOURCE_MEM) ||
+        vram_bytes > pci_resource_len(pdev, GPGPU_BAR_VRAM) ||
+        vram_bytes <= GPGPU_ACCEL_PAGE_SIZE ||
+        !IS_ALIGNED(vram_bytes, GPGPU_ACCEL_PAGE_SIZE))
+        return -ENODEV;
+    gpu->vram_bytes = vram_bytes;
+    gpu->vram_base = pci_resource_start(pdev, GPGPU_BAR_VRAM);
+    ret = dma_set_mask_and_coherent(&pdev->dev, DMA_BIT_MASK(64));
+    if (ret) {
+        ret = dma_set_mask_and_coherent(&pdev->dev, DMA_BIT_MASK(32));
+        if (ret)
+            return ret;
+    }
+    ret = gpgpu_gem_init(gpu);
+    if (ret)
+        return ret;
 
     atomic64_set(&gpu->next_context_id, 0);
     pci_set_drvdata(pdev, gpu);
@@ -146,7 +188,8 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
     if (ret)
         pci_clear_master(pdev);
     else
-        dev_info(&pdev->dev, "DRM/accel 3A QUERY 可用，设备 ABI 1.0\n");
+        dev_info(&pdev->dev, "DRM/accel 3B BO/PRIME 可用，设备 ABI 1.%u\n",
+                 abi & 0xffff);
     return ret;
 }
 
@@ -173,6 +216,7 @@ static struct pci_driver gpgpu_pci_driver = {
 };
 module_pci_driver(gpgpu_pci_driver);
 
-MODULE_DESCRIPTION("QEMU GPGPU DRM/accel driver, stage 3A");
+MODULE_DESCRIPTION("QEMU GPGPU DRM/accel driver, stage 3B BO/PRIME");
 MODULE_AUTHOR("GPGPU project");
 MODULE_LICENSE("GPL");
+MODULE_IMPORT_NS("DMA_BUF");

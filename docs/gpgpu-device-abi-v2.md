@@ -1,6 +1,18 @@
 # GPGPU 设备 ABI v2 / GPUVM 协议（阶段 3A 冻结）
 
-> **状态**：这是 3D 将实现的硬件契约。当前 QEMU 报 ABI `1.0`、未置 `GPGPU_CAP_GPUVM`；任何 v2 描述符和以下新寄存器现在都**不可用**。正式常量见 [gpgpu_abi_v2.h](../include/hw/gpgpu_abi_v2.h)，现有 v1 实现见 QEMU `hw/gpgpu/gpgpu_abi.h`。
+> **状态**：下文是完整 3D 协议契约，不能整体视为已实现。3D-1 已提供两级 page walk、统一取指/整数/浮点访存、R/W/X 与 fault；默认设备仍报 ABI `1.0`、未置 `GPGPU_CAP_GPUVM`。正式常量见 [gpgpu_abi_v2.h](../include/hw/gpgpu_abi_v2.h)，QEMU 使用 `hw/gpgpu/gpgpu_abi_v2.h` 的一致副本；`gpgpu-accel/tests/Makefile` 的 `check` 校验两份完全一致。
+
+## 0. 3D-1 的受信实验入口
+
+仅 `-device gpgpu,experimental-gpuvm=on` 开放以下测试入口，默认关闭。该入口用于 QTest，不通过用户 ioctl 暴露，也不使 accel QUERY 开启 GPUVM：
+
+- 固定实验 context ID=1；只允许停用 queue 后选择槽、写 root、CREATE/DESTROY，同步状态 ACK。
+- 实现 `0x0600–0x062c` 的选择、根、控制、状态、fault、epoch/seqno 寄存器；实验 v2 只接受 COMPUTE。
+- v1/context0 保留 VRAM offset 模式；每次 v2 结束或出错后清 active，绝不污染后续 v1。
+- 页表和 SYSTEM 数据均经过 PCI DMA API；VRAM leaf 才使用显存 offset。fault 记录第一次失败，不降级到原始 VRAM 地址。
+- 多 context、TLB/范围失效、v2 COPY/VM_BIND 和保留 VRAM 的 engine reset 尚未实现，属于 3D-2 或后续集成。
+
+完整设备能力位和 ABI 1.1 的正式启用应等剩余协议具备可用状态机后再做；不要在普通 guest 中依据这段实验入口手动提交 v2 作业。
 
 ## 1. 版本与兼容
 
@@ -48,4 +60,4 @@ KMD 在发布 VM_BIND 前写 PTE 并执行 DMA 写屏障；设备收到 descript
 
 ## 5. 3D 设备测试门禁
 
-必须覆盖：SYSTEM/VRAM leaf、跨页取指与整数/浮点访存、权限 R/W/X、目录和叶格式错误、0/4GiB 边界、坏 DMA 地址、VRAM 越界、多个 context 同 GPUVA 隔离、范围失效不污染别的 context、旧 v1 descriptor 回归、reset 保留 VRAM 与 epoch 变化、错误 job 有界结束。以上**尚未执行**，3A 不得据此声称 GPUVM 已实现。
+必须覆盖：SYSTEM/VRAM leaf、跨页取指与整数/浮点访存、权限 R/W/X、目录和叶格式错误、0/4GiB 边界、坏 DMA 地址、VRAM 越界、多个 context 同 GPUVA 隔离、范围失效不污染别的 context、旧 v1 descriptor 回归、reset 保留 VRAM 与 epoch 变化、错误 job 有界结束。3D-1 的测试仅覆盖前半部分 page walk/core/fault；多 context、stale TLB、engine reset 保留数据等仍待 3D-2，不得把局部通过写成完整 GPUVM 通过。

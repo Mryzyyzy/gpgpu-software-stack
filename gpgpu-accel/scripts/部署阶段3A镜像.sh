@@ -6,10 +6,11 @@ ACCEL="$STACK/gpgpu-accel"
 KERNEL=${KERNEL:-/home/yzy/work/gpgpu/linux-7.2}
 OUT=${OUT:-"$KERNEL/build"}
 ROOTFS=${ROOTFS:-/home/yzy/work/gpgpu/buildroot-2025.02/output/images/rootfs.ext2}
-IMAGE=${IMAGE:-"$ACCEL/build/rootfs-stage3a.ext2"}
+PHASE=${PHASE:-3a}
+case "$PHASE" in 3a|3b) ;; *) echo "不支持的阶段: $PHASE" >&2; exit 1 ;; esac
+IMAGE=${IMAGE:-"$ACCEL/build/rootfs-stage${PHASE}.ext2"}
 CROSS=${CROSS:-/home/yzy/work/gpgpu/buildroot-2025.02/output/host/bin/x86_64-buildroot-linux-gnu-gcc}
 RELEASE=$(make -s -C "$KERNEL" O="$OUT" kernelrelease)
-STAGE="$ACCEL/build/stage"
 
 for tool in debugfs depmod modinfo fuser resize2fs; do
     command -v "$tool" >/dev/null || { echo "缺少 $tool" >&2; exit 1; }
@@ -17,11 +18,30 @@ done
 test -f "$OUT/arch/x86/boot/bzImage"
 test -f "$OUT/drivers/accel/gpgpu/gpgpu_accel.ko"
 test -x "$CROSS"
+for metadata in modules.order modules.builtin modules.builtin.modinfo System.map; do
+    if [[ ! -f $OUT/$metadata ]]; then
+        echo "缺少 $OUT/$metadata；请先完整执行 make bzImage modules，不能只编驱动" >&2
+        exit 1
+    fi
+done
+if [[ $(realpath -m "$IMAGE") == $(realpath "$ROOTFS") ]]; then
+    echo "目标镜像不能与基础 ROOTFS 相同，避免覆盖基础文件系统" >&2
+    exit 1
+fi
 if fuser -s "$ROOTFS" || { test -e "$IMAGE" && fuser -s "$IMAGE"; }; then
     echo "基础镜像或目标镜像正在使用，先停止对应 QEMU" >&2
     exit 1
 fi
-mkdir -p "$STAGE/lib/modules/$RELEASE" "$(dirname "$IMAGE")"
+# 每次部署从空 staging 开始，防止 copy_module 的递归去重误用上次的旧 ko。
+mkdir -p "$ACCEL/build" "$(dirname "$IMAGE")"
+STAGE=$(mktemp -d "$ACCEL/build/stage-${PHASE}.XXXXXX")
+tmp=""
+cleanup() {
+    [[ -z $tmp ]] || rm -f "$tmp"
+    rm -rf "$STAGE"
+}
+trap cleanup EXIT
+mkdir -p "$STAGE/lib/modules/$RELEASE"
 
 # 从 modinfo 递归查找模块依赖，不假设 DRM helper 一定是内建的。
 copy_module() {
@@ -53,9 +73,12 @@ depmod -b "$STAGE" -F "$OUT/System.map" "$RELEASE"
     "$ACCEL/tests/gpgpu-query.c" -o "$ACCEL/build/gpgpu-stage3a-query"
 "$CROSS" -std=c11 -O2 -D_GNU_SOURCE -I"$STACK/include/uapi" \
     "$ACCEL/tests/gpgpu-uapi-layout.c" -o "$ACCEL/build/gpgpu-stage3a-layout"
+if [[ $PHASE == 3b ]]; then
+    "$CROSS" -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE -I"$STACK/include/uapi" \
+        "$ACCEL/tests/gpgpu-bo-test.c" -o "$ACCEL/build/gpgpu-stage3b-bo-test"
+fi
 
-tmp=$(mktemp "$ACCEL/build/rootfs-stage3a.XXXXXX.ext2")
-trap 'rm -f "$tmp"' EXIT
+tmp=$(mktemp "$ACCEL/build/rootfs-stage${PHASE}.XXXXXX.ext2")
 cp --reflink=auto "$ROOTFS" "$tmp"
 truncate -s 96M "$tmp"
 resize2fs -f "$tmp" 96M >/dev/null
@@ -70,9 +93,18 @@ image_mkdir() {
 image_write() {
     local src=$1 dst=$2 parent=${2%/*}
     image_mkdir "$parent"
+    # debugfs write 不覆盖已有文件，也不可靠地用进程退出码报告失败。
+    if debugfs -R "stat $dst" "$tmp" 2>/dev/null | grep -q 'Inode:'; then
+        debugfs -w -R "rm $dst" "$tmp" >/dev/null 2>&1
+    fi
     debugfs -w -R "write $src $dst" "$tmp" >/dev/null 2>&1
     debugfs -R "stat $dst" "$tmp" 2>/dev/null | grep -q 'Inode:' || {
         echo "镜像写入失败: $dst" >&2
+        exit 1
+    }
+    debugfs -R "dump $dst $STAGE/verify" "$tmp" >/dev/null 2>&1
+    cmp -s "$src" "$STAGE/verify" || {
+        echo "镜像内容校验失败: $dst" >&2
         exit 1
     }
 }
@@ -95,8 +127,12 @@ done < <(find "$STAGE/lib/modules/$RELEASE" -type f -print0)
 image_write "$ACCEL/build/gpgpu-stage3a-query" /usr/bin/gpgpu-stage3a-query
 image_write "$ACCEL/build/gpgpu-stage3a-layout" /usr/bin/gpgpu-stage3a-layout
 image_write "$ACCEL/scripts/guest阶段3A验收.sh" /usr/bin/gpgpu-stage3a-guest
+if [[ $PHASE == 3b ]]; then
+    image_write "$ACCEL/build/gpgpu-stage3b-bo-test" /usr/bin/gpgpu-stage3b-bo-test
+    image_write "$ACCEL/scripts/guest阶段3B验收.sh" /usr/bin/gpgpu-stage3b-guest
+fi
 mv "$tmp" "$IMAGE"
-trap - EXIT
+tmp=""
 echo "guest 镜像: $IMAGE"
 echo "内核镜像: $OUT/arch/x86/boot/bzImage"
 echo "模块版本: $(modinfo -F vermagic "$OUT/drivers/accel/gpgpu/gpgpu_accel.ko")"

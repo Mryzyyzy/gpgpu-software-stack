@@ -263,6 +263,36 @@ lspci -vv -s 00:04.0
 | `0x2000` | `BARRIER` | 线程到达屏障通知 |
 | `0x2004` | `THREAD_MASK` | 活跃 lane 掩码 |
 
+### 0.2.1 阶段 3D-1 GPUVM 实验寄存器
+
+以下地址属于 **BAR0 偏移**，不是 PCI 配置空间偏移。只有 QEMU 显式配置
+`-device gpgpu,experimental-gpuvm=on` 时开放，默认设备不开放，也不宣告完整 GPUVM
+capability。当前只实现受信实验 context=1 的 COMPUTE；普通 DRM 用户不能直接配置。
+
+| BAR0 偏移 | 寄存器 | 访问 | 当前功能 |
+| ---: | --- | --- | --- |
+| `0x0600` | CTX_SELECT | RW | 选择实验 context，仅接受 1 |
+| `0x0604` | CTX_ROOT_LO | RW | 页表根 PCI DMA 地址低 32 位；停 queue、槽未创建时可写 |
+| `0x0608` | CTX_ROOT_HI | RW | 页表根 PCI DMA 地址高 32 位；根要求 8 KiB 对齐 |
+| `0x060c` | CTX_CTRL | WO | CREATE=bit0、DESTROY=bit1，命令单独写，停 queue 后执行 |
+| `0x0610` | CTX_STATUS | RO | VALID/FAULT/STOPPED/BUSY 分别为 bit0/1/2/3 |
+| `0x0614` | CTX_FAULT_LO | RO | 第一次故障 GPUVA 低 32 位 |
+| `0x0618` | CTX_FAULT_HI | RO | 第一次故障 GPUVA 高 32 位 |
+| `0x061c` | CTX_FAULT_INFO | RO | 访问类型 bit1:0，原因 bit15:8，engine bit23:16 |
+| `0x0620` | CTX_EPOCH_LO | RO | 实验槽创建/销毁代次低 32 位 |
+| `0x0624` | CTX_EPOCH_HI | RO | 代次高 32 位 |
+| `0x0628` | CTX_FAULT_SEQ_LO | RO | 故障 descriptor seqno 低 32 位 |
+| `0x062c` | CTX_FAULT_SEQ_HI | RO | 故障 descriptor seqno 高 32 位 |
+| `0x0640/0x0644` | ENGINE_RESET/STATUS | 未实现 | 已冻结编号，不得当作可用的 reset 协议 |
+
+fault 的 R/W/X 编码为 0/1/2；原因 1–5 分别是未映射、页表格式、权限、PCI DMA、
+VRAM 越界；当前 engine=1 表示 COMPUTE。页表叶项的 R/W/X 位和 fault 中的访问
+类型**不是同一种编码**。完整规则见 [设备 ABI v2](gpgpu-device-abi-v2.md)。
+
+根地址不是 GPUVA，更不是 BAR2 offset。SYSTEM 页表项通过 PCI DMA 访问 guest RAM，
+VRAM 页表项才访问显存；32 位 GPUVA 的每次跨 4 KiB 页访问都会重新翻译。
+页表测试应运行 QTest，不应使用 `devmem` 猜测 guest DMA 地址或改写正在工作的页表。
+
 ### 0.3 其他 BAR 地址总表
 
 | BAR | BAR 内偏移 | 名称 | 功能 |

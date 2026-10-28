@@ -1,0 +1,39 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+#ifndef GPGPU_GEM_H
+#define GPGPU_GEM_H
+
+#include <drm/drm_gem_shmem_helper.h>
+#include "gpgpu_drv.h"
+
+/* SYSTEM 必须以 shmem 开头，供 shmem create/import helper 安全地转换。
+ * VRAM 另用普通 GEM 类型，绝不借助 domain 将其强转为 shmem。
+ */
+struct gpgpu_system_bo {
+    struct drm_gem_shmem_object shmem;
+    bool accounted;
+    bool device_ref;
+    struct list_head attachments;
+};
+
+int gpgpu_gem_init(struct gpgpu_accel *gpu);
+struct drm_gem_object *gpgpu_system_alloc(struct drm_device *drm, size_t size);
+int gpgpu_system_activate(struct drm_gem_object *obj, bool local);
+bool gpgpu_is_system(struct drm_gem_object *obj);
+int gpgpu_gem_mmap(struct file *filp, struct vm_area_struct *vma);
+int gpgpu_bo_create(struct drm_device *, void *, struct drm_file *);
+int gpgpu_bo_info(struct drm_device *, void *, struct drm_file *);
+int gpgpu_bo_mmap_offset(struct drm_device *, void *, struct drm_file *);
+int gpgpu_cpu_prep(struct drm_device *, void *, struct drm_file *);
+int gpgpu_cpu_fini(struct drm_device *, void *, struct drm_file *);
+
+bool gpgpu_fail_import(void);
+struct dma_buf *gpgpu_prime_export(struct drm_gem_object *obj, int flags);
+struct drm_gem_object *gpgpu_prime_import(struct drm_device *, struct dma_buf *);
+struct drm_gem_object *gpgpu_prime_import_sg(struct drm_device *,
+                                           struct dma_buf_attachment *,
+                                           struct sg_table *);
+/* 调用者持有 resv；只同步已存在的本地 DMA 映射，不重复 dma_map。 */
+void gpgpu_system_sync(struct drm_gem_object *, bool for_cpu);
+void gpgpu_prime_sync_locked(struct drm_gem_object *, bool for_cpu);
+
+#endif

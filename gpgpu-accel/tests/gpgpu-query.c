@@ -45,8 +45,11 @@ int main(int argc, char **argv)
            query.device_caps, query.accel_caps,
            (unsigned long long)(query.vram_bytes >> 20),
            (unsigned long long)query.context_id);
-    ok &= query.device_abi == 0x00010000 && query.vram_bytes == 64ULL << 20;
-    ok &= query.accel_caps == 0 && query.gpuva_bits == 0;
+    ok &= (query.device_abi == 0x00010000 || query.device_abi == 0x00010001);
+    ok &= query.vram_bytes == 64ULL << 20;
+    /* 3B 已提供对象和共享能力；GPUVM 与调度尚未开放给用户。 */
+    ok &= query.accel_caps == (GPGPU_ACCEL_CAP_BO | GPGPU_ACCEL_CAP_PRIME);
+    ok &= query.gpuva_bits == 0;
     /* 两次 open 各有自己的逻辑 context，仍都不具备硬件 GPUVM 能力。 */
     {
         struct drm_gpgpu_query other = {
@@ -84,13 +87,12 @@ int main(int argc, char **argv)
         ok &= expect_bad(fd, &bad);
     }
 
-    /* 3B 才注册 BO_CREATE；3A 不允许用户通过未实现接口创建资源。 */
+    /* 对象可用不等于计算可用；SUBMIT 仍未注册，防止提前暴露裸地址。 */
     {
-        struct drm_gpgpu_bo_create bo = {
-            .size = sizeof(bo), .version = GPGPU_ACCEL_UAPI_VERSION,
-            .bytes = 4096, .domain = GPGPU_ACCEL_DOMAIN_SYSTEM,
+        struct drm_gpgpu_submit submit = {
+            .size = sizeof(submit), .version = GPGPU_ACCEL_UAPI_VERSION,
         };
-        ok &= ioctl(fd, DRM_IOCTL_GPGPU_BO_CREATE, &bo) == -1;
+        ok &= ioctl(fd, DRM_IOCTL_GPGPU_SUBMIT, &submit) == -1;
     }
 out:
     close(fd);

@@ -1,6 +1,14 @@
-# 阶段 3A：DRM/accel 驱动
+# 阶段 3A/3B：DRM/accel 与 GEM/PRIME
 
-这里是独立于 Linux 源码树的驱动正本。3A 只实现 PCI probe、`/dev/accel/accel*`、每次 open 的逻辑 context ID、QUERY 和 remove/reprobe。GEM、GPUVM、作业提交还没有实现；完整接口布局见 [UAPI v1](../docs/gpgpu-accel-uapi-v1.md)，未来设备协议见 [设备 ABI v2](../docs/gpgpu-device-abi-v2.md)。不要同时加载阶段 2 的 `gpgpu.ko`，两者匹配同一个 PCI ID。
+这里是独立于 Linux 源码树的驱动正本。3A 提供 PCI probe、`/dev/accel/accel*`、逻辑 context ID、QUERY 和 remove/reprobe；3B 增加 SYSTEM/VRAM GEM BO、受限 mmap、CPU_PREP/FINI 和 SYSTEM PRIME 共享。GPUVM、调度与用户作业提交仍未开放；完整接口布局见 [UAPI v1](../docs/gpgpu-accel-uapi-v1.md)，设备协议见 [设备 ABI v2](../docs/gpgpu-device-abi-v2.md)。不要同时加载阶段 2 的 `gpgpu.ko`，两者匹配同一个 PCI ID。
+
+## 目录
+
+- [准备和构建](#宿主机准备和构建)
+- [单设备 QUERY 回归](#宿主机启动专用-guest)
+- [3B 三设备完整验收](#3b-三设备完整验收)
+- [源码阅读顺序](#源码阅读顺序)
+- [阶段边界](#阶段边界)
 
 ## 宿主机：准备和构建
 
@@ -55,10 +63,51 @@ ls -l /dev/accel/accel*
 lspci -k -s 00:04.0
 ```
 
-当前 guest 已实测 QUERY 输出 ABI 1.0、caps `0x3f`、VRAM 64 MiB、`accel_caps=0`；卸载/重新加载通过。当前 QEMU fork 不支持 `-no-hpet`，使用已验证的 `-M q35,hpet=off` 可避开已知 HPET Rust/BQL 关机崩溃并正常退出；这是环境规避，不是 GPGPU 功能修复。
+3A 历史验收输出 ABI 1.0、caps `0x3f`、VRAM 64 MiB、`accel_caps=0`。当前 3B 的 QUERY 应报告 `accel_caps=0x9`（BO/PRIME）、`page_size=4096`，但 `gpuva_bits=0`。当前 QEMU fork 不支持 `-no-hpet`，使用已验证的 `-M q35,hpet=off` 可避开已知 HPET Rust/BQL 关机崩溃并正常退出；这是环境规避，不是 GPGPU 功能修复。
+
+## 3B 三设备完整验收
+
+先按上文构建**树内模块**（部署脚本从内核输出目录取 `.ko`），再执行：
+
+```bash
+# 宿主机：制作新的独立3B镜像；每次刷新模块，逐文件比对镜像内内容。
+bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/部署阶段3B镜像.sh
+
+# 宿主机：启动三块设备，自动登录、运行测试、卸载/重载并关机。
+# 原始串口日志在 gpgpu-accel/build/stage3b-guest.log；超时/guest失败/QEMU崩溃均算失败。
+python3 /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段3B验收.py
+```
+
+设备0导出，设备1/2各自导入，确保确实存在**两个不同设备的 attachment/DMA 映射**。仅向导出设备自导入会命中 GEM 引用快路径，不能代替这个测试。
+
+测试覆盖：两种 domain 清零、子范围 mmap、fork、handle/fd 关闭后保留 VMA、跨 file 授权拒绝、越界/私有/可执行映射拒绝、CPU 访问配对、128 MiB/file 配额、SCM_RIGHTS 传递、关闭原 handle、共享数据可见性、分配失败、attach/map 后导入失败及恢复。另实际解绑 exporter，验证导入端 FINI 返回 ENODEV、旧 VRAM VMA 触发预期 SIGBUS、释放后重新绑定。测试中的 root 故障注入参数只影响一次合格调用，之后自动回到 `-1`：
+
+```sh
+# guest：观察故障注入是否已经关闭；正常值均为 -1。
+cat /sys/module/gpgpu_accel/parameters/fail_alloc_after
+cat /sys/module/gpgpu_accel/parameters/fail_import_after
+
+# guest：只读观察，不通过 devmem 改写驱动正在管理的寄存器。
+lspci -nnk -s 00:04.0
+ls -l /dev/accel/
+dmesg | tail -n 60
+```
+
+当前 CPU_PREP 最多等 5 秒；SYSTEM 对本地与各 attachment 的 DMA mapping 做 cache 同步。它不是互斥锁，也不阻止另一个不合作进程直接写 mmap。3C 才补 GPU job/fence 与异步共享冲突测试，不能把这里的 CPU 数据测试说成 GPU 隐式同步已完成。
+
+2026-10-29 最终实测：三设备完整通过、卸载/重载后再次通过、QEMU exit=0。原始日志保留在 `build/stage3b-guest.log`；设计与问题详见 [本轮实现记录](../docs/阶段3B与3D-1实现记录.md)。
+
+## 源码阅读顺序
+
+1. `../include/uapi/drm/gpgpu_accel.h`：看用户拿到的是 handle/fake mmap offset，而非 VRAM 或 DMA 物理地址。
+2. `gpgpu_drv.c`：probe、QUERY、ioctl 表、file 的打开关闭。
+3. `gpgpu_gem.c`：SYSTEM/VRAM 两套 object funcs、配额、mmap fault 与引用释放。
+4. `gpgpu_prime.c`：导出、attach/map/unmap、导入共享 resv、各设备 cache 同步。
+5. `tests/gpgpu-bo-test.c`：按测试断言反查上述路径，尤其关注错误回收和 VMA 延长生命周期。
 
 ## 阶段边界
 
-- `include/uapi/drm/gpgpu_accel.h` 是 native Linux ioctl 结构正本，`QUERY` 以外编号冻结但**未注册**。
-- `include/hw/gpgpu_abi_v2.h` 是设备未来协议正本；当前 QEMU 仍为 v1，不能对其写 v2 寄存器。
-- 后续 3B–3E 才能逐项设置 QUERY 的 `accel_caps`、GPUVA 位宽和真实限额。
+- `../include/uapi/drm/gpgpu_accel.h` 是 native ioctl 正本；当前注册 QUERY、三个 BO ioctl、CPU_PREP/FINI。
+- VRAM PRIME export 明确拒绝；SYSTEM 使用标准 PRIME handle/fd 接口和共享 reservation。
+- VM_BIND/SUBMIT/COPY/CONTEXT_STATUS 仍未注册，GPUVM/SCHED 能力位仍为零。
+- 设备 3D-1 的受信 QTest 入口与 DRM 用户入口是两个边界，不能用前者绕过后者的权限检查。
