@@ -1,12 +1,13 @@
-# 阶段 3A/3B：DRM/accel 与 GEM/PRIME
+# 阶段 3A/3B/3C：DRM/accel、GEM/PRIME 与调度同步
 
-这里是独立于 Linux 源码树的驱动正本。3A 提供 PCI probe、`/dev/accel/accel*`、逻辑 context ID、QUERY 和 remove/reprobe；3B 增加 SYSTEM/VRAM GEM BO、受限 mmap、CPU_PREP/FINI 和 SYSTEM PRIME 共享。GPUVM、调度与用户作业提交仍未开放；完整接口布局见 [UAPI v1](../docs/gpgpu-accel-uapi-v1.md)，设备协议见 [设备 ABI v2](../docs/gpgpu-device-abi-v2.md)。不要同时加载阶段 2 的 `gpgpu.ko`，两者匹配同一个 PCI ID。
+这里是独立于 Linux 源码树的驱动正本。3A 提供 PCI probe、accel 节点和 QUERY；3B 增加 SYSTEM/VRAM GEM、CPU 访问和 SYSTEM PRIME；3C 增加 scheduler/entity、独立 hardware fence、resv/syncobj/sync_file、MSI-X/poll 和特权 NOP/COPY 验收。正式 GPUVA 用户提交仍待3E；完整接口见 [UAPI v1](../docs/gpgpu-accel-uapi-v1.md)、[设备 ABI v2](../docs/gpgpu-device-abi-v2.md)。不要同时加载阶段2的 `gpgpu.ko`，两者匹配同一个 PCI ID。
 
 ## 目录
 
 - [准备和构建](#宿主机准备和构建)
 - [单设备 QUERY 回归](#宿主机启动专用-guest)
 - [3B 三设备完整验收](#3b-三设备完整验收)
+- [3C 调度同步验收](#3c-调度同步验收)
 - [源码阅读顺序](#源码阅读顺序)
 - [阶段边界](#阶段边界)
 
@@ -93,9 +94,28 @@ ls -l /dev/accel/
 dmesg | tail -n 60
 ```
 
-当前 CPU_PREP 最多等 5 秒；SYSTEM 对本地与各 attachment 的 DMA mapping 做 cache 同步。它不是互斥锁，也不阻止另一个不合作进程直接写 mmap。3C 才补 GPU job/fence 与异步共享冲突测试，不能把这里的 CPU 数据测试说成 GPU 隐式同步已完成。
+当前 CPU_PREP 最多等5秒；SYSTEM 对本地与各 attachment 的 DMA mapping 做 cache 同步。它不是互斥锁，也不阻止另一个不合作进程直接写 mmap。GPU job/fence 的异步共享冲突由下面的3C独立验收，不把历史3B的CPU数据测试混称为GPU同步。
 
 2026-10-29 最终实测：三设备完整通过、卸载/重载后再次通过、QEMU exit=0。原始日志保留在 `build/stage3b-guest.log`；设计与问题详见 [本轮实现记录](../docs/阶段3B与3D-1实现记录.md)。
+
+## 3C 调度同步验收
+
+按前文重新构建树内模块后运行：
+
+```bash
+# host：构建专用镜像，包含最新驱动、标准DRM依赖和调度测试。
+bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/部署阶段3C镜像.sh
+# host：研究线设备ABI1.1，使用保留显存的engine reset及终态中断协商。
+bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段3C验收.sh --gpuvm
+# host：默认ABI1.0兼容回归；使用不同日志名保留两份证据。
+bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段3C验收.sh --log /tmp/stage3c-v1.log
+```
+
+guest 脚本先 `modprobe gpu-sched sched_policy=0` 使用标准 RR，再 `modprobe gpgpu_accel enable_test_submit=1`。验收入口同时要求 CAP_SYS_ADMIN，默认关闭；普通用户 QUERY 仍是 caps0x9，不声称正式 SUBMIT/COPY 已开放。
+
+测试包含 SG/尾部/H2D/D2H/VRAM复制、丢IRQ轮询、RAW/WAR/WAW/多reader、binary/timeline/sync_file、依赖错误、超时/旧epoch取消/恢复、整job容量和双file公平性；之后回归3B的解绑、PRIME/VMA，再卸载重载重复3C。进度wait与错误检查分开，错误来自预先保留的sync_file叶fence快照，不能把旧timeline点当永久错误日志。
+
+设计、实际内核崩溃/错误状态测试的排查，以及带注释的 lspci/sysfs/proc 命令见 [3C与3D-2实现记录](../docs/阶段3C与3D-2实现记录.md)。
 
 ## 源码阅读顺序
 
@@ -104,10 +124,12 @@ dmesg | tail -n 60
 3. `gpgpu_gem.c`：SYSTEM/VRAM 两套 object funcs、配额、mmap fault 与引用释放。
 4. `gpgpu_prime.c`：导出、attach/map/unmap、导入共享 resv、各设备 cache 同步。
 5. `tests/gpgpu-bo-test.c`：按测试断言反查上述路径，尤其关注错误回收和 VMA 延长生命周期。
+6. `gpgpu_sched.c`：先看 test_submit 的发布事务，再看 run_job、complete、job_free；区分两种 fence 和三种序号。
+7. `tests/gpgpu-sched-test.c`：看如何证明依赖、错误传播与恢复，而不是只测 ioctl 返回0。
 
 ## 阶段边界
 
-- `../include/uapi/drm/gpgpu_accel.h` 是 native ioctl 正本；当前注册 QUERY、三个 BO ioctl、CPU_PREP/FINI。
+- `../include/uapi/drm/gpgpu_accel.h` 是 native ioctl 正本；当前注册 QUERY、BO、CPU_PREP/FINI、CONTEXT_STATUS 与特权 TEST_JOB。
 - VRAM PRIME export 明确拒绝；SYSTEM 使用标准 PRIME handle/fd 接口和共享 reservation。
-- VM_BIND/SUBMIT/COPY/CONTEXT_STATUS 仍未注册，GPUVM/SCHED 能力位仍为零。
-- 设备 3D-1 的受信 QTest 入口与 DRM 用户入口是两个边界，不能用前者绕过后者的权限检查。
+- 正式 VM_BIND/SUBMIT/GPUVA COPY 仍未注册，GPUVM/SCHED 用户能力位仍为零；CONTEXT_STATUS 当前只提供在线状态/恢复epoch。
+- 设备 3D 已完成两级页表、多context/TLB/reset，但受信 QTest 与 DRM 用户入口是两个边界，不能用前者绕过后者的权限检查。

@@ -150,4 +150,26 @@ struct drm_gpgpu_context_status {
 #define DRM_IOCTL_GPGPU_COPY DRM_IOWR(DRM_COMMAND_BASE + DRM_GPGPU_COPY, struct drm_gpgpu_copy)
 #define DRM_IOCTL_GPGPU_CONTEXT_STATUS DRM_IOWR(DRM_COMMAND_BASE + DRM_GPGPU_CONTEXT_STATUS, struct drm_gpgpu_context_status)
 
+/*
+ * 3C 的特权验收入口，不替代 3E 的 GPUVA SUBMIT/COPY。必须同时开启模块
+ * enable_test_submit 参数并具备 CAP_SYS_ADMIN；地址由内核从 GEM backing 得到。
+ * NOP 可携带访问表验证同步；COPY 自动把源/目标加入 READ/WRITE 集合。
+ */
+#define GPGPU_TEST_NOP 0U
+#define GPGPU_TEST_COPY 1U
+#define GPGPU_TEST_DROP_IRQ (1U << 0)
+#define GPGPU_TEST_BAD_DESC (1U << 1)
+#define GPGPU_TEST_HANG (1U << 2)
+#define GPGPU_TEST_DELAY (1U << 3) /* 延迟 100ms 敲门铃，只用于确定性依赖验收。 */
+struct drm_gpgpu_test_job {
+    __u32 size, version, flags, reserved;
+    __u32 op, src_handle, dst_handle, access_count;
+    __aligned_u64 src_offset, dst_offset, bytes, accesses_ptr;
+    __u32 in_syncobj, out_syncobj;
+    __aligned_u64 in_point, out_point;
+    __u32 test_flags, reserved2;
+};
+#define DRM_GPGPU_TEST_JOB 0x0a
+#define DRM_IOCTL_GPGPU_TEST_JOB DRM_IOWR(DRM_COMMAND_BASE + DRM_GPGPU_TEST_JOB, struct drm_gpgpu_test_job)
+
 #endif

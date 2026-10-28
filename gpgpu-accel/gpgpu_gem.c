@@ -15,6 +15,35 @@ struct gpgpu_vram_bo {
     struct drm_mm_node node;
 };
 
+int gpgpu_bo_dma_span(struct drm_gem_object *obj, u64 offset, u64 *addr,
+                      u64 *length, u8 *space)
+{
+    struct scatterlist *sg;
+    unsigned int i;
+
+    if (offset >= obj->size)
+        return -EINVAL;
+    if (!gpgpu_is_system(obj)) {
+        struct gpgpu_vram_bo *bo = container_of(obj, struct gpgpu_vram_bo, base);
+
+        *addr = bo->node.start + offset;
+        *length = obj->size - offset;
+        *space = 1;
+        return 0;
+    }
+    /* shmem create/import 已经建立当前设备的 DMA mapping，job 引用固定其寿命。 */
+    for_each_sgtable_dma_sg(to_drm_gem_shmem_obj(obj)->sgt, sg, i) {
+        if (offset < sg_dma_len(sg)) {
+            *addr = sg_dma_address(sg) + offset;
+            *length = sg_dma_len(sg) - offset;
+            *space = 0;
+            return 0;
+        }
+        offset -= sg_dma_len(sg);
+    }
+    return -EINVAL;
+}
+
 struct gpgpu_file_bo {
     struct list_head link;
     struct drm_gem_object *obj;

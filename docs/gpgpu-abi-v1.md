@@ -137,6 +137,8 @@ SYSTEM 到 SYSTEM 返回 unsupported。DMA 按最多 4096 字节分块，不为�
 
 成功完成一个 descriptor 的顺序是：执行命令，`head` 加 1，再把 `completed_seqno` 更新为该 descriptor 的 seqno。驱动在 1A 以 `completed_seqno >= wanted_seqno` 判断完成；FENCE 不需要额外等待，因为 queue 只有一个且严格顺序执行。
 
+3C 补充：FENCE 更新 completed_seqno 后触发 DMA_DONE 终态通知。研究线 ABI1.1 若上报 CAP_BATCH_IRQ(bit9)，数据命令可设置 QUIET(bit0) 抑制成功 IRQ，由最后一条 FENCE 通知；未协商能力的默认 ABI1.0 仍只接受 flags=0，保持每条 DMA 通知。错误 IRQ 不被 QUIET 抑制，详见 [设备 ABI v2](gpgpu-device-abi-v2.md)。
+
 `QUEUE_ERROR` 的主要位：
 
 | 错误 | 原因 |

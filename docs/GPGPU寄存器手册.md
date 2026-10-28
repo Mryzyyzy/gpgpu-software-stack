@@ -263,15 +263,15 @@ lspci -vv -s 00:04.0
 | `0x2000` | `BARRIER` | 线程到达屏障通知 |
 | `0x2004` | `THREAD_MASK` | 活跃 lane 掩码 |
 
-### 0.2.1 阶段 3D-1 GPUVM 实验寄存器
+### 0.2.1 阶段 3D GPUVM 研究线寄存器
 
 以下地址属于 **BAR0 偏移**，不是 PCI 配置空间偏移。只有 QEMU 显式配置
 `-device gpgpu,experimental-gpuvm=on` 时开放，默认设备不开放，也不宣告完整 GPUVM
-capability。当前只实现受信实验 context=1 的 COMPUTE；普通 DRM 用户不能直接配置。
+capability。研究线已完成 3D-1/3D-2，支持 context=1–64、COMPUTE/COPY/VM_BIND、TLB 和 engine reset；普通 DRM 用户不能直接配置。
 
 | BAR0 偏移 | 寄存器 | 访问 | 当前功能 |
 | ---: | --- | --- | --- |
-| `0x0600` | CTX_SELECT | RW | 选择实验 context，仅接受 1 |
+| `0x0600` | CTX_SELECT | RW | 选择 context 1–64；0 留给 v1，不允许选择 |
 | `0x0604` | CTX_ROOT_LO | RW | 页表根 PCI DMA 地址低 32 位；停 queue、槽未创建时可写 |
 | `0x0608` | CTX_ROOT_HI | RW | 页表根 PCI DMA 地址高 32 位；根要求 8 KiB 对齐 |
 | `0x060c` | CTX_CTRL | WO | CREATE=bit0、DESTROY=bit1，命令单独写，停 queue 后执行 |
@@ -279,14 +279,17 @@ capability。当前只实现受信实验 context=1 的 COMPUTE；普通 DRM 用�
 | `0x0614` | CTX_FAULT_LO | RO | 第一次故障 GPUVA 低 32 位 |
 | `0x0618` | CTX_FAULT_HI | RO | 第一次故障 GPUVA 高 32 位 |
 | `0x061c` | CTX_FAULT_INFO | RO | 访问类型 bit1:0，原因 bit15:8，engine bit23:16 |
-| `0x0620` | CTX_EPOCH_LO | RO | 实验槽创建/销毁代次低 32 位 |
+| `0x0620` | CTX_EPOCH_LO | RO | context 创建/销毁/换根/reset 代次低 32 位 |
 | `0x0624` | CTX_EPOCH_HI | RO | 代次高 32 位 |
 | `0x0628` | CTX_FAULT_SEQ_LO | RO | 故障 descriptor seqno 低 32 位 |
 | `0x062c` | CTX_FAULT_SEQ_HI | RO | 故障 descriptor seqno 高 32 位 |
-| `0x0640/0x0644` | ENGINE_RESET/STATUS | 未实现 | 已冻结编号，不得当作可用的 reset 协议 |
+| `0x0630` | CTX_COUNT | RO | 非零 context 槽数量，64 |
+| `0x0634/0x0638` | RESET_EPOCH_LO/HI | RO | 全局 engine reset 代次 |
+| `0x0640` | ENGINE_RESET | WO | 写 bit0 请求 engine reset，保留 VRAM |
+| `0x0644` | ENGINE_STATUS | RO | bit0=DONE、bit1=BUSY；当前 BQL 下同步 ACK |
 
 fault 的 R/W/X 编码为 0/1/2；原因 1–5 分别是未映射、页表格式、权限、PCI DMA、
-VRAM 越界；当前 engine=1 表示 COMPUTE。页表叶项的 R/W/X 位和 fault 中的访问
+VRAM 越界；engine=1 表示 COMPUTE、2 表示 COPY。页表叶项的 R/W/X 位和 fault 中的访问
 类型**不是同一种编码**。完整规则见 [设备 ABI v2](gpgpu-device-abi-v2.md)。
 
 根地址不是 GPUVA，更不是 BAR2 offset。SYSTEM 页表项通过 PCI DMA 访问 guest RAM，
@@ -556,7 +559,7 @@ BAR4 -> doorbell，例如 feb90000
 | `0x0008` | `DEV_CAPS` | RO | 设备能力位图 |
 | `0x000c` | `VRAM_SIZE_LO` | RO | VRAM 容量低 32 位 |
 | `0x0010` | `VRAM_SIZE_HI` | RO | VRAM 容量高 32 位 |
-| `0x0014` | `ABI_VERSION` | RO | `0x00010000`，ABI major 1、minor 0 |
+| `0x0014` | `ABI_VERSION` | RO | 默认 `0x00010000`；研究线 `0x00010001` |
 | `0x0018` | `QUEUE_COUNT` | RO | `1`，当前只有 queue 0 |
 | `0x001c` | `DESC_SIZE` | RO | `64`，每条 descriptor 64 字节 |
 
@@ -570,8 +573,12 @@ BAR4 -> doorbell，例如 feb90000
 | 3 | `GPGPU_CAP_MSIX` | 支持 MSI-X 完成/错误通知 |
 | 4 | `GPGPU_CAP_RV32M` | 支持 RV32M，当前至少支持 `mul` |
 | 5 | `GPGPU_CAP_RV32F_V1` | 支持阶段 1B 的 RV32F |
-| 6 | `GPGPU_CAP_GPUVM` | GPUVM，当前为 0，尚未实现 |
+| 6 | `GPGPU_CAP_GPUVM` | 研究线为1，默认设备为0 |
 | 7 | `GPGPU_CAP_FAULT_REPLAY` | fault replay，当前为 0，尚未实现 |
+| 8 | `GPGPU_V2_CAP_ENGINE_RESET` | 研究线为1，支持保留显存的 engine reset |
+| 9 | `GPGPU_V2_CAP_BATCH_IRQ` | 研究线为1，数据 descriptor 可用 QUIET，终态 FENCE 发 IRQ |
+
+默认 caps=0x3f，`experimental-gpuvm=on` 时 caps=0x37f。后者不代表 DRM 正式 GPUVA ioctl 已完成，详见 [设备 ABI v2](gpgpu-device-abi-v2.md)。
 
 ## 4. BAR0 全局控制和状态寄存器
 

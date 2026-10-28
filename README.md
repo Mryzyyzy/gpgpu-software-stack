@@ -5,7 +5,7 @@
 仓库内容：
 
 - gpgpu-kmd/：Linux 树外 PCIe KMD，负责 UAPI、BO、DMA、command ring、MSI-X 和错误恢复。
-- [gpgpu-accel/](gpgpu-accel/README.md)：阶段 3A/3B DRM/accel、GEM/PRIME、构建配置与独立 guest 验收。
+- [gpgpu-accel/](gpgpu-accel/README.md)：阶段3A/3B/3C DRM/accel、GEM/PRIME、调度同步与独立guest验收。
 - gpgpu-runtime/：最小用户态 runtime 和 smoke 测试。
 - scripts/：host 部署、QEMU 启动、guest 回归和 BAR2 基准脚本，见 [scripts/README.md](scripts/README.md)。
 - docs/：QEMU 设备与 KMD 共用的 ABI/UAPI、寄存器和调试文档，见 [docs/README.md](docs/README.md)。
@@ -16,6 +16,8 @@
 - docs/KMD内核子系统与API详解.md：从当前 KMD 出发理解 PCI、DMA、IRQ、内存、并发和调试 API。
 - docs/Linux物理内存与PCIe地址空间入门.md：从 `/proc/iomem` 出发理解 RAM、BAR、ECAM、DMA 地址和 PCIe MMIO。
 - 项目总结文档/：阶段总结、调试手册、环境记录和面试复盘。
+- [阶段3A、3B与3D-1总结学习报告](项目总结文档/阶段3A-3B-3D1任务总结报告.md)：从代码设计到实际问题、定位过程和手工验收的完整复盘。
+- [阶段3C与3D-2实现记录](docs/阶段3C与3D-2实现记录.md)：调度/fence/TLB/reset设计、真实失败排查及复现命令。
 
 QEMU 设备源码、Linux 内核、Buildroot 和阶段实现计划位于同级的 GPU-guide 仓库或工作区目录。
 

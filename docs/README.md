@@ -2,6 +2,8 @@
 
 这个目录放的是“当前代码仍以此为准”的技术文档：设备 ABI、Linux UAPI、寄存器约定、驱动与 PCIe 行为说明。阶段过程、踩坑记录和面试复盘在 [`../项目总结文档/`](../项目总结文档/README.md)。
 
+阶段3学习主文档：[3A、3B与3D-1任务总结报告](../项目总结文档/阶段3A-3B-3D1任务总结报告.md)，包含设计讲解、问题定位过程和带注释的 host/guest 调试命令。
+
 ## 从哪里开始读
 
 | 你的问题 | 优先阅读 | 读完能解决什么 |
@@ -11,11 +13,12 @@
 | 想理解 QEMU 与 KMD 之间的 descriptor/ring 协议 | [gpgpu-abi-v1.md](gpgpu-abi-v1.md) | 理解硬件可见 ABI、doorbell、DMA、完成与错误 |
 | 想理解 `/dev/gpgpu0` 的 ioctl、BO、mmap、WAIT/REAP | [gpgpu-uapi-v0.md](gpgpu-uapi-v0.md) | 理解应用、runtime 与 KMD 的边界 |
 | 想看阶段 3 `/dev/accel/accel*` 的新接口 | [gpgpu-accel-uapi-v1.md](gpgpu-accel-uapi-v1.md) | 理解已实现 QUERY/GEM/PRIME，区分后续 VM_BIND/SUBMIT |
-| 想看设备两级页表与 descriptor v2 | [gpgpu-device-abi-v2.md](gpgpu-device-abi-v2.md) | 区分已实现的实验 page walk 与后续完整 context/TLB/reset 协议 |
+| 想看设备两级页表与 descriptor v2 | [gpgpu-device-abi-v2.md](gpgpu-device-abi-v2.md) | 理解已实现的page walk、多context/TLB/reset，与待3E的用户GPUVA区分 |
 | 想知道 `pcim_enable_device()`、`pci_set_master()` 的效果 | [PCI配置空间与驱动反馈.md](PCI配置空间与驱动反馈.md) | 从 Linux PCI API 跟到 QEMU 配置空间变化 |
 | 想看加载驱动前后 `lspci` 为什么不同 | [加载驱动前后PCI状态对比.md](加载驱动前后PCI状态对比.md) | 理解 Bus Master、MSI-X、IRQ、driver binding |
 | 想深入 KMD 的 PCI、DMA、IRQ、锁和引用计数 | [KMD内核子系统与API详解.md](KMD内核子系统与API详解.md) | 把当前代码连接到 Linux 内核子系统原理 |
 | 想复盘 GEM/PRIME 与设备页表这一轮的设计和问题 | [阶段3B与3D-1实现记录.md](阶段3B与3D-1实现记录.md) | 区分对象共享、GPUVA访问、真实问题和后续阶段边界 |
+| 想复盘调度、fence、共享依赖、TLB与复位 | [阶段3C与3D-2实现记录.md](阶段3C与3D-2实现记录.md) | 看真实失败、根因、同步边界与host/guest验证命令 |
 | 看不懂 `/proc/iomem`、BAR、ECAM、DMA 地址 | [Linux物理内存与PCIe地址空间入门.md](Linux物理内存与PCIe地址空间入门.md) | 区分虚拟、物理、DMA、MMIO 和 PCI BDF 地址 |
 
 ## 运行和验证
@@ -32,5 +35,5 @@
 - `gpgpu-abi-v1.md`：QEMU 设备与 KMD 共用的硬件协议，改动寄存器、descriptor 或 kernel args 时必须同步更新。
 - `gpgpu-uapi-v0.md`：用户态可见 ioctl 协议，改动 `include/uapi/linux/gpgpu.h` 时必须同步更新。
 - `gpgpu-accel-uapi-v1.md`：新 DRM/accel UAPI，数值正本是 `include/uapi/drm/gpgpu_accel.h`。
-- `gpgpu-device-abi-v2.md`：设备 GPUVM 协议，数值正本是 `include/hw/gpgpu_abi_v2.h`；列明 3D-1 实验入口和未实现的部分。
+- `gpgpu-device-abi-v2.md`：设备 GPUVM 协议，数值正本是 `include/hw/gpgpu_abi_v2.h`；列明默认/研究线的能力边界和3D实现。
 - 其他文档用于解释、学习与调试，不替代代码和上述协议的数值定义。

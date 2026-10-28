@@ -2,11 +2,15 @@
 #ifndef GPGPU_ABI_V2_H
 #define GPGPU_ABI_V2_H
 
-/* 这份头文件冻结后续 GPUVM 设备协议；3A 时 QEMU 仍只实现 ABI 1.0。 */
+/* GPUVM 研究线 ABI 1.1；默认设备保留 1.0，软件栈持有逐字节一致的副本。 */
 #define GPGPU_V2_ABI_VERSION     0x00010001U
 #define GPGPU_V2_DESC_VERSION    2U
 #define GPGPU_V2_DESC_BYTES      64U
 #define GPGPU_V2_CAP_GPUVM       (1U << 6)
+#define GPGPU_V2_CAP_ENGINE_RESET (1U << 8) /* bit7 保留给尚未实现的 fault replay。 */
+#define GPGPU_V2_CAP_BATCH_IRQ    (1U << 9)
+#define GPGPU_V2_DESC_QUIET       (1U << 0) /* 数据命令不发完成 IRQ，由终态 FENCE 发。 */
+#define GPGPU_V2_MAX_CONTEXTS    64U
 #define GPGPU_V2_GPUVA_BITS      32U
 #define GPGPU_V2_PAGE_BYTES      4096U
 #define GPGPU_V2_TABLE_BYTES     8192U
@@ -14,7 +18,7 @@
 #define GPGPU_V2_GPUVA_MIN       0x00010000ULL
 #define GPGPU_V2_GPUVA_LIMIT     0x100000000ULL
 
-/* BAR0 0x0600-0x0644 暂保留给 3D 实现；MSI-X 位于 0xfe000 之后。 */
+/* BAR0 0x0600-0x0644 为 context/reset 寄存器；MSI-X 位于 0xfe000 之后。 */
 #define GPGPU_V2_REG_CTX_SELECT      0x0600U
 #define GPGPU_V2_REG_CTX_ROOT_LO     0x0604U
 #define GPGPU_V2_REG_CTX_ROOT_HI     0x0608U
@@ -27,6 +31,9 @@
 #define GPGPU_V2_REG_CTX_EPOCH_HI   0x0624U
 #define GPGPU_V2_REG_CTX_FAULT_SEQ_LO 0x0628U
 #define GPGPU_V2_REG_CTX_FAULT_SEQ_HI 0x062cU
+#define GPGPU_V2_REG_CTX_COUNT      0x0630U
+#define GPGPU_V2_REG_RESET_EPOCH_LO 0x0634U
+#define GPGPU_V2_REG_RESET_EPOCH_HI 0x0638U
 #define GPGPU_V2_REG_ENGINE_RESET   0x0640U
 #define GPGPU_V2_REG_ENGINE_STATUS  0x0644U
 

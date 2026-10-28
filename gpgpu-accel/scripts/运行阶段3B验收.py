@@ -12,7 +12,8 @@ import time
 class GuestOutput:
     """串口一次 read 不一定包含完整 UTF-8 字符，必须跨块保留解码状态。"""
 
-    def __init__(self):
+    def __init__(self, phase="3b"):
+        self.phase = phase
         self.decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
         self.tail = ""
         self.success = False
@@ -21,9 +22,9 @@ class GuestOutput:
 
     def feed(self, chunk):
         self.tail = (self.tail + self.decoder.decode(chunk))[-131072:]
-        self.success |= "阶段 3B guest 自动验收通过" in self.tail
+        self.success |= f"阶段 {self.phase.upper()} guest 自动验收通过" in self.tail
         # 回显的 shell 命令含 $rc，不能误当成真正执行结果。
-        self.result_zero |= "\nGPGPU_3B_RESULT=0\r\n" in self.tail
+        self.result_zero |= f"\nGPGPU_{self.phase.upper()}_RESULT=0\r\n" in self.tail
         self.failed |= any(mark in self.tail for mark in
                            ("Kernel panic", "BUG:", "WARNING:"))
 
@@ -35,16 +36,21 @@ def main():
     accel = pathlib.Path(__file__).resolve().parents[1]
     workspace = accel.parent.parent
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--phase", choices=("3b", "3c"), default="3b")
+    parser.add_argument("--gpuvm", action="store_true",
+                        help="显式启用研究线设备 ABI 1.1，验证新旧 descriptor 共存")
     parser.add_argument("--qemu", type=pathlib.Path,
                         default=workspace / "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64")
     parser.add_argument("--kernel", type=pathlib.Path,
                         default=workspace / "linux-7.2/build/arch/x86/boot/bzImage")
     parser.add_argument("--image", type=pathlib.Path,
-                        default=accel / "build/rootfs-stage3b.ext2")
+                        default=None)
     parser.add_argument("--log", type=pathlib.Path,
-                        default=accel / "build/stage3b-guest.log")
+                        default=None)
     parser.add_argument("--timeout", type=int, default=240)
     args = parser.parse_args()
+    args.image = args.image or accel / f"build/rootfs-stage{args.phase}.ext2"
+    args.log = args.log or accel / f"build/stage{args.phase}-guest.log"
     for path in (args.qemu, args.kernel, args.image):
         if not path.is_file():
             parser.error(f"缺少文件: {path}")
@@ -57,10 +63,13 @@ def main():
                "-device", "virtio-blk-pci,drive=rootfs",
                "-device", "gpgpu,addr=04.0", "-device", "gpgpu,addr=05.0",
                "-device", "gpgpu,addr=06.0"]
+    if args.gpuvm:
+        command = [arg + ",experimental-gpuvm=on" if arg.startswith("gpgpu,addr=")
+                   else arg for arg in command]
     # snapshot 只写临时覆盖层；不能通过关闭镜像锁绕过并发写入保护。
     process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                stderr=subprocess.STDOUT, bufsize=0)
-    output = GuestOutput()
+    output = GuestOutput(args.phase)
     login_sent = test_sent = False
     deadline = time.monotonic() + args.timeout
     try:
@@ -84,9 +93,10 @@ def main():
                         login_sent = True
                     elif login_sent and not test_sent and "# " in output.tail:
                         # 不用 set -e 提前离开 shell：即使验收失败也必须返回明确状态并关机。
-                        process.stdin.write(
-                            b"sh /usr/bin/gpgpu-stage3b-guest; rc=$?; "
-                            b"echo GPGPU_3B_RESULT=$rc; poweroff -f\n")
+                        process.stdin.write((
+                            f"sh /usr/bin/gpgpu-stage{args.phase}-guest; rc=$?; "
+                            f"echo GPGPU_{args.phase.upper()}_RESULT=$rc; poweroff -f\n"
+                        ).encode())
                         test_sent = True
             code = process.wait(timeout=max(1, deadline - time.monotonic()))
     except (TimeoutError, subprocess.TimeoutExpired) as exc:

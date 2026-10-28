@@ -2,3 +2,4 @@
 /gpgpu-query
 /gpgpu-device-abi-v2-layout
 /gpgpu-bo-test
+/gpgpu-sched-test

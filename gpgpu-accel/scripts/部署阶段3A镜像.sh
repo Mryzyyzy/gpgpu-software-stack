@@ -7,7 +7,7 @@ KERNEL=${KERNEL:-/home/yzy/work/gpgpu/linux-7.2}
 OUT=${OUT:-"$KERNEL/build"}
 ROOTFS=${ROOTFS:-/home/yzy/work/gpgpu/buildroot-2025.02/output/images/rootfs.ext2}
 PHASE=${PHASE:-3a}
-case "$PHASE" in 3a|3b) ;; *) echo "不支持的阶段: $PHASE" >&2; exit 1 ;; esac
+case "$PHASE" in 3a|3b|3c) ;; *) echo "不支持的阶段: $PHASE" >&2; exit 1 ;; esac
 IMAGE=${IMAGE:-"$ACCEL/build/rootfs-stage${PHASE}.ext2"}
 CROSS=${CROSS:-/home/yzy/work/gpgpu/buildroot-2025.02/output/host/bin/x86_64-buildroot-linux-gnu-gcc}
 RELEASE=$(make -s -C "$KERNEL" O="$OUT" kernelrelease)
@@ -73,9 +73,13 @@ depmod -b "$STAGE" -F "$OUT/System.map" "$RELEASE"
     "$ACCEL/tests/gpgpu-query.c" -o "$ACCEL/build/gpgpu-stage3a-query"
 "$CROSS" -std=c11 -O2 -D_GNU_SOURCE -I"$STACK/include/uapi" \
     "$ACCEL/tests/gpgpu-uapi-layout.c" -o "$ACCEL/build/gpgpu-stage3a-layout"
-if [[ $PHASE == 3b ]]; then
+if [[ $PHASE == 3b || $PHASE == 3c ]]; then
     "$CROSS" -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE -I"$STACK/include/uapi" \
         "$ACCEL/tests/gpgpu-bo-test.c" -o "$ACCEL/build/gpgpu-stage3b-bo-test"
+fi
+if [[ $PHASE == 3c ]]; then
+    "$CROSS" -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE -I"$STACK/include/uapi" \
+        "$ACCEL/tests/gpgpu-sched-test.c" -o "$ACCEL/build/gpgpu-stage3c-sched-test"
 fi
 
 tmp=$(mktemp "$ACCEL/build/rootfs-stage${PHASE}.XXXXXX.ext2")
@@ -127,9 +131,13 @@ done < <(find "$STAGE/lib/modules/$RELEASE" -type f -print0)
 image_write "$ACCEL/build/gpgpu-stage3a-query" /usr/bin/gpgpu-stage3a-query
 image_write "$ACCEL/build/gpgpu-stage3a-layout" /usr/bin/gpgpu-stage3a-layout
 image_write "$ACCEL/scripts/guest阶段3A验收.sh" /usr/bin/gpgpu-stage3a-guest
-if [[ $PHASE == 3b ]]; then
+if [[ $PHASE == 3b || $PHASE == 3c ]]; then
     image_write "$ACCEL/build/gpgpu-stage3b-bo-test" /usr/bin/gpgpu-stage3b-bo-test
     image_write "$ACCEL/scripts/guest阶段3B验收.sh" /usr/bin/gpgpu-stage3b-guest
+fi
+if [[ $PHASE == 3c ]]; then
+    image_write "$ACCEL/build/gpgpu-stage3c-sched-test" /usr/bin/gpgpu-stage3c-sched-test
+    image_write "$ACCEL/scripts/guest阶段3C验收.sh" /usr/bin/gpgpu-stage3c-guest
 fi
 mv "$tmp" "$IMAGE"
 tmp=""

@@ -1,6 +1,6 @@
 # GPGPU DRM/accel UAPI v1（阶段 3A 冻结）
 
-> **状态**：布局和命令号已冻结；当前 3B 驱动注册 `QUERY`、`BO_CREATE/INFO/MMAP_OFFSET`、`CPU_PREP/FINI` 和标准 PRIME。VM_BIND/SUBMIT/COPY/CONTEXT_STATUS 尚未注册，不得据此声称 GPUVM/调度已经开放。
+> **状态**：当前已实现 3A/3B/3C。注册 QUERY、BO、CPU_PREP/FINI、CONTEXT_STATUS、标准 PRIME/syncobj，以及默认关闭的特权 TEST_JOB 验收入口。正式 GPUVA 的 VM_BIND/SUBMIT/COPY 尚未注册，属于 3E。
 
 ## 1. 边界与四种地址
 
@@ -29,7 +29,8 @@
 | `0x06` | VM_BIND | 56 | 未注册 | 3D/3E |
 | `0x07` | SUBMIT | 96 | 未注册 | 3E |
 | `0x08` | COPY | 64 | 未注册 | 3E |
-| `0x09` | CONTEXT_STATUS | 40 | 未注册 | 3D/3E |
+| `0x09` | CONTEXT_STATUS | 40 | 已注册，当前仅设备在线状态及 reset epoch | 3C，GPUVA fault 待 3E |
+| `0x0a` | TEST_JOB | 96 | 仅模块参数开启且 CAP_SYS_ADMIN | 3C 特权验收 |
 
 标准 `GEM_CLOSE`、PRIME、SYNCOBJ 继续用 DRM 自带 ioctl；声明 `DRIVER_GEM/SYNCOBJ` 只是接入框架，不代表 3A 已能创建 BO 或执行 GPU 作业。
 
@@ -37,7 +38,7 @@
 
 输入除 `size=72,version=1` 外全部清零；输出包含 `device_abi`（QEMU 当前 `0x00010000`）、设备 caps、`vram_bytes` 和 file 的 `context_id`。3A 的 `accel_caps=0`、`gpuva_bits=0`、`page_size=0`、`max_bind_ops=0`、`max_pending_jobs=0`，含义是 GPUVM/调度尚不可调用。`max_contexts=1` 表示每 file 的逻辑 context 数，不表示可分配的硬件 context 总数。未来逐项完成并通过测试才设置 `BO/GPUVM/SCHED/PRIME` 位；支持 GPUVA 时返回 32 bits、4096 bytes/page、每批最多 64 bind ops、最多 1024 未完成作业、最多 64 硬件 context。
 
-当前 3B 输出 `accel_caps=BO|PRIME=0x9`、`page_size=4096`、`gpuva_bits=0`、`max_bind_ops=0`、`max_pending_jobs=0`；不宣称具备 GPUVM 或调度能力。驱动接受设备 ABI 1.0/1.1，但设备是否提供 GPUVM 由 capability 与对应协议共同判断，不能只看次版本。
+当前输出仍为 `accel_caps=BO|PRIME=0x9`、`page_size=4096`、`gpuva_bits=0`、`max_bind_ops=0`、`max_pending_jobs=0`。3C 已有内部调度器，但只有特权验收入口，不用 SCHED 位暗示普通用户已能调用正式 SUBMIT。驱动接受设备 ABI 1.0/1.1；研究线设备 caps 可为 `0x37f`，不能把设备 GPUVM 能力误当成已开放用户 GPUVA。QUERY 的 reset_epoch 为驱动的队列恢复代次。
 
 ### 3.1 3B 对象、限额和 CPU 访问细则
 
@@ -56,7 +57,30 @@ BO_CREATE 输入的 handle、BO_INFO 输入的 domain/bytes、MMAP_OFFSET 输入
 
 SYSTEM 的本地 mapping 与每个 importer attachment 各自使用对应 device 的 DMA 地址和 cache sync；import attachment mapping 归通用 PRIME helper，对应 unmap/detach/put；本地 SG 归 shmem helper。导出 dma-buf 用 `DMA_BUF_IOCTL_SYNC START/END` 包围 CPU 访问；本地/导入 GEM 可使用 PREP/FINI。PREP 的有界 reservation 等待与 cache 同步是两件事，不是跨进程互斥。外部 exporter 的 CPU 回调本身也必须符合其 backing 协议；当前未承诺任意移动 exporter/HMM。
 
-测试与运行说明：[驱动 README](../gpgpu-accel/README.md#3b-三设备完整验收)。三个设备中一个 exporter、两个独立 importer，避免同设备自导入快路径掩盖 attachment 测试。异步 RAW/WAR/WAW 和外部 GPU fence 冲突门禁保留到 3C-2，不算入本次 3B CPU 共享结果。
+测试与运行说明：[驱动 README](../gpgpu-accel/README.md#3b-三设备完整验收)。三个设备中一个 exporter、两个独立 importer，避免同设备自导入快路径掩盖 attachment 测试。异步 RAW/WAR/WAW 和外部 GPU fence 冲突现由独立 3C 测试覆盖，不追认成历史 3B CPU 测试的结果。
+
+### 3.2 3C 受控提交与同步
+
+`TEST_JOB` 不改写已冻结 COPY 的 GPUVA 语义。它必须同时满足模块参数 `enable_test_submit=1` 和 `CAP_SYS_ADMIN`，否则 `EPERM`；不接受 DMA 地址、VRAM 物理地址、context ID 或原始 descriptor。
+
+| 字节偏移 | 字段 | 约束 |
+| ---: | --- | --- |
+| 0–15 | size/version/flags/reserved | 96/1/0/0 |
+| 16/20/24/28 | op/src_handle/dst_handle/access_count | NOP=0、COPY=1，访问表至多64项 |
+| 32/40/48/56 | src_offset/dst_offset/bytes/accesses_ptr | u64；指针仅用于复制一次访问表，COPY 偏移由 BO 大小校验 |
+| 64/68 | in_syncobj/out_syncobj | 本 file 的标准 DRM syncobj handle，0 表示未提供 |
+| 72/80 | in_point/out_point | 0 为 binary，非零为 timeline；输出 point 严格递增 |
+| 88/92 | test_flags/reserved2 | 测试标志掩码0xf；reserved2=0 |
+
+NOP 的源/目标/偏移/bytes 必须零，可带 BO READ/WRITE 访问表验证隐式同步。COPY 自动添加源 READ、目标 WRITE，支持 SYSTEM→VRAM、VRAM→SYSTEM、VRAM→VRAM；SYSTEM→SYSTEM 当前返回 `EOPNOTSUPP`，不以 CPU memcpy 冒充 DMA。同 backing 的重叠范围拒绝。单 descriptor 最多64KiB，整批含终态 FENCE 必须装入256项 ring，过大 `E2BIG`，且不能留下已发布 syncobj/resv fence。每 file 最多128个未回收 job，满额 `EAGAIN`。
+
+锁定 BO/resv 后先收集隐式依赖，再发布自己的 finished fence。read 等已有 writer，write 等 readers/writers；额外显式 syncobj 输入取并集。输入必须已经提交，不使用 WAIT_FOR_SUBMIT 等待未来点；拒绝明显自依赖、重复输出、非零 reserved 和未知标志。job 持有 BO 引用，IRQ 不执行可能睡眠的 GEM 释放。
+
+四个 test_flags 为 DROP_IRQ=bit0（用 poll 发现真实完成）、BAD_DESC=bit1（生成非法版本，验证真实设备错误）、HANG=bit2（不敲 doorbell，验证1秒软件超时）、DELAY=bit3（延迟100ms发布，用于依赖/公平性）。HANG 与 DELAY 互斥；它们不是生产 UAPI 的性能旋钮。
+
+timeline wait 只表示进度。错误从**提前导出的 sync_file 快照**查询：先 `SYNC_IOC_FILE_INFO` 获取叶数量，再提供 `sync_fence_info[]` 查叶 fence 状态，不能只看 chain 容器。标准 timeline 允许 GC 已完成的旧点；推进到后一点后再导出早期点，可能得到成功 stub，不是可永久查询的错误日志。若以后要消费错误依赖，应保留未回收的点/同步文件；3E 还需完善 context fault 信息，不能把已被标准 helper 回收的历史错误虚构回来。
+
+设备错误 `EIO`、poll 超时 `ETIMEDOUT`；先停止旧 ring/DMA，再 signal。reset_epoch 推进后，已经接受但未开始的旧批次 `ECANCELED`，不重放；新提交可以恢复。硬件 transport seqno 在驱动生命周期内单调增加，不使用用户 timeline point 判断硬件完成。IRQ/poll 共享完成函数，晚到 timeout 只允许处理自己的独立 hardware fence。
 
 ## 4. 后续请求的约束
 
@@ -69,4 +93,4 @@ SYSTEM 的本地 mapping 与每个 importer attachment 各自使用对应 device
 
 ## 5. 负向测试门禁
 
-`gpgpu-accel/tests/gpgpu-query.c` 验证 QUERY 的未知版本、错误长度、非零 flags/reserved、未注册 SUBMIT；`gpgpu-bo-test.c` 验证五个 BO/CPU ioctl 头、错误大小/domain/handle、越界和跨 file mmap、CPU 配对、配额和故障回收。3C–3E 扩展时还须验证：32 位 compat 实际调用、`ops_ptr` 无效、`count=0/65`、乘法与加法溢出、低 64KiB/越过 4GiB、未对齐、重叠 MAP、越界 BO offset、W 无 R、乱序 syncobj、超限 pending job、设备热拔后 ioctl。失败必须可见且不改变旧映射，不可仅靠 QEMU 不崩溃判断通过。
+`gpgpu-query.c` 验证 QUERY 的未知版本、错误长度、非零 flags/reserved、未注册 SUBMIT；`gpgpu-bo-test.c` 验证 BO/CPU ioctl、大小/domain/handle、越界/跨file mmap、CPU配对、配额与回收。`gpgpu-sched-test.c` 增加 binary/timeline/sync_file、重复/未来依赖、整批 E2BIG 不发布输出、隐式冲突、错误与恢复。3E/3F仍须验证32位compat真实调用、VM_BIND坏指针/count/溢出/对齐/重叠/权限、pending额度压力以及完整热拔并发；不能把本轮通过写成全部未来门禁已完成。

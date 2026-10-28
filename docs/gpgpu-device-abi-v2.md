@@ -1,18 +1,19 @@
 # GPGPU 设备 ABI v2 / GPUVM 协议（阶段 3A 冻结）
 
-> **状态**：下文是完整 3D 协议契约，不能整体视为已实现。3D-1 已提供两级 page walk、统一取指/整数/浮点访存、R/W/X 与 fault；默认设备仍报 ABI `1.0`、未置 `GPGPU_CAP_GPUVM`。正式常量见 [gpgpu_abi_v2.h](../include/hw/gpgpu_abi_v2.h)，QEMU 使用 `hw/gpgpu/gpgpu_abi_v2.h` 的一致副本；`gpgpu-accel/tests/Makefile` 的 `check` 校验两份完全一致。
+> **状态**：3D-1/3D-2 已实现并通过自有 QTest。默认设备保留 ABI `1.0`/caps `0x3f`；显式 `experimental-gpuvm=on` 上报 ABI `1.1`/caps `0x37f`，支持 GPUVM、engine reset 和批量终态 IRQ，fault replay 仍为零。DRM 正式 VM_BIND/SUBMIT/COPY 要到 3E 接通，不能把设备协议完成误称为用户 GPUVA 已可用。正式常量见 [gpgpu_abi_v2.h](../include/hw/gpgpu_abi_v2.h)，QEMU 使用同名一致副本，`make check` 校验一致性。
 
-## 0. 3D-1 的受信实验入口
+## 0. 研究线启用方式与边界
 
 仅 `-device gpgpu,experimental-gpuvm=on` 开放以下测试入口，默认关闭。该入口用于 QTest，不通过用户 ioctl 暴露，也不使 accel QUERY 开启 GPUVM：
 
-- 固定实验 context ID=1；只允许停用 queue 后选择槽、写 root、CREATE/DESTROY，同步状态 ACK。
-- 实现 `0x0600–0x062c` 的选择、根、控制、状态、fault、epoch/seqno 寄存器；实验 v2 只接受 COMPUTE。
+- context ID=1–64；0 永久保留给 v1。只允许停用 queue 后写 root、CREATE/DESTROY，同步 ACK；MMIO select 与执行器 running context 分离。
+- 实现 `0x0600–0x0644` 寄存器、v2 COMPUTE/COPY/VM_BIND/NOP/FENCE。COPY 逐页检查 R/W，fault engine=2；同 GPUVA 重叠区间拒绝，别名 backing 的重叠由受信 KMD 负责拒绝。
 - v1/context0 保留 VRAM offset 模式；每次 v2 结束或出错后清 active，绝不污染后续 v1。
 - 页表和 SYSTEM 数据均经过 PCI DMA API；VRAM leaf 才使用显存 offset。fault 记录第一次失败，不降级到原始 VRAM 地址。
-- 多 context、TLB/范围失效、v2 COPY/VM_BIND 和保留 VRAM 的 engine reset 尚未实现，属于 3D-2 或后续集成。
+- 256 项直接映射 TLB，以 context/page/generation 匹配；命中仍检查权限。局部失效只扫描当前 context 范围；换根/销毁/reset 丢弃其旧翻译。
+- engine reset 保留 VRAM、清 queue/context/TLB/临时状态，推进 epoch；global/full reset 仍清 VRAM。QEMU BQL 下同步完成，不存在后台继续 DMA 的消费者。
 
-完整设备能力位和 ABI 1.1 的正式启用应等剩余协议具备可用状态机后再做；不要在普通 guest 中依据这段实验入口手动提交 v2 作业。
+不要在驱动已管理设备时用 devmem 修改 context、root 或 ring。该受信寄存器面不是普通用户接口。
 
 ## 1. 版本与兼容
 
@@ -47,12 +48,18 @@ GPUVA 宽 32 位，合法 `[0x00010000, 0x100000000)`；低 64KiB 留空。页�
 | `0x061c` | CTX_FAULT_INFO | R/W/X、原因、engine 的编码 |
 | `0x0620/24` | CTX_EPOCH_LO/HI | context 代次；reset 时递增 |
 | `0x0628/2c` | CTX_FAULT_SEQ_LO/HI | 最近故障描述符的 seqno |
+| `0x0630` | CTX_COUNT | 只读，64 个非零 context 槽 |
+| `0x0634/38` | RESET_EPOCH_LO/HI | 只读，engine reset 全局代次 |
 | `0x0640` | ENGINE_RESET | 写 RESET_REQ 请求停止 engine |
-| `0x0644` | ENGINE_STATUS | RESET_DONE ACK；异步完成 |
+| `0x0644` | ENGINE_STATUS | RESET_DONE ACK；当前实现为同步完成 |
 
 `CTX_STATUS` 的 bit0–3 依次是 VALID、FAULT、STOPPED、BUSY；CREATE 完成后 VALID=1，DESTROY 完成后 VALID=0，KMD 等待有界 ACK。`CTX_FAULT_INFO` 的 bit1:0 是访问类型（0=R、1=W、2=X），bit15:8 是原因（1=未映射、2=PTE 格式、3=权限、4=PCI DMA、5=VRAM 越界），bit23:16 是 engine（1=COMPUTE、2=COPY）；其他位为零。`ENGINE_STATUS` bit0 为 RESET_DONE、bit1 为 BUSY，KMD 等待 DONE 后方可重建上下文。
 
-v2 描述符沿用 v1 头：`version:u16, opcode:u8, flags:u8, size:u16, reserved:u16, context_id:u32, reserved:u32, seqno:u64`，剩余 `payload[40]`。COMPUTE 字段偏移与 v1 相同，但 kernel/args 解释为 GPUVA；参数块中的地址也为 GPUVA。COPY opcode=5：payload 0/8/16 为 `src_gpuva:u64`、`dst_gpuva:u64`、`bytes:u32`，20–39 全零。VM_BIND opcode=4：payload 0/8/16 是 `gpuva:u64`、`length:u64`、`root_dma:u64`；24 是 `op:u32`，28 是 `flags:u32=0`，32 是 `generation:u64`。`op` 为 PUBLISH/INVALIDATE/REPLACE。范围长度非零、4KiB 对齐且不越 4GiB；root_dma 必须匹配该 context 的受信根。绑定批处理仍由 KMD 在 CPU 侧写 PTE，descriptor 只负责有序发布、范围失效及完成 ACK，不携带用户提供的原始页表地址。
+v2 描述符沿用 v1 头：`version:u16, opcode:u8, flags:u8, size:u16, reserved:u16, context_id:u32, reserved:u32, seqno:u64`，剩余 `payload[40]`。COMPUTE 字段偏移与 v1 相同，但 kernel/args 解释为 GPUVA；参数块中的地址也为 GPUVA。COPY opcode=5：payload 0/8/16 为 `src_gpuva:u64`、`dst_gpuva:u64`、`bytes:u32`，20–39 全零。VM_BIND opcode=4：payload 0/8/16 是 `gpuva:u64`、`length:u64`、`root_dma:u64`；24 是 `op:u32`，28 是 `flags:u32=0`，32 是 `generation:u64`。
+
+PUBLISH/INVALIDATE 要求 root/generation 与当前 context 完全一致；非零范围必须 4KiB 对齐、不越 4GiB，`start=length=0` 表示全 context。REPLACE 要求新 generation 严格增加、root 对齐且不溢出，替换根并全 context 失效。CREATE/DESTROY 也推进代次，槽复用不继承旧 TLB。绑定批处理仍由 KMD 写 PTE，descriptor 负责有序发布/失效 ACK，不接受用户原始页表地址。
+
+`CAP_BATCH_IRQ=bit9` 置位时，DMA/COMPUTE/COPY 可设置 header `QUIET=bit0`，抑制数据命令成功 IRQ，错误 IRQ 不受影响；终态 FENCE 在更新 completed_seqno 后触发 DMA vector。NOP/FENCE/VM_BIND 不允许 QUIET，其他 flags 一律拒绝。未协商能力的旧设备仍只允许 flags=0。v1.0 KMD 回退保持每条 DMA IRQ，并依赖 poll 做相同完成检查。
 
 ## 4. 顺序、错误和 reset
 
@@ -60,4 +67,4 @@ KMD 在发布 VM_BIND 前写 PTE 并执行 DMA 写屏障；设备收到 descript
 
 ## 5. 3D 设备测试门禁
 
-必须覆盖：SYSTEM/VRAM leaf、跨页取指与整数/浮点访存、权限 R/W/X、目录和叶格式错误、0/4GiB 边界、坏 DMA 地址、VRAM 越界、多个 context 同 GPUVA 隔离、范围失效不污染别的 context、旧 v1 descriptor 回归、reset 保留 VRAM 与 epoch 变化、错误 job 有界结束。3D-1 的测试仅覆盖前半部分 page walk/core/fault；多 context、stale TLB、engine reset 保留数据等仍待 3D-2，不得把局部通过写成完整 GPUVM 通过。
+自有 QTest 为 48 项：原 40 项 page walk/core/fault，加 8 项多 context、局部失效保留别的 context 缓存、换根、ID 复用、engine reset、v1/v2 隔离、终态 IRQ 和 COPY 权限 fault。stale-TLB 用例先暖缓存，再改 PTE，证明未失效仍读旧数据、收到失效 ACK 后才读新数据。正式驱动 GPUVA 生命周期和恶意用户 kernel 隔离仍由 3E 验收。

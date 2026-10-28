@@ -19,6 +19,16 @@ class GuestOutputTest(unittest.TestCase):
     def test_split_utf8(self):
         self.assertTrue(self.success_output().passed(0))
 
+    def test_phase3c_marker(self):
+        output = GuestOutput("3c")
+        output.feed("\r\n阶段 3C guest 自动验收通过\r\nGPGPU_3C_RESULT=0\r\n".encode())
+        self.assertTrue(output.passed(0))
+
+    def test_wrong_phase_is_not_success(self):
+        output = GuestOutput("3c")
+        output.feed("\r\n阶段 3B guest 自动验收通过\r\nGPGPU_3B_RESULT=0\r\n".encode())
+        self.assertFalse(output.passed(0))
+
     def test_echo_is_not_result(self):
         output = GuestOutput()
         output.feed(b"# echo GPGPU_3B_RESULT=$rc\r\n")

@@ -19,6 +19,8 @@ _Static_assert(sizeof(struct drm_gpgpu_context_status) == 40, "status layout");
 
 int main(void)
 {
+    _Static_assert(sizeof(struct drm_gpgpu_test_job) == 96, "3C test job size");
+    _Static_assert(offsetof(struct drm_gpgpu_test_job, out_point) == 80, "3C timeline offset");
     puts("GPGPU UAPI 布局检查通过");
     return 0;
 }

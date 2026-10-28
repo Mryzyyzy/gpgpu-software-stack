@@ -16,3 +16,4 @@
 - `阶段1B任务总结报告.md`：builtin-rv32 后端、RV32I/M/F 子集、kernel 参数 ABI、vector add/ReLU/8x8 GEMM 与错误回传的实现复盘，以及 guest 手工验证边界。
 - `阶段2任务总结报告.md`：树外 KMD、最小 UMD、capability UAPI、DMA/计算闭环、压力恢复、debugfs/tracepoint 与 BAR2 基线的阶段总结。
 - `阶段2面试复盘手册.md`：围绕本项目真实设计整理的 DMA、PCIe 队列、MSI-X、KMD/UMD、可靠性与职业方向面试问答。
+- [阶段3A-3B-3D1任务总结报告.md](阶段3A-3B-3D1任务总结报告.md)：DRM/accel、GEM/PRIME、两级设备页表的设计与学习复盘；重点展开18个真实失败或源码review问题，附带注释的构建、lspci/sysfs、共享/解绑与QTest调试步骤，并区分历史验收和未验证边界。

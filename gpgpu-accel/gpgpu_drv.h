@@ -7,12 +7,17 @@
 #include <linux/pci.h>
 #include <drm/drm_device.h>
 #include <drm/drm_mm.h>
+#include <drm/gpu_scheduler.h>
+#include <linux/kref.h>
 
 #define GPGPU_BO_MAX_BYTES (64ULL << 20)
 #define GPGPU_FILE_MAX_BYTES (128ULL << 20)
 #define GPGPU_SYSTEM_MAX_BYTES (256ULL << 20)
 #define GPGPU_FILE_MAX_HANDLES 4096U
 #define GPGPU_CPU_TIMEOUT_NS 5000000000ULL
+#define GPGPU_PENDING_LIMIT 128U
+
+struct gpgpu_hw_fence;
 
 struct gpgpu_accel {
     struct drm_device drm;
@@ -26,6 +31,19 @@ struct gpgpu_accel {
     struct mutex memory_lock;
     struct drm_mm vram_mm;
     u64 system_bytes;
+    void __iomem *doorbell;
+    struct drm_gpu_scheduler sched;
+    /* submit_lock 串行化 syncobj 点发布；IRQ 不取这个可睡眠锁。 */
+    struct mutex submit_lock;
+    spinlock_t ring_lock;
+    struct delayed_work poll_work;
+    struct gpgpu_hw_fence *pending;
+    void *ring;
+    dma_addr_t ring_dma;
+    u32 tail;
+    u64 next_seqno, reset_epoch;
+    bool stopping;
+    unsigned irq_count;
 };
 
 struct gpgpu_file {
@@ -35,11 +53,22 @@ struct gpgpu_file {
     struct list_head bos;
     u64 bo_bytes;
     unsigned int bo_handles;
+    struct kref ref;
+    struct drm_sched_entity entity;
+    atomic_t pending_jobs;
 };
 
 static inline struct gpgpu_accel *to_gpgpu(struct drm_device *drm)
 {
     return container_of(drm, struct gpgpu_accel, drm);
 }
+
+void gpgpu_file_put(struct gpgpu_file *ctx);
+int gpgpu_sched_init(struct gpgpu_accel *gpu);
+int gpgpu_sched_module_init(void);
+void gpgpu_sched_module_exit(void);
+void gpgpu_sched_unplug(struct gpgpu_accel *gpu);
+int gpgpu_test_submit(struct drm_device *, void *, struct drm_file *);
+int gpgpu_context_status(struct drm_device *, void *, struct drm_file *);
 
 #endif
