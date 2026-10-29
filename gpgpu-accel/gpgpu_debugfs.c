@@ -8,14 +8,17 @@
 #include <drm/drm_file.h>
 #include "gpgpu_vm.h"
 
+/* 顺序必须和enum gpgpu_stat一致；前GS_DMA_MAPS+1项是存活量，后面是累计量。
+ * debugfs格式仅供诊断，不是可以让普通应用依赖的稳定UAPI。 */
 static const char * const names[GS_COUNT] = {
     "contexts", "jobs", "images", "mappings", "system_bos", "vram_bos",
     "vram_bytes", "attachments", "dma_maps", "submitted", "run", "finished",
     "errors", "irq", "poll", "resets", "full_resets", "vm_reuse",
     "vm_replace", "vm_switch", "descriptors", "doorbells", "copy_bytes",
-    "run_ns", "total_ns", "pt_allocs"
+    "run_ns", "total_ns", "pt_allocs", "cpu_syncs"
 };
 
+/* 设备64位计数拆成两次32位MMIO，高-低-高重读避免进位时拼接错误。 */
 static u64 counter_read(struct gpgpu_accel *gpu, u32 lo)
 {
     u32 hi, low, again;
@@ -40,6 +43,8 @@ static int stats_show(struct seq_file *s, void *unused)
     system = gpu->system_bytes;
     peak_system = gpu->peak_system_bytes;
     mutex_unlock(&gpu->memory_lock);
+    /* 每个atomic字段独立采样，不把整份统计冒称原子的设备快照。
+     * 真正要求同代一致的epoch/fault元组在后面ring_lock内读取。 */
     for (i = 0; i < GS_COUNT; i++)
         seq_printf(s, "%s %lld\n", names[i], atomic64_read(&gpu->stats[i]));
     seq_printf(s, "pt_bytes %lld\nsystem_bytes %llu\n", atomic64_read(&gpu->pt_bytes), system);
@@ -69,6 +74,8 @@ static int stats_show(struct seq_file *s, void *unused)
     return 0;
 }
 
+/* submit_lock稳定file链及planned树，只展示VA/权限，不泄露页表DMA根。
+ * planned是已接受的计划，可能领先实际active硬件状态，不能当作即时硬件转储。 */
 static int contexts_show(struct seq_file *s, void *unused)
 {
     struct gpgpu_accel *gpu = s->private;
@@ -92,6 +99,8 @@ static int contexts_show(struct seq_file *s, void *unused)
     return 0;
 }
 
+/* seq_file处理分段read/seek；每个打开的诊断fd额外get DRM对象，确保设备
+ * unbind后用户仍持fd时，show/release不会解引用已释放gpu。 */
 static int stats_open(struct inode *inode, struct file *file)
 {
     struct gpgpu_accel *gpu = inode->i_private;
@@ -112,6 +121,7 @@ static int contexts_open(struct inode *inode, struct file *file)
     if (ret) drm_dev_put(&gpu->drm);
     return ret;
 }
+/* single_release会释放seq_file本体，故先取出gpu，再释放seq_file，最后put设备。 */
 static int info_release(struct inode *inode, struct file *file)
 {
     struct gpgpu_accel *gpu = ((struct seq_file *)file->private_data)->private;
@@ -139,6 +149,9 @@ static int control_release(struct inode *inode, struct file *file)
     drm_dev_put(&((struct gpgpu_accel *)file->private_data)->drm);
     return 0;
 }
+/* root诊断控制：短文本复制到内核后解析，不在用户指针上原地操作。
+ * reset影响全设备旧epoch，注入只影响下一次合格操作；权限检查在驱动里
+ * 再做一次，不能仅依赖debugfs文件权限。未知命令明确失败，不默认为reset。 */
 static ssize_t control_write(struct file *file, const char __user *user, size_t n, loff_t *pos)
 {
     struct gpgpu_accel *gpu = file->private_data;
@@ -155,7 +168,24 @@ static ssize_t control_write(struct file *file, const char __user *user, size_t 
         return ret ? ret : n;
     }
     if (!drm_dev_enter(&gpu->drm, &idx)) return -ENODEV;
-    if (!strncmp(buf, "inject ", 7) && !kstrtoint(buf+7, 0, &val) &&
+    if (!strcmp(buf, "sched_pause") || !strcmp(buf, "sched_resume")) {
+        /* 仅root诊断：先停止取job，且只允许在硬件空闲时保持暂停。
+         * 配额测试因此不必抢在1秒真实超时之前完成128次提交；正常超时不变。
+         * run/free回调不获取submit_lock，不能把cancel_work_sync放到ring锁内。 */
+        mutex_lock(&gpu->submit_lock);
+        if (READ_ONCE(gpu->stopping)) {
+            ret = -ENODEV;
+        } else if (!strcmp(buf, "sched_pause")) {
+            drm_sched_wqueue_stop(&gpu->sched);
+            if (READ_ONCE(gpu->pending)) {
+                drm_sched_wqueue_start(&gpu->sched);
+                ret = -EBUSY;
+            }
+        } else {
+            drm_sched_wqueue_start(&gpu->sched);
+        }
+        mutex_unlock(&gpu->submit_lock);
+    } else if (!strncmp(buf, "inject ", 7) && !kstrtoint(buf+7, 0, &val) &&
         val >= 0 && !(val & ~15) && (val & 12) != 12)
         atomic_set(&gpu->inject_next, val);
     else if (!strncmp(buf, "fail_pt ", 8) && !kstrtoint(buf+8, 0, &val) && val >= -1)
@@ -169,6 +199,8 @@ static const struct file_operations control_fops = {
     .release=control_release, .llseek=noop_llseek,
 };
 
+/* accel节点注册成功后显式调用；本地内核不会走旧DRM debugfs_init钩子。
+ * vm_mappings复用contexts展示，不维护第二份可能不一致的映射快照。 */
 void gpgpu_debugfs_init(struct drm_minor *minor)
 {
     struct gpgpu_accel *gpu = to_gpgpu(minor->dev);

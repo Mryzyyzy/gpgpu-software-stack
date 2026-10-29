@@ -16,6 +16,7 @@
 #define HEADER(t) .size = sizeof(t), .version = GPGPU_ACCEL_UAPI_VERSION
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "%s:%d %s errno=%d\n", \
     __func__, __LINE__, #x, errno); exit(1); } } while (0)
+/* 每个设备file一条测试timeline；point只代表用户进度，不是硬件transport序号。 */
 struct device { int fd; uint32_t timeline; uint64_t point; };
 
 static uint32_t sync_create(int fd)
@@ -25,6 +26,7 @@ static uint32_t sync_create(int fd)
     return s.handle;
 }
 
+/* 每次独立open有新entity；timeline只供本测试保存进度，不由内核自动创建。 */
 static struct device device_open(const char *node)
 {
     struct device d = { .fd = open(node, O_RDWR | O_CLOEXEC) };
@@ -65,6 +67,7 @@ static void *bo_map(int fd, uint32_t handle, size_t bytes)
     return p;
 }
 
+/* 对CPU mmap指针进行读写前后仍需PREP/FINI，mmap本身不承担DMA cache同步。 */
 static void cpu(int fd, uint32_t handle, int begin, unsigned access)
 {
     struct drm_gpgpu_cpu_access a = {
@@ -101,6 +104,8 @@ static void wait_point(struct device *d, uint64_t point)
     CHECK(ioctl(d->fd, DRM_IOCTL_SYNCOBJ_TIMELINE_WAIT, &w) == 0);
 }
 
+/* 将某个timeline点转入临时binary再导出独立fd。导出必须足够早，
+ * 若旧点已被chain GC，事后查询不能重建当初错误；临时handle可立即销毁。 */
 static int point_fd(struct device *d, uint64_t point)
 {
     uint32_t temporary = sync_create(d->fd);
@@ -140,6 +145,8 @@ static int point_status(struct device *d, uint64_t point)
     return status;
 }
 
+/* 自动递增输出point，串起本device的测试进度；要求ioctl真接受才返回。
+ * 负向测试不走此helper，因为失败时不能替用户推进本地预期point。 */
 static uint64_t submit(struct device *d, struct drm_gpgpu_test_job *job)
 {
     job->size = sizeof(*job);
@@ -150,6 +157,8 @@ static uint64_t submit(struct device *d, struct drm_gpgpu_test_job *job)
     return d->point;
 }
 
+/* NOP没有数据搬运；附带BO访问集合后仍建立真实resv依赖，适合单独验证
+ * 调度顺序而不把数据kernel正确性混进同一断言。flags可构造延迟/挂起等场景。 */
 static uint64_t nop(struct device *d, uint32_t handle, unsigned access, unsigned flags)
 {
     struct drm_gpgpu_bo_access bo = { .handle = handle, .access = access };
@@ -160,6 +169,8 @@ static uint64_t nop(struct device *d, uint32_t handle, unsigned access, unsigned
     return submit(d, &job);
 }
 
+/* 输入/输出故意不对齐，长度超过64KiB且有尾巴，形成多descriptor COPY链。
+ * SYSTEM->VRAM->VRAM->SYSTEM并只在末尾等待，验证数据依赖、分段和丢IRQ兜底。 */
 static void copy_test(struct device *d)
 {
     const size_t bytes = 131089, storage = 135168;
@@ -196,6 +207,8 @@ static void copy_test(struct device *d)
     puts("3C COPY H2D/D2H/SG/尾部/丢IRQ/乱序wait 通过");
 }
 
+/* 三个真实设备共享一个SYSTEM backing/resv；延迟前序job后检查后序仍未完成。
+ * mode0写后读，mode1读后写，mode2两个reader后写；不只验证fd能导入。 */
 static void reservation_test(struct device d[3])
 {
     uint32_t bo[3];
@@ -220,6 +233,8 @@ static void reservation_test(struct device d[3])
     puts("3C 跨设备共享resv RAW/WAR/WAW/多个reader 通过");
 }
 
+/* 分别验证外部sync_file显式依赖、共享resv错误传播、hung job超时与旧epoch
+ * 取消、新任务恢复。保存超时点fd后再推进timeline，避免历史GC掩盖errno。 */
 static void external_and_error_test(struct device d[3])
 {
     uint64_t first = nop(&d[0], 0, 0, GPGPU_TEST_DELAY);
@@ -266,6 +281,8 @@ static void external_and_error_test(struct device d[3])
     puts("3C sync_file/外部依赖/错误传播/超时/epoch取消/复位保留数据 通过");
 }
 
+/* 不只检查EINVAL/E2BIG，还查询LAST_SUBMITTED不变，证明失败没有发布半个输出点。
+ * 大COPY必须容纳所有DMA加终态FENCE，不能删FENCE或分次发布来通过容量测试。 */
 static void validation_test(struct device *d)
 {
     uint32_t binary = sync_create(d->fd);
@@ -308,6 +325,8 @@ static void validation_test(struct device *d)
     puts("3C 严格校验/重复point/未来依赖/整job容量/原子发布 通过");
 }
 
+/* RR下另一个file的短任务应早于整段backlog结束，但不承诺打断当前长job。
+ * 后续160次NOP让head/tail多次绕ring，验证计数和数组槽号不是同一个量。 */
 static void fairness_test(const char *node)
 {
     struct device a = device_open(node), b = device_open(node);

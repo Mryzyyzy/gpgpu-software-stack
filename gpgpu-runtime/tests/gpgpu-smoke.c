@@ -165,6 +165,8 @@ static int launch_wait(gpgpu_device *dev, const gpgpu_launch_info *info)
 	       check(gpgpuWait(dev, job, UINT64_MAX), "等待 COMPUTE");
 }
 
+/* 97元素故意不是warp/block整倍数，GPU逐元素结果与CPU相加比较；
+ * 覆盖参数重定位、多个block和尾部lane，而不只验证一条算术指令。 */
 static int run_vector_add(gpgpu_device *dev)
 {
 	/* 用 RV32I load/add/store 实现 C[i] = A[i] + B[i]，N=97 专门覆盖尾部 lane。 */
@@ -246,6 +248,8 @@ out:
 	return ret;
 }
 
+/* 输出非零哨兵及尾部guard同时抓漏写/越界；零初始化不能证明本应为0的
+ * 元素真的执行过。grid按N向上取整，不让67元素只启动64线程。 */
 static int run_relu(gpgpu_device *dev)
 {
 	/*
@@ -309,6 +313,8 @@ out_free:
 	return ret;
 }
 
+/* 8x8矩阵乘累加，以CPU三重循环作reference；覆盖寻址、循环、load/store
+ * 与浮点计算的组合，不把单条浮点指令通过当成完整算子通过。 */
 static int run_gemm(gpgpu_device *dev)
 {
 	/*
@@ -394,6 +400,8 @@ static void *launch_thread_main(void *p)
     return NULL;
 }
 
+/* 两个host线程共用device/原始args，重定位到不同输出；随后一次Synchronize
+ * 必须收尾所有D2H且不消费状态，逆序Wait仍返回正确。不是承诺两个kernel并行执行。 */
 static int run_concurrent(gpgpu_device *dev)
 {
     /* 共享原始 args，但两个 launch 各自重定位到不同输出，原始参数不能被覆盖。 */

@@ -32,6 +32,8 @@ static struct bo device_bo(int fd,size_t size)
 /* direct比较同快照换根策略；accel/legacy比较同分块runtime，不能混为单因素。 */
 static void workload(const char *transport,const char *node,const char *stats,unsigned workers,unsigned mode,size_t bytes)
 {
+    /* 输入/BO在采样循环外准备；direct因预绑定而不承担每次staging分配，
+     * runtime组仍包含其内部暂存生命周期，二者不能当成纯驱动快慢对照。 */
     unsigned char *input=malloc(bytes),*output=malloc(bytes);REQUIRE(input&&output);
     memset(input,0x5a,bytes);gpgpu_device *dev=NULL;gpgpu_buffer *buffer=NULL;
     int fd=-1;struct bo src={0},dst={0},back={0};
@@ -43,6 +45,8 @@ static void workload(const char *transport,const char *node,const char *stats,un
         struct drm_gpgpu_bind_op ops[]={mapping(src,0x10000,RW),mapping(dst,0x2000000,RW),mapping(back,0x4000000,RW)};
         bind_wait(fd,ops,3);
     }else{setenv("GPGPU_DEVICE",node,1);ok(gpgpuOpen(&dev));ok(gpgpuMalloc(dev,bytes,&buffer));}
+    /* 负编号为3次预热，只做完整校验不输出样本；随后21次全部输出，不择优。
+     * host解析器还会核对round/worker/size/sample矩阵，避免丢行被当成快。 */
     for(int sample=-3;sample<21;sample++){
         uint64_t before[COUNTERS],after[COUNTERS];counters(stats,before);
         uint64_t wall=ns(CLOCK_MONOTONIC),cpu_time=ns(CLOCK_PROCESS_CPUTIME_ID);
@@ -68,6 +72,8 @@ static void workload(const char *transport,const char *node,const char *stats,un
         /* 数据校验不计入吞吐时间；direct不额外memcpy，但CPU_PREP后逐字节memcmp完整校验。 */
         if(direct){cpu(fd,back,0);REQUIRE(!memcmp(back.map,input,bytes));cpu(fd,back,1);}
         else REQUIRE(!memcmp(output,input,bytes));
+        /* BENCH固定列依次为路径/复用模式/并发数/尺寸/样本号、wall/CPU时间、
+         * 额外CPU复制字节、checksum、9个设备计数差和pid；不是应用稳定ABI。 */
         if(sample>=0)printf("BENCH,%s,%u,%u,%zu,%d,%llu,%llu,%zu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%ld\n",
             transport,mode,workers,bytes,sample,(unsigned long long)wall,(unsigned long long)cpu_time,
             !strcmp(transport,"accel")?bytes*2:0,(unsigned long long)bytes*0x5a,

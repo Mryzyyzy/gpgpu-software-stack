@@ -5,6 +5,8 @@
 #include "gpgpu_abi_v2.h"
 
 /* v2 复用 64B v1 头：改语义时不允许暗中改变环形队列槽宽。 */
+/* 先约束二进制布局，再验证1024*1024*4KiB确实覆盖4GiB、寄存器不碰MSI-X、
+ * 地址位与reserved无重叠。这里不启动QEMU，功能正确性由GPUVM QTest负责。 */
 _Static_assert(sizeof(GPGPUCommandDescriptor) == GPGPU_V2_DESC_BYTES,
                "descriptor must remain 64 bytes");
 _Static_assert(offsetof(GPGPUCommandDescriptor, payload) == 24,

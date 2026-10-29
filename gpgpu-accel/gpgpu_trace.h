@@ -5,6 +5,9 @@
 #if !defined(_TRACE_GPGPU_ACCEL_H) || defined(TRACE_HEADER_MULTI_READ)
 #define _TRACE_GPGPU_ACCEL_H
 #include <linux/tracepoint.h>
+/* phase：1发布、2运行、3硬件完成、4回收、5reset；以device/context/epoch/
+ * seqno关联，不能只把相邻两行当同一job。依赖失败可能没有run/complete事件。
+ * status为0或负errno，ns只在调用点有明确时长含义时填写。 */
 TRACE_EVENT(gpgpu_accel_event,
     TP_PROTO(u32 device, u32 phase, u64 context, u64 epoch, u64 seqno, u64 gpuva, s32 status, u64 ns),
     TP_ARGS(device, phase, context, epoch, seqno, gpuva, status, ns),

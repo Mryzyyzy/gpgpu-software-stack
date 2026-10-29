@@ -7,6 +7,7 @@
 #include <unistd.h>
 #include <drm/gpgpu_accel.h>
 
+/* errno先清零，要求确实因协议EINVAL拒绝，不把上次残留errno算作本次证据。 */
 static int expect_bad(int fd, struct drm_gpgpu_query *query)
 {
     errno = 0;
@@ -15,6 +16,8 @@ static int expect_bad(int fd, struct drm_gpgpu_query *query)
 
 int main(int argc, char **argv)
 {
+    /* 只填输入头，所有输出/保留字段清零；同时覆盖默认/研究两种设备能力。
+     * QUERY只是协商门禁，不能证明页表隔离/计算正确，后续另跑行为测试。 */
     struct drm_gpgpu_query query = {
         .size = sizeof(query), .version = GPGPU_ACCEL_UAPI_VERSION,
     };

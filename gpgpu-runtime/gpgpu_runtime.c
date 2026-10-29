@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
-/* 正式 accel transport；旧字符设备只有显式 TRANSPORT=legacy 才会编入。 */
+/* 正式accel transport；旧字符设备只有显式TRANSPORT=legacy才会编入。
+ * 设备mutex串行化VA/BO/job链表及同步收尾；同一device的Wait会阻塞并发API，
+ * 不承诺主机端无锁并行。普通用户指针经staging复制，不是HMM/直接GPU访问。 */
 #include <endian.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -22,24 +24,30 @@
 #define VA_BEGIN 0x10000ULL
 #define VA_END 0x100000000ULL
 #define JOB_LIMIT 1024U
+#define REQUIRED_CAPS (GPGPU_ACCEL_CAP_BO | GPGPU_ACCEL_CAP_GPUVM | \
+                       GPGPU_ACCEL_CAP_SCHED | GPGPU_ACCEL_CAP_PRIME)
 #define INIT(a) .size = sizeof(a), .version = GPGPU_ACCEL_UAPI_VERSION
 
+/* 用户看到的是不透明buffer；handle属于当前设备file，va属于本file的GPUVM。
+ * map只给SYSTEM临时BO建立CPU映射，普通VRAM buffer不靠CPU mmap做上传。 */
 struct gpgpu_buffer {
     struct gpgpu_buffer *next;
     gpgpu_device *dev;
     uint32_t handle, domain;
-    uint64_t va, rounded;
-    size_t size;
+    uint64_t va, rounded; /* 分配/VM_BIND按页管理的区间。 */
+    size_t size; /* 应用请求字节数，范围校验不能放宽到向上取整后的尾部。 */
     void *map;
 };
+/* runtime job包含GPU完成和CPU收尾两部分。done只在全部收尾后设置，
+ * completed缓存保留到Wait消费，因此逆序Wait不会丢掉之前任务的错误。 */
 struct pending {
     struct pending *next;
     uint64_t id;
-    int fence;
+    int fence; /* 独立sync_file fd；不借用设备fd或timeline旧点作完成凭据。 */
     bool done;
     gpgpu_status status;
-    gpgpu_buffer *temporary;
-    void *destination;
+    gpgpu_buffer *temporary; /* 本job独占的staging或args，终态前不得释放/复用。 */
+    void *destination; /* D2H应用目标指针，借用而不拥有；应用负责保活。 */
     size_t bytes;
 };
 struct gpgpu_device {
@@ -54,6 +62,8 @@ struct gpgpu_device {
     gpgpu_device_info info;
 };
 
+/* 内核errno压缩成公开runtime状态；TIMEOUT本身不说明是否已经终态，
+ * 释放决策必须同时看fence_wait返回的completed，而不能只看这个枚举。 */
 static gpgpu_status status_errno(int e)
 {
     switch (e) {
@@ -66,9 +76,12 @@ static gpgpu_status status_errno(int e)
     }
 }
 
+/* 先验证off再做size-off，避免使用off+n时的无符号溢出绕过范围检查。 */
 static bool range(gpgpu_buffer *b, size_t off, size_t n)
 { return b && off <= b->size && n <= b->size - off; }
 
+/* 每任务使用独立binary syncobj，提交后立即导出sync_file快照保存精确错误；
+ * 不依赖timeline旧点永远存在，内核可能GC已完成的历史链节点。 */
 static int sync_create(gpgpu_device *d, uint32_t *h)
 {
     struct drm_syncobj_create a = {0};
@@ -85,20 +98,52 @@ static int sync_export(gpgpu_device *d, uint32_t h)
 {
     struct drm_syncobj_handle a = { .handle = h,
         .flags = DRM_SYNCOBJ_HANDLE_TO_FD_FLAGS_EXPORT_SYNC_FILE };
-    if (ioctl(d->fd, DRM_IOCTL_SYNCOBJ_HANDLE_TO_FD, &a)) return -1;
+    if (ioctl(d->fd, DRM_IOCTL_SYNCOBJ_HANDLE_TO_FD, &a)) {
+        /* 调用者已经成功提交job/bind；导出失败不能撤销内核已接受的映射。
+         * 尤其EMFILE不等于“没有执行”，禁止继续分配并复用这段未记录的VA。 */
+        d->lost = true;
+        return -1;
+    }
     return a.fd;
 }
+/* 单调时钟只计算经过时间，不受用户校时/时区改变影响。 */
 static uint64_t now_ns(void)
 {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (uint64_t)ts.tv_sec * 1000000000 + ts.tv_nsec;
 }
+static gpgpu_status fence_status(int fd)
+{
+    struct sync_fence_info single = {0};
+    struct sync_file_info info = { .num_fences = 1,
+        .sync_fence_info = (uintptr_t)&single };
+
+    /* 本runtime导出的job通常只有一个叶fence，直接一次查询，避免每个Wait
+     * 都先问数量再calloc。较大容器返回EINVAL时保留通用两阶段查询退路。 */
+    if (!ioctl(fd, SYNC_IOC_FILE_INFO, &info))
+        return single.status < 0 ? status_errno(-single.status) : GPGPU_STATUS_OK;
+    if (errno != EINVAL) return status_errno(errno);
+    memset(&info, 0, sizeof(info));
+    if (ioctl(fd, SYNC_IOC_FILE_INFO, &info)) return status_errno(errno);
+    struct sync_fence_info *leaves = calloc(info.num_fences ? info.num_fences : 1, sizeof(*leaves));
+    if (!leaves) return GPGPU_STATUS_NO_MEMORY;
+    info.sync_fence_info = (uintptr_t)leaves;
+    int ret = ioctl(fd, SYNC_IOC_FILE_INFO, &info);
+    gpgpu_status s = ret ? status_errno(errno) : GPGPU_STATUS_OK;
+    if (!ret)
+        for (unsigned i = 0; i < info.num_fences; i++)
+            if (leaves[i].status < 0) { s = status_errno(-leaves[i].status); break; }
+    free(leaves);
+    return s;
+}
+
+/* completed与状态分离：等待到期仍在途时必须保留fd/临时BO；设备以
+ * -ETIMEDOUT终止时则已完成，可以错误收尾。EINTR也扣同一总时间预算。 */
 static gpgpu_status fence_wait(int fd, uint64_t timeout, bool *completed)
 {
     uint64_t start = now_ns();
     struct pollfd p = { .fd = fd, .events = POLLIN };
-    struct sync_file_info info = {0};
     int ret;
     if (completed) *completed = false;
     for (;;) {
@@ -109,22 +154,18 @@ static gpgpu_status fence_wait(int fd, uint64_t timeout, bool *completed)
         ret = poll(&p, 1, ms);
         if (ret < 0 && errno == EINTR) continue;
         if (ret < 0) return status_errno(errno);
-        if (!ret) return GPGPU_STATUS_TIMEOUT;
+        /* poll的毫秒参数上限只有INT_MAX；一次分段等待到期不等于调用者
+         * 的整个u64超时到期。EINTR重试与长等待都以同一个绝对预算扣减。 */
+        if (!ret) {
+            if (timeout != UINT64_MAX && now_ns() - start >= timeout)
+                return GPGPU_STATUS_TIMEOUT;
+            continue;
+        }
         break;
     }
     if (completed) *completed = true;
-    /* timeline/容器进度不等于叶 fence 成功；两次查询取出准确的设备 errno。 */
-    if (ioctl(fd, SYNC_IOC_FILE_INFO, &info)) return status_errno(errno);
-    struct sync_fence_info *leaves = calloc(info.num_fences ? info.num_fences : 1, sizeof(*leaves));
-    if (!leaves) return GPGPU_STATUS_NO_MEMORY;
-    info.sync_fence_info = (uintptr_t)leaves;
-    ret = ioctl(fd, SYNC_IOC_FILE_INFO, &info);
-    gpgpu_status s = ret ? status_errno(errno) : GPGPU_STATUS_OK;
-    if (!ret)
-        for (unsigned i = 0; i < info.num_fences; i++)
-            if (leaves[i].status < 0) { s = status_errno(-leaves[i].status); break; }
-    free(leaves);
-    return s;
+    /* 终态与成功分开：poll被唤醒后仍要检查叶fence的负errno。 */
+    return fence_status(fd);
 }
 
 /* bind 同步用于分配/回收边界；compute 和数据 COPY 返回独立异步完成凭据。 */
@@ -150,12 +191,16 @@ static gpgpu_status bind_one(gpgpu_buffer *b, bool unmap)
     if (s == GPGPU_STATUS_DEVICE_LOST) d->lost = true;
     return s;
 }
+/* 只清理CPU映射和handle，不代替UNMAP；正常路径先等解除GPUVA映射完成。 */
 static void bo_close(gpgpu_buffer *b)
 {
     struct drm_gem_close a = { .handle = b->handle };
     if (b->map) munmap(b->map, b->rounded);
     (void)ioctl(b->dev->fd, DRM_IOCTL_GEM_CLOSE, &a);
 }
+/* device锁内执行：找VA空洞 -> CREATE -> SYSTEM可选mmap -> 等VM_BIND -> 链接。
+ * 直到bind成功都不把buffer交给应用；已经接受bind却无法导出fd则标记LOST，
+ * 不能像未提交一样复用VA。rounded用于页表，size仍保留原请求范围。 */
 static gpgpu_status buffer_new(gpgpu_device *d, size_t n, uint32_t domain, gpgpu_buffer **out)
 {
     if (d->lost) return GPGPU_STATUS_DEVICE_LOST;
@@ -164,6 +209,7 @@ static gpgpu_status buffer_new(gpgpu_device *d, size_t n, uint32_t domain, gpgpu
     if (!b) return GPGPU_STATUS_NO_MEMORY;
     b->dev = d; b->size = n; b->rounded = (n + PAGE_BYTES - 1) & ~(PAGE_BYTES - 1);
     b->domain = domain; b->va = VA_BEGIN;
+    /* 已分配区间保持按VA排序；只在bind完成后链接，失败不留下半初始化BO。 */
     while (*link) {
         if ((*link)->va - b->va >= b->rounded) break;
         b->va = (*link)->va + (*link)->rounded;
@@ -187,6 +233,8 @@ fail: {
     int e = errno; bo_close(b); free(b); return status_errno(e);
     }
 }
+/* 正常UNMAP完成后才从有序VA表移除；失败时整个device禁止新分配，
+ * 避免应用拿到同一VA而旧页表仍指向先前对象。最终close由内核回收残留VM。 */
 static void buffer_delete(gpgpu_buffer *b)
 {
     gpgpu_device *d = b->dev;
@@ -197,6 +245,8 @@ static void buffer_delete(gpgpu_buffer *b)
     if (*link) *link = b->next;
     bo_close(b); free(b);
 }
+/* mmap建立CPU地址并不自动完成DMA cache ownership转换，每次读写临时BO
+ * 都要PREP/FINI配对。CPU访问协议和GPU任务依赖是两件事，不能互相代替。 */
 static gpgpu_status cpu_access(gpgpu_buffer *b, unsigned access, bool fini)
 {
     struct drm_gpgpu_cpu_access a = { INIT(a), .handle = b->handle,
@@ -204,6 +254,8 @@ static gpgpu_status cpu_access(gpgpu_buffer *b, unsigned access, bool fini)
     return ioctl(b->dev->fd, fini ? DRM_IOCTL_GPGPU_CPU_FINI : DRM_IOCTL_GPGPU_CPU_PREP, &a)
         ? status_errno(errno) : GPGPU_STATUS_OK;
 }
+/* 提交后导出独立fd，随即销毁临时syncobj名字；fd已经持有fence引用，
+ * 后续等待无需保留syncobj handle，也不依赖某个timeline最新点。 */
 static gpgpu_status copy_fence(gpgpu_device *d, uint64_t src, uint64_t dst, size_t n, int *fence)
 {
     uint32_t h;
@@ -219,6 +271,8 @@ static gpgpu_status copy_fence(gpgpu_device *d, uint64_t src, uint64_t dst, size
     sync_destroy(d, h);
     return s;
 }
+/* 可重入等待同一job但收尾只做一次。真正完成才关闭fd，成功D2H还需
+ * CPU_PREP -> memcpy到应用 -> FINI；错误终态也要回收临时BO并缓存错误。 */
 static gpgpu_status finish_job(gpgpu_device *d, struct pending *j, uint64_t timeout)
 {
     if (j->done) return j->status;
@@ -249,6 +303,8 @@ static gpgpu_status synchronize_locked(gpgpu_device *d)
     }
     return result;
 }
+/* 用户态完成缓存有自己的1024项限制，与内核128个未回收job不是同一额度。
+ * 先分配记录再提交，避免内核已接受后用户态连保存完成fd的位置都没有。 */
 static struct pending *job_new(gpgpu_device *d)
 {
     if (d->njobs >= JOB_LIMIT) return NULL;
@@ -259,6 +315,8 @@ static struct pending *job_new(gpgpu_device *d)
 static void job_publish(gpgpu_device *d, struct pending *j, gpgpu_job *out)
 { *d->tail = j; d->tail = &j->next; d->njobs++; out->id = j->id; }
 
+/* QUERY验证正式GPUVA能力与32位/4KiB契约；版本不匹配就明确拒绝，
+ * 不静默回退旧cdev，因为两者的地址、恢复和内存策略并不相同。 */
 gpgpu_status gpgpuOpen(gpgpu_device **out)
 {
     if (!out) return GPGPU_STATUS_INVALID;
@@ -270,7 +328,8 @@ gpgpu_status gpgpuOpen(gpgpu_device **out)
     if (d->fd < 0) { free(d); return status_errno(errno); }
     struct drm_gpgpu_query a = { INIT(a) };
     if (ioctl(d->fd, DRM_IOCTL_GPGPU_QUERY, &a) ||
-        (a.accel_caps & 15) != 15 || a.gpuva_bits != 32 || a.page_size != PAGE_BYTES) {
+        (a.accel_caps & REQUIRED_CAPS) != REQUIRED_CAPS ||
+        a.gpuva_bits != 32 || a.page_size != PAGE_BYTES) {
         close(d->fd); free(d); return GPGPU_STATUS_DEVICE_LOST;
     }
     int e = pthread_mutex_init(&d->lock, NULL);
@@ -286,6 +345,7 @@ gpgpu_status gpgpuGetInfo(gpgpu_device *d, gpgpu_device_info *out)
     if (!d || !out) return GPGPU_STATUS_INVALID;
     *out = d->info; return GPGPU_STATUS_OK;
 }
+/* 公开分配目前选择VRAM；SYSTEM staging由runtime内部按任务创建。 */
 gpgpu_status gpgpuMalloc(gpgpu_device *d, size_t n, gpgpu_buffer **out)
 {
     if (!d || !out) return GPGPU_STATUS_INVALID;
@@ -304,11 +364,15 @@ void gpgpuFree(gpgpu_buffer *b)
     buffer_delete(b);
     pthread_mutex_unlock(&d->lock);
 }
+/* read=false为H2D：返回前快照应用输入，之后GPU异步COPY；read=true为D2H：
+ * GPU先写staging，Wait/Synchronize才写应用数组。不能把提交成功理解为数组已可读。 */
 static gpgpu_status transfer(gpgpu_buffer *b, size_t off, void *ptr, size_t n, bool read, gpgpu_job *out)
 {
     if (!ptr || !out || !n || !range(b, off, n)) return GPGPU_STATUS_INVALID;
     gpgpu_device *d = b->dev;
     pthread_mutex_lock(&d->lock);
+    /* 一个在途传输一个staging；完成前不得重用。D2H目标指针仍由应用
+     * 保活到Wait/Synchronize，runtime只拥有中间BO，不拥有应用内存。 */
     struct pending *j = job_new(d);
     gpgpu_status s = j ? buffer_new(d, n, GPGPU_ACCEL_DOMAIN_SYSTEM, &j->temporary) : GPGPU_STATUS_BUSY;
     if (s != GPGPU_STATUS_OK) goto out;
@@ -337,6 +401,9 @@ gpgpu_status gpgpuMemcpyH2D(gpgpu_buffer *b, size_t off, const void *p, size_t n
 gpgpu_status gpgpuMemcpyD2H(void *p, gpgpu_buffer *b, size_t off, size_t n, gpgpu_job *out)
 { return transfer(b, off, p, n, true, out); }
 
+/* kernel/args/binding必须属于同一device；不接受裸用户指针作为GPU参数。
+ * 原参数可能被前序GPU写过，因此COPY最新64B到独占SYSTEM BO，再按mask
+ * 重定位GPUVA。参数快照COPY同步完成，真正compute异步执行，临时args保留至终态。 */
 gpgpu_status gpgpuLaunchKernel(gpgpu_device *d, const gpgpu_launch_info *a, gpgpu_job *out)
 {
     if (!d || !a || !out || !a->kernel || a->kernel->dev != d || !a->args ||
@@ -389,6 +456,8 @@ out:
     }
     pthread_mutex_unlock(&d->lock); return s;
 }
+/* 先收尾队列中到目标为止的任务，保证先前D2H也已写回CPU目标；
+ * 仅消费目标记录，其他完成状态仍缓存供以后乱序Wait。所有前序等待共享总预算。 */
 gpgpu_status gpgpuWait(gpgpu_device *d, gpgpu_job job, uint64_t timeout)
 {
     if (!d || !job.id) return GPGPU_STATUS_INVALID;
@@ -419,6 +488,8 @@ gpgpu_status gpgpuDeviceSynchronize(gpgpu_device *d)
     gpgpu_status s = synchronize_locked(d);
     pthread_mutex_unlock(&d->lock); return s;
 }
+/* 关闭前完成所有CPU收尾，再解除buffer映射，最后关闭设备file。
+ * 调用者必须已结束其他使用device/buffer的线程；内部锁不赋予悬空指针安全性。 */
 void gpgpuClose(gpgpu_device *d)
 {
     if (!d) return;

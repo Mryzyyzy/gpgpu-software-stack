@@ -25,6 +25,7 @@
             __func__, __LINE__, #expr, errno, strerror(errno)); exit(1); \
 } } while (0)
 
+/* domain选SYSTEM或VRAM；返回file-local handle，尚无CPU或GPUVA映射。 */
 static uint32_t create_bo(int fd, uint32_t domain, uint64_t bytes)
 {
     struct drm_gpgpu_bo_create req = {
@@ -35,12 +36,14 @@ static uint32_t create_bo(int fd, uint32_t domain, uint64_t bytes)
     return req.handle;
 }
 
+/* 关闭对象名字，不等同于释放仍被VMA/dma-buf/job引用的backing。 */
 static void close_bo(int fd, uint32_t handle)
 {
     struct drm_gem_close req = { .handle = handle };
     CHECK(ioctl(fd, DRM_IOCTL_GEM_CLOSE, &req) == 0);
 }
 
+/* 获取DRM文件中的fake offset供mmap使用；不能拿这个值给GPU kernel当指针。 */
 static uint64_t mmap_offset(int fd, uint32_t handle)
 {
     struct drm_gpgpu_bo_mmap_offset req = {
@@ -50,6 +53,7 @@ static uint64_t mmap_offset(int fd, uint32_t handle)
     return req.offset;
 }
 
+/* skip是BO内字节偏移；在fake offset上加skip测试子范围，返回值才是CPU VA。 */
 static void *map_bo(int fd, uint32_t handle, size_t bytes, size_t skip)
 {
     void *ptr = mmap(NULL, bytes, PROT_READ | PROT_WRITE, MAP_SHARED,
@@ -58,6 +62,8 @@ static void *map_bo(int fd, uint32_t handle, size_t bytes, size_t skip)
     return ptr;
 }
 
+/* begin=1做PREP等待/接管，begin=0做FINI交还；access必须前后一致。
+ * 这份helper只用于对象ioctl，dma-buf fd使用下面的标准SYNC协议。 */
 static void cpu_access(int fd, uint32_t handle, int begin, uint32_t access)
 {
     struct drm_gpgpu_cpu_access req = {
@@ -68,12 +74,14 @@ static void cpu_access(int fd, uint32_t handle, int begin, uint32_t access)
                 DRM_IOCTL_GPGPU_CPU_FINI, &req) == 0);
 }
 
+/* fd是共享dma-buf，不是设备节点；START/END与READ/WRITE共同表达CPU访问方向。 */
 static void dmabuf_sync(int fd, uint64_t flags)
 {
     struct dma_buf_sync sync = { .flags = flags };
     CHECK(ioctl(fd, DMA_BUF_IOCTL_SYNC, &sync) == 0);
 }
 
+/* 将当前file的GEM handle转换为可传递fd，另一进程必须接收fd后再import。 */
 static int export_bo(int fd, uint32_t handle)
 {
     struct drm_prime_handle req = {
@@ -83,6 +91,7 @@ static int export_bo(int fd, uint32_t handle)
     return req.fd;
 }
 
+/* prime是dma-buf fd，结果是接收file自己的handle；数字相同不代表同一授权域。 */
 static uint32_t import_bo(int fd, int prime)
 {
     struct drm_prime_handle req = { .fd = prime };
@@ -96,6 +105,9 @@ static void check_zero(const unsigned char *ptr, size_t bytes)
         CHECK(ptr[i] == 0);
 }
 
+/* SYSTEM和VRAM复用相同数据断言，但各自通过正确的CPU访问协议。
+ * 两页不同填充值抓子范围偏移错误；fork/提前close抓backing提前释放；
+ * 最后重新分配检查清零，防止新owner读到旧对象数据。 */
 static void domain_test(const char *node, uint32_t domain)
 {
     int fd = open(node, O_RDWR | O_CLOEXEC);
@@ -160,6 +172,9 @@ static void domain_test(const char *node, uint32_t domain)
     printf("GEM domain=%u：清零/子范围/fork/handle及fd先关闭/复用通过\n", domain);
 }
 
+/* 分开验证长度/溢出/domain与映射权限：fake offset不能跨file授权，
+ * CPU映射不能越界、私有或可执行；未实现的VRAM PRIME必须明确拒绝。
+ * 失败后再建小BO，防止测试只检查“拒绝”而漏掉资源状态被损坏。 */
 static void negative_test(const char *node)
 {
     int fd = open(node, O_RDWR | O_CLOEXEC);
@@ -230,6 +245,8 @@ static void negative_test(const char *node)
     puts("负向：参数/配额/跨file权限/越界mmap/VRAM导出拒绝通过");
 }
 
+/* 两个真实64MiB SYSTEM对象达到file预算，第三个小对象应失败；
+ * 关闭前两者后小对象应成功，验证计费可回收而不只是常量写对。 */
 static void quota_test(const char *node)
 {
     int fd = open(node, O_RDWR | O_CLOEXEC);
@@ -264,6 +281,8 @@ static void bad_header(int fd, unsigned long command, const void *request, size_
     free(copy);
 }
 
+/* 用合法对象分别破坏公共头字段与CPU_PREP/FINI配对条件，
+ * 每次只改变一个条件，避免本想测reserved却因为坏handle提前失败。 */
 static void uapi_test(const char *node)
 {
     int fd = open(node, O_RDWR | O_CLOEXEC);
@@ -339,6 +358,9 @@ static int receive_fd(int sock)
     return fd;
 }
 
+/* 先验证同设备自导入快路径，再向子进程传fd并由另两块设备导入。
+ * 提前关原handle、最后保留VMA，分别检查fd/attachment/VMA独立保活，
+ * 不能把复制一份数据或仅同设备自导入当成跨设备共享。 */
 static void prime_test(const char *node, const char *second_node, const char *third_node)
 {
     int fd = open(node, O_RDWR | O_CLOEXEC), sockets[2], prime, status;
@@ -425,6 +447,8 @@ static void inject_once(const char *parameter)
     close(fd);
 }
 
+/* 一次性分配失败后立刻重试必须恢复；PRIME故意在attach/map后失败，
+ * 才能检查已建立资源的unmap/detach退回，而不只是失败于第一个kzalloc。 */
 static void failure_test(const char *node, const char *import_node)
 {
     int fd = open(node, O_RDWR | O_CLOEXEC);
@@ -476,6 +500,9 @@ static void binding_write(const char *operation, const char *bdf)
     close(fd);
 }
 
+/* 从accel class符号链接发现真实BDF，不按设备编号猜PCI地址。
+ * exporter解绑时importer仍PREP、VRAM VMA仍在：FINI不能假成功，旧BAR
+ * 访问必须SIGBUS；释放最后引用后rebind并创建新BO证明恢复。 */
 static void unplug_test(const char *node, const char *import_node)
 {
     char path[256], target[1024], bdf[32];

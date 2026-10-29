@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
+/* BO层管理存储与CPU映射，不管理GPUVA。handle是file内权限，VMA/VM/job另持
+ * GEM引用；CPU_PREP/FINI负责等待/可见性，不是排斥其他进程提交的互斥锁。 */
 #include <linux/dma-mapping.h>
 #include <linux/io.h>
 #include <linux/jiffies.h>
@@ -12,9 +14,11 @@
 
 struct gpgpu_vram_bo {
     struct drm_gem_object base;
-    struct drm_mm_node node;
+    struct drm_mm_node node; /* [start,start+size)是BAR2内部偏移；由memory_lock保护。 */
 };
 
+/* 旧受控DMA路径按连续段生成descriptor：SYSTEM可能只连续到当前SG末尾，
+ * VRAM则连续到对象末尾。返回space区分两个地址命名空间，调用者还需分块。 */
 int gpgpu_bo_dma_span(struct drm_gem_object *obj, u64 offset, u64 *addr,
                       u64 *length, u8 *space)
 {
@@ -44,6 +48,8 @@ int gpgpu_bo_dma_span(struct drm_gem_object *obj, u64 offset, u64 *addr,
     return -EINVAL;
 }
 
+/* GPU页表构建用的遍历器。emit收到相对映射起点的字节偏移和设备页地址；
+ * 它失败就立即停下，由未发布image的统一回滚释放已经分配的表。 */
 int gpgpu_bo_dma_pages(struct drm_gem_object *obj, u64 offset, u64 bytes,
                        int (*emit)(void *, u64, u64, bool), void *data)
 {
@@ -65,6 +71,7 @@ int gpgpu_bo_dma_pages(struct drm_gem_object *obj, u64 offset, u64 bytes,
         }
         return 0;
     }
+    /* offset只在开头跨SG消耗一次，之后顺序展开，避免每个PTE重扫SG形成O(P*S)。 */
     for_each_sgtable_dma_sg(to_drm_gem_shmem_obj(obj)->sgt, sg, i) {
         u64 addr = sg_dma_address(sg), length = sg_dma_len(sg), at;
 
@@ -89,6 +96,8 @@ int gpgpu_bo_dma_pages(struct drm_gem_object *obj, u64 offset, u64 bytes,
     return -EINVAL;
 }
 
+/* 一个file对某BO的附加记录；obj由GEM handle保活，这里不再额外get。
+ * 同BO的多个handle共享PREP状态，但各handle分别计入本file资源额度。 */
 struct gpgpu_file_bo {
     struct list_head link;
     struct drm_gem_object *obj;
@@ -133,9 +142,11 @@ static const struct kernel_param_ops gpgpu_fault_ops = {
 };
 module_param_cb(fail_alloc_after, &gpgpu_fault_ops, &fail_alloc_after, 0600);
 module_param_cb(fail_import_after, &gpgpu_fault_ops, &fail_import_after, 0600);
-MODULE_PARM_DESC(fail_alloc_after, "BO create: -1 disabled, N successes then one ENOMEM");
-MODULE_PARM_DESC(fail_import_after, "PRIME import: -1 disabled, N attempts then one ENOMEM");
+MODULE_PARM_DESC(fail_alloc_after, "BO创建：-1关闭，允许N次后注入一次ENOMEM");
+MODULE_PARM_DESC(fail_import_after, "PRIME导入：-1关闭，尝试N次后注入一次ENOMEM");
 
+/* -1关闭，N表示放行N次，再在0处失败一次并减到-1；不能每次都失败。
+ * 只在真实分配/导入阶段消费，参数校验失败不改变后续注入位置。 */
 static bool gpgpu_fault_take(int *counter)
 {
     bool fail;
@@ -153,6 +164,7 @@ bool gpgpu_fail_import(void)
     return gpgpu_fault_take(&fail_import_after);
 }
 
+/* DMA方向按设备视角命名：CPU读结果对应设备此前写入，即FROM_DEVICE。 */
 static enum dma_data_direction gpgpu_cpu_direction(u32 access)
 {
     if (access == GPGPU_ACCEL_CPU_READ)
@@ -173,12 +185,15 @@ static struct gpgpu_file_bo *gpgpu_file_find(struct gpgpu_file *ctx,
     return NULL;
 }
 
+/* GEM创建/导入handle时由框架调用，统一施加file额度，避免PRIME绕过CREATE限额。
+ * open回调失败会让handle创建失败，因此先计费再把名字交给用户。 */
 static int gpgpu_handle_open(struct drm_gem_object *obj, struct drm_file *file)
 {
     struct gpgpu_file *ctx = file->driver_priv;
     struct gpgpu_file_bo *bo;
     int ret = 0;
 
+    /* 记录的是file持有的handle计费，不能把它当作BO的全局引用计数。 */
     mutex_lock(&ctx->bo_lock);
     if (ctx->bo_handles >= GPGPU_FILE_MAX_HANDLES ||
         obj->size > GPGPU_FILE_MAX_BYTES - ctx->bo_bytes) {
@@ -203,6 +218,8 @@ out:
     return ret;
 }
 
+/* 同步本设备自己的streaming映射；coherent ring/PTE不经过此处。
+ * 不创建映射，也不替代等待fence；PRIME层另同步其他attachment的设备视角。 */
 void gpgpu_system_sync(struct drm_gem_object *obj, bool for_cpu)
 {
     struct drm_gem_shmem_object *shmem = to_drm_gem_shmem_obj(obj);
@@ -216,6 +233,8 @@ void gpgpu_system_sync(struct drm_gem_object *obj, bool for_cpu)
         dma_sync_sgtable_for_device(obj->dev->dev, shmem->sgt, DMA_BIDIRECTIONAL);
 }
 
+/* 将CPU修改交回设备：VRAM排空WC写，导入对象遵守exporter协议，
+ * 本地SYSTEM同步全部已建立DMA映射。失败时显式FINI保留配对状态供调用者处理。 */
 static int gpgpu_cpu_end(struct drm_gem_object *obj, u32 access)
 {
     int idx, ret = 0;
@@ -240,6 +259,8 @@ static int gpgpu_cpu_end(struct drm_gem_object *obj, u32 access)
     return ret;
 }
 
+/* 这里只移除当前file的名字/计费，不宣称BO已销毁；页表、VMA和dma-buf
+ * 仍可能持有独立引用。最后handle遗漏的CPU_FINI也在此兜底配对。 */
 static void gpgpu_handle_close(struct drm_gem_object *obj, struct drm_file *file)
 {
     struct gpgpu_file *ctx = file->driver_priv;
@@ -264,6 +285,8 @@ out:
     mutex_unlock(&ctx->bo_lock);
 }
 
+/* GEM最后引用归零才进入：先释放shmem/import资源，退本地预算，再放DRM引用。
+ * 读取device_ref到局部变量，因为kfree之后不能再读bo中的任何标记。 */
 static void gpgpu_system_free(struct drm_gem_object *obj)
 {
     struct gpgpu_system_bo *bo = container_of(to_drm_gem_shmem_obj(obj),
@@ -321,6 +344,8 @@ static const struct vm_operations_struct gpgpu_system_vm_ops = {
     .fault = gpgpu_system_fault,
 };
 
+/* 校验子范围与共享/不可执行属性后建立懒fault映射。
+ * 导入对象的backing属于exporter，因此成功时由exporter VMA接管引用与vm_ops。 */
 static int gpgpu_system_mmap(struct drm_gem_object *obj, struct vm_area_struct *vma)
 {
     unsigned long start = drm_vma_node_start(&obj->vma_node);
@@ -352,6 +377,8 @@ static int gpgpu_system_mmap(struct drm_gem_object *obj, struct vm_area_struct *
     return ret;
 }
 
+/* 对象回调区分三种生命周期：handle open/close、CPU VMA、对象最后free。
+ * 通用shmem helper承担pin/SG/vmap，驱动只替换确实需要限制/计费的环节。 */
 static const struct drm_gem_object_funcs gpgpu_system_funcs = {
     .free = gpgpu_system_free,
     .open = gpgpu_handle_open,
@@ -366,11 +393,14 @@ static const struct drm_gem_object_funcs gpgpu_system_funcs = {
     .vm_ops = &gpgpu_system_vm_ops,
 };
 
+/* 用对象类型而非用户传入domain判定，避免把VRAM基类误转成shmem派生类。 */
 bool gpgpu_is_system(struct drm_gem_object *obj)
 {
     return obj->funcs == &gpgpu_system_funcs;
 }
 
+/* shmem helper的构造回调只分配派生结构，不抢做helper尚未完成的初始化。
+ * 外部资源/预算延后到activate，确保helper早期失败可直接释放空壳。 */
 struct drm_gem_object *gpgpu_system_alloc(struct drm_device *drm, size_t size)
 {
     struct gpgpu_system_bo *bo = kzalloc(sizeof(*bo), GFP_KERNEL);
@@ -384,6 +414,8 @@ struct drm_gem_object *gpgpu_system_alloc(struct drm_device *drm, size_t size)
     return &bo->shmem.base;
 }
 
+/* helper成功后建立设备保活与本地backing预算。失败也交对象free统一退引用；
+ * accounted只在真正加账后设置，不能在失败路径扣未加过的字节。 */
 int gpgpu_system_activate(struct drm_gem_object *obj, bool local)
 {
     struct gpgpu_system_bo *bo = container_of(to_drm_gem_shmem_obj(obj),
@@ -393,6 +425,7 @@ int gpgpu_system_activate(struct drm_gem_object *obj, bool local)
     drm_dev_get(obj->dev);
     bo->device_ref = true;
     gpgpu_count(gpu, GS_SYSTEM_BOS, 1);
+    /* 导入对象仍须保活importer device，但物理backing不重复记入本地分配字节。 */
     if (!local)
         return 0;
     mutex_lock(&gpu->memory_lock);
@@ -407,6 +440,7 @@ int gpgpu_system_activate(struct drm_gem_object *obj, bool local)
     return 0;
 }
 
+/* 最后引用释放才把drm_mm区间交还；仅关闭handle时不能提前分给另一个BO。 */
 static void gpgpu_vram_free(struct drm_gem_object *obj)
 {
     struct gpgpu_vram_bo *bo = container_of(obj, struct gpgpu_vram_bo, base);
@@ -425,6 +459,8 @@ static void gpgpu_vram_free(struct drm_gem_object *obj)
     drm_dev_put(drm);
 }
 
+/* CPU真正触碰VRAM VMA时才插入BAR PFN。每次fault都做unplug保护，
+ * 解绑后的旧VMA返回SIGBUS，不能继续把失效BAR当作普通RAM。 */
 static vm_fault_t gpgpu_vram_fault(struct vm_fault *vmf)
 {
     struct drm_gem_object *obj = vmf->vma->vm_private_data;
@@ -450,6 +486,8 @@ static const struct vm_operations_struct gpgpu_vram_vm_ops = {
     .fault = gpgpu_vram_fault,
 };
 
+/* 只建立映射属性，具体PFN由fault逐页插入。WC适合顺序写，不允许执行，
+ * DONTEXPAND/DONTDUMP防止扩展越出BO或把设备窗口当普通匿名内存转储。 */
 static int gpgpu_vram_mmap(struct drm_gem_object *obj, struct vm_area_struct *vma)
 {
     unsigned long offset = vma->vm_pgoff - drm_vma_node_start(&obj->vma_node);
@@ -464,6 +502,7 @@ static int gpgpu_vram_mmap(struct drm_gem_object *obj, struct vm_area_struct *vm
     return 0;
 }
 
+/* BAR显存没有实现跨设备P2P/export协议；明确拒绝，不能伪造SYSTEM页SG表。 */
 static struct dma_buf *gpgpu_vram_export(struct drm_gem_object *obj, int flags)
 {
     return ERR_PTR(-EOPNOTSUPP);
@@ -478,6 +517,8 @@ static const struct drm_gem_object_funcs gpgpu_vram_funcs = {
     .vm_ops = &gpgpu_vram_vm_ops,
 };
 
+/* 分配元数据 -> 预留显存区间 -> 清零 -> 创建mmap索引；成功才由外层发布handle。
+ * 任一失败统一put，free回调依据node是否成功插入来决定是否退显存。 */
 static struct drm_gem_object *gpgpu_vram_create(struct gpgpu_accel *gpu, u64 bytes)
 {
     struct gpgpu_vram_bo *bo;
@@ -509,6 +550,8 @@ fail:
     return ERR_PTR(ret);
 }
 
+/* VFS的mmap入口：fake offset用于查BO，不等于物理地址或访问凭证。
+ * 查找到对象后仍须验证当前file授权；取得引用后才可以放查找锁。 */
 int gpgpu_gem_mmap(struct file *filp, struct vm_area_struct *vma)
 {
     struct drm_file *file = filp->private_data;
@@ -538,6 +581,7 @@ int gpgpu_gem_mmap(struct file *filp, struct vm_area_struct *vma)
     if (!obj)
         goto out;
     ret = -EACCES;
+    /* fake offset只是查找索引，不是授权；必须再次检查当前file的GEM访问权限。 */
     if (drm_vma_node_is_allowed(node, file))
         ret = drm_gem_mmap_obj(obj, obj->size - (offset << PAGE_SHIFT), vma);
     drm_gem_object_put(obj);
@@ -553,6 +597,8 @@ static bool gpgpu_header_ok(u32 size, u32 expected, u32 version, u32 flags,
            !flags && !reserved;
 }
 
+/* CREATE只创建存储和file-local handle，不创建GPUVA映射。
+ * 临时obj引用最终总是put：成功时handle已经接手，失败时统一触发回收。 */
 int gpgpu_bo_create(struct drm_device *drm, void *data, struct drm_file *file)
 {
     struct drm_gpgpu_bo_create *args = data;
@@ -611,6 +657,7 @@ out:
     return ret;
 }
 
+/* lookup只在当前file的handle表查询，不能用另一进程碰巧相同的数字访问其BO。 */
 int gpgpu_bo_info(struct drm_device *drm, void *data, struct drm_file *file)
 {
     struct drm_gpgpu_bo_info *args = data;
@@ -628,6 +675,7 @@ int gpgpu_bo_info(struct drm_device *drm, void *data, struct drm_file *file)
     return 0;
 }
 
+/* 返回交给mmap的DRM虚拟文件偏移；它不泄露DMA地址、GPUVA或BAR物理基址。 */
 int gpgpu_bo_mmap_offset(struct drm_device *drm, void *data, struct drm_file *file)
 {
     struct drm_gpgpu_bo_mmap_offset *args = data;
@@ -644,6 +692,9 @@ int gpgpu_bo_mmap_offset(struct drm_device *drm, void *data, struct drm_file *fi
     return 0;
 }
 
+/* PREP/FINI共用校验与file配对记录。PREP先等GPU使用者，再转换cache ownership；
+ * FINI方向必须匹配PREP，成功才清状态。bo_lock防止本file重复PREP/关闭交错，
+ * 不跨用户读写持锁，也不阻止其他进程提交，应用仍需协调CPU/GPU并发访问。 */
 static int gpgpu_cpu_access(struct drm_device *drm, void *data,
                              struct drm_file *file, bool prep)
 {
@@ -680,6 +731,8 @@ static int gpgpu_cpu_access(struct drm_device *drm, void *data,
         }
         timeout = args->timeout_ns ? max_t(unsigned long, 1,
                     nsecs_to_jiffies(args->timeout_ns)) : 0;
+        /* CPU读只等writer；CPU写还要等所有reader。超时不获得CPU接管状态，
+         * 因而后续不能误执行一次FINI，也不能把cache同步当完成通知。 */
         waited = dma_resv_wait_timeout(obj->resv,
                     dma_resv_usage_rw(args->access & GPGPU_ACCEL_CPU_WRITE),
                     true, timeout);
@@ -691,13 +744,9 @@ static int gpgpu_cpu_access(struct drm_device *drm, void *data,
             if (drm_gem_is_imported(obj)) {
                 struct dma_buf *buf = obj->import_attach->dmabuf;
 
-                /* 已做有界 resv 等待，直接调用 exporter cache 回调。
-                 * dma_buf_begin_cpu_access 会再次无限等待，违背 timeout。
-                 * exporter 本身的 callback 应只准备 backing/cache；与
-                 * DMA_BUF_IOCTL_SYNC 使用的是同一组 begin/end 操作。
-                 */
-                if (buf->ops->begin_cpu_access)
-                    ret = buf->ops->begin_cpu_access(buf,
+                /* 有界等待已经完成；本地exporter跳过其供DMA_BUF_IOCTL_SYNC
+                 * 使用的无限等待阶段，其他exporter保留自己的cache/backing约定。 */
+                ret = gpgpu_prime_begin_cpu_access(buf,
                               gpgpu_cpu_direction(args->access));
             } else {
                 dma_resv_lock(obj->resv, NULL);
@@ -736,6 +785,8 @@ int gpgpu_cpu_fini(struct drm_device *drm, void *data, struct drm_file *file)
     return gpgpu_cpu_access(drm, data, file, false);
 }
 
+/* drmm动作晚于最后一个持设备引用的BO；此时drm_mm应无分配节点。
+ * 这与PCI remove立即释放BAR是两个不同的资源生命周期。 */
 static void gpgpu_memory_release(struct drm_device *drm, void *unused)
 {
     struct gpgpu_accel *gpu = to_gpgpu(drm);

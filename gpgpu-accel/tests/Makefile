@@ -26,5 +26,6 @@ check: all
 	cmp $(STACK)/include/hw/gpgpu_abi_v2.h $(QEMU)/hw/gpgpu/gpgpu_abi_v2.h
 	python3 -B test_guest_runner.py
 	python3 -B test_perf_report.py
+	python3 -B test_kernel_setup.py
 clean:
 	rm -f gpgpu-uapi-layout gpgpu-device-abi-v2-layout gpgpu-query gpgpu-bo-test gpgpu-sched-test gpgpu-vm-test gpgpu-lifecycle-test

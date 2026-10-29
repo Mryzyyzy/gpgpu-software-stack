@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
+/* 入口层只负责PCI/DRM注册、能力协商和file生命周期；不在probe中偷做用户计算。
+ * pcim管理BAR的绑定期资源，drmm管理可被BO/VM/job引用延长的DRM对象，二者寿命不同。
+ * 阅读顺序：probe -> open -> ioctl表 -> postclose/remove -> 最后引用的release worker。 */
 #include <linux/atomic.h>
 #include <linux/io.h>
 #include <linux/module.h>
@@ -33,6 +36,12 @@ static int fail_probe_step = -1;
 module_param(fail_probe_step, int, 0600);
 MODULE_PARM_DESC(fail_probe_step, "一次性probe失败注入：1=映射BAR后，2=GEM后，3=scheduler后；-1关闭");
 
+static bool force_dma32;
+module_param(force_dma32, bool, 0444);
+MODULE_PARM_DESC(force_dma32, "验证32位DMA路径；默认优先64位，不改变硬件ABI或用户地址格式");
+
+/* accel_open经DRM核心调用这里：先建entity和VM，再发布driver_priv。
+ * 任一步失败只回收已创建部分，不能把未初始化ctx交给postclose。 */
 static int gpgpu_open(struct drm_device *drm, struct drm_file *file)
 {
     struct gpgpu_accel *gpu = container_of(drm, struct gpgpu_accel, drm);
@@ -45,6 +54,7 @@ static int gpgpu_open(struct drm_device *drm, struct drm_file *file)
     ctx->gpu = gpu;
     /* 用户看到的逻辑 ID 单调增长；硬件槽 ID 由内核单独分配和回收。 */
     ctx->logical_context_id = atomic64_inc_return(&gpu->next_context_id);
+    ctx->done_context = dma_fence_context_alloc(1);
     mutex_init(&ctx->bo_lock);
     INIT_LIST_HEAD(&ctx->bos);
     kref_init(&ctx->ref);
@@ -66,6 +76,7 @@ static int gpgpu_open(struct drm_device *drm, struct drm_file *file)
             return ret;
         }
     }
+    /* file关闭后job仍可能存活；ctx的最终put而非postclose负责归还设备/模块引用。 */
     drm_dev_get(drm);
     __module_get(THIS_MODULE);
     mutex_lock(&gpu->submit_lock);
@@ -76,6 +87,8 @@ static int gpgpu_open(struct drm_device *drm, struct drm_file *file)
     return 0;
 }
 
+/* kref归零后的真正析构：先从诊断链移除，再销毁VM，最后放设备/模块引用。
+ * 此时没有job会再访问ctx；工作队列提供可睡眠上下文供GEM/coherent回收。 */
 static void gpgpu_file_release_work(struct work_struct *work)
 {
     struct gpgpu_file *ctx = container_of(work, struct gpgpu_file, release_work);
@@ -104,6 +117,8 @@ void gpgpu_file_put(struct gpgpu_file *ctx)
     kref_put(&ctx->ref, gpgpu_file_release);
 }
 
+/* 用户最后close的是file这一份所有权；在途job可能仍需ctx和BO。
+ * 不在这里直接kfree(ctx)，否则异步完成/取消路径会引用已释放对象。 */
 static void gpgpu_postclose(struct drm_device *drm, struct drm_file *file)
 {
     struct gpgpu_file *ctx = file->driver_priv;
@@ -125,6 +140,8 @@ static int gpgpu_query(struct drm_device *drm, void *data,
     u32 abi, caps, lo, hi;
     int idx;
 
+    /* 输出字段也要求输入为0：避免旧程序误传垃圾，保留未来扩展的可判别性。
+     * DRM核心已复制固定结构；这里验证的是协议，而不是再次解引用用户指针。 */
     if (query->size != sizeof(*query) ||
         query->version != GPGPU_ACCEL_UAPI_VERSION ||
         query->flags || query->reserved || query->device_abi ||
@@ -134,6 +151,7 @@ static int gpgpu_query(struct drm_device *drm, void *data,
         query->reset_epoch)
         return -EINVAL;
 
+    /* 软件对象尚存不代表PCI仍绑定；enter/exit与remove的unplug配对保护MMIO。 */
     if (!drm_dev_enter(drm, &idx))
         return -ENODEV;
 
@@ -143,6 +161,7 @@ static int gpgpu_query(struct drm_device *drm, void *data,
     hi = readl(gpu->bar0 + GPGPU_REG_VRAM_HI);
     drm_dev_exit(idx);
 
+    /* 设备caps描述硬件协议；accel_caps描述普通用户实际可调用的功能，两者不混用。 */
     query->device_abi = abi;
     query->device_caps = caps;
     query->accel_caps = GPGPU_ACCEL_CAP_BO | GPGPU_ACCEL_CAP_PRIME;
@@ -159,6 +178,8 @@ static int gpgpu_query(struct drm_device *drm, void *data,
     return 0;
 }
 
+/* 自定义命令只实现本设备语义；GEM_CLOSE、PRIME和syncobj等通用ioctl由DRM分发。
+ * TEST_JOB的特权检查在处理函数内，表中flags=0不代表普通用户能绕过它。 */
 static const struct drm_ioctl_desc gpgpu_ioctls[] = {
     DRM_IOCTL_DEF_DRV(GPGPU_QUERY, gpgpu_query, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_BO_CREATE, gpgpu_bo_create, 0),
@@ -173,6 +194,8 @@ static const struct drm_ioctl_desc gpgpu_ioctls[] = {
     DRM_IOCTL_DEF_DRV(GPGPU_TEST_JOB, gpgpu_test_submit, 0),
 };
 
+/* VFS入口先走accel/DRM框架，再分派到上面的设备回调；mmap额外施加本驱动限制。
+ * compat_ioctl共用固定宽度UAPI布局，不把用户指针直接放进内核私有结构。 */
 static const struct file_operations gpgpu_fops = {
     .owner = THIS_MODULE,
     .open = accel_open,
@@ -186,6 +209,8 @@ static const struct file_operations gpgpu_fops = {
     .fop_flags = FOP_UNSIGNED_OFFSET,
 };
 
+/* 这里只声明计算/GEM/同步能力，不声明MODESET或显示管线。
+ * gem_create_object让shmem helper创建本驱动的派生SYSTEM对象。 */
 static const struct drm_driver gpgpu_drm_driver = {
     .driver_features = DRIVER_COMPUTE_ACCEL | DRIVER_GEM |
                        DRIVER_SYNCOBJ | DRIVER_SYNCOBJ_TIMELINE,
@@ -208,6 +233,8 @@ static void gpgpu_ids_fini(struct drm_device *drm, void *data)
     ida_destroy(&to_gpgpu(drm)->context_ids);
 }
 
+/* 绑定顺序：PCI使能/映射 -> 校验硬件 -> DMA mask -> GEM/VM -> scheduler/IRQ
+ * -> 最后注册用户节点。后续失败按相反顺序收回，避免半初始化设备被应用使用。 */
 static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
 {
     struct gpgpu_accel *gpu;
@@ -215,6 +242,7 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
     u32 abi;
     int ret;
 
+    /* pcim负责绑定期自动清理；它开启PCI decode，但Bus Master另由后面使能。 */
     ret = pcim_enable_device(pdev);
     if (ret)
         return ret;
@@ -225,6 +253,7 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
         return ret;
 
     if (cmpxchg(&fail_probe_step, 1, -1) == 1) return -ENOMEM;
+    /* DRM引用可被file/GEM延长；devm解除绑定时放初始引用，而不是强制释放所有BO。 */
     gpu = devm_drm_dev_alloc(&pdev->dev, &gpgpu_drm_driver,
                             struct gpgpu_accel, drm);
     if (IS_ERR(gpu))
@@ -250,12 +279,14 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
         return -ENODEV;
     gpu->vram_bytes = vram_bytes;
     gpu->vram_base = pci_resource_start(pdev, GPGPU_BAR_VRAM);
-    ret = dma_set_mask_and_coherent(&pdev->dev, DMA_BIT_MASK(64));
-    if (ret) {
+    /* streaming SG和coherent ring/PTE必须使用同一个可达范围。诊断选项
+     * 真正设置DMA API的32位mask，不靠截断地址或把CPU物理地址填进PTE。 */
+    ret = dma_set_mask_and_coherent(&pdev->dev,
+                                    force_dma32 ? DMA_BIT_MASK(32) : DMA_BIT_MASK(64));
+    if (ret && !force_dma32)
         ret = dma_set_mask_and_coherent(&pdev->dev, DMA_BIT_MASK(32));
-        if (ret)
-            return ret;
-    }
+    if (ret)
+        return ret;
     ret = gpgpu_gem_init(gpu);
     if (ret)
         return ret;
@@ -274,15 +305,19 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
          (GPGPU_V2_CAP_GPUVM | GPGPU_V2_CAP_ENGINE_RESET)) ==
          (GPGPU_V2_CAP_GPUVM | GPGPU_V2_CAP_ENGINE_RESET);
     pci_set_drvdata(pdev, gpu);
+    /* 只有完成能力与地址mask检查后，才允许设备经PCI DMA读取ring/PTE。 */
     pci_set_master(pdev);
     ret = gpgpu_sched_init(gpu);
     if (ret) {
         pci_clear_master(pdev);
         return ret;
     }
+    /* 发布节点是外部可见边界；发布后失败必须考虑已经open的file。 */
     ret = drm_dev_register(&gpu->drm, 0);
     if (!ret && cmpxchg(&fail_probe_step, 3, -1) == 3) {
-        drm_dev_unregister(&gpu->drm);
+        /* minor一旦发布，可能已有进程open；只unregister不阻止这些fd继续
+         * 做MMIO。失败回滚也要先unplug，再撤销BAR/ring，不能只测试无并发probe。 */
+        drm_dev_unplug(&gpu->drm);
         ret = -ENOMEM;
     }
     if (ret) {
@@ -303,6 +338,7 @@ static void gpgpu_remove(struct pci_dev *pdev)
 
     /* unplug 阻止新的 ioctl，并等待 drm_dev_enter() 保护的 MMIO 完成。 */
     drm_dev_unplug(&gpu->drm);
+    /* 停旧DMA、给任务错误终态、注销IRQ/ring；保留软件对象到最后引用消失。 */
     gpgpu_sched_unplug(gpu);
     pci_clear_master(pdev);
 }
@@ -321,6 +357,7 @@ static struct pci_driver gpgpu_pci_driver = {
 };
 static int __init gpgpu_init(void)
 {
+    /* PCI注册会同步触发已有设备的probe，回收工作队列必须提前可用。 */
     int ret = gpgpu_sched_module_init();
 
     if (ret)
@@ -333,6 +370,7 @@ static int __init gpgpu_init(void)
 
 static void __exit gpgpu_exit(void)
 {
+    /* 先让全部设备remove，之后才能销毁它们仍可能使用的公共回收设施。 */
     pci_unregister_driver(&gpgpu_pci_driver);
     /* 最后一个 job 的 module_put 可能正在 release worker 的尾部，退出前必须排空。 */
     gpgpu_sched_module_exit();

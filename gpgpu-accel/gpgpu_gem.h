@@ -3,6 +3,7 @@
 #define GPGPU_GEM_H
 
 #include <drm/drm_gem_shmem_helper.h>
+#include <linux/dma-direction.h>
 #include "gpgpu_drv.h"
 
 /* SYSTEM 必须以 shmem 开头，供 shmem create/import helper 安全地转换。
@@ -10,9 +11,9 @@
  */
 struct gpgpu_system_bo {
     struct drm_gem_shmem_object shmem;
-    bool accounted;
-    bool device_ref;
-    struct list_head attachments;
+    bool accounted; /* 是否已计入设备SYSTEM字节预算；失败/销毁只退账一次。 */
+    bool device_ref; /* 激活后持有DRM设备引用，覆盖导入/导出后的延长寿命。 */
+    struct list_head attachments; /* exporter的各设备attachment，持resv访问。 */
 };
 
 int gpgpu_gem_init(struct gpgpu_accel *gpu);
@@ -35,6 +36,8 @@ struct drm_gem_object *gpgpu_prime_import_sg(struct drm_device *,
 /* 调用者持有 resv；只同步已存在的本地 DMA 映射，不重复 dma_map。 */
 void gpgpu_system_sync(struct drm_gem_object *, bool for_cpu);
 void gpgpu_prime_sync_locked(struct drm_gem_object *, bool for_cpu);
+/* CPU_PREP已经完成有界resv等待；只执行exporter的cache阶段，避免重复无限等待。 */
+int gpgpu_prime_begin_cpu_access(struct dma_buf *, enum dma_data_direction);
 /* 返回从 offset 开始的一段连续 DMA 地址/VRAM offset；不接受用户物理地址。 */
 int gpgpu_bo_dma_span(struct drm_gem_object *, u64 offset, u64 *addr,
                       u64 *length, u8 *space);

@@ -1,0 +1,9 @@
+管道grep -q '^ok ': exit=141
+管道grep '^ok ' >/dev/null: exit=0
+--- GPGPU experiment: 0/1 tests passed, score 0/100 ---
+make: *** [Makefile.camp:136: test-gpgpu] Error 1
+
+--- GPGPU stage 1: 0/1 tests passed ---
+make: *** [Makefile.camp:159: test-gpgpu-stage1] Error 1
+
+计分门禁负向验证通过：提前关闭管道可复现；两种非满分target均返回失败。

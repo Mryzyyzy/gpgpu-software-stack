@@ -64,16 +64,19 @@ void gpgpuClose(gpgpu_device *dev);
 gpgpu_status gpgpuMalloc(gpgpu_device *dev, size_t size, gpgpu_buffer **out);
 /* accel 先同步并等待 UNMAP ACK，再释放 handle/VA；不能与该 buffer 的使用并发。 */
 void gpgpuFree(gpgpu_buffer *buffer);
-/* 异步把普通用户内存复制到 dst BO；成功时 job 返回可等待的提交编号。 */
+/* 异步把普通用户内存复制到dst BO；成功时job返回可等待编号。
+ * accel在返回前已把src复制到独占staging，调用者随后可修改src。 */
 gpgpu_status gpgpuMemcpyH2D(gpgpu_buffer *dst, size_t dst_offset,
 			    const void *src, size_t size, gpgpu_job *job);
-/* 异步把 src BO 的数据复制到普通用户内存。 */
+/* 异步下载到普通用户内存；dst必须保活至Wait/Synchronize完成。
+ * 设备COPY完成只说明staging有效，runtime还需CPU memcpy，不能提前读取dst。 */
 gpgpu_status gpgpuMemcpyD2H(void *dst, gpgpu_buffer *src, size_t src_offset,
 			    size_t size, gpgpu_job *job);
 /* accel 地址槽变为 GPUVA，原参数 BO 不被修改；legacy 仍使用受控 VRAM offset。 */
 gpgpu_status gpgpuLaunchKernel(gpgpu_device *dev,
 				const gpgpu_launch_info *info, gpgpu_job *job);
-/* 等待并取得指定 job 的终态；UINT64_MAX 表示无限等待。 */
+/* 等待并取得指定job终态；UINT64_MAX表示无限等待。等待超时不消费在途job，
+ * 可重试；已经结束的设备错误则消费该job。不可用job ID代替硬件seqno。 */
 gpgpu_status gpgpuWait(gpgpu_device *dev, gpgpu_job job, uint64_t timeout_ns);
 /* 等全部任务并收尾每个 D2H CPU copy；状态保留到各 gpgpuWait 消费，有界1024项。 */
 gpgpu_status gpgpuDeviceSynchronize(gpgpu_device *dev);

@@ -4,6 +4,8 @@
 #include <drm/gpgpu_accel.h>
 
 /* 同一文件分别用宿主机和 guest 工具链编译，检查 64 位字段的 ABI 对齐。 */
+/* 这些断言在编译期失败，能抓字段增删/隐式padding变化；它们不代表
+ * 已执行32位compat ioctl，也不证明设备真的接受该描述符，运行门禁另测。 */
 _Static_assert(sizeof(struct drm_gpgpu_query) == 72, "query layout");
 _Static_assert(offsetof(struct drm_gpgpu_query, vram_bytes) == 48, "query alignment");
 _Static_assert(sizeof(struct drm_gpgpu_bo_create) == 32, "bo create layout");

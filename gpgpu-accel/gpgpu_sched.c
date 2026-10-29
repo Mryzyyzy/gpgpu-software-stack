@@ -33,6 +33,7 @@ MODULE_PARM_DESC(reuse_vm, "A/B基准：复用相同页表/TLB；关闭则每job
 #define GPGPU_POLL_DELAY msecs_to_jiffies(2)
 #define GPGPU_COPY_CHUNK (64U << 10)
 #define GPGPU_RING_BYTES (GPGPU_QUEUE_ENTRIES * GPGPU_DESC_BYTES)
+#define GPGPU_FORMAL_DESCS 3U /* VM安装 + COMPUTE/COPY + 终态FENCE；纯bind仅用2条。 */
 #define GPGPU_JOB_OBJECTS (GPGPU_VM_MAX_MAPPINGS + 3)
 #define GPGPU_REG_ERROR_STATUS 0x0108U
 #define GPGPU_COMPUTE_MAX_BLOCK_THREADS 1024U
@@ -69,33 +70,45 @@ void gpgpu_release_queue(struct work_struct *work)
 
 struct gpgpu_hw_fence {
     struct dma_fence base;
-    /* spinlock 与 fence 一起存活；job 释放后，sync_file 仍可能引用 fence。 */
+    /* 只在驱动/scheduler内部流转；锁与fence同寿命，不借用job内的锁。 */
     spinlock_t lock;
-    u64 transport_seqno, epoch;
-    unsigned long deadline;
-    unsigned long publish_at;
-    u32 delayed_tail;
-    struct gpgpu_file *ctx;
+    u64 transport_seqno, epoch; /* 本批最后descriptor序号与发布代次。 */
+    unsigned long deadline; /* 从run开始计时，不把排队时间算作硬件超时。 */
+    unsigned long publish_at; /* 仅延迟注入使用；0表示不再等待延迟doorbell。 */
+    u32 delayed_tail; /* 延迟发布仍保持整批tail，不逐条敲门铃。 */
+    struct gpgpu_file *ctx; /* job持引用保活，本结构只借用指针。 */
     bool formal;
-    struct gpgpu_vm_image *reset_image;
+    struct gpgpu_vm_image *reset_image; /* IRQ移出的旧active引用，留给free_job睡眠回收。 */
     u64 started_ns, submitted_ns;
 };
 
+/* 对外完成事实不借用scheduler/device内存。Linux的scheduler fence名称回调
+ * 会读取sched->name，用户独立保留sync_file时不能让它指向已解绑的scheduler。
+ * 在free_job镜像finished状态后signal；使用核心初始化的内嵌锁，避免lockdep
+ * class key随驱动模块卸载失效。没有release/
+ * wait回调，Linux 7.2会在signal时断开ops，之后查询/释放不再依赖驱动模块。 */
+struct gpgpu_done_fence {
+    struct dma_fence base;
+};
+
+/* 一个被内核接受的完整批次，不等于ring里的单条descriptor。
+ * 发布前由ioctl所有，push成功后由scheduler所有；两条析构路径不得混用。 */
 struct gpgpu_job {
     struct drm_sched_job base;
     struct gpgpu_accel *gpu;
     struct gpgpu_file *ctx;
     struct gpgpu_hw_fence *hw;
-    struct gpgpu_command_desc *descs;
-    struct drm_gem_object *objects[GPGPU_JOB_OBJECTS];
-    u32 access[GPGPU_JOB_OBJECTS];
-    unsigned nobjects, ndescs;
+    struct gpgpu_done_fence *done; /* 对外独立终态，不能把scheduler内部指针交给用户fd。 */
+    struct gpgpu_command_desc *descs; /* CPU预构建的线协议；真正运行时再写入ring。 */
+    struct drm_gem_object *objects[GPGPU_JOB_OBJECTS]; /* 每项都持GEM引用直到free。 */
+    u32 access[GPGPU_JOB_OBJECTS]; /* 对应对象的读写并集，用于resv依赖。 */
+    unsigned nobjects, ndescs, desc_capacity;
     u32 test_flags;
     u64 epoch;
     struct work_struct release_work;
     bool formal, bind;
-    struct gpgpu_vm_image *image, *old_plan, *retired_active;
-    bool counted;
+    struct gpgpu_vm_image *image, *old_plan, *retired_active; /* 当前任务/旧计划/旧驻留三份所有权。 */
+    bool counted; /* 成功发布后才计入设备job统计，准备失败不能扣未加过的账。 */
 };
 
 static const char *gpgpu_fence_driver(struct dma_fence *f) { return "gpgpu_accel"; }
@@ -104,6 +117,16 @@ static const struct dma_fence_ops gpgpu_fence_ops = {
     .get_driver_name = gpgpu_fence_driver,
     .get_timeline_name = gpgpu_fence_timeline,
 };
+
+static struct gpgpu_done_fence *gpgpu_done_alloc(void)
+{
+    struct gpgpu_done_fence *done = kzalloc(sizeof(*done), GFP_KERNEL);
+
+    if (!done)
+        return NULL;
+    /* 这里只预分配；真正的context/seqno必须在submit_lock内按发布顺序赋值。 */
+    return done;
+}
 
 static u32 hw_read(struct gpgpu_accel *gpu, unsigned reg)
 {
@@ -162,6 +185,7 @@ static void gpgpu_complete(struct gpgpu_accel *gpu, int forced_error,
         writel(gpu->pending->delayed_tail, gpu->doorbell);
         gpu->pending->publish_at = 0;
     }
+    /* 高-低-高读取避免64位完成数在两次32位MMIO之间进位，拼出不存在的值。 */
     do {
         hi = hw_read(gpu, GPGPU_REG_QUEUE_COMPLETED_HI);
         lo = hw_read(gpu, GPGPU_REG_QUEUE_COMPLETED_LO);
@@ -175,9 +199,11 @@ static void gpgpu_complete(struct gpgpu_accel *gpu, int forced_error,
             goto out;
         result = -ETIMEDOUT;
     }
+    /* ring_lock内先摘pending，保证IRQ/poll/timeout竞争时只有一个路径完成它。 */
     hw = gpu->pending;
     gpu->pending = NULL;
     if (result) {
+        /* reset会抹设备context故障寄存器，必须先保存原始GPUVA/reason。 */
         if (hw->formal) {
             writel(hw->ctx->context_id, gpu->bar0 + GPGPU_V2_REG_CTX_SELECT);
             hw->ctx->fault_gpuva = (u64)hw_read(gpu, GPGPU_V2_REG_CTX_FAULT_HI) << 32 |
@@ -200,6 +226,7 @@ static void gpgpu_complete(struct gpgpu_accel *gpu, int forced_error,
     }
 out:
     spin_unlock_irqrestore(&gpu->ring_lock, flags);
+    /* 脱离ring_lock后signal：fence回调可能唤醒scheduler，不能让其嵌套硬件锁。 */
     if (hw) {
         u64 now = ktime_get_ns();
 
@@ -251,6 +278,8 @@ int gpgpu_device_reset(struct gpgpu_accel *gpu, bool full)
     return 0;
 }
 
+/* 中断只是提醒重新读完成事实，status/seqno才决定是否完成。
+ * 先ACK观察到的位，再走幂等完成路径；没有本设备状态就返回IRQ_NONE。 */
 static irqreturn_t gpgpu_irq(int irq, void *data)
 {
     struct gpgpu_accel *gpu = data;
@@ -269,6 +298,8 @@ static irqreturn_t gpgpu_irq(int irq, void *data)
     return status ? IRQ_HANDLED : IRQ_NONE;
 }
 
+/* delayed_work既补偿DROP_IRQ，也检查设备deadline；只在仍有pending时重排，
+ * 避免空闲时持续轮询。unplug先禁止新任务，再同步取消此work。 */
 static void gpgpu_poll(struct work_struct *work)
 {
     struct gpgpu_accel *gpu = container_of(to_delayed_work(work),
@@ -284,6 +315,9 @@ static void gpgpu_poll(struct work_struct *work)
     drm_dev_exit(idx);
 }
 
+/* scheduler确认依赖已终态后调用，不表示依赖成功，故还要逐叶传播errno。
+ * 返回独立hardware fence给框架；ERR_PTR必须是负errno，不能误用成功状态1。
+ * 此处只校验/安装/发布已准备批次，不分配页表，不再读取用户数组。 */
 static struct dma_fence *gpgpu_run_job(struct drm_sched_job *base)
 {
     struct gpgpu_job *job = container_of(base, struct gpgpu_job, base);
@@ -329,6 +363,7 @@ static struct dma_fence *gpgpu_run_job(struct drm_sched_job *base)
         if (ret)
             goto out;
     }
+    /* 数据指令能QUIET时只让终态FENCE通知；减少IRQ不改变每条seqno更新语义。 */
     caps = hw_read(gpu, GPGPU_REG_DEVICE_CAPS);
     for (i = 0; i < job->ndescs; i++) {
         struct gpgpu_command_desc *desc = &job->descs[i];
@@ -401,9 +436,13 @@ static void gpgpu_job_release(struct work_struct *work)
     module_put(THIS_MODULE);
 }
 
+/* scheduler的统一终态回调，既包含真正运行过的job，也包含依赖失败/旧epoch取消。
+ * 对外先固定错误并signal独立done，然后放BO/页表；资源全回收可以晚于用户wait。
+ * 最后设备put另排release_work，防止在scheduler线程内等待自己的fini。 */
 static void gpgpu_job_free(struct drm_sched_job *base)
 {
     struct gpgpu_job *job = container_of(base, struct gpgpu_job, base);
+    int error = base->s_fence->finished.error;
     unsigned i;
 
     if (job->formal && base->s_fence->finished.error &&
@@ -412,6 +451,12 @@ static void gpgpu_job_free(struct drm_sched_job *base)
                  GPGPU_ACCEL_FAULT_ERRNO | -base->s_fence->finished.error);
     gpgpu_count(job->gpu, GS_FINISHED, 1);
     gpgpu_count(job->gpu, GS_ERRORS, !!base->s_fence->finished.error);
+    /* 覆盖未run即取消的job：先固定context错误，再发布独立完成事实。
+     * 必须先signal再put BO，外部exporter的最终unmap可能等待resv中的本fence；
+     * 此时scheduler已确认硬件停止，提前通知不会让用户复用仍被DMA访问的内存。 */
+    if (error)
+        dma_fence_set_error(&job->done->base, error);
+    dma_fence_signal(&job->done->base);
     drm_sched_job_cleanup(base);
     for (i = 0; i < job->nobjects; i++)
         drm_gem_object_put(job->objects[i]);
@@ -425,6 +470,7 @@ static void gpgpu_job_free(struct drm_sched_job *base)
     dma_fence_put(&job->hw->base);
     kfree(job->descs);
     atomic_dec(&job->ctx->pending_jobs);
+    dma_fence_put(&job->done->base);
     gpgpu_file_put(job->ctx);
     INIT_WORK(&job->release_work, gpgpu_job_release);
     queue_work(gpgpu_release_wq, &job->release_work);
@@ -443,6 +489,8 @@ static void gpgpu_sched_fini(struct drm_device *drm, void *data)
     drm_sched_fini(&gpu->sched);
 }
 
+/* 结束绑定期硬件资源，不立即销毁scheduler对象：已有entity仍需错误回收。
+ * 顺序是禁止运行 -> 停poll/完成错误 -> 停设备 -> 回收根 -> IRQ -> coherent ring。 */
 void gpgpu_sched_unplug(struct gpgpu_accel *gpu)
 {
     struct gpgpu_vm_image *image;
@@ -452,6 +500,8 @@ void gpgpu_sched_unplug(struct gpgpu_accel *gpu)
     spin_lock_irqsave(&gpu->ring_lock, flags);
     gpu->stopping = true;
     spin_unlock_irqrestore(&gpu->ring_lock, flags);
+    /* root诊断可能暂停了取job；解绑仍须允许旧entity走ENODEV终态与回收。 */
+    drm_sched_wqueue_start(&gpu->sched);
     cancel_delayed_work_sync(&gpu->poll_work);
     gpgpu_complete(gpu, -ENODEV, NULL);
     hw_write(gpu, GPGPU_REG_IRQ_ENABLE, 0);
@@ -470,6 +520,8 @@ void gpgpu_sched_unplug(struct gpgpu_accel *gpu)
     /* scheduler 仍服务于已有 entity 的错误回收，最后一个 DRM 引用消失才 fini。 */
 }
 
+/* 建立设备传输层：coherent ring、三路MSI-X和单engine scheduler。
+ * 设备timer/IRQ/ring按绑定期回收；scheduler本体通过drmm跟随最后DRM引用。 */
 int gpgpu_sched_init(struct gpgpu_accel *gpu)
 {
     struct drm_sched_init_args args = {
@@ -512,7 +564,7 @@ free_ring:
     return ret;
 }
 
-/* 相同 resv（包括别名导入）合并访问模式，避免把自己的 fence 当依赖。 */
+/* 相同GEM对象只get一次并合并访问模式；不同对象共享resv的情况在publish再归并。 */
 static int gpgpu_job_object(struct gpgpu_job *job, struct drm_file *file,
                            u32 handle, u32 access)
 {
@@ -538,11 +590,13 @@ static int gpgpu_job_object(struct gpgpu_job *job, struct drm_file *file,
     return i;
 }
 
+/* 从预分配数组取一条，容量包括最后的FENCE；超过就整体拒绝，不发布半个job。
+ * 版本/长度显式小端；正式路径会统一改成v2并附加context_id。 */
 static struct gpgpu_command_desc *gpgpu_job_desc(struct gpgpu_job *job, u8 opcode)
 {
     struct gpgpu_command_desc *desc;
 
-    if (job->ndescs == GPGPU_QUEUE_ENTRIES)
+    if (job->ndescs == job->desc_capacity)
         return NULL;
     desc = &job->descs[job->ndescs++];
     desc->version = cpu_to_le16(1);
@@ -551,6 +605,8 @@ static struct gpgpu_command_desc *gpgpu_job_desc(struct gpgpu_job *job, u8 opcod
     return desc;
 }
 
+/* 仅旧特权验收路径：把授权BO/offset转换为v1 DMA段，不接受用户裸物理地址。
+ * 每段同时受源SG连续长度、目标连续长度及64KiB上限约束；保留终态FENCE位置。 */
 static int gpgpu_prepare_copy(struct gpgpu_job *job, struct drm_file *file,
                               const struct drm_gpgpu_test_job *args)
 {
@@ -600,7 +656,9 @@ static int gpgpu_prepare_copy(struct gpgpu_job *job, struct drm_file *file,
     return 0;
 }
 
-/* 调用者持有 submit_lock；只有成功返回才将 job 的所有权交给 scheduler。 */
+/* 调用者持submit_lock，把对象锁/依赖/输出点发布连成一次事务。
+ * 锁顺序是submit_lock -> drm_exec/resv；IRQ不反向获取这些可睡眠锁。
+ * 所有可失败准备都在arm之前；只有成功返回才将job所有权交给scheduler。 */
 static int gpgpu_job_publish(struct gpgpu_job *job, struct drm_file *file,
                               u32 in_handle, u64 in_point, u32 out_handle, u64 out_point)
 {
@@ -653,6 +711,8 @@ static int gpgpu_job_publish(struct gpgpu_job *job, struct drm_file *file,
     initialized = true;
     drm_exec_init(&exec, DRM_EXEC_INTERRUPTIBLE_WAIT | DRM_EXEC_IGNORE_DUPLICATES,
                    job->nobjects);
+    /* 多BO不可按用户数组顺序硬套mutex；drm_exec处理锁冲突回退/重试，
+     * prepare同时为稍后add_fence预留空间，避免发布到一半再分配失败。 */
     drm_exec_until_all_locked(&exec) {
         for (i = 0; i < job->nobjects; i++) {
             ret = drm_exec_prepare_obj(&exec, job->objects[i], 1);
@@ -662,6 +722,7 @@ static int gpgpu_job_publish(struct gpgpu_job *job, struct drm_file *file,
         }
     }
     /* 即使前序 bind 失败，也不能让后续计算跳过它使用尚未安装的新根。 */
+    /* VM顺序、用户显式依赖和共享BO隐式依赖取并集，不以其中一个替代其他。 */
     if (job->formal && ctx->last_vm_fence) {
         ret = drm_sched_job_add_dependency(&job->base, dma_fence_get(ctx->last_vm_fence));
         if (ret)
@@ -692,6 +753,10 @@ static int gpgpu_job_publish(struct gpgpu_job *job, struct drm_file *file,
             job->descs[0].version = 0;
     }
     job->counted = true;
+    /* 同entity共享一个fence context，resv才能只保留其最新依赖。每job新建
+     * context会让128个排队任务积累近似O(J^2)的依赖，破坏背压和短任务延迟。 */
+    dma_fence_init64(&job->done->base, &gpgpu_fence_ops, NULL,
+                   ctx->done_context, ++ctx->done_seqno);
     job->hw->submitted_ns = ktime_get_ns();
     gpgpu_count(gpu, GS_JOBS, 1);
     gpgpu_count(gpu, GS_SUBMITTED, 1);
@@ -701,25 +766,27 @@ static int gpgpu_job_publish(struct gpgpu_job *job, struct drm_file *file,
     drm_sched_job_arm(&job->base);
     set_bit(DRM_SCHED_FENCE_DONT_PIPELINE, &job->base.s_fence->finished.flags);
     for (i = 0; i < job->nobjects; i++)
-        dma_resv_add_fence(job->objects[i]->resv, &job->base.s_fence->finished,
+        dma_resv_add_fence(job->objects[i]->resv, &job->done->base,
             job->access[i] & GPGPU_ACCEL_BO_WRITE ? DMA_RESV_USAGE_WRITE :
                                                        DMA_RESV_USAGE_READ);
+    /* point=0替换binary fence；非零point追加timeline链，chain所有权交给syncobj。 */
     if (out) {
         if (chain) {
-            drm_syncobj_add_point(out, chain, &job->base.s_fence->finished,
+            drm_syncobj_add_point(out, chain, &job->done->base,
                                   out_point);
             chain = NULL; /* syncobj 接管 chain */
         } else {
-            drm_syncobj_replace_fence(out, &job->base.s_fence->finished);
+            drm_syncobj_replace_fence(out, &job->done->base);
         }
     }
     if (job->formal) {
         if (job->bind) {
+            /* 这是计划提交点，不是硬件换根点；旧计划引用转交job延迟回收。 */
             job->old_plan = ctx->planned;
             ctx->planned = gpgpu_vm_get(job->image);
         }
         dma_fence_put(ctx->last_vm_fence);
-        ctx->last_vm_fence = dma_fence_get(&job->base.s_fence->finished);
+        ctx->last_vm_fence = dma_fence_get(&job->done->base);
     }
     drm_sched_entity_push_job(&job->base);
     ret = 0;
@@ -737,6 +804,8 @@ unlock_submit:
     return ret;
 }
 
+/* 3C的root专用过渡验收面，默认关闭；不等同于普通用户正式GPUVA SUBMIT。
+ * 故障标志只影响本次任务，复制用户access表一次后便不再引用用户内存。 */
 int gpgpu_test_submit(struct drm_device *drm, void *data, struct drm_file *file)
 {
     struct drm_gpgpu_test_job *args = data;
@@ -785,8 +854,10 @@ int gpgpu_test_submit(struct drm_device *drm, void *data, struct drm_file *file)
     drm_dev_get(drm);
     __module_get(THIS_MODULE); /* 覆盖异步 job/device 引用的最后释放回调。 */
     job->hw = kzalloc(sizeof(*job->hw), GFP_KERNEL);
-    job->descs = kcalloc(GPGPU_QUEUE_ENTRIES, sizeof(*job->descs), GFP_KERNEL);
-    if (!job->hw || !job->descs) {
+    job->done = gpgpu_done_alloc();
+    job->desc_capacity = GPGPU_QUEUE_ENTRIES;
+    job->descs = kcalloc(job->desc_capacity, sizeof(*job->descs), GFP_KERNEL);
+    if (!job->hw || !job->done || !job->descs) {
         ret = -ENOMEM;
         goto free_job;
     }
@@ -843,6 +914,7 @@ free_job:
             dma_fence_put(&job->hw->base);
         else
             kfree(job->hw);
+        kfree(job->done); /* 未发布的完成fence尚未初始化，也未交给任何resv/syncobj。 */
         kfree(job->descs);
         atomic_dec(&ctx->pending_jobs);
         gpgpu_file_put(ctx);
@@ -867,6 +939,7 @@ static void formal_abort(struct gpgpu_job *job)
         dma_fence_put(&job->hw->base);
     else
         kfree(job->hw);
+    kfree(job->done);
     kfree(job->descs);
     atomic_dec(&job->ctx->pending_jobs);
     gpgpu_file_put(job->ctx);
@@ -875,6 +948,8 @@ static void formal_abort(struct gpgpu_job *job)
     module_put(THIS_MODULE);
 }
 
+/* 正式路径先占pending额度并保活ctx/device/module；后续任何失败走formal_abort。
+ * 只分配3条descriptor：VM安装、可选COMPUTE/COPY、终态FENCE；纯bind只用2条。 */
 static struct gpgpu_job *formal_alloc(struct gpgpu_file *ctx)
 {
     struct gpgpu_job *job;
@@ -897,8 +972,10 @@ static struct gpgpu_job *formal_alloc(struct gpgpu_file *ctx)
     drm_dev_get(&ctx->gpu->drm);
     __module_get(THIS_MODULE);
     job->hw = kzalloc(sizeof(*job->hw), GFP_KERNEL);
-    job->descs = kcalloc(GPGPU_QUEUE_ENTRIES, sizeof(*job->descs), GFP_KERNEL);
-    if (!job->hw || !job->descs) {
+    job->done = gpgpu_done_alloc();
+    job->desc_capacity = GPGPU_FORMAL_DESCS;
+    job->descs = kcalloc(job->desc_capacity, sizeof(*job->descs), GFP_KERNEL);
+    if (!job->hw || !job->done || !job->descs) {
         formal_abort(job);
         return ERR_PTR(-ENOMEM);
     }
@@ -910,6 +987,7 @@ static struct gpgpu_job *formal_alloc(struct gpgpu_file *ctx)
     return job;
 }
 
+/* 从可信页表快照收集BO引用，不能只信用户上报的handle列表来决定同步范围。 */
 static int formal_object(struct gpgpu_job *job, struct drm_gem_object *obj, u32 access)
 {
     unsigned i;
@@ -957,6 +1035,8 @@ static int formal_accesses(struct gpgpu_job *job, bool compute, u64 src, u64 dst
     return 0;
 }
 
+/* 正式批次中包括末尾FENCE的每条descriptor都使用相同v2 context，
+ * 防止数据指令处于新VM、终态却意外按旧ABI解释。 */
 static int formal_publish(struct gpgpu_job *job, struct drm_file *file,
                           u32 in, u64 ip, u32 out, u64 op)
 {
@@ -970,6 +1050,8 @@ static int formal_publish(struct gpgpu_job *job, struct drm_file *file,
     return gpgpu_job_publish(job, file, in, ip, out, op);
 }
 
+/* 接受映射事务，不直接修改设备活跃表。先复制用户batch，再在submit_lock内
+ * 根据最新planned构建副本；输出syncobj/发布失败时同样丢弃副本，不改变旧计划。 */
 int gpgpu_vm_bind_ioctl(struct drm_device *drm, void *data, struct drm_file *file)
 {
     struct drm_gpgpu_vm_bind *a = data;
@@ -1016,6 +1098,8 @@ out:
     return ret;
 }
 
+/* 用户计算入口只接受GPUVA，不接受ring地址或页表根。当前planned快照被job固定，
+ * 入口X/args R只是预检，执行中的任意load/store仍必须经过设备GPUVM权限检查。 */
 int gpgpu_submit_ioctl(struct drm_device *drm, void *data, struct drm_file *file)
 {
     struct drm_gpgpu_submit *a = data;
@@ -1100,6 +1184,8 @@ out:
     return ret;
 }
 
+/* v2 COPY支持SYSTEM/VRAM组合，由设备逐页翻译双端GPUVA；不回退CPU memcpy。
+ * CPU预检完整R/W覆盖及backing别名重叠，成功后交同一scheduler/完成路径。 */
 int gpgpu_copy_ioctl(struct drm_device *drm, void *data, struct drm_file *file)
 {
     struct drm_gpgpu_copy *a = data;
@@ -1144,6 +1230,8 @@ out:
     return ret;
 }
 
+/* 查询的是逻辑context健康状态，不读取已丢失BAR。CONTENT_LOST优先于FAULT/LOST，
+ * 因为full reset后即使能重建映射，也不能承诺旧VRAM内容仍正确。 */
 int gpgpu_context_status(struct drm_device *drm, void *data, struct drm_file *file)
 {
     struct drm_gpgpu_context_status *args = data;

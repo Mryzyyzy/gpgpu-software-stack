@@ -10,6 +10,8 @@
 #include "gpgpu_vm.h"
 #include "../gpgpu-kmd/gpgpu_hw.h"
 
+/* 预扣全设备页表预算，再申请coherent表。cpu用于写PTE，dma交给设备；
+ * 二者不是同一个数。设备要求8KiB表对齐，数据页仍然是4KiB。 */
 static int pt_alloc(struct gpgpu_accel *gpu, struct gpgpu_pt_page *page)
 {
     int left;
@@ -39,6 +41,8 @@ static int pt_alloc(struct gpgpu_accel *gpu, struct gpgpu_pt_page *page)
     return 0;
 }
 
+/* NULL页表示稀疏空洞或分配失败，统一回滚可以直接遍历全部L2槽。
+ * 只有image最后引用归零后调用，不能在UNMAP接受时释放硬件仍可能读取的表。 */
 static void pt_free(struct gpgpu_accel *gpu, struct gpgpu_pt_page *page)
 {
     if (!page->cpu)
@@ -47,6 +51,8 @@ static void pt_free(struct gpgpu_accel *gpu, struct gpgpu_pt_page *page)
     atomic64_sub(GPGPU_V2_TABLE_BYTES, &gpu->pt_bytes);
 }
 
+/* drm_gpuvm最后put后的底层析构。外层image_release已移除全部映射并放BO；
+ * 此处只退表内存，最后才归还image额外取得的DRM引用。 */
 static void image_free(struct drm_gpuvm *vm)
 {
     struct gpgpu_vm_image *image = container_of(vm, struct gpgpu_vm_image, vm);
@@ -75,7 +81,8 @@ static void image_release(struct kref *ref)
     struct gpgpu_vm_image *image = container_of(ref, struct gpgpu_vm_image, ref);
     struct drm_gpuva *va, *next;
 
-    /* drm_gpuvm_put 要求树已清空；每个 mapping 的 BO 引用归本快照所有。 */
+    /* 只有planned/active/job的所有引用归零才进入这里；UNMAP ioctl返回并
+     * 不意味着设备已放弃旧根。drm_gpuvm_put要求树已清空，逐节点归还BO。 */
     drm_gpuvm_for_each_va_safe(va, next, &image->vm)
         mapping_free(image, va);
     drm_gpuvm_put(&image->vm);
@@ -94,6 +101,8 @@ void gpgpu_vm_put(struct gpgpu_vm_image *image)
         kref_put(&image->ref, image_release);
 }
 
+/* 每个版本的每段映射都独立get BO：关闭应用handle不会撤销在途页表的存储。
+ * 新节点尚未进入区间树，插入失败时由mapping_insert负责放这份引用。 */
 static struct gpgpu_mapping *mapping_alloc(const struct drm_gpuva_op_map *op, u16 perms)
 {
     struct gpgpu_mapping *map = kzalloc(sizeof(*map), GFP_KERNEL);
@@ -106,6 +115,8 @@ static struct gpgpu_mapping *mapping_alloc(const struct drm_gpuva_op_map *op, u1
     return map;
 }
 
+/* 接收map所有权，无论成功/失败调用者都不能再次释放；先检查节点额度，
+ * 再由框架拒绝重叠区间。部分UNMAP产生左右残片也会消耗节点数。 */
 static int mapping_insert(struct gpgpu_vm_image *image, struct gpgpu_mapping *map)
 {
     int ret;
@@ -132,6 +143,8 @@ static int unmap_step(struct drm_gpuva_op *op, void *data)
     return 0;
 }
 
+/* 这里的remap是框架为部分UNMAP生成的拆分步骤，不等于用户REMAP ioctl。
+ * 左右残片保留原权限/BO偏移；任何后续失败只破坏未发布副本，整批可丢弃。 */
 static int remap_step(struct drm_gpuva_op *op, void *data)
 {
     struct gpgpu_vm_image *image = data;
@@ -173,6 +186,8 @@ static const struct drm_gpuvm_ops vm_ops = {
     .sm_step_remap = remap_step,
 };
 
+/* 建一个空的CPU区间树和零根表；L2延后按需分配。
+ * 这里不写设备寄存器，所以构造失败不影响active根或任何在途job。 */
 static struct gpgpu_vm_image *image_new(struct gpgpu_file *ctx)
 {
     struct gpgpu_vm_image *image = kvzalloc(sizeof(*image), GFP_KERNEL);
@@ -180,6 +195,7 @@ static struct gpgpu_vm_image *image_new(struct gpgpu_file *ctx)
 
     if (!image)
         return ERR_PTR(-ENOMEM);
+    /* root固定8KiB；l2按覆盖的4MiB区间延迟分配，空洞不分配整棵页表。 */
     image->gpu = ctx->gpu;
     /* vm的fini先put DRM再回调vm_free；额外引用覆盖回调中的coherent释放。 */
     drm_dev_get(&ctx->gpu->drm);
@@ -196,6 +212,8 @@ static struct gpgpu_vm_image *image_new(struct gpgpu_file *ctx)
     return image;
 }
 
+/* 独立open创建GPUVM：拿有限硬件槽、记录代次、建立私有resv与空计划。
+ * 旧ABI没有GPUVM则直接返回；失败由外层fini按已设置成员逆序回收。 */
 int gpgpu_vm_file_init(struct gpgpu_file *ctx)
 {
     int id;
@@ -232,6 +250,8 @@ struct gpgpu_vm_image *gpgpu_vm_hw_clear(struct gpgpu_accel *gpu)
     return old;
 }
 
+/* ctx最后引用的可睡眠析构，不在普通postclose里强行拆仍被job使用的VM。
+ * 先停止/销毁自己的硬件槽，再放active/planned/排序fence，最后归还ID。 */
 void gpgpu_vm_file_fini(struct gpgpu_file *ctx)
 {
     struct gpgpu_accel *gpu = ctx->gpu;
@@ -264,6 +284,9 @@ void gpgpu_vm_file_fini(struct gpgpu_file *ctx)
 }
 
 struct emit_state { struct gpgpu_vm_image *image; struct gpgpu_mapping *map; };
+/* gpgpu_bo_dma_pages逐页回调：VA拆成10位目录+10位叶索引+12位页内偏移。
+ * 目录保存L2的DMA地址，叶保存SYSTEM DMA地址或VRAM offset，并编码R/W/X。
+ * 使用显式小端格式，不能让宿主CPU字节序决定设备线协议。 */
 static int emit_pte(void *data, u64 offset, u64 addr, bool vram)
 {
     struct emit_state *state = data;
@@ -288,6 +311,9 @@ static int emit_pte(void *data, u64 offset, u64 addr, bool vram)
     return 0;
 }
 
+/* submit_lock内执行：克隆planned -> 按顺序应用batch -> 从最终树生成全部PTE。
+ * 同batch后续操作能看见前一操作；任何一项失败返回ERR_PTR，原planned不变。
+ * 成功返回image的一份引用；外层发布syncobj失败也仍可整份丢弃。 */
 struct gpgpu_vm_image *gpgpu_vm_batch(struct gpgpu_file *ctx, struct drm_file *file,
                                     const struct drm_gpgpu_bind_op *ops, unsigned count)
 {
@@ -298,6 +324,8 @@ struct gpgpu_vm_image *gpgpu_vm_batch(struct gpgpu_file *ctx, struct drm_file *f
 
     if (IS_ERR(image))
         return image;
+    /* 先克隆元数据，全部操作/填表成功才允许外层publish；失败不动planned。
+     * 这里有意采用全根重建，正确性容易审计，但不是范围COW性能实现。 */
     drm_gpuvm_for_each_va(va, &ctx->planned->vm) {
         struct drm_gpuva_op_map op = { .va = { va->va.addr, va->va.range },
                                       .gem = { va->gem.offset, va->gem.obj } };
@@ -322,6 +350,8 @@ struct gpgpu_vm_image *gpgpu_vm_batch(struct gpgpu_file *ctx, struct drm_file *f
             !drm_gpuvm_range_valid(&image->vm, op->gpuva, op->bytes) ||
             op->op < GPGPU_ACCEL_BIND_MAP || op->op > GPGPU_ACCEL_BIND_REMAP)
             goto fail;
+        /* UNMAP不需要handle权限，但只能改变当前file的VA树；不允许附带
+         * 无意义BO/权限字段，避免将来扩展时产生模糊的旧程序行为。 */
         if (op->op == GPGPU_ACCEL_BIND_UNMAP) {
             if (op->handle || op->perms || op->bo_offset)
                 goto fail;
@@ -349,6 +379,7 @@ struct gpgpu_vm_image *gpgpu_vm_batch(struct gpgpu_file *ctx, struct drm_file *f
             ret = -EEXIST;
             goto fail;
         }
+        /* 用户REMAP先在副本拆除目标范围，再放入新BO；不原地改活跃PTE。 */
         if (op->op == GPGPU_ACCEL_BIND_REMAP) {
             ret = drm_gpuvm_sm_unmap(&image->vm, image, op->gpuva, op->bytes);
             if (ret) {
@@ -368,6 +399,7 @@ struct gpgpu_vm_image *gpgpu_vm_batch(struct gpgpu_file *ctx, struct drm_file *f
         if (ret)
             goto fail;
     }
+    /* 所有元数据已定稿才填表；SG展开/表分配中途失败同样走整批回滚。 */
     drm_gpuvm_for_each_va(va, &image->vm) {
         struct emit_state state = { image, container_of(va, struct gpgpu_mapping, va) };
 
@@ -381,6 +413,8 @@ fail:
     return ERR_PTR(ret);
 }
 
+/* CPU侧提交预检：允许跨多个相邻映射，但不允许空洞或任一段权限不足。
+ * 这只检查入口/已知COPY范围；恶意kernel动态生成的地址还由设备逐次检查。 */
 int gpgpu_vm_range(struct gpgpu_vm_image *image, u64 addr, u64 bytes, unsigned perms)
 {
     if (!bytes || !drm_gpuvm_range_valid(&image->vm, addr, bytes))
@@ -399,6 +433,8 @@ int gpgpu_vm_range(struct gpgpu_vm_image *image, u64 addr, u64 bytes, unsigned p
     return 0;
 }
 
+/* 首版COPY不承诺memmove语义。VA不相交仍可能映射到同一共享backing，
+ * 以共享resv和BO内实际区间识别别名；有界映射数下采用两层遍历。 */
 bool gpgpu_vm_copy_overlap(struct gpgpu_vm_image *image, u64 src, u64 dst, u64 bytes)
 {
     struct drm_gpuva *s, *d;
@@ -421,13 +457,16 @@ bool gpgpu_vm_copy_overlap(struct gpgpu_vm_image *image, u64 src, u64 dst, u64 b
     return false;
 }
 
+/* run_job持ring_lock、确认无硬件pending后调用；不再做可能睡眠的分配。
+ * 跨file换槽用MMIO CREATE，同槽换根用v2 descriptor REPLACE；同快照可NOP。
+ * active先持新引用，旧引用转给job，等整批FENCE/停止ACK后才在free_job归还。 */
 int gpgpu_vm_install(struct gpgpu_file *ctx, struct gpgpu_vm_image *image,
                       void *payload, u8 *opcode, struct gpgpu_vm_image **retired)
 {
     struct gpgpu_accel *gpu = ctx->gpu;
     u32 op;
 
-    if (gpgpu_reuse_vm && gpu->hw_context == ctx->context_id && gpu->active_image == image) {
+    if (READ_ONCE(gpgpu_reuse_vm) && gpu->hw_context == ctx->context_id && gpu->active_image == image) {
         *opcode = GPGPU_CMD_NOP; /* 相同快照直接复用 TLB，不为每次 compute 清缓存。 */
         gpgpu_count(gpu, GS_VM_REUSE, 1);
         return 0;

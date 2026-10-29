@@ -1,13 +1,19 @@
 // SPDX-License-Identifier: GPL-2.0-only
+/* PRIME共享backing与dma_resv，不共享另一个file的GPUVA权限。
+ * exporter固定页；每个attachment用自己的device建立DMA映射，CPU cache同步
+ * 也必须匹配该device/direction。不得把本地已映射sgt交给helper再次map。 */
 #include <linux/dma-buf.h>
 #include <linux/dma-mapping.h>
 #include <linux/highmem.h>
 #include <linux/module.h>
+#include <linux/dma-resv.h>
 #include <linux/slab.h>
 #include <drm/drm_drv.h>
 #include <drm/drm_prime.h>
 #include "gpgpu_gem.h"
 
+/* exporter给每个importer设备一份attachment私有记录。maps可有多次不同方向
+ * 的映射；全部使用共享resv串行化，与CPU同步遍历互斥，避免遍历中unmap。 */
 struct gpgpu_prime_attachment {
     struct list_head link;
     struct list_head maps;
@@ -25,6 +31,8 @@ static struct gpgpu_system_bo *gpgpu_export_bo(struct drm_gem_object *obj)
     return container_of(to_drm_gem_shmem_obj(obj), struct gpgpu_system_bo, shmem);
 }
 
+/* attach建立设备与共享backing的关系并由GEM helper固定页；此时尚未DMA map。
+ * attach->dev是使用这些页的设备，不是exporter设备。 */
 static int gpgpu_dmabuf_attach(struct dma_buf *buf, struct dma_buf_attachment *attach)
 {
     struct drm_gem_object *obj = buf->priv;
@@ -60,6 +68,7 @@ static void gpgpu_dmabuf_detach(struct dma_buf *buf, struct dma_buf_attachment *
     struct drm_gem_object *obj = buf->priv;
     struct gpgpu_prime_attachment *a = attach->priv;
 
+    /* DMA-BUF调用者先unmap再detach；这里不替调用者补做一次重复的unmap。 */
     dma_resv_lock(obj->resv, NULL);
     WARN_ON(!list_empty(&a->maps));
     list_del(&a->link);
@@ -69,6 +78,8 @@ static void gpgpu_dmabuf_detach(struct dma_buf *buf, struct dma_buf_attachment *
     kfree(a);
 }
 
+/* map把固定的页翻译成importer可用的DMA地址；同一backing在不同设备上
+ * 可能得到不同IOVA，因此不能复用exporter本地sgt中的地址。调用者持resv。 */
 static struct sg_table *gpgpu_dmabuf_map(struct dma_buf_attachment *attach,
                                          enum dma_data_direction direction)
 {
@@ -103,6 +114,8 @@ exit:
     return sgt;
 }
 
+/* 以返回给调用者的sgt找回原方向，精确撤销一次映射并删除cache同步记录。
+ * 已解绑也必须走释放，不把“不能继续工作”解释成“可以跳过unmap”。 */
 static void gpgpu_dmabuf_unmap(struct dma_buf_attachment *attach,
                                 struct sg_table *sgt,
                                 enum dma_data_direction direction)
@@ -124,6 +137,8 @@ static void gpgpu_dmabuf_unmap(struct dma_buf_attachment *attach,
     WARN_ON_ONCE(1);
 }
 
+/* 一个共享BO的可见性转换包含CPU vmap别名、本地DMA映射、所有attachment。
+ * resv稳定映射集合，但这里不等待fence；等待必须在cache转换之前单独完成。 */
 void gpgpu_prime_sync_locked(struct drm_gem_object *obj, bool for_cpu)
 {
     struct drm_gem_shmem_object *shmem = &gpgpu_export_bo(obj)->shmem;
@@ -131,6 +146,8 @@ void gpgpu_prime_sync_locked(struct drm_gem_object *obj, bool for_cpu)
     struct gpgpu_prime_map *map;
 
     dma_resv_assert_held(obj->resv);
+    if (for_cpu)
+        gpgpu_count(to_gpgpu(obj->dev), GS_CPU_SYNCS, 1);
     /* DMA SG 同步不能替代内核 vmap 别名的 cache 维护：CPU 接管前使旧
      * 别名失效，交回设备前先写回该别名的脏数据，再同步各设备的 SG。
      * shmem 的 vmap/vunmap 也持有同一 resv，计数非零时 vaddr 不会被
@@ -176,6 +193,15 @@ static int gpgpu_dmabuf_cpu_sync(struct dma_buf *buf, bool for_cpu)
 
 static int gpgpu_dmabuf_begin_cpu(struct dma_buf *buf, enum dma_data_direction dir)
 {
+    bool write = dir == DMA_TO_DEVICE || dir == DMA_BIDIRECTIONAL;
+    long ret;
+
+    /* DMA-BUF核心先调用本回调、之后才做通用fence等待。非一致性DMA不能
+     * 先invalidate cache再等设备写完，否则CPU仍可能读到设备写入前的旧数据。 */
+    ret = dma_resv_wait_timeout(buf->resv, dma_resv_usage_rw(write), true,
+                               MAX_SCHEDULE_TIMEOUT);
+    if (ret < 0)
+        return ret;
     return gpgpu_dmabuf_cpu_sync(buf, true);
 }
 
@@ -184,6 +210,8 @@ static int gpgpu_dmabuf_end_cpu(struct dma_buf *buf, enum dma_data_direction dir
     return gpgpu_dmabuf_cpu_sync(buf, false);
 }
 
+/* dma-buf mmap传入的是BO内相对页偏移；GEM mmap使用fake offset空间。
+ * 显式转换后仍走本驱动SYSTEM mmap校验，不能直接把偏移当PFN。 */
 static int gpgpu_dmabuf_mmap(struct dma_buf *buf, struct vm_area_struct *vma)
 {
     struct drm_gem_object *obj = buf->priv;
@@ -213,6 +241,18 @@ static const struct dma_buf_ops gpgpu_dmabuf_ops = {
     .end_cpu_access = gpgpu_dmabuf_end_cpu,
 };
 
+int gpgpu_prime_begin_cpu_access(struct dma_buf *buf, enum dma_data_direction dir)
+{
+    /* importer的CPU_PREP已按用户预算等过resv；对本驱动的exporter直接进入
+     * cache阶段，不让新提交的任务把原本有界的等待变成第二次无限等待。
+     * 外部exporter仍走自己的回调，其backing准备耗时不受本驱动控制。 */
+    if (buf->ops == &gpgpu_dmabuf_ops)
+        return gpgpu_dmabuf_cpu_sync(buf, true);
+    return buf->ops->begin_cpu_access ? buf->ops->begin_cpu_access(buf, dir) : 0;
+}
+
+/* 导出共享存储与同一个resv，helper负责GEM保活和最终release配对。
+ * .owner保住exporter模块；这里只承诺SYSTEM，不携带任何GPUVA权限。 */
 struct dma_buf *gpgpu_prime_export(struct drm_gem_object *obj, int flags)
 {
     struct dma_buf_export_info info = {
@@ -234,6 +274,8 @@ struct dma_buf *gpgpu_prime_export(struct drm_gem_object *obj, int flags)
     return buf;
 }
 
+/* 同设备自导入返回原GEM引用；真正跨设备才建立attachment和新的对象外壳。
+ * 新外壳共享存储/resv，但有自己的DMA映射和file-local handle。 */
 struct drm_gem_object *gpgpu_prime_import(struct drm_device *drm, struct dma_buf *buf)
 {
     struct drm_gem_object *obj;
@@ -262,6 +304,9 @@ struct drm_gem_object *gpgpu_prime_import(struct drm_device *drm, struct dma_buf
     return obj;
 }
 
+/* 通用PRIME已完成attach/map后回调这里；sgt已映射，绝不能再dma_map。
+ * 成功后外层helper设置import_attach/shared resv并接手资源；失败前所有权
+ * 仍在外层，所以清掉临时shmem->sgt，避免内外层都unmap同一张表。 */
 struct drm_gem_object *gpgpu_prime_import_sg(struct drm_device *drm,
                                             struct dma_buf_attachment *attach,
                                             struct sg_table *sgt)

@@ -7,12 +7,26 @@ KERNEL=${KERNEL:-/home/yzy/work/gpgpu/linux-7.2}
 OUT=${OUT:-"$KERNEL/build"}
 PATCH="$ACCEL/kernel-integration/0001-gpgpu-accel-kbuild.patch"
 
+# Kconfig与Kbuild必须成对；只检查其中一个会把半套集成当成成功，甚至复用旧ko。
+have_config=0
+have_build=0
+grep -Fq 'source "drivers/accel/gpgpu/Kconfig"' "$KERNEL/drivers/accel/Kconfig" && have_config=1
+grep -Eq '^obj-\$\(CONFIG_DRM_ACCEL_GPGPU\)[[:space:]]*\+=[[:space:]]*gpgpu/' \
+    "$KERNEL/drivers/accel/Makefile" && have_build=1
+if [[ $have_config != "$have_build" ]]; then
+    echo '内核集成不完整：Kconfig/Makefile必须同时包含GPGPU，请先检查手工改动' >&2
+    exit 1
+fi
 # 只在未集成时打补丁；遇到人工改过的树，失败退出而不强行覆盖。
-if ! grep -q 'source "drivers/accel/gpgpu/Kconfig"' "$KERNEL/drivers/accel/Kconfig"; then
+if [[ $have_config == 0 ]]; then
     patch --batch --forward -p1 -d "$KERNEL" < "$PATCH"
 fi
-if [[ ! -e "$KERNEL/drivers/accel/gpgpu" ]]; then
+if [[ ! -e "$KERNEL/drivers/accel/gpgpu" && ! -L "$KERNEL/drivers/accel/gpgpu" ]]; then
     ln -s "$ACCEL" "$KERNEL/drivers/accel/gpgpu"
+fi
+if [[ $(realpath -m "$KERNEL/drivers/accel/gpgpu") != $(realpath "$ACCEL") ]]; then
+    echo '内核GPGPU源码链接指向其他目录，拒绝把旧副本当成本次源码编译' >&2
+    exit 1
 fi
 if [[ ! -L "$KERNEL/drivers/accel/gpgpu" ]]; then
     echo "drivers/accel/gpgpu 已存在且非本脚本链接，请人工检查" >&2

@@ -4,6 +4,10 @@
 
 #include <drm/drm.h>
 
+/* 应用与内核的边界：只用固定宽度类型，64位字段显式8字节对齐，
+ * 避免宿主/guest或32/64位编译器布局不同。这里不是设备descriptor格式：
+ * ioctl结构遵守本机UAPI约定；设备页表/descriptor另按ABI显式编码小端。
+ * 输入先清零，只填要求的字段；reserved必须为0，不用内核私有指针扩展接口。 */
 /* 自定义 ioctl 的所有结构都以这四个字段开头；未知版本/标志必须拒绝。 */
 #define GPGPU_ACCEL_UAPI_VERSION 1U
 #define GPGPU_ACCEL_PAGE_SIZE 4096U
@@ -18,6 +22,8 @@
 #define GPGPU_ACCEL_CAP_SCHED    (1U << 2)
 #define GPGPU_ACCEL_CAP_PRIME    (1U << 3)
 
+/* QUERY输入仅填size/version，其余为0。device_caps是硬件协议能力，
+ * accel_caps是此驱动实际开放给用户的接口能力；资源限额以返回值为准。 */
 struct drm_gpgpu_query {
     __u32 size;
     __u32 version;
@@ -32,13 +38,15 @@ struct drm_gpgpu_query {
     __u32 max_bind_ops;
     __u32 max_pending_jobs;
     __aligned_u64 vram_bytes;
-    __aligned_u64 context_id;
-    __aligned_u64 reset_epoch;
+    __aligned_u64 context_id; /* 当前open的逻辑ID，不是有限硬件槽号。 */
+    __aligned_u64 reset_epoch; /* 设备执行代次；变化后旧任务可能被取消。 */
 };
 
 #define GPGPU_ACCEL_DOMAIN_SYSTEM 1U
 #define GPGPU_ACCEL_DOMAIN_VRAM   2U
 
+/* CREATE输出handle仅在当前file有效，bytes必须按4KiB对齐；
+ * 创建存储不会自动VM_BIND，更不会把CPU mmap地址变成GPUVA。 */
 struct drm_gpgpu_bo_create {
     __u32 size, version, flags, reserved;
     __aligned_u64 bytes;
@@ -51,6 +59,8 @@ struct drm_gpgpu_bo_info {
     __aligned_u64 bytes;
 };
 
+/* offset输出交给mmap的DRM fake offset，不是物理地址、DMA地址或GPUVA。
+ * 查到同一offset的其他file仍须拥有对象访问授权。 */
 struct drm_gpgpu_bo_mmap_offset {
     __u32 size, version, flags, reserved;
     __u32 handle, reserved2;
@@ -59,6 +69,9 @@ struct drm_gpgpu_bo_mmap_offset {
 
 #define GPGPU_ACCEL_CPU_READ  (1U << 0)
 #define GPGPU_ACCEL_CPU_WRITE (1U << 1)
+/* PREP等待相关GPU fence后做CPU cache接管；FINI交还可见性，方向须匹配。
+ * timeout_ns只供PREP，0表示非阻塞；不承诺外部exporter回调的实时耗时，
+ * 也不是阻止其他进程CPU/GPU访问的跨进程互斥锁。 */
 struct drm_gpgpu_cpu_access {
     __u32 size, version, flags, reserved;
     __u32 handle, access;
@@ -71,6 +84,9 @@ struct drm_gpgpu_cpu_access {
 #define GPGPU_ACCEL_PERM_READ  (1U << 0)
 #define GPGPU_ACCEL_PERM_WRITE (1U << 1)
 #define GPGPU_ACCEL_PERM_EXEC  (1U << 2)
+/* 单条操作：[gpuva,gpuva+bytes)映射BO的bo_offset起点；单位均为字节。
+ * UNMAP仅填gpuva/bytes/op，handle/offset/perms为0；MAP拒绝已有重叠，
+ * REMAP允许替换目标范围，未覆盖的左右残片保留。 */
 struct drm_gpgpu_bind_op {
     __aligned_u64 gpuva;
     __aligned_u64 bo_offset;
@@ -80,6 +96,9 @@ struct drm_gpgpu_bind_op {
     __u16 perms;
 };
 
+/* ops_ptr是调用进程的用户地址，内核一次性复制数组，不是设备DMA地址。
+ * batch失败整批不发布；成功只是接受计划，输出fence才表达安装/失效终态。
+ * in/out_point=0表示binary，非零表示timeline；未提交的未来依赖被拒绝。 */
 struct drm_gpgpu_vm_bind {
     __u32 size, version, flags, reserved;
     __aligned_u64 ops_ptr;
@@ -91,11 +110,16 @@ struct drm_gpgpu_vm_bind {
 
 #define GPGPU_ACCEL_BO_READ  (1U << 0)
 #define GPGPU_ACCEL_BO_WRITE (1U << 1)
+/* 显式访问集合用于补充同步；正式compute仍保守遍历VM映射，不能靠少报
+ * 此表绕过共享BO的resv依赖。handle始终按本file权限查找。 */
 struct drm_gpgpu_bo_access {
     __u32 handle;
     __u32 access;
 };
 
+/* SUBMIT的kernel/args是本context GPUVA，绝不是用户CPU指针或VRAM物理地址。
+ * grid/block为三维工作规模，max_cycles为执行预算；零值使用驱动默认预算。
+ * args_bytes为0或固定64B，执行期间args内容需由应用/runtime保证不被改写。 */
 struct drm_gpgpu_submit {
     __u32 size, version, flags, reserved;
     __aligned_u64 kernel_gpuva;
@@ -112,6 +136,8 @@ struct drm_gpgpu_submit {
     __u32 access_count, reserved2;
 };
 
+/* 双端GPUVA COPY，经设备页表检查源R/目标W；同backing重叠明确拒绝。
+ * 完成fence表示设备不再访问该批次，但不代替runtime的D2H CPU memcpy。 */
 struct drm_gpgpu_copy {
     __u32 size, version, flags, reserved;
     __aligned_u64 src_gpuva, dst_gpuva, bytes;
@@ -124,6 +150,8 @@ struct drm_gpgpu_copy {
 #define GPGPU_ACCEL_CONTEXT_LOST  2U
 #define GPGPU_ACCEL_CONTEXT_CONTENT_LOST 3U /* full reset清VRAM，旧file必须重开并重新上传。 */
 #define GPGPU_ACCEL_FAULT_ERRNO (1U << 31) /* 通用任务错误，低位为正 errno；否则为设备fault_info。 */
+/* 出错file为FAULT；全设备reset影响的其他旧file可为LOST；full reset丢VRAM
+ * 报CONTENT_LOST。不是“清错误位继续用”，当前恢复约定是关闭重开。 */
 struct drm_gpgpu_context_status {
     __u32 size, version, flags, reserved;
     __u32 state, fault_reason;
@@ -141,6 +169,8 @@ struct drm_gpgpu_context_status {
 #define DRM_GPGPU_COPY             0x08
 #define DRM_GPGPU_CONTEXT_STATUS   0x09
 
+/* DRM_COMMAND_BASE之后是驱动私有命令区；DRM_IOWR把方向、命令号和结构大小
+ * 编入ioctl号。不要手工拼魔数，也不要在不升级协议时改结构字段顺序。 */
 #define DRM_IOCTL_GPGPU_QUERY DRM_IOWR(DRM_COMMAND_BASE + DRM_GPGPU_QUERY, struct drm_gpgpu_query)
 #define DRM_IOCTL_GPGPU_BO_CREATE DRM_IOWR(DRM_COMMAND_BASE + DRM_GPGPU_BO_CREATE, struct drm_gpgpu_bo_create)
 #define DRM_IOCTL_GPGPU_BO_INFO DRM_IOWR(DRM_COMMAND_BASE + DRM_GPGPU_BO_INFO, struct drm_gpgpu_bo_info)

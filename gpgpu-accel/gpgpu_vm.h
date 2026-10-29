@@ -20,9 +20,9 @@ struct gpgpu_pt_page {
 struct gpgpu_vm_image {
     /* 已发布后映射树与PTE均不可变；planned、active及每个job各自持引用。 */
     struct kref ref;
-    struct drm_gpuvm vm;
-    struct gpgpu_accel *gpu;
-    unsigned mappings;
+    struct drm_gpuvm vm; /* CPU侧区间元数据；设备不会遍历这个内核RB树。 */
+    struct gpgpu_accel *gpu; /* image额外持有DRM引用，覆盖最后一页coherent释放。 */
+    unsigned mappings; /* 本版本区间节点数；部分UNMAP拆分也消耗限额。 */
     struct gpgpu_pt_page root, l2[GPGPU_V2_ENTRIES]; /* 二级仅为覆盖区间分配。 */
 };
 
@@ -30,8 +30,11 @@ int gpgpu_vm_file_init(struct gpgpu_file *ctx);
 void gpgpu_vm_file_fini(struct gpgpu_file *ctx);
 struct gpgpu_vm_image *gpgpu_vm_get(struct gpgpu_vm_image *image);
 void gpgpu_vm_put(struct gpgpu_vm_image *image);
+/* 从planned克隆未发布副本；返回值由调用者持有，失败不改变原VM。
+ * 元数据修改和PTE构建都成功后，仍需经过scheduler发布/安装才对设备可见。 */
 struct gpgpu_vm_image *gpgpu_vm_batch(struct gpgpu_file *, struct drm_file *,
                                     const struct drm_gpgpu_bind_op *, unsigned);
+/* 检查范围被连续映射覆盖且每段权限满足要求，不只检查首地址。 */
 int gpgpu_vm_range(struct gpgpu_vm_image *, u64, u64, unsigned);
 bool gpgpu_vm_copy_overlap(struct gpgpu_vm_image *, u64, u64, u64);
 /* 调用方已持有 ring_lock；返回被替换的 active 引用，由可睡眠路径回收。 */

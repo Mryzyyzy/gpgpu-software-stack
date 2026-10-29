@@ -6,6 +6,7 @@ import json
 import pathlib
 import shutil
 import subprocess
+import sys
 
 
 def digest(path):
@@ -16,18 +17,36 @@ def digest(path):
 def main():
     stack = pathlib.Path(__file__).resolve().parents[2]
     ws = stack.parent
-    out = stack / "docs/实验记录/阶段3F"
+    out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else stack / "docs/实验记录/阶段3F"
     out.mkdir(parents=True, exist_ok=True)
     build = stack / "gpgpu-accel/build"
     logs = [build / name for name in ("stage3f-guest.log", "stage3f-debug-guest.log",
             "stage3f-perf-guest.log", "stage2-guest.log", "stage3f-qtest.log")]
     logs += [ws / "qemu-camp-2026-exper-Mryzyyzy/build/gpgpu-gpuvm.log"]
+    if out.name == "阶段3复审":
+        logs += [p for p in (build / "review-host-sanitizers-native.log",
+                            build / "review-host-check.log", build / "review-scoring-check.log") if p.exists()]
     for log in logs:
         shutil.copyfile(log, out / log.name)
+    qtest_logs = out / "QTest逐题"
+    if out.name == "阶段3复审":
+        qtest_logs.mkdir(exist_ok=True)
+        for log in (ws / "qemu-camp-2026-exper-Mryzyyzy/build").glob("gpgpu-*.log"):
+            if "__review_" not in log.name:
+                shutil.copyfile(log, qtest_logs / log.name)
     failed = out / "失败日志"
     failed.mkdir(exist_ok=True)
     for log in build.glob("stage3f-fail-*.log"):
         shutil.copyfile(log, failed / log.name)
+    # 复审保留修复前和中间尝试，绝不覆盖历史3F验收目录。
+    if out.name == "阶段3复审":
+        for pattern in ("review-before*.log", "review-after-fence*.log", "review-inline-lock-before.log",
+                        "review-host-sanitizers.log",
+                        "review-budget-deadline-before.log",
+                        "review-qtest-scoring-before.log",
+                        "stage3c-*failure.log", "stage3e-fail-*.log"):
+            for log in build.glob(pattern):
+                shutil.copyfile(log, failed / log.name)
     binaries = [ws / "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64",
         build / "rootfs-stage3f.ext2", build / "rootfs-stage3f-debug.ext2",
         build / "rootfs-stage2.ext2", build / "gpgpu-perf-accel", build / "gpgpu-perf-legacy"]
@@ -58,6 +77,8 @@ def main():
             ["modinfo", "-F", "vermagic", str(p)], text=True).strip()
             for p in binaries if p.suffix == ".ko"},
         "logs_sha256": {p.name: digest(p) for p in logs},
+        "failure_logs_sha256": {p.name: digest(p) for p in sorted(failed.glob("*.log"))},
+        "qtest_logs_sha256": {p.name: digest(p) for p in sorted(qtest_logs.glob("*.log"))},
         "environment": {"accelerator": "TCG", "vcpus": 2, "ram": "2G", "machine": "q35,hpet=off",
             "gpu": "1234:1337 experimental-gpuvm=on (阶段2默认ABI1.0)",
             "correctness_gpu_count": 3, "performance_gpu_count": 1,

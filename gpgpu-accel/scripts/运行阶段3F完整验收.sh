@@ -8,6 +8,7 @@ KERNEL="$WS/linux-7.2"
 NORMAL="$KERNEL/build"
 DEBUG="$KERNEL/build-gpgpu-debug"
 JOBS=${JOBS:-8}
+EVIDENCE=${STAGE3_EVIDENCE:-"$STACK/docs/实验记录/阶段3F"}
 cd "$STACK"
 mkdir -p "$ACCEL/build"
 # 先构建设备并跑旧ABI和GPUVM回归，不修改官方测题。
@@ -35,6 +36,6 @@ python3 "$runner" --phase 2 --timeout 240
 # 性能测试最后单独运行，避免编译/其他诊断QEMU竞争CPU。
 python3 "$runner" --phase 3p --gpuvm --image "$ACCEL/build/rootfs-stage3f.ext2" \
     --log "$ACCEL/build/stage3f-perf-guest.log" --timeout 900
-python3 "$ACCEL/scripts/汇总阶段3F性能.py" "$ACCEL/build/stage3f-perf-guest.log" "$STACK/docs/实验记录/阶段3F"
-python3 "$ACCEL/scripts/保存阶段3F证据.py"
-echo '阶段3F完整链路验收通过；原始证据在docs/实验记录/阶段3F/'
+python3 "$ACCEL/scripts/汇总阶段3F性能.py" "$ACCEL/build/stage3f-perf-guest.log" "$EVIDENCE"
+python3 "$ACCEL/scripts/保存阶段3F证据.py" "$EVIDENCE"
+echo "阶段3F完整链路验收通过；原始证据在$EVIDENCE"

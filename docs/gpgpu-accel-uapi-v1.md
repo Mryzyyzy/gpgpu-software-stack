@@ -74,7 +74,7 @@ SYSTEM 的本地 mapping 与每个 importer attachment 各自使用对应 device
 
 NOP 的源/目标/偏移/bytes 必须零，可带 BO READ/WRITE 访问表验证隐式同步。COPY 自动添加源 READ、目标 WRITE，支持 SYSTEM→VRAM、VRAM→SYSTEM、VRAM→VRAM；SYSTEM→SYSTEM 当前返回 `EOPNOTSUPP`，不以 CPU memcpy 冒充 DMA。同 backing 的重叠范围拒绝。单 descriptor 最多64KiB，整批含终态 FENCE 必须装入256项 ring，过大 `E2BIG`，且不能留下已发布 syncobj/resv fence。每 file 最多128个未回收 job，满额 `EAGAIN`。
 
-锁定 BO/resv 后先收集隐式依赖，再发布自己的 finished fence。read 等已有 writer，write 等 readers/writers；额外显式 syncobj 输入取并集。输入必须已经提交，不使用 WAIT_FOR_SUBMIT 等待未来点；拒绝明显自依赖、重复输出、非零 reserved 和未知标志。job 持有 BO 引用，IRQ 不执行可能睡眠的 GEM 释放。
+锁定 BO/resv 后先收集隐式依赖，再发布自己的完成 fence。对外的 resv/syncobj/sync_file 使用独立 `gpgpu_done_fence`，由 `free_job` 镜像 scheduler finished 的错误并 signal，不直接暴露可能引用已销毁 scheduler 的内部 fence。每 file 一个 fence context，序号按提交锁内的发布顺序递增；Linux 7.2 核心初始化内嵌锁，终态后断开无 release/wait 的驱动 ops，因此完成 fd 可跨设备解绑、驱动卸载查询。read 等已有 writer，write 等 readers/writers；额外显式 syncobj 输入取并集。输入必须已经提交，不使用 WAIT_FOR_SUBMIT 等待未来点；拒绝明显自依赖、重复输出、非零 reserved 和未知标志。job 持有 BO 引用，IRQ 不执行可能睡眠的 GEM 释放。
 
 四个 test_flags 为 DROP_IRQ=bit0（用 poll 发现真实完成）、BAD_DESC=bit1（生成非法版本，验证真实设备错误）、HANG=bit2（不敲 doorbell，验证1秒软件超时）、DELAY=bit3（延迟100ms发布，用于依赖/公平性）。HANG 与 DELAY 互斥；它们不是生产 UAPI 的性能旋钮。
 
@@ -86,6 +86,8 @@ timeline wait 只表示进度。错误从**提前导出的 sync_file 快照**查
 
 - BO_CREATE 的 `bytes` 必须非零、页对齐，`domain` 仅 SYSTEM/VRAM；权限、大小、每 file 配额和溢出在 KMD 校验。BO_INFO、MMAP_OFFSET 只对本 file 可见 handle 生效。
 - CPU_PREP/FINI 的 `access` 是 READ/WRITE 掩码；PREP 有界等待 GPU 使用完成，FINI 完成 cache 可见性步骤。不能把 fence 顺序与 cache 同步混为一谈。
+
+CPU_PREP 的 timeout 约束 reservation fence 等待；外部 dma-buf exporter 的 CPU access 回调可能自行等待，驱动不能为任意外部回调承诺整个 ioctl 的硬实时上限。本驱动 exporter 的 begin_cpu_access 先等待相关 resv fence 再进行 cache ownership 转换；CPU_PREP 已经等待后，本地对象只执行 cache 阶段，避免重复无界等待。
 - VM_BIND 的 `ops_ptr` 指向至多 64 个 32B `drm_gpgpu_bind_op`；KMD 必须只复制一次后整体预检。GPUVA 范围为 `[0x10000, 0x100000000)`，使用 u64 做 `gpuva+bytes` 溢出检查，4KiB 对齐。MAP 重叠拒绝，REMAP 显式替换，UNMAP 允许合法子范围；UNMAP 不读 handle。R/W/X 权限独立，W 需要 R。一个 batch 失败不发布部分映射。
 - SUBMIT 的 kernel/args 都是 GPUVA；grid/block 不能为零；依赖 syncobj point 必须在同 file 有效，`max_cycles` 须有界。`accesses_ptr` 指向至多 64 个 8B `(handle, READ/WRITE)`，`access_count` 与 `reserved2` 严格校验；KMD 只复制一次，给每个 BO 建立 `dma_resv` 依赖，访问声明不替代 GPUVM 权限与 owner 校验。COPY 的 src/dst 也都是 GPUVA，不是 BAR2 offset。
 - 同步点输入/输出用标准 DRM timeline syncobj handle+point，不能由用户伪造设备 seqno。BO 的 `dma_resv` 负责共享对象的 RAW/WAR/WAW 顺序。

@@ -45,10 +45,15 @@ mkdir -p "$STAGE/lib/modules/$RELEASE"
 
 # 从 modinfo 递归查找模块依赖，不假设 DRM helper 一定是内建的。
 copy_module() {
-    local name=$1 path rel target dep
+    local name=$1 path rel target dep version
     path=$(find "$OUT" -type f -name "$name.ko" -print -quit)
     if [[ -z $path ]]; then
         echo "缺少依赖模块 $name.ko；请先 make bzImage modules" >&2
+        exit 1
+    fi
+    version=$(modinfo -F vermagic "$path")
+    if [[ ${version%% *} != "$RELEASE" ]]; then
+        echo "模块版本不匹配: $path ($version)，目标内核$RELEASE；请完整重编" >&2
         exit 1
     fi
     rel=${path#"$OUT"/}
@@ -89,6 +94,10 @@ if [[ $PHASE == 3e || $PHASE == 3f ]]; then
         "$STACK/gpgpu-runtime/tests/gpgpu-smoke.c" -pthread -o "$ACCEL/build/gpgpu-stage3e-smoke"
 fi
 if [[ $PHASE == 3f ]]; then
+    "$CROSS" -std=c11 -O2 -Wall -Wextra -Werror -D_GNU_SOURCE -I"$STACK/include/uapi" \
+        -I"$STACK/gpgpu-runtime/include" "$STACK/gpgpu-runtime/gpgpu_runtime.c" \
+        "$STACK/gpgpu-runtime/tests/gpgpu-fd-pressure-test.c" -pthread \
+        -o "$ACCEL/build/gpgpu-runtime-fd-test"
     "$CROSS" -std=c11 -O2 -Wall -Wextra -Werror -D_GNU_SOURCE -I"$STACK/include/uapi" \
         "$ACCEL/tests/gpgpu-lifecycle-test.c" -o "$ACCEL/build/gpgpu-stage3f-lifecycle-test"
     # 性能组使用普通内核；调试内核部署可用PERF=0省去旧驱动的额外构建。
@@ -175,6 +184,7 @@ if [[ $PHASE == 3e || $PHASE == 3f ]]; then
     image_write "$ACCEL/scripts/guest阶段3E验收.sh" /usr/bin/gpgpu-stage3e-guest
 fi
 if [[ $PHASE == 3f ]]; then
+    image_write "$ACCEL/build/gpgpu-runtime-fd-test" /usr/bin/gpgpu-runtime-fd-test
     image_write "$ACCEL/build/gpgpu-stage3f-lifecycle-test" /usr/bin/gpgpu-stage3f-lifecycle-test
     image_write "$ACCEL/scripts/guest阶段3F验收.sh" /usr/bin/gpgpu-stage3f-guest
     if [[ ${PERF:-1} == 1 ]]; then

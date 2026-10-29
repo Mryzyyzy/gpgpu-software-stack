@@ -19,6 +19,8 @@
 #define INIT(a) .size = sizeof(a), .version = GPGPU_ACCEL_UAPI_VERSION
 #define RW (GPGPU_ACCEL_PERM_READ | GPGPU_ACCEL_PERM_WRITE)
 #define REQUIRE(x) do { if (!(x)) { fprintf(stderr, "第 %d 行失败: %s (errno=%d)\n", __LINE__, #x, errno); exit(1); } } while (0)
+/* 轻量测试视图：h是GEM handle、map是CPU VA、bytes是对象字节数。
+ * GPUVA不存这里，因为同一BO可以有多个映射，VA属于测试明确建立的VM布局。 */
 struct bo { uint32_t h; unsigned char *map; size_t bytes; };
 
 /* SYSTEM BO的handle只在此fd内有效；map是CPU映射，不是提交给设备的GPUVA。 */
@@ -78,6 +80,7 @@ static inline uint32_t copy_async(int fd, uint64_t src, uint64_t dst, size_t byt
     struct drm_gpgpu_copy a = {INIT(a), .src_gpuva=src, .dst_gpuva=dst, .bytes=bytes, .out_syncobj=h};
     REQUIRE(!ioctl(fd, DRM_IOCTL_GPGPU_COPY, &a)); return h;
 }
+/* 只构造MAP请求，不发送ioctl；调用者可以组合batch或改为REMAP测试事务。 */
 static inline struct drm_gpgpu_bind_op mapping(struct bo b, uint64_t va, unsigned perms)
 { return (struct drm_gpgpu_bind_op) {.gpuva=va, .bytes=b.bytes, .handle=b.h, .op=GPGPU_ACCEL_BIND_MAP, .perms=perms}; }
 /* 正常设备路径先munmap再关闭handle；unplug后的清理由生命周期测试单独处理。 */

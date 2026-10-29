@@ -1,4 +1,9 @@
 #include "gpgpu-test.h"
+/* 普通用户正式GPUVA接口验收，不启用root TEST_JOB。每项同时检查数据、
+ * 权限/错误以及旧引用，不能用ioctl被接受替代真实设备计算结果。 */
+
+/* 两次独立open对应不同页表；同VA数据不同证明不是靠VA数值全局区分进程。
+ * 随后逐项改输入验证batch回滚、部分UNMAP、权限降级和backing别名。 */
 static void basic(const char *node)
 {
     int fd=open(node, O_RDWR | O_CLOEXEC), second=open(node, O_RDWR | O_CLOEXEC);
@@ -68,6 +73,8 @@ static void basic(const char *node)
     destroy(fd,a);destroy(fd,dst);destroy(second,other);close(second);close(fd);
     puts("VM_BIND batch/拆分/重映射/权限/别名/关闭 handle/双 context 通过");
 }
+/* 让GPU机器码自己生成非法地址/写只读页，绕开主机COPY范围预检，
+ * 验证真正执行阶段的隔离；受害者数据不变，攻击者FAULT，其他旧ctx LOST。 */
 static void malicious(const char *node, bool write_readonly)
 {
     int fd=open(node,O_RDWR|O_CLOEXEC), victim=open(node,O_RDWR|O_CLOEXEC);
@@ -108,6 +115,8 @@ static void malicious(const char *node, bool write_readonly)
     puts("恶意 kernel GPUVA 隔离/fault 地址/epoch 取消通过");
 }
 
+/* 不在操作间插CPU wait：旧代码写17，REMAP后新代码写29，各自结果都COPY保存。
+ * 提前关闭代码handle，再逆序等待，能发现页表快照/BO提前释放或换根越序。 */
 static void compute_bind_order(const char *node)
 {
     int fd=open(node,O_RDWR|O_CLOEXEC);
@@ -143,6 +152,8 @@ static void compute_bind_order(const char *node)
     destroy(fd,out);destroy(fd,snapshot);close(fd);
     puts("COMPUTE/COPY/REMAP/COMPUTE/UNMAP交错及旧代码引用通过");
 }
+/* 真正跨设备import，SG里的DMA地址必须是importer视角；映射完成后关闭
+ * exporter的handle/fd，再做GPUVA COPY，证明VM/attachment正确保活共享页。 */
 static void imported_gpuva(const char *exporter, const char *importer)
 {
     int src=open(exporter,O_RDWR|O_CLOEXEC),dst=open(importer,O_RDWR|O_CLOEXEC);
@@ -170,6 +181,7 @@ static void imported_gpuva(const char *exporter, const char *importer)
 
 int main(int argc,char **argv)
 {
+    /* 每次故障后重新跑basic，验证新open可用，而不是只证明错误能被检测。 */
     const char *node=argc>1?argv[1]:"/dev/accel/accel0";
     basic(node);compute_bind_order(node);malicious(node,false);basic(node);malicious(node,true);basic(node);
     if (argc>2) imported_gpuva(node,argv[2]);
