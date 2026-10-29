@@ -9,6 +9,7 @@
 - [3B 三设备完整验收](#3b-三设备完整验收)
 - [3C 调度同步验收](#3c-调度同步验收)
 - [3E 正式GPUVA验收](#3e-正式gpuva验收)
+- [3F 恢复与压力验收](#3f-恢复与压力验收)
 - [源码阅读顺序](#源码阅读顺序)
 - [阶段边界](#阶段边界)
 
@@ -131,6 +132,22 @@ python3 /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶�
 
 正式GPUVA用例不启用TEST_JOB；覆盖失败batch与输出校验回滚、部分unmap、重映射、旧TLB权限降级、handle关闭、恶意kernel隔离、三算子、并发args、双进程与全部D2H收尾。末尾混合回归才显式开启3C特权入口，验证GPUVA file关闭后旧COPY仍可用，再关闭测试参数返回正式计算，避免重载掩盖全局ring状态问题。原始日志在 `build/stage3e-guest.log`，实际问题、锁序和引用关系见 [3E实现记录](../docs/阶段3E实现记录.md)。fault后旧file为FAULT/LOST，关闭重开，不自动重放。
 
+## 3F 恢复与压力验收
+
+```bash
+# host：完整构建、旧新QTest、普通/KASAN+lockdep guest、旧驱动回归、三轮性能和证据。
+# 初次要编译独立调试内核；基础rootfs不改，诊断guest使用snapshot。
+bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段3F完整验收.sh
+
+# host：已有普通镜像时，只复跑生命周期；内核/模块要与镜像配对。
+python3 /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段3B验收.py \
+  --phase 3f --gpuvm --timeout 600
+```
+
+debugfs实际入口是 `/sys/kernel/debug/accel/0000:00:04.0/gpgpu/`，提供stats、contexts/vm_mappings、root专用control。trace分组 `gpgpu_accel`。普通与调试配置分开，性能不使用KASAN内核。RR参数通过镜像 `/etc/modprobe.d/gpgpu-scheduler.conf`在首次加载依赖前落实，避免3E先加载FIFO后3C改不动。
+
+engine reset保留VRAM；full reset清VRAM并让旧file报告CONTENT_LOST；两者都不重放旧job。SIGKILL、hung job、真实页表预算、pending拔除、保留VMA/dma-buf及probe unwind均有独立用例。设计/实际失败/手工命令见 [3F记录](../docs/阶段3F实现记录.md)，原始结果见 [证据索引](../docs/实验记录/阶段3F/README.md)。
+
 ## 源码阅读顺序
 
 1. `../include/uapi/drm/gpgpu_accel.h`：看用户拿到的是 handle/fake mmap offset，而非 VRAM 或 DMA 物理地址。
@@ -143,10 +160,13 @@ python3 /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶�
 8. `gpgpu_vm.c`：区分planned/active快照，跟踪drm_gpuvm拆分、SG填PTE、换根与ACK后回收。
 9. `gpgpu_sched.c`的三个正式ioctl，以及`tests/gpgpu-vm-test.c`：验证事务回滚和设备权限隔离。
 10. `../gpgpu-runtime/gpgpu_runtime.c`：GPUVA分配、SYSTEM staging、独立args和CPU收尾。
+11. `gpgpu_debugfs.c`、`gpgpu_trace.h`、`tests/gpgpu-lifecycle-test.c`：统计、观测、故障注入和最后引用回收。
+
+完整阅读问题清单和面试复盘见 [阶段3总结](../项目总结文档/阶段3任务总结报告.md)。
 
 ## 阶段边界
 
 - `../include/uapi/drm/gpgpu_accel.h` 是native ioctl正本；当前含正式VM_BIND/SUBMIT/COPY与默认关闭的特权TEST_JOB。
 - VRAM PRIME export 明确拒绝；SYSTEM 使用标准 PRIME handle/fd 接口和共享 reservation。
 - GPUVM/SCHED能力仅研究线ABI1.1开启；旧ABI1.0拒绝正式GPUVA ioctl，不能静默当成VRAM offset解释。
-- bind目前使用不可变全根替换，计算保守同步全部映射；范围COW、性能A/B、完整压力与热拔门禁仍属于3F，不宣称阶段3整体结束。
+- bind目前使用不可变全根替换，计算保守同步全部映射；3F补齐压力、热拔、KASAN/lockdep和性能证据。范围COW、参数池、HMM、fault replay仍未实现，不把TCG实验等同真实GPU性能。

@@ -20,6 +20,8 @@
 | 想复盘 GEM/PRIME 与设备页表这一轮的设计和问题 | [阶段3B与3D-1实现记录.md](阶段3B与3D-1实现记录.md) | 区分对象共享、GPUVA访问、真实问题和后续阶段边界 |
 | 想复盘调度、fence、共享依赖、TLB与复位 | [阶段3C与3D-2实现记录.md](阶段3C与3D-2实现记录.md) | 看真实失败、根因、同步边界与host/guest验证命令 |
 | 想理解页表更新事务、正式GPUVA与runtime | [阶段3E实现记录.md](阶段3E实现记录.md) | planned/active快照、ACK后回收、独立args、实际故障与验收 |
+| 想复现生命周期/热拔/reset/诊断内核/性能 | [阶段3F实现记录.md](阶段3F实现记录.md) | 真实失败、KASAN/lockdep、debugfs/trace、原始证据和A/B边界 |
+| 想整体复习阶段3并准备面试 | [阶段3任务总结报告](../项目总结文档/阶段3任务总结报告.md) | 完整计算调用链、阅读路线、引用与同步问答 |
 | 看不懂 `/proc/iomem`、BAR、ECAM、DMA 地址 | [Linux物理内存与PCIe地址空间入门.md](Linux物理内存与PCIe地址空间入门.md) | 区分虚拟、物理、DMA、MMIO 和 PCI BDF 地址 |
 
 ## 运行和验证

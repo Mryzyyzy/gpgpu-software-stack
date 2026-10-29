@@ -281,6 +281,8 @@ static void gpgpu_system_free(struct drm_gem_object *obj)
     }
     kfree(bo);
     if (device_ref)
+        gpgpu_count(gpu, GS_SYSTEM_BOS, -1);
+    if (device_ref)
         drm_dev_put(drm);
 }
 
@@ -390,6 +392,7 @@ int gpgpu_system_activate(struct drm_gem_object *obj, bool local)
 
     drm_dev_get(obj->dev);
     bo->device_ref = true;
+    gpgpu_count(gpu, GS_SYSTEM_BOS, 1);
     if (!local)
         return 0;
     mutex_lock(&gpu->memory_lock);
@@ -398,6 +401,7 @@ int gpgpu_system_activate(struct drm_gem_object *obj, bool local)
         return -EDQUOT;
     }
     gpu->system_bytes += obj->size;
+    gpu->peak_system_bytes = max(gpu->peak_system_bytes, gpu->system_bytes);
     bo->accounted = true;
     mutex_unlock(&gpu->memory_lock);
     return 0;
@@ -410,8 +414,11 @@ static void gpgpu_vram_free(struct drm_gem_object *obj)
     struct gpgpu_accel *gpu = to_gpgpu(drm);
 
     mutex_lock(&gpu->memory_lock);
-    if (drm_mm_node_allocated(&bo->node))
+    if (drm_mm_node_allocated(&bo->node)) {
+        gpgpu_count(gpu, GS_VRAM_BYTES, -obj->size);
+        gpgpu_count(gpu, GS_VRAM_BOS, -1);
         drm_mm_remove_node(&bo->node);
+    }
     mutex_unlock(&gpu->memory_lock);
     drm_gem_object_release(obj);
     kfree(bo);
@@ -488,6 +495,8 @@ static struct drm_gem_object *gpgpu_vram_create(struct gpgpu_accel *gpu, u64 byt
     mutex_unlock(&gpu->memory_lock);
     if (ret)
         goto fail;
+    gpgpu_count(gpu, GS_VRAM_BYTES, bytes);
+    gpgpu_count(gpu, GS_VRAM_BOS, 1);
     /* 在发布 handle 前清零；未拿到 handle 的失败对象也可走同一个 free。 */
     memset_io(gpu->vram + bo->node.start, 0, bytes);
     wmb();

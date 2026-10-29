@@ -29,6 +29,10 @@
 #define GPGPU_ABI_V1 0x00010000U
 #define GPGPU_ABI_GPUVM 0x00010001U
 
+static int fail_probe_step = -1;
+module_param(fail_probe_step, int, 0600);
+MODULE_PARM_DESC(fail_probe_step, "一次性probe失败注入：1=映射BAR后，2=GEM后，3=scheduler后；-1关闭");
+
 static int gpgpu_open(struct drm_device *drm, struct drm_file *file)
 {
     struct gpgpu_accel *gpu = container_of(drm, struct gpgpu_accel, drm);
@@ -64,6 +68,10 @@ static int gpgpu_open(struct drm_device *drm, struct drm_file *file)
     }
     drm_dev_get(drm);
     __module_get(THIS_MODULE);
+    mutex_lock(&gpu->submit_lock);
+    list_add_tail(&ctx->link, &gpu->contexts);
+    mutex_unlock(&gpu->submit_lock);
+    gpgpu_count(gpu, GS_CONTEXTS, 1);
     file->driver_priv = ctx;
     return 0;
 }
@@ -72,7 +80,11 @@ static void gpgpu_file_release_work(struct work_struct *work)
 {
     struct gpgpu_file *ctx = container_of(work, struct gpgpu_file, release_work);
 
+    mutex_lock(&ctx->gpu->submit_lock);
+    list_del(&ctx->link);
+    mutex_unlock(&ctx->gpu->submit_lock);
     gpgpu_vm_file_fini(ctx);
+    gpgpu_count(ctx->gpu, GS_CONTEXTS, -1);
     drm_dev_put(&ctx->gpu->drm);
     kfree(ctx);
     module_put(THIS_MODULE);
@@ -212,6 +224,7 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
     if (ret)
         return ret;
 
+    if (cmpxchg(&fail_probe_step, 1, -1) == 1) return -ENOMEM;
     gpu = devm_drm_dev_alloc(&pdev->dev, &gpgpu_drm_driver,
                             struct gpgpu_accel, drm);
     if (IS_ERR(gpu))
@@ -246,9 +259,12 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
     ret = gpgpu_gem_init(gpu);
     if (ret)
         return ret;
+    if (cmpxchg(&fail_probe_step, 2, -1) == 2) return -ENOMEM;
 
     atomic64_set(&gpu->next_context_id, 0);
     atomic64_set(&gpu->pt_bytes, 0);
+    INIT_LIST_HEAD(&gpu->contexts);
+    atomic_set(&gpu->fail_pt_after, -1);
     ida_init(&gpu->context_ids);
     ret = drmm_add_action_or_reset(&gpu->drm, gpgpu_ids_fini, NULL);
     if (ret)
@@ -265,12 +281,19 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
         return ret;
     }
     ret = drm_dev_register(&gpu->drm, 0);
+    if (!ret && cmpxchg(&fail_probe_step, 3, -1) == 3) {
+        drm_dev_unregister(&gpu->drm);
+        ret = -ENOMEM;
+    }
     if (ret) {
         gpgpu_sched_unplug(gpu);
         pci_clear_master(pdev);
-    } else
+    } else {
+        /* Linux7.2的accel注册绕过旧driver.debugfs_init，须在device注册后显式建立。 */
+        gpgpu_debugfs_init(gpu->drm.accel);
         dev_info(&pdev->dev, "DRM/accel BO/PRIME/scheduler 可用，设备 ABI 1.%u\n",
                  abi & 0xffff);
+    }
     return ret;
 }
 

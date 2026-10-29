@@ -29,7 +29,7 @@
 | `0x06` | VM_BIND | 56 | 已实现，需设备 GPUVM | 3E |
 | `0x07` | SUBMIT | 96 | 已实现，kernel/args 均为 GPUVA | 3E |
 | `0x08` | COPY | 64 | 已实现，src/dst 均为 GPUVA | 3E |
-| `0x09` | CONTEXT_STATUS | 40 | READY/FAULT/LOST、fault 信息及 reset epoch | 3C/3E |
+| `0x09` | CONTEXT_STATUS | 40 | READY/FAULT/LOST/CONTENT_LOST、fault 信息及 reset epoch | 3C/3E/3F |
 | `0x0a` | TEST_JOB | 96 | 仅模块参数开启且 CAP_SYS_ADMIN | 3C 特权验收 |
 
 标准 `GEM_CLOSE`、PRIME、SYNCOBJ 继续用 DRM 自带 ioctl；声明 `DRIVER_GEM/SYNCOBJ` 只是接入框架，不代表 3A 已能创建 BO 或执行 GPU 作业。
@@ -101,6 +101,7 @@ timeline wait 只表示进度。错误从**提前导出的 sync_file 快照**查
 - COPY 单请求 bytes 为1至64MiB，支持 SYSTEM/SYSTEM、SYSTEM/VRAM、VRAM/SYSTEM、VRAM/VRAM。源需R、目标需W；同一 backing/resv 的实际范围重叠 EINVAL，包括两个不同GPUVA别名。不提供 memmove 语义。
 - 驱动每file一个 entity/逻辑VM；串行 engine 同时驻留一个硬件context，换file时仅在队列空闲边界停队列、销毁旧槽、创建新槽。相同快照连续任务使用NOP，保留TLB；bind换根使用REPLACE/full-context失效，当前不做KMD范围失效优化。
 - CONTEXT_STATUS：发生设备GPUVA fault先保存设备 fault_info/fault_gpuva，再停止引擎并推进epoch；出错file为FAULT，同设备其他旧file为LOST。通用依赖错误以 `GPGPU_ACCEL_FAULT_ERRNO | 正errno` 表示。FAULT_REPLAY关闭，无自动任务重放；关闭旧file并重新open创建新context。
+- 3F补充 `CONTENT_LOST=3`：root诊断full reset清VRAM并推进content_epoch；旧file优先报告此状态，不能误认为原VRAM数据仍在。engine reset只推进reset_epoch并保留VRAM。结构布局/版本不变，没有新增普通用户RESET ioctl；root的debugfs control不是稳定UAPI。
 
 ### 4.2 runtime 的完成约定
 

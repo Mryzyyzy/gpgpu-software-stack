@@ -48,6 +48,7 @@ static int gpgpu_dmabuf_attach(struct dma_buf *buf, struct dma_buf_attachment *a
     attach->priv = a;
     dma_resv_lock(obj->resv, NULL);
     list_add(&a->link, &gpgpu_export_bo(obj)->attachments);
+    gpgpu_count(to_gpgpu(obj->dev), GS_ATTACHMENTS, 1);
     dma_resv_unlock(obj->resv);
 exit:
     drm_dev_exit(idx);
@@ -62,6 +63,7 @@ static void gpgpu_dmabuf_detach(struct dma_buf *buf, struct dma_buf_attachment *
     dma_resv_lock(obj->resv, NULL);
     WARN_ON(!list_empty(&a->maps));
     list_del(&a->link);
+    gpgpu_count(to_gpgpu(obj->dev), GS_ATTACHMENTS, -1);
     dma_resv_unlock(obj->resv);
     drm_gem_map_detach(buf, attach);
     kfree(a);
@@ -95,6 +97,7 @@ static struct sg_table *gpgpu_dmabuf_map(struct dma_buf_attachment *attach,
     map->sgt = sgt;
     map->direction = direction;
     list_add(&map->link, &a->maps);
+    gpgpu_count(to_gpgpu(obj->dev), GS_DMA_MAPS, 1);
 exit:
     drm_dev_exit(idx);
     return sgt;
@@ -104,6 +107,7 @@ static void gpgpu_dmabuf_unmap(struct dma_buf_attachment *attach,
                                 struct sg_table *sgt,
                                 enum dma_data_direction direction)
 {
+    struct drm_gem_object *obj = attach->dmabuf->priv;
     struct gpgpu_prime_attachment *a = attach->priv;
     struct gpgpu_prime_map *map, *next;
 
@@ -112,6 +116,7 @@ static void gpgpu_dmabuf_unmap(struct dma_buf_attachment *attach,
         if (map->sgt != sgt)
             continue;
         list_del(&map->link);
+        gpgpu_count(to_gpgpu(obj->dev), GS_DMA_MAPS, -1);
         drm_gem_unmap_dma_buf(attach, sgt, map->direction);
         kfree(map);
         return;

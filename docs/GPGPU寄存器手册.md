@@ -287,6 +287,13 @@ capability。研究线已完成 3D-1/3D-2，支持 context=1–64、COMPUTE/COPY
 | `0x0634/0x0638` | RESET_EPOCH_LO/HI | RO | 全局 engine reset 代次 |
 | `0x0640` | ENGINE_RESET | WO | 写 bit0 请求 engine reset，保留 VRAM |
 | `0x0644` | ENGINE_STATUS | RO | bit0=DONE、bit1=BUSY；当前 BQL 下同步 ACK |
+| `0x0650/0x0654` | TLB_HITS_LO/HI | RO | 64位累计TLB命中，命中仍检查权限 |
+| `0x0658/0x065c` | TLB_MISSES_LO/HI | RO | 合法GPUVA的TLB缺失次数 |
+| `0x0660/0x0664` | PTE_READS_LO/HI | RO | PCI DMA读取PDE/PTE尝试次数，含失败 |
+| `0x0668/0x066c` | TLB_EVICT_LO/HI | RO | invalidate驱逐的有效entry数，不是命令数 |
+
+3F诊断计数仍是BAR0相对偏移，64位按HI/LO/HI读取；engine reset保留，full reset清零。
+驱动上线后通过debugfs的 `tlb_hits/tlb_misses/pte_reads/tlb_evictions` 观察，不用devmem改写驱动管理区。
 
 fault 的 R/W/X 编码为 0/1/2；原因 1–5 分别是未映射、页表格式、权限、PCI DMA、
 VRAM 越界；engine=1 表示 COMPUTE、2 表示 COPY。页表叶项的 R/W/X 位和 fault 中的访问

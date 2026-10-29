@@ -36,7 +36,7 @@ GPUVA 宽 32 位，合法 `[0x00010000, 0x100000000)`；低 64KiB 留空。页�
 
 ## 3. BAR0 寄存器与描述符
 
-0x0600–0x0644 不与现有 0x0500 队列区或 0xfe000 MSI-X table/PBA 重叠。均为 32 位 MMIO；64 位值分低/高寄存器。只有 host KMD 可配置这些寄存器。
+0x0600–0x066c 不与现有 0x0500 队列区或 0xfe000 MSI-X table/PBA 重叠。均为 32 位 MMIO；64 位值分低/高寄存器。只有 host KMD 可配置这些寄存器。
 
 | BAR0 偏移 | 名称 | 语义 |
 | ---: | --- | --- |
@@ -52,6 +52,13 @@ GPUVA 宽 32 位，合法 `[0x00010000, 0x100000000)`；低 64KiB 留空。页�
 | `0x0634/38` | RESET_EPOCH_LO/HI | 只读，engine reset 全局代次 |
 | `0x0640` | ENGINE_RESET | 写 RESET_REQ 请求停止 engine |
 | `0x0644` | ENGINE_STATUS | RESET_DONE ACK；当前实现为同步完成 |
+| `0x0650/54` | TLB_HITS_LO/HI | RO，设备累计TLB命中；命中仍检查权限 |
+| `0x0658/5c` | TLB_MISSES_LO/HI | RO，合法GPUVA的TLB缺失次数 |
+| `0x0660/64` | PTE_READS_LO/HI | RO，PCI DMA读取PDE/PTE的尝试次数，含失败 |
+| `0x0668/6c` | TLB_EVICT_LO/HI | RO，invalidate实际驱逐的有效entry数，不是命令数 |
+
+3F新增诊断计数按HI/LO/HI读到两次高位相同；写入无效，engine reset保留、full reset清零。
+仅研究属性开启时可读；不改变descriptor布局、默认ABI1.0或FAULT_REPLAY能力。
 
 `CTX_STATUS` 的 bit0–3 依次是 VALID、FAULT、STOPPED、BUSY；CREATE 完成后 VALID=1，DESTROY 完成后 VALID=0，KMD 等待有界 ACK。`CTX_FAULT_INFO` 的 bit1:0 是访问类型（0=R、1=W、2=X），bit15:8 是原因（1=未映射、2=PTE 格式、3=权限、4=PCI DMA、5=VRAM 越界），bit23:16 是 engine（1=COMPUTE、2=COPY）；其他位为零。`ENGINE_STATUS` bit0 为 RESET_DONE、bit1 为 BUSY，KMD 等待 DONE 后方可重建上下文。
 
@@ -67,4 +74,4 @@ KMD 在发布 VM_BIND 前写 PTE 并执行 DMA 写屏障；设备收到 descript
 
 ## 5. 3D 设备测试门禁
 
-自有QTest为48项：原40项page walk/core/fault，加8项context/TLB/换根/ID复用/reset/兼容/IRQ/COPY fault。另3E guest行为测试覆盖KMD映射生命周期与恶意kernel隔离，不能用受信QTest代替。KMD首版通过不可变根REPLACE做全context失效，同快照计算用NOP复用TLB；设备的局部失效能力保留，但KMD尚未启用范围合并优化。
+自有QTest为49项：原40项page walk/core/fault，加8项context/TLB/换根/ID复用/reset/兼容/IRQ/COPY fault，3F再加1项真实TLB计数/只读/失效检查。另3E/3F guest行为测试覆盖KMD映射生命周期、恶意kernel隔离、KASAN/lockdep、预算和异常回收，不能用受信QTest代替。KMD首版通过不可变根REPLACE做全context失效，同快照计算用NOP复用TLB；设备的局部失效能力保留，但KMD尚未启用范围合并优化。

@@ -43,6 +43,16 @@ class GuestOutputTest(unittest.TestCase):
         output.feed(b"x" * 140000)
         self.assertFalse(output.passed(0))
 
+    def test_sanitizer_lockdep_and_new_phases(self):
+        for phase in ("2", "3f", "3p"):
+            output = GuestOutput(phase)
+            output.feed(f"\r\n阶段 {phase.upper()} guest 自动验收通过\r\nGPGPU_{phase.upper()}_RESULT=0\r\n".encode())
+            self.assertTrue(output.passed(0))
+        for marker in ("KASAN:", "possible circular locking", "inconsistent lock state"):
+            output = self.success_output()
+            output.feed(marker.encode())
+            self.assertFalse(output.passed(0))
+
 
 if __name__ == "__main__":
     unittest.main()

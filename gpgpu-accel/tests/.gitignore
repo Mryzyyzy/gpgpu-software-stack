@@ -4,3 +4,4 @@
 /gpgpu-bo-test
 /gpgpu-sched-test
 /gpgpu-vm-test
+/gpgpu-lifecycle-test

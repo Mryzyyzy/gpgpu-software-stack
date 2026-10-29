@@ -12,6 +12,14 @@
 
 static int pt_alloc(struct gpgpu_accel *gpu, struct gpgpu_pt_page *page)
 {
+    int left;
+
+    /* 原子的一次性分配失败：0命中后自动恢复-1，不留下持续破坏系统的开关。 */
+    do {
+        left = atomic_read(&gpu->fail_pt_after);
+        if (left < 0) break;
+    } while (atomic_cmpxchg(&gpu->fail_pt_after, left, left ? left-1 : -1) != left);
+    if (!left) return -ENOMEM;
     if (atomic64_add_return(GPGPU_V2_TABLE_BYTES, &gpu->pt_bytes) > GPGPU_VM_PT_BUDGET) {
         atomic64_sub(GPGPU_V2_TABLE_BYTES, &gpu->pt_bytes);
         return -ENOSPC;
@@ -26,6 +34,8 @@ static int pt_alloc(struct gpgpu_accel *gpu, struct gpgpu_pt_page *page)
         return -ENOMEM;
     }
     memset(page->cpu, 0, GPGPU_V2_TABLE_BYTES);
+    gpgpu_count(gpu, GS_PT_ALLOCS, 1);
+    gpgpu_peak(&gpu->peak_pt_bytes, atomic64_read(&gpu->pt_bytes));
     return 0;
 }
 
@@ -41,11 +51,14 @@ static void image_free(struct drm_gpuvm *vm)
 {
     struct gpgpu_vm_image *image = container_of(vm, struct gpgpu_vm_image, vm);
     unsigned i;
+    struct drm_device *drm = &image->gpu->drm;
 
     for (i = 0; i < GPGPU_V2_ENTRIES; i++)
         pt_free(image->gpu, &image->l2[i]);
     pt_free(image->gpu, &image->root);
+    gpgpu_count(image->gpu, GS_IMAGES, -1);
     kvfree(image);
+    drm_dev_put(drm);
 }
 
 static void mapping_free(struct gpgpu_vm_image *image, struct drm_gpuva *va)
@@ -54,6 +67,7 @@ static void mapping_free(struct gpgpu_vm_image *image, struct drm_gpuva *va)
     drm_gem_object_put(va->gem.obj);
     kfree(container_of(va, struct gpgpu_mapping, va));
     image->mappings--;
+    gpgpu_count(image->gpu, GS_MAPPINGS, -1);
 }
 
 static void image_release(struct kref *ref)
@@ -105,6 +119,7 @@ static int mapping_insert(struct gpgpu_vm_image *image, struct gpgpu_mapping *ma
         kfree(map);
     } else {
         image->mappings++;
+        gpgpu_count(image->gpu, GS_MAPPINGS, 1);
     }
     return ret;
 }
@@ -166,6 +181,9 @@ static struct gpgpu_vm_image *image_new(struct gpgpu_file *ctx)
     if (!image)
         return ERR_PTR(-ENOMEM);
     image->gpu = ctx->gpu;
+    /* vm的fini先put DRM再回调vm_free；额外引用覆盖回调中的coherent释放。 */
+    drm_dev_get(&ctx->gpu->drm);
+    gpgpu_count(ctx->gpu, GS_IMAGES, 1);
     kref_init(&image->ref);
     drm_gpuvm_init(&image->vm, "gpgpu-immutable-vm", 0, &ctx->gpu->drm,
                     ctx->vm_resv, GPGPU_V2_GPUVA_MIN,
@@ -189,6 +207,7 @@ int gpgpu_vm_file_init(struct gpgpu_file *ctx)
         return id;
     ctx->context_id = id;
     ctx->vm_epoch = READ_ONCE(ctx->gpu->reset_epoch);
+    ctx->content_epoch = READ_ONCE(ctx->gpu->content_epoch);
     ctx->vm_resv = drm_gpuvm_resv_object_alloc(&ctx->gpu->drm);
     if (!ctx->vm_resv)
         return -ENOMEM;
@@ -408,8 +427,9 @@ int gpgpu_vm_install(struct gpgpu_file *ctx, struct gpgpu_vm_image *image,
     struct gpgpu_accel *gpu = ctx->gpu;
     u32 op;
 
-    if (gpu->hw_context == ctx->context_id && gpu->active_image == image) {
+    if (gpgpu_reuse_vm && gpu->hw_context == ctx->context_id && gpu->active_image == image) {
         *opcode = GPGPU_CMD_NOP; /* 相同快照直接复用 TLB，不为每次 compute 清缓存。 */
+        gpgpu_count(gpu, GS_VM_REUSE, 1);
         return 0;
     }
     if (gpu->hw_context != ctx->context_id) {
@@ -429,9 +449,11 @@ int gpgpu_vm_install(struct gpgpu_file *ctx, struct gpgpu_vm_image *image,
         gpu->hw_context = ctx->context_id;
         writel(GPGPU_QUEUE_CTRL_ENABLE, gpu->bar0 + GPGPU_REG_QUEUE_CTRL);
         op = GPGPU_V2_BIND_PUBLISH;
+        gpgpu_count(gpu, GS_VM_SWITCH, 1);
     } else {
         op = GPGPU_V2_BIND_REPLACE;
         gpu->hw_generation++;
+        gpgpu_count(gpu, GS_VM_REPLACE, 1);
     }
     *retired = gpu->active_image; /* 旧根引用转交 job，失效 ACK 后才释放。 */
     gpu->active_image = gpgpu_vm_get(image);

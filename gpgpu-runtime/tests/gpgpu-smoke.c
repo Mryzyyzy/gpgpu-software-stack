@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <pthread.h>
+#include <time.h>
 
 #include "gpgpu.h"
 
@@ -477,13 +478,39 @@ out:
 
 #endif
 
-int main(void)
+static uint64_t bench_ns(clockid_t clock)
+{
+    struct timespec t;
+    if (clock_gettime(clock, &t)) abort();
+    return (uint64_t)t.tv_sec * 1000000000ULL + t.tv_nsec;
+}
+
+int main(int argc, char **argv)
 {
 	/* smoke 的顺序是：打开/协商、乱序 wait、三个算子、错误恢复、资源释放。 */
 	gpgpu_device *dev = NULL;
 	int ret = EXIT_FAILURE;
 
 	if (check(gpgpuOpen(&dev), "gpgpuOpen")) return EXIT_FAILURE;
+    if (argc == 2 && !strcmp(argv[1], "--bench")) {
+        /* 端到端算子：包含分配、上传、launch、wait、下载、CPU reference及释放。
+         * 不是纯kernel时延，不能与真实GPU的设备计时器结果直接比较。 */
+        int (*ops[])(gpgpu_device *) = {run_vector_add, run_relu, run_gemm};
+        const char *names[] = {"vector97", "relu67", "gemm8"};
+        for (unsigned op = 0; op < 3; op++) {
+            for (int sample = -3; sample < 21; sample++) {
+                uint64_t start = bench_ns(CLOCK_MONOTONIC);
+                uint64_t cpu = bench_ns(CLOCK_PROCESS_CPUTIME_ID);
+                if (ops[op](dev)) goto out;
+                cpu = bench_ns(CLOCK_PROCESS_CPUTIME_ID) - cpu;
+                if (sample >= 0) printf("OPBENCH,%s,%d,%llu,%llu\n", names[op], sample,
+                    (unsigned long long)(bench_ns(CLOCK_MONOTONIC) - start),
+                    (unsigned long long)cpu);
+            }
+        }
+        ret = EXIT_SUCCESS;
+        goto out;
+    }
 	/* timeout/reset 后再次运行 vector add，确认不是“报错后永远失效”的一次性设备。 */
     if (run_reverse_wait(dev) || run_vector_add(dev) || run_relu(dev) || run_gemm(dev))
 		goto out;

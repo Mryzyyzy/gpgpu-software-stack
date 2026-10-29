@@ -1,5 +1,7 @@
 # 阶段 2 脚本说明
 
+阶段3的完整双内核/故障/性能验收位于 [运行阶段3F完整验收.sh](../gpgpu-accel/scripts/运行阶段3F完整验收.sh)，说明见 [3F记录](../docs/阶段3F实现记录.md)。本目录旧脚本仍保留cdev基线。
+
 本目录有两类脚本：**host 脚本在 WSL/Ubuntu 宿主机运行**，**guest 脚本在 QEMU 启动后的 Buildroot shell 运行**。不要把它们混用。
 
 ## 推荐顺序

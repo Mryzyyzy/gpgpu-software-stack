@@ -26,7 +26,9 @@ class GuestOutput:
         # 回显的 shell 命令含 $rc，不能误当成真正执行结果。
         self.result_zero |= f"\nGPGPU_{self.phase.upper()}_RESULT=0\r\n" in self.tail
         self.failed |= any(mark in self.tail for mark in
-                           ("Kernel panic", "BUG:", "WARNING:"))
+                           ("Kernel panic", "BUG:", "WARNING:", "KASAN:",
+                            "possible circular locking", "inconsistent lock state",
+                            "held lock freed", "DEBUG_LOCKS_WARN_ON"))
 
     def passed(self, code):
         return self.success and self.result_zero and not self.failed and code == 0
@@ -36,7 +38,7 @@ def main():
     accel = pathlib.Path(__file__).resolve().parents[1]
     workspace = accel.parent.parent
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--phase", choices=("3b", "3c", "3e"), default="3b")
+    parser.add_argument("--phase", choices=("2", "3b", "3c", "3e", "3f", "3p"), default="3b")
     parser.add_argument("--gpuvm", action="store_true",
                         help="显式启用研究线设备 ABI 1.1，验证新旧 descriptor 共存")
     parser.add_argument("--qemu", type=pathlib.Path,
@@ -49,7 +51,7 @@ def main():
                         default=None)
     parser.add_argument("--timeout", type=int, default=240)
     args = parser.parse_args()
-    if args.phase == "3e" and not args.gpuvm:
+    if args.phase in ("3e", "3f", "3p") and not args.gpuvm:
         parser.error("3E 正式 GPUVA 必须显式 --gpuvm，不自动降级到 legacy")
     args.image = args.image or accel / f"build/rootfs-stage{args.phase}.ext2"
     args.log = args.log or accel / f"build/stage{args.phase}-guest.log"
@@ -68,6 +70,9 @@ def main():
     if args.gpuvm:
         command = [arg + ",experimental-gpuvm=on" if arg.startswith("gpgpu,addr=")
                    else arg for arg in command]
+    if args.phase in ("2", "3p"):
+        # 旧cdev回归使用独立单设备，避免额外设备改变其计数基线。
+        command = command[:-4]
     # snapshot 只写临时覆盖层；不能通过关闭镜像锁绕过并发写入保护。
     process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                stderr=subprocess.STDOUT, bufsize=0)
@@ -95,8 +100,10 @@ def main():
                         login_sent = True
                     elif login_sent and not test_sent and "# " in output.tail:
                         # 不用 set -e 提前离开 shell：即使验收失败也必须返回明确状态并关机。
+                        guest = ("GPGPU_NO_POWEROFF=1 sh /gpgpu-stage2-accept.sh" if args.phase == "2"
+                                 else f"sh /usr/bin/gpgpu-stage{args.phase}-guest")
                         process.stdin.write((
-                            f"sh /usr/bin/gpgpu-stage{args.phase}-guest; rc=$?; "
+                            f"{guest}; rc=$?; "
                             f"echo GPGPU_{args.phase.upper()}_RESULT=$rc; poweroff -f\n"
                         ).encode())
                         test_sent = True

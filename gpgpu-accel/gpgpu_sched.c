@@ -22,6 +22,12 @@
 #include "gpgpu_vm.h"
 /* 复用已经冻结的 v1 线协议定义，不另造一套魔数；没有链接旧 cdev 驱动。 */
 #include "../gpgpu-kmd/gpgpu_hw.h"
+#define CREATE_TRACE_POINTS
+#include "gpgpu_trace.h"
+
+bool gpgpu_reuse_vm = true;
+module_param_named(reuse_vm, gpgpu_reuse_vm, bool, 0600);
+MODULE_PARM_DESC(reuse_vm, "A/B基准：复用相同页表/TLB；关闭则每job全根REPLACE，语义不变");
 
 #define GPGPU_JOB_TIMEOUT msecs_to_jiffies(1000)
 #define GPGPU_POLL_DELAY msecs_to_jiffies(2)
@@ -36,6 +42,7 @@
 #define GPGPU_COMPUTE_LIMIT_CYCLES 1000000U
 #define GPGPU_COMPUTE_WARP_BUDGET 8000000ULL
 #define GPGPU_COMPUTE_LANES 32U
+#define GPGPU_GLOBAL_CTRL_RESET BIT(1)
 
 static bool enable_test_submit;
 module_param(enable_test_submit, bool, 0600);
@@ -71,6 +78,7 @@ struct gpgpu_hw_fence {
     struct gpgpu_file *ctx;
     bool formal;
     struct gpgpu_vm_image *reset_image;
+    u64 started_ns, submitted_ns;
 };
 
 struct gpgpu_job {
@@ -87,6 +95,7 @@ struct gpgpu_job {
     struct work_struct release_work;
     bool formal, bind;
     struct gpgpu_vm_image *image, *old_plan, *retired_active;
+    bool counted;
 };
 
 static const char *gpgpu_fence_driver(struct dma_fence *f) { return "gpgpu_accel"; }
@@ -149,6 +158,7 @@ static void gpgpu_complete(struct gpgpu_accel *gpu, int forced_error,
     if (!result && !gpu->stopping && gpu->pending->publish_at &&
         time_after_eq(jiffies, gpu->pending->publish_at)) {
         dma_wmb();
+        gpgpu_count(gpu, GS_DOORBELLS, 1);
         writel(gpu->pending->delayed_tail, gpu->doorbell);
         gpu->pending->publish_at = 0;
     }
@@ -159,7 +169,7 @@ static void gpgpu_complete(struct gpgpu_accel *gpu, int forced_error,
     } while (hi != again);
     error = hw_read(gpu, GPGPU_REG_QUEUE_ERROR);
     if (!result && error)
-        result = -EIO;
+        result = error & GPGPU_QUEUE_ERR_TIMEOUT ? -ETIMEDOUT : -EIO;
     if (!result && ((u64)hi << 32 | lo) < gpu->pending->transport_seqno) {
         if (time_before(jiffies, gpu->pending->deadline))
             goto out;
@@ -175,19 +185,70 @@ static void gpgpu_complete(struct gpgpu_accel *gpu, int forced_error,
             hw->ctx->fault_reason = hw_read(gpu, GPGPU_V2_REG_CTX_FAULT_INFO) ?:
                                         (GPGPU_ACCEL_FAULT_ERRNO | -result);
         }
+        gpu->last_fault_context = hw->ctx->logical_context_id;
+        gpu->last_fault_gpuva = READ_ONCE(hw->ctx->fault_gpuva);
+        gpu->last_fault_reason = READ_ONCE(hw->ctx->fault_reason);
+        gpu->last_fault_seqno = hw->transport_seqno;
+        gpu->last_error = result;
         /* IRQ 只转移引用，不能在硬中断内 free coherent 页或 GEM。 */
         hw->reset_image = gpgpu_vm_hw_clear(gpu);
         gpgpu_ring_reset(gpu);
         gpu->reset_epoch++;
+        gpgpu_count(gpu, GS_RESETS, 1);
+        trace_gpgpu_accel_event(gpu->pdev->devfn, 5, gpu->last_fault_context,
+            gpu->reset_epoch, hw->transport_seqno, gpu->last_fault_gpuva, result, 0);
     }
 out:
     spin_unlock_irqrestore(&gpu->ring_lock, flags);
     if (hw) {
+        u64 now = ktime_get_ns();
+
+        gpgpu_count(gpu, GS_RUN_NS, now-hw->started_ns);
+        gpgpu_count(gpu, GS_TOTAL_NS, now-hw->submitted_ns);
+        trace_gpgpu_accel_event(gpu->pdev->devfn, 3, hw->ctx->logical_context_id,
+            hw->epoch, hw->transport_seqno, 0, result, now-hw->submitted_ns);
         if (result)
             dma_fence_set_error(&hw->base, result);
         dma_fence_signal(&hw->base);
         dma_fence_put(&hw->base); /* pending 持有的独立引用 */
     }
+}
+
+/* root诊断入口；不扩展稳定ioctl。停止/ACK在signal前，旧epoch一律取消，不自动重放。 */
+int gpgpu_device_reset(struct gpgpu_accel *gpu, bool full)
+{
+    struct gpgpu_hw_fence *hw;
+    struct gpgpu_vm_image *old;
+    unsigned long flags;
+    int idx;
+
+    if (!drm_dev_enter(&gpu->drm, &idx)) return -ENODEV;
+    mutex_lock(&gpu->submit_lock);
+    spin_lock_irqsave(&gpu->ring_lock, flags);
+    hw = gpu->pending;
+    gpu->pending = NULL;
+    old = gpgpu_vm_hw_clear(gpu);
+    hw_write(gpu, GPGPU_REG_IRQ_ENABLE, 0);
+    hw_write(gpu, GPGPU_REG_QUEUE_CTRL, GPGPU_QUEUE_CTRL_RESET);
+    if (full) {
+        hw_write(gpu, GPGPU_REG_GLOBAL_CTRL, GPGPU_GLOBAL_CTRL_RESET);
+        gpu->content_epoch++;
+        gpgpu_count(gpu, GS_FULL_RESETS, 1);
+    }
+    gpgpu_ring_reset(gpu);
+    gpu->reset_epoch++;
+    gpgpu_count(gpu, GS_RESETS, 1);
+    trace_gpgpu_accel_event(gpu->pdev->devfn, 5, 0, gpu->reset_epoch, 0, 0, -ECANCELED, 0);
+    spin_unlock_irqrestore(&gpu->ring_lock, flags);
+    if (hw) {
+        dma_fence_set_error(&hw->base, -ECANCELED);
+        dma_fence_signal(&hw->base);
+        dma_fence_put(&hw->base);
+    }
+    gpgpu_vm_put(old);
+    mutex_unlock(&gpu->submit_lock);
+    drm_dev_exit(idx);
+    return 0;
 }
 
 static irqreturn_t gpgpu_irq(int irq, void *data)
@@ -200,6 +261,7 @@ static irqreturn_t gpgpu_irq(int irq, void *data)
         return IRQ_NONE;
     status = hw_read(gpu, GPGPU_REG_IRQ_STATUS);
     if (status) {
+        gpgpu_count(gpu, GS_IRQ, 1);
         hw_write(gpu, GPGPU_REG_IRQ_ACK, status);
         gpgpu_complete(gpu, 0, NULL);
     }
@@ -215,6 +277,7 @@ static void gpgpu_poll(struct work_struct *work)
 
     if (!drm_dev_enter(&gpu->drm, &idx))
         return;
+    gpgpu_count(gpu, GS_POLL, 1);
     gpgpu_complete(gpu, 0, NULL);
     if (!READ_ONCE(gpu->stopping) && READ_ONCE(gpu->pending))
         mod_delayed_work(system_dfl_wq, &gpu->poll_work, GPGPU_POLL_DELAY);
@@ -272,6 +335,10 @@ static struct dma_fence *gpgpu_run_job(struct drm_sched_job *base)
         unsigned slot = (gpu->tail + i) & (GPGPU_QUEUE_ENTRIES - 1);
 
         desc->seqno = cpu_to_le64(++gpu->next_seqno);
+        if (desc->opcode == GPGPU_CMD_DMA)
+            gpgpu_count(gpu, GS_COPY_BYTES, get_unaligned_le32(desc->payload + GPGPU_DMA_PAYLOAD_LENGTH));
+        else if (desc->opcode == GPGPU_V2_CMD_COPY)
+            gpgpu_count(gpu, GS_COPY_BYTES, get_unaligned_le32(desc->payload + GPGPU_V2_COPY_LENGTH_OFF));
         if ((desc->opcode == GPGPU_CMD_DMA || desc->opcode == GPGPU_CMD_COMPUTE ||
              desc->opcode == GPGPU_V2_CMD_COPY) &&
             (caps & GPGPU_V2_CAP_BATCH_IRQ))
@@ -283,6 +350,11 @@ static struct dma_fence *gpgpu_run_job(struct drm_sched_job *base)
     job->hw->ctx = job->ctx;
     job->hw->formal = job->formal;
     job->hw->deadline = jiffies + GPGPU_JOB_TIMEOUT;
+    job->hw->started_ns = ktime_get_ns();
+    gpgpu_count(gpu, GS_RUN, 1);
+    gpgpu_count(gpu, GS_DESCRIPTORS, job->ndescs);
+    trace_gpgpu_accel_event(gpu->pdev->devfn, 2, job->ctx->logical_context_id,
+        job->epoch, gpu->next_seqno, 0, 0, 0);
     gpu->pending = job->hw;
     dma_fence_get(&job->hw->base);
     gpu->tail += job->ndescs;
@@ -294,8 +366,10 @@ static struct dma_fence *gpgpu_run_job(struct drm_sched_job *base)
     if (job->test_flags & GPGPU_TEST_DELAY) {
         job->hw->publish_at = jiffies + msecs_to_jiffies(100);
         job->hw->delayed_tail = gpu->tail;
-    } else if (!(job->test_flags & GPGPU_TEST_HANG))
+    } else if (!(job->test_flags & GPGPU_TEST_HANG)) {
+        gpgpu_count(gpu, GS_DOORBELLS, 1);
         writel(gpu->tail, gpu->doorbell + GPGPU_DOORBELL_QUEUE0);
+    }
     mod_delayed_work(system_dfl_wq, &gpu->poll_work, GPGPU_POLL_DELAY);
 out:
     spin_unlock_irqrestore(&gpu->ring_lock, flags);
@@ -336,6 +410,8 @@ static void gpgpu_job_free(struct drm_sched_job *base)
         job->ctx->vm_epoch == READ_ONCE(job->gpu->reset_epoch))
         cmpxchg(&job->ctx->fault_reason, 0,
                  GPGPU_ACCEL_FAULT_ERRNO | -base->s_fence->finished.error);
+    gpgpu_count(job->gpu, GS_FINISHED, 1);
+    gpgpu_count(job->gpu, GS_ERRORS, !!base->s_fence->finished.error);
     drm_sched_job_cleanup(base);
     for (i = 0; i < job->nobjects; i++)
         drm_gem_object_put(job->objects[i]);
@@ -343,6 +419,9 @@ static void gpgpu_job_free(struct drm_sched_job *base)
     gpgpu_vm_put(job->old_plan);
     gpgpu_vm_put(job->retired_active);
     gpgpu_vm_put(job->hw->reset_image);
+    if (job->counted) gpgpu_count(job->gpu, GS_JOBS, -1);
+    trace_gpgpu_accel_event(job->gpu->pdev->devfn, 4, job->ctx->logical_context_id,
+        job->epoch, job->hw->transport_seqno, 0, 0, 0);
     dma_fence_put(&job->hw->base);
     kfree(job->descs);
     atomic_dec(&job->ctx->pending_jobs);
@@ -607,6 +686,18 @@ static int gpgpu_job_publish(struct gpgpu_job *job, struct drm_file *file,
             goto fini_exec;
     }
     /* 从这里开始不再有可失败的分配：arm -> resv/syncobj -> push 是一个发布事务。 */
+    if (job->formal) {
+        job->test_flags = atomic_xchg(&gpu->inject_next, 0);
+        if (job->test_flags & GPGPU_TEST_BAD_DESC)
+            job->descs[0].version = 0;
+    }
+    job->counted = true;
+    job->hw->submitted_ns = ktime_get_ns();
+    gpgpu_count(gpu, GS_JOBS, 1);
+    gpgpu_count(gpu, GS_SUBMITTED, 1);
+    trace_gpgpu_accel_event(gpu->pdev->devfn, 1, ctx->logical_context_id,
+        job->epoch, 0, job->formal && job->ndescs > 2 ?
+        get_unaligned_le64(job->descs[1].payload) : 0, 0, 0);
     drm_sched_job_arm(&job->base);
     set_bit(DRM_SCHED_FENCE_DONT_PIPELINE, &job->base.s_fence->finished.flags);
     for (i = 0; i < job->nobjects; i++)
@@ -1076,6 +1167,8 @@ int gpgpu_context_status(struct drm_device *drm, void *data, struct drm_file *fi
             args->state = GPGPU_ACCEL_CONTEXT_FAULT;
         else if (ctx->vm_epoch != args->reset_epoch)
             args->state = GPGPU_ACCEL_CONTEXT_LOST;
+        if (ctx->content_epoch != gpu->content_epoch)
+            args->state = GPGPU_ACCEL_CONTEXT_CONTENT_LOST;
     }
     spin_unlock_irqrestore(&gpu->ring_lock, flags);
     return 0;

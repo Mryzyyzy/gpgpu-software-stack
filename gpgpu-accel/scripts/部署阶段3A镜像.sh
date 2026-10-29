@@ -7,7 +7,7 @@ KERNEL=${KERNEL:-/home/yzy/work/gpgpu/linux-7.2}
 OUT=${OUT:-"$KERNEL/build"}
 ROOTFS=${ROOTFS:-/home/yzy/work/gpgpu/buildroot-2025.02/output/images/rootfs.ext2}
 PHASE=${PHASE:-3a}
-case "$PHASE" in 3a|3b|3c|3e) ;; *) echo "不支持的阶段: $PHASE" >&2; exit 1 ;; esac
+case "$PHASE" in 3a|3b|3c|3e|3f) ;; *) echo "不支持的阶段: $PHASE" >&2; exit 1 ;; esac
 IMAGE=${IMAGE:-"$ACCEL/build/rootfs-stage${PHASE}.ext2"}
 CROSS=${CROSS:-/home/yzy/work/gpgpu/buildroot-2025.02/output/host/bin/x86_64-buildroot-linux-gnu-gcc}
 RELEASE=$(make -s -C "$KERNEL" O="$OUT" kernelrelease)
@@ -77,16 +77,36 @@ if [[ $PHASE != 3a ]]; then
     "$CROSS" -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE -I"$STACK/include/uapi" \
         "$ACCEL/tests/gpgpu-bo-test.c" -o "$ACCEL/build/gpgpu-stage3b-bo-test"
 fi
-if [[ $PHASE == 3c || $PHASE == 3e ]]; then
+if [[ $PHASE == 3c || $PHASE == 3e || $PHASE == 3f ]]; then
     "$CROSS" -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE -I"$STACK/include/uapi" \
         "$ACCEL/tests/gpgpu-sched-test.c" -o "$ACCEL/build/gpgpu-stage3c-sched-test"
 fi
-if [[ $PHASE == 3e ]]; then
+if [[ $PHASE == 3e || $PHASE == 3f ]]; then
     "$CROSS" -std=c11 -O2 -Wall -Wextra -Werror -D_GNU_SOURCE -I"$STACK/include/uapi" \
         "$ACCEL/tests/gpgpu-vm-test.c" -o "$ACCEL/build/gpgpu-stage3e-vm-test"
     "$CROSS" -std=c11 -O2 -Wall -Wextra -Werror -D_GNU_SOURCE -I"$STACK/include/uapi" \
         -I"$STACK/gpgpu-runtime/include" "$STACK/gpgpu-runtime/gpgpu_runtime.c" \
         "$STACK/gpgpu-runtime/tests/gpgpu-smoke.c" -pthread -o "$ACCEL/build/gpgpu-stage3e-smoke"
+fi
+if [[ $PHASE == 3f ]]; then
+    "$CROSS" -std=c11 -O2 -Wall -Wextra -Werror -D_GNU_SOURCE -I"$STACK/include/uapi" \
+        "$ACCEL/tests/gpgpu-lifecycle-test.c" -o "$ACCEL/build/gpgpu-stage3f-lifecycle-test"
+    # 性能组使用普通内核；调试内核部署可用PERF=0省去旧驱动的额外构建。
+    if [[ ${PERF:-1} == 1 ]]; then
+        make -C "$STACK/gpgpu-kmd" KDIR="$OUT" BUILD_DIR="$ACCEL/build/legacy-perf" -j8
+        for transport in accel legacy; do
+            flags=()
+            source="$STACK/gpgpu-runtime/gpgpu_runtime.c"
+            if [[ $transport == legacy ]]; then
+                flags+=(-DGPGPU_RUNTIME_LEGACY -I"$STACK/gpgpu-kmd/include/uapi")
+                source="$STACK/gpgpu-runtime/gpgpu_runtime_legacy.c"
+            fi
+            "$CROSS" -std=c11 -O2 -Wall -Wextra -Werror -D_GNU_SOURCE "${flags[@]}" \
+                -I"$STACK/include/uapi" -I"$STACK/gpgpu-runtime/include" \
+                "$ACCEL/tests/gpgpu-perf-test.c" "$source" \
+                -pthread -o "$ACCEL/build/gpgpu-perf-$transport"
+        done
+    fi
 fi
 
 tmp=$(mktemp "$ACCEL/build/rootfs-stage${PHASE}.XXXXXX.ext2")
@@ -103,7 +123,7 @@ image_mkdir() {
 }
 image_write() {
     local src=$1 dst=$2 parent=${2%/*}
-    image_mkdir "$parent"
+    image_mkdir "${parent:-/}"
     # debugfs write 不覆盖已有文件，也不可靠地用进程退出码报告失败。
     if debugfs -R "stat $dst" "$tmp" 2>/dev/null | grep -q 'Inode:'; then
         debugfs -w -R "rm $dst" "$tmp" >/dev/null 2>&1
@@ -124,6 +144,9 @@ image_mkdir /lib/modules
 image_mkdir "/lib/modules/$RELEASE"
 image_mkdir /usr
 image_mkdir /usr/bin
+image_mkdir /etc
+image_mkdir /etc/modprobe.d
+image_write "$ACCEL/configs/gpgpu-scheduler.conf" /etc/modprobe.d/gpgpu-scheduler.conf
 while IFS= read -r -d '' file; do
     rel=${file#"$STAGE"/}
     # 按路径层级逐级创建，debugfs mkdir 不支持 -p。
@@ -142,14 +165,25 @@ if [[ $PHASE != 3a ]]; then
     image_write "$ACCEL/build/gpgpu-stage3b-bo-test" /usr/bin/gpgpu-stage3b-bo-test
     image_write "$ACCEL/scripts/guest阶段3B验收.sh" /usr/bin/gpgpu-stage3b-guest
 fi
-if [[ $PHASE == 3c || $PHASE == 3e ]]; then
+if [[ $PHASE == 3c || $PHASE == 3e || $PHASE == 3f ]]; then
     image_write "$ACCEL/build/gpgpu-stage3c-sched-test" /usr/bin/gpgpu-stage3c-sched-test
     image_write "$ACCEL/scripts/guest阶段3C验收.sh" /usr/bin/gpgpu-stage3c-guest
 fi
-if [[ $PHASE == 3e ]]; then
+if [[ $PHASE == 3e || $PHASE == 3f ]]; then
     image_write "$ACCEL/build/gpgpu-stage3e-vm-test" /usr/bin/gpgpu-stage3e-vm-test
     image_write "$ACCEL/build/gpgpu-stage3e-smoke" /usr/bin/gpgpu-stage3e-smoke
     image_write "$ACCEL/scripts/guest阶段3E验收.sh" /usr/bin/gpgpu-stage3e-guest
+fi
+if [[ $PHASE == 3f ]]; then
+    image_write "$ACCEL/build/gpgpu-stage3f-lifecycle-test" /usr/bin/gpgpu-stage3f-lifecycle-test
+    image_write "$ACCEL/scripts/guest阶段3F验收.sh" /usr/bin/gpgpu-stage3f-guest
+    if [[ ${PERF:-1} == 1 ]]; then
+        image_write "$ACCEL/build/legacy-perf/gpgpu.ko" /gpgpu-perf-legacy.ko
+        for transport in accel legacy; do
+            image_write "$ACCEL/build/gpgpu-perf-$transport" "/usr/bin/gpgpu-perf-$transport"
+        done
+        image_write "$ACCEL/scripts/guest阶段3F性能.sh" /usr/bin/gpgpu-stage3p-guest
+    fi
 fi
 mv "$tmp" "$IMAGE"
 tmp=""

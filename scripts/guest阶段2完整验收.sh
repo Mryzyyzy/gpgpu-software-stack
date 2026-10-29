@@ -67,4 +67,5 @@ insmod /gpgpu.ko
 /gpgpu-info
 
 echo '=== 阶段 2 guest 自动验收通过 ==='
-poweroff -f
+# 综合runner需要在关机前采集明确退出码；默认手工行为保持自动关机。
+if [ "${GPGPU_NO_POWEROFF:-0}" != 1 ]; then poweroff -f; fi
