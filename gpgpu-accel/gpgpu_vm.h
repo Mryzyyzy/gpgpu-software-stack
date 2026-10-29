@@ -1,0 +1,42 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+#ifndef GPGPU_ACCEL_VM_H
+#define GPGPU_ACCEL_VM_H
+#include <drm/drm_gpuvm.h>
+#include "gpgpu_gem.h"
+#include "../include/uapi/drm/gpgpu_accel.h"
+#include "../include/hw/gpgpu_abi_v2.h"
+
+#define GPGPU_VM_MAX_MAPPINGS 256U
+#define GPGPU_VM_PT_BUDGET (64ULL << 20)
+struct gpgpu_mapping {
+    /* 框架维护 VA 区间及 BO/offset；额外权限是本设备页表格式需要的属性。 */
+    struct drm_gpuva va;
+    u16 perms;
+};
+struct gpgpu_pt_page {
+    __le64 *cpu; /* CPU 只用这个指针填表，不能把它交给设备。 */
+    dma_addr_t dma; /* 设备只看 DMA 地址；每张表8KiB，不同于4KiB数据页。 */
+};
+struct gpgpu_vm_image {
+    /* 已发布后映射树与PTE均不可变；planned、active及每个job各自持引用。 */
+    struct kref ref;
+    struct drm_gpuvm vm;
+    struct gpgpu_accel *gpu;
+    unsigned mappings;
+    struct gpgpu_pt_page root, l2[GPGPU_V2_ENTRIES]; /* 二级仅为覆盖区间分配。 */
+};
+
+int gpgpu_vm_file_init(struct gpgpu_file *ctx);
+void gpgpu_vm_file_fini(struct gpgpu_file *ctx);
+struct gpgpu_vm_image *gpgpu_vm_get(struct gpgpu_vm_image *image);
+void gpgpu_vm_put(struct gpgpu_vm_image *image);
+struct gpgpu_vm_image *gpgpu_vm_batch(struct gpgpu_file *, struct drm_file *,
+                                    const struct drm_gpgpu_bind_op *, unsigned);
+int gpgpu_vm_range(struct gpgpu_vm_image *, u64, u64, unsigned);
+bool gpgpu_vm_copy_overlap(struct gpgpu_vm_image *, u64, u64, u64);
+/* 调用方已持有 ring_lock；返回被替换的 active 引用，由可睡眠路径回收。 */
+int gpgpu_vm_install(struct gpgpu_file *, struct gpgpu_vm_image *,
+                      void *bind_payload, u8 *opcode,
+                      struct gpgpu_vm_image **retired);
+struct gpgpu_vm_image *gpgpu_vm_hw_clear(struct gpgpu_accel *gpu);
+#endif

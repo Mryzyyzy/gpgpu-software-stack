@@ -1,7 +1,8 @@
-# GPGPU Runtime（阶段 2D）
+# GPGPU Runtime（默认阶段3E accel）
 
-这是教学 GPGPU 的最小用户态运行时。它只包装 `/dev/gpgpu0` 的稳定 UAPI，不向应用暴露
-command ring、BAR4 doorbell、DMA 地址或 VRAM 原始 offset。
+默认使用 `/dev/accel/accel0` 的正式 GPUVA UAPI，需要研究线 ABI1.1。
+不向应用暴露 ring、doorbell、页表根或 DMA 地址。`TRANSPORT=legacy` 显式构建旧 `/dev/gpgpu0`
+路径，**不会在 accel 打开失败时自动降级**。设计和调试见 [3E实现记录](../docs/阶段3E实现记录.md)。
 
 ## API
 
@@ -10,37 +11,45 @@ command ring、BAR4 doorbell、DMA 地址或 VRAM 原始 offset。
 - `gpgpuMalloc/Free`：管理当前 file 私有 BO handle；
 - `gpgpuMemcpyH2D/D2H`：返回可等待的异步 job；
 - `gpgpuLaunchKernel`：提交 RV32 kernel、64B args BO 和地址参数绑定；
-- `gpgpuWait/DeviceSynchronize`：等待并按 KMD 的 FIFO 语义 REAP job；
-- `gpgpuReset`：请求受控设备级 reset。
+- `gpgpuWait/DeviceSynchronize`：等待精确的 sync_file，并收尾全部待完成 D2H CPU copy；
+- `gpgpuReset`：仅 legacy 请求设备 reset；accel 返回 DEVICE_LOST，需 Close/Open。
 
-`gpgpu_arg_binding` 使用 `buffer + offset`，而不是 VRAM 地址。KMD 会在提交的最后阶段将
-绑定写为内部 VRAM offset，并保持 BO 引用直到 job 完成；这让应用和 UMD 不需要也无法伪造
-另一个进程的设备地址。
+`gpgpu_arg_binding` 使用 `buffer + offset`，accel runtime 重定位为本file的GPUVA。
+每次launch先COPY最新参数到独立SYSTEM BO，再写入地址槽，原始args不被修改。此参数快照
+步骤同步，实际计算仍异步。KMD页表只映射授权BO，设备R/W/X校验才是访存安全边界。
+Malloc/Free等待MAP/UNMAP ACK后才复用VA；首版不做参数池、局部页表COW或无阻塞分配。
 
 同一 `gpgpu_device` 可供多个提交线程使用；但 `gpgpuClose()` 是所有持有该 device 或其 buffer
 的线程都结束后的最终操作，不能与其他 runtime API 并发调用。
 
-KMD 的 `REAP` 按完成 FIFO 工作，但 `gpgpuWait()` 可以等待任意一个已提交 job。若等待较晚 job
-时先回收到了较早 job，runtime 会缓存其最终状态，之后仍可等待该较早 job；应用不需要人为按
-提交顺序调用 wait。
+每个操作独占staging/args和sync_file，允许逆序Wait。H2D返回前已拍下输入；D2H目标内存须
+存活到Wait/Synchronize返回。Synchronize逐个执行CPU收尾，不消费各job的缓存终态；最多
+1024个未消费条目，应用应逐项Wait。临时BO峰值另受KMD映射/内存限额约束。
 
 ## 构建与验收
 
 ```sh
-# 使用 Buildroot guest 交叉工具链构建 UMD 与 smoke。
+# 默认accel：使用Buildroot交叉工具链构建，不能直接在宿主上运行guest程序。
 make -C /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-runtime \
   CC=/home/yzy/work/gpgpu/buildroot-2025.02/output/host/bin/x86_64-buildroot-linux-gnu-gcc
 
-# 部署模块、2B/2C 回归和 2D smoke 到 rootfs。
+# 正式GPUVA：部署独立3E镜像，不改阶段2基础镜像。
+PHASE=3e bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/部署阶段3A镜像.sh
+# 正式GPUVA：自动启动三设备guest并验收；必须显式启用研究线。
+python3 /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段3B验收.py --phase 3e --gpuvm
+
+# 旧阶段2：部署脚本已显式选择TRANSPORT=legacy，不影响旧cdev回归。
 bash /home/yzy/work/gpgpu/gpgpu-software-stack/scripts/部署阶段2A测试模块.sh
 ```
 
 在 guest 内：
 
 ```sh
-# 加载树外模块，创建 /dev/gpgpu0。
-insmod /gpgpu.ko
+# 3E镜像中：由modprobe加载DRM依赖及新accel驱动，不可与旧gpgpu.ko同时加载。
+modprobe gpgpu_accel
 
-# 验证 UMD 的 vector add、ReLU、8x8 GEMM、timeout/reset 和 reset 后恢复提交。
-/gpgpu-smoke
+# 验证GPUVA runtime的三个算子、尾部、并发args与D2H收尾。
+/usr/bin/gpgpu-stage3e-smoke
+# 选择另一块设备；每次open都有独立GPUVA。
+GPGPU_DEVICE=/dev/accel/accel1 /usr/bin/gpgpu-stage3e-smoke
 ```

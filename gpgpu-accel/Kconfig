@@ -5,6 +5,5 @@ config DRM_ACCEL_GPGPU
 	select DRM_GPUVM
 	select DRM_GEM_SHMEM_HELPER
 	help
-	  DRM/accel frontend for the QEMU GPGPU device. Stage 3B provides
-	  SYSTEM/VRAM GEM buffers, CPU access and SYSTEM dma-buf sharing.
-	  GPUVM execution and scheduling follow in later steps.
+	  QEMU GPGPU 的 DRM/accel 前端，提供 GEM/PRIME、调度和 CPU 访问。
+	  研究线 ABI1.1 另支持 drm_gpuvm、事务化 VM_BIND 及 GPUVA 计算/复制。

@@ -122,6 +122,7 @@ struct drm_gpgpu_copy {
 #define GPGPU_ACCEL_CONTEXT_READY 0U
 #define GPGPU_ACCEL_CONTEXT_FAULT 1U
 #define GPGPU_ACCEL_CONTEXT_LOST  2U
+#define GPGPU_ACCEL_FAULT_ERRNO (1U << 31) /* 通用任务错误，低位为正 errno；否则为设备fault_info。 */
 struct drm_gpgpu_context_status {
     __u32 size, version, flags, reserved;
     __u32 state, fault_reason;

@@ -4,11 +4,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <pthread.h>
 
 #include "gpgpu.h"
 
 #define N_VECTOR 97
-#define N_RELU 33
+#define N_RELU 67
 #define GEMM_DIM 8
 
 static uint32_t rv_i(uint32_t opcode, uint32_t rd, uint32_t funct3,
@@ -250,7 +251,7 @@ static int run_relu(gpgpu_device *dev)
 	 * 用整数比较和分支实现 max(input[i], 0)，验证负数路径。
 	 * 这里以 IEEE-754 位模式加载输入，再以 fmv/fcmp 选择原值或正零，因此也覆盖 -0.0。
 	 */
-	uint32_t kernel[48] = { 0 }, input[N_RELU], output[N_RELU], expected[N_RELU];
+    uint32_t kernel[48] = { 0 }, input[N_RELU], output[N_RELU + 5], expected[N_RELU];
 	uint64_t args[8] = { 0, 0, N_RELU, 32, 0, 0, 0, 0 };
 	gpgpu_buffer *code = NULL, *arg_bo = NULL, *in = NULL, *out = NULL;
 	gpgpu_launch_info launch = { 0 };
@@ -278,16 +279,18 @@ static int run_relu(gpgpu_device *dev)
 		input[i] = f32_bits(value);
 		expected[i] = f32_bits(value > 0.0f ? value : 0.0f);
 	}
+    /* 非零哨兵同时发现“漏执行负数尾部”和“尾部 lane 越界写”，不靠 BO 初始零碰巧通过。 */
+    for (i = 0; i < N_RELU + 5; i++) output[i] = 0xdeadbeef;
 	if (check(gpgpuMalloc(dev, n * sizeof(*kernel), &code), "分配 relu kernel") ||
 	    check(gpgpuMalloc(dev, sizeof(args), &arg_bo), "分配 relu args") ||
 	    check(gpgpuMalloc(dev, sizeof(input), &in), "分配 relu input") ||
 	    check(gpgpuMalloc(dev, sizeof(output), &out), "分配 relu output"))
 		goto out_free;
 	if (upload_wait(dev, code, kernel, n * sizeof(*kernel)) || upload_wait(dev, arg_bo, args, sizeof(args)) ||
-	    upload_wait(dev, in, input, sizeof(input)))
+        upload_wait(dev, in, input, sizeof(input)) || upload_wait(dev, out, output, sizeof(output)))
 		goto out_free;
 	launch = (gpgpu_launch_info) {
-		.kernel = code, .args = arg_bo, .args_size = sizeof(args), .grid = { 2, 1, 1 },
+        .kernel = code, .args = arg_bo, .args_size = sizeof(args), .grid = { (N_RELU + 31) / 32, 1, 1 },
 		.block = { 32, 1, 1 }, .address_arg_mask = 0x03,
 		.arg_bindings = { [0] = { in, 0 }, [1] = { out, 0 } },
 	};
@@ -295,6 +298,9 @@ static int run_relu(gpgpu_device *dev)
 		goto out_free;
 	for (i = 0; i < N_RELU; i++) if (output[i] != expected[i]) {
 		fprintf(stderr, "ReLU[%u] 不匹配\n", i); goto out_free;
+	}
+	for (; i < N_RELU + 5; i++) if (output[i] != 0xdeadbeef) {
+		fprintf(stderr, "ReLU 尾部越界写\n"); goto out_free;
 	}
 	ret = 0;
 out_free:
@@ -372,6 +378,70 @@ out_free:
 	return ret;
 }
 
+#ifndef GPGPU_RUNTIME_LEGACY
+struct launch_thread {
+    gpgpu_device *dev;
+    gpgpu_launch_info info;
+    gpgpu_job job;
+    gpgpu_status status;
+};
+
+static void *launch_thread_main(void *p)
+{
+    struct launch_thread *t = p;
+    t->status = gpgpuLaunchKernel(t->dev, &t->info, &t->job);
+    return NULL;
+}
+
+static int run_concurrent(gpgpu_device *dev)
+{
+    /* 共享原始 args，但两个 launch 各自重定位到不同输出，原始参数不能被覆盖。 */
+    uint32_t code[] = { rv_i(0x03, 5, 2, 10, 0), rv_i(0x03, 6, 2, 10, 8),
+                        rv_s(0x23, 2, 5, 6, 0), 0x00100073 }; /* 教学 ABI 用 ebreak 结束，不支持 ecall syscall。 */
+    uint64_t args[8] = {0, 0x12345678};
+    uint32_t values[2] = {0};
+    uint64_t args_after[8];
+    gpgpu_buffer *kernel = NULL, *arg = NULL, *out[2] = {0};
+    struct launch_thread tasks[2] = {0};
+    pthread_t threads[2];
+    unsigned started = 0;
+    gpgpu_job copies[3];
+    int ret = -1;
+
+    if (check(gpgpuMalloc(dev, sizeof(code), &kernel), "并发 kernel") ||
+        check(gpgpuMalloc(dev, sizeof(args), &arg), "共享 args") ||
+        upload_wait(dev, kernel, code, sizeof(code)) || upload_wait(dev, arg, args, sizeof(args))) goto done;
+    for (unsigned i = 0; i < 2; i++) {
+        if (check(gpgpuMalloc(dev, 4, &out[i]), "并发输出")) goto join;
+        tasks[i].dev = dev;
+        tasks[i].info = (gpgpu_launch_info) { .kernel = kernel, .args = arg,
+            .args_size = 64, .grid = {1,1,1}, .block = {1,1,1}, .address_arg_mask = 1 };
+        tasks[i].info.arg_bindings[0].buffer = out[i];
+        if (pthread_create(&threads[i], NULL, launch_thread_main, &tasks[i])) goto join;
+        started++;
+    }
+join:
+    for (unsigned i = 0; i < started; i++) pthread_join(threads[i], NULL);
+    if (started != 2) goto done;
+    for (unsigned i = 0; i < 2; i++)
+        if (check(tasks[i].status, "并发 launch") ||
+            check(gpgpuMemcpyD2H(&values[i], out[i], 0, 4, &copies[i]), "排队 D2H")) goto done;
+    if (check(gpgpuMemcpyD2H(args_after, arg, 0, sizeof(args_after), &copies[2]), "读回原始参数") ||
+        check(gpgpuDeviceSynchronize(dev), "全部 D2H CPU 收尾")) goto done;
+    if (values[0] != args[1] || values[1] != args[1] || memcmp(args, args_after, sizeof(args))) {
+        fprintf(stderr, "独立 args 或 D2H 收尾失败\n"); goto done;
+    }
+    /* Synchronize 不消费各 job 状态，之后仍可逆序 Wait。 */
+    for (int i = 2; i >= 0; i--) if (check(gpgpuWait(dev, copies[i], UINT64_MAX), "收取 D2H")) goto done;
+    for (int i = 1; i >= 0; i--) if (check(gpgpuWait(dev, tasks[i].job, UINT64_MAX), "收取 launch")) goto done;
+    ret = 0;
+done:
+    gpgpuFree(out[0]); gpgpuFree(out[1]); gpgpuFree(arg); gpgpuFree(kernel);
+    return ret;
+}
+#endif
+
+#ifdef GPGPU_RUNTIME_LEGACY
 static int run_timeout_reset(gpgpu_device *dev)
 {
 	/* 先提交无限循环触发 timeout，再 reset 并验证设备可以恢复提交。 */
@@ -405,6 +475,8 @@ out:
 	return ret;
 }
 
+#endif
+
 int main(void)
 {
 	/* smoke 的顺序是：打开/协商、乱序 wait、三个算子、错误恢复、资源释放。 */
@@ -413,10 +485,15 @@ int main(void)
 
 	if (check(gpgpuOpen(&dev), "gpgpuOpen")) return EXIT_FAILURE;
 	/* timeout/reset 后再次运行 vector add，确认不是“报错后永远失效”的一次性设备。 */
-	if (run_reverse_wait(dev) || run_vector_add(dev) || run_relu(dev) || run_gemm(dev) || run_timeout_reset(dev) ||
-	    run_vector_add(dev))
+    if (run_reverse_wait(dev) || run_vector_add(dev) || run_relu(dev) || run_gemm(dev))
 		goto out;
+#ifdef GPGPU_RUNTIME_LEGACY
+    if (run_timeout_reset(dev) || run_vector_add(dev)) goto out;
 	puts("阶段 2D UMD smoke 通过：乱序 wait、vector-add、ReLU、GEMM、timeout/reset 与恢复提交");
+#else
+    if (run_concurrent(dev)) goto out;
+    puts("阶段 3E accel smoke 通过：乱序 wait、vector-add 97、ReLU 67、8x8 GEMM");
+#endif
 	ret = EXIT_SUCCESS;
 out:
 	gpgpuClose(dev);

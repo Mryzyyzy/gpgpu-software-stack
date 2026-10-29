@@ -5,7 +5,7 @@
 仓库内容：
 
 - gpgpu-kmd/：Linux 树外 PCIe KMD，负责 UAPI、BO、DMA、command ring、MSI-X 和错误恢复。
-- [gpgpu-accel/](gpgpu-accel/README.md)：阶段3A/3B/3C DRM/accel、GEM/PRIME、调度同步与独立guest验收。
+- [gpgpu-accel/](gpgpu-accel/README.md)：DRM/accel、GEM/PRIME、调度、GPUVM/VM_BIND与独立guest验收。
 - gpgpu-runtime/：最小用户态 runtime 和 smoke 测试。
 - scripts/：host 部署、QEMU 启动、guest 回归和 BAR2 基准脚本，见 [scripts/README.md](scripts/README.md)。
 - docs/：QEMU 设备与 KMD 共用的 ABI/UAPI、寄存器和调试文档，见 [docs/README.md](docs/README.md)。
@@ -18,6 +18,7 @@
 - 项目总结文档/：阶段总结、调试手册、环境记录和面试复盘。
 - [阶段3A、3B与3D-1总结学习报告](项目总结文档/阶段3A-3B-3D1任务总结报告.md)：从代码设计到实际问题、定位过程和手工验收的完整复盘。
 - [阶段3C与3D-2实现记录](docs/阶段3C与3D-2实现记录.md)：调度/fence/TLB/reset设计、真实失败排查及复现命令。
+- [阶段3E实现记录](docs/阶段3E实现记录.md)：事务化页表快照、正式GPUVA/runtime、真实问题与验收命令。
 
 QEMU 设备源码、Linux 内核、Buildroot 和阶段实现计划位于同级的 GPU-guide 仓库或工作区目录。
 
@@ -28,8 +29,9 @@ QEMU 设备源码、Linux 内核、Buildroot 和阶段实现计划位于同级�
 make -C /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-kmd \
   KDIR=/home/yzy/work/gpgpu/linux-7.2/build
 
-# 使用 Buildroot 交叉工具链构建用户态 runtime。
+# 此处演示旧阶段2配套运行时，必须显式选择legacy；默认构建已迁移到accel。
 make -C /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-runtime \
+  TRANSPORT=legacy \
   CC=/home/yzy/work/gpgpu/buildroot-2025.02/output/host/bin/x86_64-buildroot-linux-gnu-gcc
 
 # 将模块和 guest 测试程序部署到 rootfs。

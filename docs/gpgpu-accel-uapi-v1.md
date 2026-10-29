@@ -1,6 +1,6 @@
 # GPGPU DRM/accel UAPI v1（阶段 3A 冻结）
 
-> **状态**：当前已实现 3A/3B/3C。注册 QUERY、BO、CPU_PREP/FINI、CONTEXT_STATUS、标准 PRIME/syncobj，以及默认关闭的特权 TEST_JOB 验收入口。正式 GPUVA 的 VM_BIND/SUBMIT/COPY 尚未注册，属于 3E。
+> **状态**：已接通 3E 的 VM_BIND、GPUVA SUBMIT/COPY 和 runtime accel transport。研究线设备 ABI1.1 提供正式用户 GPUVA；默认设备 ABI1.0 仍只提供 BO/PRIME，正式 GPUVA ioctl 返回 EOPNOTSUPP。特权 TEST_JOB 仍默认关闭，不用于正式计算。实现与真实问题见 [3E 实现记录](阶段3E实现记录.md)。
 
 ## 1. 边界与四种地址
 
@@ -26,19 +26,19 @@
 | `0x03` | BO_MMAP_OFFSET | 32 | 已实现 | 3B |
 | `0x04` | CPU_PREP | 32 | 已实现 | 3B |
 | `0x05` | CPU_FINI | 32 | 已实现 | 3B |
-| `0x06` | VM_BIND | 56 | 未注册 | 3D/3E |
-| `0x07` | SUBMIT | 96 | 未注册 | 3E |
-| `0x08` | COPY | 64 | 未注册 | 3E |
-| `0x09` | CONTEXT_STATUS | 40 | 已注册，当前仅设备在线状态及 reset epoch | 3C，GPUVA fault 待 3E |
+| `0x06` | VM_BIND | 56 | 已实现，需设备 GPUVM | 3E |
+| `0x07` | SUBMIT | 96 | 已实现，kernel/args 均为 GPUVA | 3E |
+| `0x08` | COPY | 64 | 已实现，src/dst 均为 GPUVA | 3E |
+| `0x09` | CONTEXT_STATUS | 40 | READY/FAULT/LOST、fault 信息及 reset epoch | 3C/3E |
 | `0x0a` | TEST_JOB | 96 | 仅模块参数开启且 CAP_SYS_ADMIN | 3C 特权验收 |
 
 标准 `GEM_CLOSE`、PRIME、SYNCOBJ 继续用 DRM 自带 ioctl；声明 `DRIVER_GEM/SYNCOBJ` 只是接入框架，不代表 3A 已能创建 BO 或执行 GPU 作业。
 
 ## 3. QUERY 与能力位
 
-输入除 `size=72,version=1` 外全部清零；输出包含 `device_abi`（QEMU 当前 `0x00010000`）、设备 caps、`vram_bytes` 和 file 的 `context_id`。3A 的 `accel_caps=0`、`gpuva_bits=0`、`page_size=0`、`max_bind_ops=0`、`max_pending_jobs=0`，含义是 GPUVM/调度尚不可调用。`max_contexts=1` 表示每 file 的逻辑 context 数，不表示可分配的硬件 context 总数。未来逐项完成并通过测试才设置 `BO/GPUVM/SCHED/PRIME` 位；支持 GPUVA 时返回 32 bits、4096 bytes/page、每批最多 64 bind ops、最多 1024 未完成作业、最多 64 硬件 context。
+输入除 `size=72,version=1` 外全部清零；输出包含设备ABI/caps、accel能力、VRAM容量、限额、file逻辑context_id及reset_epoch。历史3A的accel_caps=0只表示当时尚未开放对象/作业，不是当前实现值。不能把逻辑context_id直接写成设备context选择器；硬件槽和页表根只能由KMD管理。
 
-当前输出仍为 `accel_caps=BO|PRIME=0x9`、`page_size=4096`、`gpuva_bits=0`、`max_bind_ops=0`、`max_pending_jobs=0`。3C 已有内部调度器，但只有特权验收入口，不用 SCHED 位暗示普通用户已能调用正式 SUBMIT。驱动接受设备 ABI 1.0/1.1；研究线设备 caps 可为 `0x37f`，不能把设备 GPUVM 能力误当成已开放用户 GPUVA。QUERY 的 reset_epoch 为驱动的队列恢复代次。
+当前 ABI1.0 输出 `accel_caps=0x9`、`gpuva_bits=0`、`max_bind_ops=0`、`max_pending_jobs=0`。研究线 ABI1.1 输出 `accel_caps=0xf`、`gpuva_bits=32`、`page_size=4096`、`max_contexts=64`、`max_bind_ops=64`、`max_pending_jobs=128`。头文件的1024是协议上限，不是当前实现保证值，用户必须以 QUERY 为准。QUERY 的 context_id 是逻辑标识，不允许用户选择硬件槽；reset_epoch 是设备级队列恢复代次。
 
 ### 3.1 3B 对象、限额和 CPU 访问细则
 
@@ -78,11 +78,11 @@ NOP 的源/目标/偏移/bytes 必须零，可带 BO READ/WRITE 访问表验证�
 
 四个 test_flags 为 DROP_IRQ=bit0（用 poll 发现真实完成）、BAD_DESC=bit1（生成非法版本，验证真实设备错误）、HANG=bit2（不敲 doorbell，验证1秒软件超时）、DELAY=bit3（延迟100ms发布，用于依赖/公平性）。HANG 与 DELAY 互斥；它们不是生产 UAPI 的性能旋钮。
 
-timeline wait 只表示进度。错误从**提前导出的 sync_file 快照**查询：先 `SYNC_IOC_FILE_INFO` 获取叶数量，再提供 `sync_fence_info[]` 查叶 fence 状态，不能只看 chain 容器。标准 timeline 允许 GC 已完成的旧点；推进到后一点后再导出早期点，可能得到成功 stub，不是可永久查询的错误日志。若以后要消费错误依赖，应保留未回收的点/同步文件；3E 还需完善 context fault 信息，不能把已被标准 helper 回收的历史错误虚构回来。
+timeline wait 只表示进度。错误从**提前导出的 sync_file 快照**查询：先 `SYNC_IOC_FILE_INFO` 获取叶数量，再提供 `sync_fence_info[]` 查叶 fence 状态，不能只看 chain 容器。标准 timeline 允许 GC 已完成的旧点；推进到后一点后再导出早期点，可能得到成功 stub，不是可永久查询的错误日志。3E runtime 因此为每项操作创建独立 binary syncobj 并立即导出 sync_file，内核同时仍支持显式 timeline 输入/输出。
 
 设备错误 `EIO`、poll 超时 `ETIMEDOUT`；先停止旧 ring/DMA，再 signal。reset_epoch 推进后，已经接受但未开始的旧批次 `ECANCELED`，不重放；新提交可以恢复。硬件 transport seqno 在驱动生命周期内单调增加，不使用用户 timeline point 判断硬件完成。IRQ/poll 共享完成函数，晚到 timeout 只允许处理自己的独立 hardware fence。
 
-## 4. 后续请求的约束
+## 4. 正式 GPUVA 请求的约束
 
 - BO_CREATE 的 `bytes` 必须非零、页对齐，`domain` 仅 SYSTEM/VRAM；权限、大小、每 file 配额和溢出在 KMD 校验。BO_INFO、MMAP_OFFSET 只对本 file 可见 handle 生效。
 - CPU_PREP/FINI 的 `access` 是 READ/WRITE 掩码；PREP 有界等待 GPU 使用完成，FINI 完成 cache 可见性步骤。不能把 fence 顺序与 cache 同步混为一谈。
@@ -91,6 +91,23 @@ timeline wait 只表示进度。错误从**提前导出的 sync_file 快照**查
 - 同步点输入/输出用标准 DRM timeline syncobj handle+point，不能由用户伪造设备 seqno。BO 的 `dma_resv` 负责共享对象的 RAW/WAR/WAW 顺序。
 - CONTEXT_STATUS 区分 READY/FAULT/LOST，附故障地址、原因和 reset epoch；故障后旧用户 fence 必须带错误完成。
 
+### 4.1 当前实现的精确规则
+
+- VM_BIND 支持1至64项，GPUVA、bo_offset、bytes 均按4096对齐；UNMAP 的 handle/perms/bo_offset 必须零，空洞 UNMAP 幂等。MAP 重叠 EEXIST；REMAP 替换范围并保留左右残片。零长度、低64KiB、超过4GiB、W无R、未知权限/操作全部拒绝。
+- 整个 batch 在未发布 drm_gpuvm 快照上执行，任何预检、页表分配、输出 syncobj 校验失败都丢弃快照，不改当前计划。发布后若设备执行/依赖失败，则 context 进入 FAULT/LOST，不能把已接受但未安装的计划继续当有效映射。
+- 每快照最多256个映射节点，全设备 coherent 页表预算64MiB。单根8KiB，二级表按覆盖的4MiB区域稀疏分配。旧表及 BO 引用保留到前序任务和换根 ACK 之后。
+- SUBMIT kernel 必须4字节对齐且有X；args_bytes 为0或64，0时 args_gpuva 必须0，非零时地址8字节对齐并有R。block总线程最多1024，grid总block最多65536，总线程最多1048576；每warp max_cycles 默认100000、最多1000000，`grid_total * ceil(block_threads/32) * effective_cycles <= 8000000`。超出总工作预算 E2BIG。
+- 用户 accesses 只是附加依赖，不能缩小安全访问集合；计算保守遍历所有映射，W映射加 WRITE reservation，其余加 READ。COPY 精确收集双端相交映射的 READ/WRITE。显式输入、隐式 resv 和前序 VM fence 取并集。
+- COPY 单请求 bytes 为1至64MiB，支持 SYSTEM/SYSTEM、SYSTEM/VRAM、VRAM/SYSTEM、VRAM/VRAM。源需R、目标需W；同一 backing/resv 的实际范围重叠 EINVAL，包括两个不同GPUVA别名。不提供 memmove 语义。
+- 驱动每file一个 entity/逻辑VM；串行 engine 同时驻留一个硬件context，换file时仅在队列空闲边界停队列、销毁旧槽、创建新槽。相同快照连续任务使用NOP，保留TLB；bind换根使用REPLACE/full-context失效，当前不做KMD范围失效优化。
+- CONTEXT_STATUS：发生设备GPUVA fault先保存设备 fault_info/fault_gpuva，再停止引擎并推进epoch；出错file为FAULT，同设备其他旧file为LOST。通用依赖错误以 `GPGPU_ACCEL_FAULT_ERRNO | 正errno` 表示。FAULT_REPLAY关闭，无自动任务重放；关闭旧file并重新open创建新context。
+
+### 4.2 runtime 的完成约定
+
+默认 `/dev/accel/accel0`，可用 `GPGPU_DEVICE` 选择其他accel节点，不自动回退cdev。Malloc/Free 使用同步 MAP/UNMAP ACK；H2D返回前已CPU复制到独立SYSTEM staging，D2H目标必须存活到Wait/Synchronize完成。Launch先把最新64B参数COPY到独立SYSTEM BO，再按绑定表写GPUVA，不修改原始args BO。该参数快照步骤同步，设备计算仍异步；未宣称低延迟无阻塞launch。
+
+每个job保留独立sync_file，Wait可逆序并消费指定job；Synchronize收尾全部D2H CPU memcpy但保留状态，最多1024个未消费条目，用户应逐项Wait。临时BO实际峰值还受256个映射及内核配额限制。等待timeout不销毁仍在途资源；已signaled的错误fence正常收尾。accel没有冻结的用户RESET ioctl，gpgpuReset返回DEVICE_LOST而不伪造恢复。
+
 ## 5. 负向测试门禁
 
-`gpgpu-query.c` 验证 QUERY 的未知版本、错误长度、非零 flags/reserved、未注册 SUBMIT；`gpgpu-bo-test.c` 验证 BO/CPU ioctl、大小/domain/handle、越界/跨file mmap、CPU配对、配额与回收。`gpgpu-sched-test.c` 增加 binary/timeline/sync_file、重复/未来依赖、整批 E2BIG 不发布输出、隐式冲突、错误与恢复。3E/3F仍须验证32位compat真实调用、VM_BIND坏指针/count/溢出/对齐/重叠/权限、pending额度压力以及完整热拔并发；不能把本轮通过写成全部未来门禁已完成。
+`gpgpu-query.c` 验证能力与坏请求；`gpgpu-bo-test.c` 验证对象/CPU/PRIME边界；`gpgpu-sched-test.c` 验证同步和恢复；`gpgpu-vm-test.c` 验证VM_BIND坏指针/count/溢出/对齐/重叠/权限、失败batch/输出syncobj回滚、拆分、重映射、关闭handle、跨context GPUVA隔离及权限降级。runtime smoke覆盖三个算子、尾部哨兵、并发launch与全部D2H收尾。32位compat真实guest调用、完整热拔并发、页表预算压力与KASAN/lockdep属于3F，不能把结构布局检查当作这些门禁已经完成。

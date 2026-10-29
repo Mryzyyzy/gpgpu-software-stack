@@ -1,0 +1,442 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * GPUVA 元数据交给 drm_gpuvm；页表采用不可变快照。bind 在 ioctl 内完整预检，
+ * run_job 只安装已经准备好的根。旧快照由前序/当前 job 引用，ACK 前不能释放。
+ */
+#include <linux/dma-mapping.h>
+#include <linux/unaligned.h>
+#include <drm/drm_drv.h>
+#include <drm/drm_file.h>
+#include "gpgpu_vm.h"
+#include "../gpgpu-kmd/gpgpu_hw.h"
+
+static int pt_alloc(struct gpgpu_accel *gpu, struct gpgpu_pt_page *page)
+{
+    if (atomic64_add_return(GPGPU_V2_TABLE_BYTES, &gpu->pt_bytes) > GPGPU_VM_PT_BUDGET) {
+        atomic64_sub(GPGPU_V2_TABLE_BYTES, &gpu->pt_bytes);
+        return -ENOSPC;
+    }
+    page->cpu = dma_alloc_coherent(&gpu->pdev->dev, GPGPU_V2_TABLE_BYTES,
+                                    &page->dma, GFP_KERNEL);
+    if (!page->cpu || !IS_ALIGNED(page->dma, GPGPU_V2_TABLE_BYTES)) {
+        if (page->cpu)
+            dma_free_coherent(&gpu->pdev->dev, GPGPU_V2_TABLE_BYTES, page->cpu, page->dma);
+        page->cpu = NULL;
+        atomic64_sub(GPGPU_V2_TABLE_BYTES, &gpu->pt_bytes);
+        return -ENOMEM;
+    }
+    memset(page->cpu, 0, GPGPU_V2_TABLE_BYTES);
+    return 0;
+}
+
+static void pt_free(struct gpgpu_accel *gpu, struct gpgpu_pt_page *page)
+{
+    if (!page->cpu)
+        return;
+    dma_free_coherent(&gpu->pdev->dev, GPGPU_V2_TABLE_BYTES, page->cpu, page->dma);
+    atomic64_sub(GPGPU_V2_TABLE_BYTES, &gpu->pt_bytes);
+}
+
+static void image_free(struct drm_gpuvm *vm)
+{
+    struct gpgpu_vm_image *image = container_of(vm, struct gpgpu_vm_image, vm);
+    unsigned i;
+
+    for (i = 0; i < GPGPU_V2_ENTRIES; i++)
+        pt_free(image->gpu, &image->l2[i]);
+    pt_free(image->gpu, &image->root);
+    kvfree(image);
+}
+
+static void mapping_free(struct gpgpu_vm_image *image, struct drm_gpuva *va)
+{
+    drm_gpuva_remove(va);
+    drm_gem_object_put(va->gem.obj);
+    kfree(container_of(va, struct gpgpu_mapping, va));
+    image->mappings--;
+}
+
+static void image_release(struct kref *ref)
+{
+    struct gpgpu_vm_image *image = container_of(ref, struct gpgpu_vm_image, ref);
+    struct drm_gpuva *va, *next;
+
+    /* drm_gpuvm_put 要求树已清空；每个 mapping 的 BO 引用归本快照所有。 */
+    drm_gpuvm_for_each_va_safe(va, next, &image->vm)
+        mapping_free(image, va);
+    drm_gpuvm_put(&image->vm);
+}
+
+struct gpgpu_vm_image *gpgpu_vm_get(struct gpgpu_vm_image *image)
+{
+    if (image)
+        kref_get(&image->ref);
+    return image;
+}
+
+void gpgpu_vm_put(struct gpgpu_vm_image *image)
+{
+    if (image)
+        kref_put(&image->ref, image_release);
+}
+
+static struct gpgpu_mapping *mapping_alloc(const struct drm_gpuva_op_map *op, u16 perms)
+{
+    struct gpgpu_mapping *map = kzalloc(sizeof(*map), GFP_KERNEL);
+
+    if (map) {
+        drm_gpuva_init_from_op(&map->va, op);
+        drm_gem_object_get(op->gem.obj);
+        map->perms = perms;
+    }
+    return map;
+}
+
+static int mapping_insert(struct gpgpu_vm_image *image, struct gpgpu_mapping *map)
+{
+    int ret;
+
+    if (image->mappings == GPGPU_VM_MAX_MAPPINGS)
+        ret = -E2BIG;
+    else
+        ret = drm_gpuva_insert(&image->vm, &map->va);
+    if (ret) {
+        drm_gem_object_put(map->va.gem.obj);
+        kfree(map);
+    } else {
+        image->mappings++;
+    }
+    return ret;
+}
+
+static int unmap_step(struct drm_gpuva_op *op, void *data)
+{
+    struct gpgpu_vm_image *image = data;
+
+    mapping_free(image, op->unmap.va);
+    return 0;
+}
+
+static int remap_step(struct drm_gpuva_op *op, void *data)
+{
+    struct gpgpu_vm_image *image = data;
+    struct gpgpu_mapping *old = container_of(op->remap.unmap->va, struct gpgpu_mapping, va);
+    struct gpgpu_mapping *prev = NULL, *next = NULL;
+    int ret;
+
+    /* 用框架计算部分 UNMAP 的左右残片；先分配并持有 BO，再删除旧节点。 */
+    if (op->remap.prev) {
+        prev = mapping_alloc(op->remap.prev, old->perms);
+        if (!prev)
+            return -ENOMEM;
+    }
+    if (op->remap.next) {
+        next = mapping_alloc(op->remap.next, old->perms);
+        if (!next) {
+            if (prev) {
+                drm_gem_object_put(prev->va.gem.obj);
+                kfree(prev);
+            }
+            return -ENOMEM;
+        }
+    }
+    mapping_free(image, &old->va);
+    ret = prev ? mapping_insert(image, prev) : 0;
+    if (ret) {
+        if (next) {
+            drm_gem_object_put(next->va.gem.obj);
+            kfree(next);
+        }
+        return ret;
+    }
+    return next ? mapping_insert(image, next) : 0;
+}
+
+static const struct drm_gpuvm_ops vm_ops = {
+    .vm_free = image_free,
+    .sm_step_unmap = unmap_step,
+    .sm_step_remap = remap_step,
+};
+
+static struct gpgpu_vm_image *image_new(struct gpgpu_file *ctx)
+{
+    struct gpgpu_vm_image *image = kvzalloc(sizeof(*image), GFP_KERNEL);
+    int ret;
+
+    if (!image)
+        return ERR_PTR(-ENOMEM);
+    image->gpu = ctx->gpu;
+    kref_init(&image->ref);
+    drm_gpuvm_init(&image->vm, "gpgpu-immutable-vm", 0, &ctx->gpu->drm,
+                    ctx->vm_resv, GPGPU_V2_GPUVA_MIN,
+                    GPGPU_V2_GPUVA_LIMIT - GPGPU_V2_GPUVA_MIN, 0, 0, &vm_ops);
+    ret = pt_alloc(ctx->gpu, &image->root);
+    if (ret) {
+        gpgpu_vm_put(image);
+        return ERR_PTR(ret);
+    }
+    return image;
+}
+
+int gpgpu_vm_file_init(struct gpgpu_file *ctx)
+{
+    int id;
+
+    if (!ctx->gpu->gpuvm)
+        return 0;
+    id = ida_alloc_range(&ctx->gpu->context_ids, 1, GPGPU_V2_MAX_CONTEXTS, GFP_KERNEL);
+    if (id < 0)
+        return id;
+    ctx->context_id = id;
+    ctx->vm_epoch = READ_ONCE(ctx->gpu->reset_epoch);
+    ctx->vm_resv = drm_gpuvm_resv_object_alloc(&ctx->gpu->drm);
+    if (!ctx->vm_resv)
+        return -ENOMEM;
+    ctx->planned = image_new(ctx);
+    if (IS_ERR(ctx->planned)) {
+        int ret = PTR_ERR(ctx->planned);
+
+        ctx->planned = NULL;
+        return ret;
+    }
+    return 0;
+}
+
+/* ring_lock 保护单驻留 context 与 active 引用；这里只转移所有权，不做 GEM put。 */
+struct gpgpu_vm_image *gpgpu_vm_hw_clear(struct gpgpu_accel *gpu)
+{
+    struct gpgpu_vm_image *old = gpu->active_image;
+
+    gpu->active_image = NULL;
+    gpu->hw_context = 0;
+    gpu->hw_generation = 0;
+    return old;
+}
+
+void gpgpu_vm_file_fini(struct gpgpu_file *ctx)
+{
+    struct gpgpu_accel *gpu = ctx->gpu;
+    struct gpgpu_vm_image *old = NULL;
+    unsigned long flags;
+    int idx;
+
+    if (!ctx->context_id)
+        return;
+    if (drm_dev_enter(&gpu->drm, &idx)) {
+        spin_lock_irqsave(&gpu->ring_lock, flags);
+        /* ctx 最后一个引用消失意味着其 job 已结束，不会与本 context DMA 并发。 */
+        if (gpu->hw_context == ctx->context_id && !gpu->pending) {
+            writel(GPGPU_QUEUE_CTRL_STOP, gpu->bar0 + GPGPU_REG_QUEUE_CTRL);
+            writel(ctx->context_id, gpu->bar0 + GPGPU_V2_REG_CTX_SELECT);
+            writel(GPGPU_V2_CTX_DESTROY, gpu->bar0 + GPGPU_V2_REG_CTX_CTRL);
+            old = gpgpu_vm_hw_clear(gpu);
+            /* 停队列只为销毁槽；全局ring还服务旧v1任务，不能让close永久留下STOP。 */
+            writel(GPGPU_QUEUE_CTRL_ENABLE, gpu->bar0 + GPGPU_REG_QUEUE_CTRL);
+        }
+        spin_unlock_irqrestore(&gpu->ring_lock, flags);
+        drm_dev_exit(idx);
+    }
+    gpgpu_vm_put(old);
+    gpgpu_vm_put(ctx->planned);
+    dma_fence_put(ctx->last_vm_fence);
+    if (ctx->vm_resv)
+        drm_gem_object_put(ctx->vm_resv);
+    ida_free(&gpu->context_ids, ctx->context_id);
+}
+
+struct emit_state { struct gpgpu_vm_image *image; struct gpgpu_mapping *map; };
+static int emit_pte(void *data, u64 offset, u64 addr, bool vram)
+{
+    struct emit_state *state = data;
+    struct gpgpu_vm_image *image = state->image;
+    u64 va = state->map->va.va.addr + offset;
+    unsigned dir = va >> 22, leaf = (va >> 12) & (GPGPU_V2_ENTRIES - 1);
+    u64 flags = GPGPU_V2_PTE_VALID;
+    int ret;
+
+    if (!image->l2[dir].cpu) {
+        ret = pt_alloc(image->gpu, &image->l2[dir]);
+        if (ret)
+            return ret;
+        image->root.cpu[dir] = cpu_to_le64(image->l2[dir].dma |
+                                      GPGPU_V2_PTE_VALID | GPGPU_V2_PTE_TABLE);
+    }
+    if (state->map->perms & GPGPU_ACCEL_PERM_READ) flags |= GPGPU_V2_PTE_READ;
+    if (state->map->perms & GPGPU_ACCEL_PERM_WRITE) flags |= GPGPU_V2_PTE_WRITE;
+    if (state->map->perms & GPGPU_ACCEL_PERM_EXEC) flags |= GPGPU_V2_PTE_EXEC;
+    if (vram) flags |= GPGPU_V2_PTE_VRAM;
+    image->l2[dir].cpu[leaf] = cpu_to_le64(addr | flags);
+    return 0;
+}
+
+struct gpgpu_vm_image *gpgpu_vm_batch(struct gpgpu_file *ctx, struct drm_file *file,
+                                    const struct drm_gpgpu_bind_op *ops, unsigned count)
+{
+    struct gpgpu_vm_image *image = image_new(ctx);
+    struct drm_gpuva *va;
+    unsigned i;
+    int ret = -ENOMEM;
+
+    if (IS_ERR(image))
+        return image;
+    drm_gpuvm_for_each_va(va, &ctx->planned->vm) {
+        struct drm_gpuva_op_map op = { .va = { va->va.addr, va->va.range },
+                                      .gem = { va->gem.offset, va->gem.obj } };
+        struct gpgpu_mapping *map = mapping_alloc(&op,
+                                container_of(va, struct gpgpu_mapping, va)->perms);
+        if (!map) {
+            ret = -ENOMEM;
+            goto fail;
+        }
+        ret = mapping_insert(image, map);
+        if (ret)
+            goto fail;
+    }
+    for (i = 0; i < count; i++) {
+        const struct drm_gpgpu_bind_op *op = &ops[i];
+        struct drm_gem_object *obj;
+        struct gpgpu_mapping *map;
+        struct drm_gpuva_op_map request;
+
+        ret = -EINVAL;
+        if (!op->bytes || !IS_ALIGNED(op->gpuva | op->bo_offset | op->bytes, PAGE_SIZE) ||
+            !drm_gpuvm_range_valid(&image->vm, op->gpuva, op->bytes) ||
+            op->op < GPGPU_ACCEL_BIND_MAP || op->op > GPGPU_ACCEL_BIND_REMAP)
+            goto fail;
+        if (op->op == GPGPU_ACCEL_BIND_UNMAP) {
+            if (op->handle || op->perms || op->bo_offset)
+                goto fail;
+            ret = drm_gpuvm_sm_unmap(&image->vm, image, op->gpuva, op->bytes);
+            if (ret)
+                goto fail;
+            continue;
+        }
+        if (!op->perms || (op->perms & ~(GPGPU_ACCEL_PERM_READ |
+                GPGPU_ACCEL_PERM_WRITE | GPGPU_ACCEL_PERM_EXEC)) ||
+            ((op->perms & GPGPU_ACCEL_PERM_WRITE) && !(op->perms & GPGPU_ACCEL_PERM_READ)))
+            goto fail;
+        obj = drm_gem_object_lookup(file, op->handle);
+        if (!obj) {
+            ret = -ENOENT;
+            goto fail;
+        }
+        if (op->bo_offset > obj->size || op->bytes > obj->size - op->bo_offset) {
+            drm_gem_object_put(obj);
+            goto fail;
+        }
+        if (op->op == GPGPU_ACCEL_BIND_MAP &&
+            !drm_gpuvm_interval_empty(&image->vm, op->gpuva, op->bytes)) {
+            drm_gem_object_put(obj);
+            ret = -EEXIST;
+            goto fail;
+        }
+        if (op->op == GPGPU_ACCEL_BIND_REMAP) {
+            ret = drm_gpuvm_sm_unmap(&image->vm, image, op->gpuva, op->bytes);
+            if (ret) {
+                drm_gem_object_put(obj);
+                goto fail;
+            }
+        }
+        request = (struct drm_gpuva_op_map) { .va = { op->gpuva, op->bytes },
+                                            .gem = { op->bo_offset, obj } };
+        map = mapping_alloc(&request, op->perms);
+        drm_gem_object_put(obj);
+        if (!map) {
+            ret = -ENOMEM;
+            goto fail;
+        }
+        ret = mapping_insert(image, map);
+        if (ret)
+            goto fail;
+    }
+    drm_gpuvm_for_each_va(va, &image->vm) {
+        struct emit_state state = { image, container_of(va, struct gpgpu_mapping, va) };
+
+        ret = gpgpu_bo_dma_pages(va->gem.obj, va->gem.offset, va->va.range, emit_pte, &state);
+        if (ret)
+            goto fail;
+    }
+    return image;
+fail:
+    gpgpu_vm_put(image); /* 所有修改都发生在未发布快照，丢弃即回滚整个 batch。 */
+    return ERR_PTR(ret);
+}
+
+int gpgpu_vm_range(struct gpgpu_vm_image *image, u64 addr, u64 bytes, unsigned perms)
+{
+    if (!bytes || !drm_gpuvm_range_valid(&image->vm, addr, bytes))
+        return -EINVAL;
+    while (bytes) {
+        /* find 要求地址/长度完全相等；find_first 才是包含当前字节的区间查询。 */
+        struct drm_gpuva *va = drm_gpuva_find_first(&image->vm, addr, 1);
+        u64 chunk;
+
+        if (!va || (container_of(va, struct gpgpu_mapping, va)->perms & perms) != perms)
+            return -EACCES;
+        chunk = min(bytes, va->va.addr + va->va.range - addr);
+        addr += chunk;
+        bytes -= chunk;
+    }
+    return 0;
+}
+
+bool gpgpu_vm_copy_overlap(struct gpgpu_vm_image *image, u64 src, u64 dst, u64 bytes)
+{
+    struct drm_gpuva *s, *d;
+
+    /* 不同 GPUVA 也可能别名到同一 BO/resv，按实际 backing 偏移拒绝重叠。 */
+    drm_gpuvm_for_each_va(s, &image->vm) {
+        u64 begin = max(src, s->va.addr), end = min(src + bytes, s->va.addr + s->va.range);
+
+        if (begin >= end)
+            continue;
+        drm_gpuvm_for_each_va(d, &image->vm) {
+            u64 db = max(dst, d->va.addr), de = min(dst + bytes, d->va.addr + d->va.range);
+            u64 so = s->gem.offset + begin - s->va.addr, doff = d->gem.offset + db - d->va.addr;
+
+            if (db < de && s->gem.obj->resv == d->gem.obj->resv &&
+                so < doff + de - db && doff < so + end - begin)
+                return true;
+        }
+    }
+    return false;
+}
+
+int gpgpu_vm_install(struct gpgpu_file *ctx, struct gpgpu_vm_image *image,
+                      void *payload, u8 *opcode, struct gpgpu_vm_image **retired)
+{
+    struct gpgpu_accel *gpu = ctx->gpu;
+    u32 op;
+
+    if (gpu->hw_context == ctx->context_id && gpu->active_image == image) {
+        *opcode = GPGPU_CMD_NOP; /* 相同快照直接复用 TLB，不为每次 compute 清缓存。 */
+        return 0;
+    }
+    if (gpu->hw_context != ctx->context_id) {
+        writel(GPGPU_QUEUE_CTRL_STOP, gpu->bar0 + GPGPU_REG_QUEUE_CTRL);
+        if (gpu->hw_context) {
+            writel(gpu->hw_context, gpu->bar0 + GPGPU_V2_REG_CTX_SELECT);
+            writel(GPGPU_V2_CTX_DESTROY, gpu->bar0 + GPGPU_V2_REG_CTX_CTRL);
+        }
+        writel(ctx->context_id, gpu->bar0 + GPGPU_V2_REG_CTX_SELECT);
+        writel(lower_32_bits(image->root.dma), gpu->bar0 + GPGPU_V2_REG_CTX_ROOT_LO);
+        writel(upper_32_bits(image->root.dma), gpu->bar0 + GPGPU_V2_REG_CTX_ROOT_HI);
+        writel(GPGPU_V2_CTX_CREATE, gpu->bar0 + GPGPU_V2_REG_CTX_CTRL);
+        if (readl(gpu->bar0 + GPGPU_V2_REG_CTX_STATUS) != GPGPU_V2_CTX_VALID)
+            return -EIO;
+        gpu->hw_generation = (u64)readl(gpu->bar0 + GPGPU_V2_REG_CTX_EPOCH_HI) << 32 |
+                                  readl(gpu->bar0 + GPGPU_V2_REG_CTX_EPOCH_LO);
+        gpu->hw_context = ctx->context_id;
+        writel(GPGPU_QUEUE_CTRL_ENABLE, gpu->bar0 + GPGPU_REG_QUEUE_CTRL);
+        op = GPGPU_V2_BIND_PUBLISH;
+    } else {
+        op = GPGPU_V2_BIND_REPLACE;
+        gpu->hw_generation++;
+    }
+    *retired = gpu->active_image; /* 旧根引用转交 job，失效 ACK 后才释放。 */
+    gpu->active_image = gpgpu_vm_get(image);
+    put_unaligned_le64(image->root.dma, payload + GPGPU_V2_BIND_ROOT_OFF);
+    put_unaligned_le32(op, payload + GPGPU_V2_BIND_OP_OFF);
+    put_unaligned_le64(gpu->hw_generation, payload + GPGPU_V2_BIND_GENERATION_OFF);
+    return 0;
+}

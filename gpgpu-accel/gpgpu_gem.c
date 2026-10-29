@@ -44,6 +44,51 @@ int gpgpu_bo_dma_span(struct drm_gem_object *obj, u64 offset, u64 *addr,
     return -EINVAL;
 }
 
+int gpgpu_bo_dma_pages(struct drm_gem_object *obj, u64 offset, u64 bytes,
+                       int (*emit)(void *, u64, u64, bool), void *data)
+{
+    struct scatterlist *sg;
+    u64 done = 0;
+    unsigned i;
+    int ret;
+
+    if (!IS_ALIGNED(offset | bytes, PAGE_SIZE) || offset > obj->size ||
+        bytes > obj->size - offset)
+        return -EINVAL;
+    if (!gpgpu_is_system(obj)) {
+        struct gpgpu_vram_bo *bo = container_of(obj, struct gpgpu_vram_bo, base);
+
+        for (; done < bytes; done += PAGE_SIZE) {
+            ret = emit(data, done, bo->node.start + offset + done, true);
+            if (ret)
+                return ret;
+        }
+        return 0;
+    }
+    for_each_sgtable_dma_sg(to_drm_gem_shmem_obj(obj)->sgt, sg, i) {
+        u64 addr = sg_dma_address(sg), length = sg_dma_len(sg), at;
+
+        if (offset >= length) {
+            offset -= length;
+            continue;
+        }
+        addr += offset;
+        length = min(length - offset, bytes - done);
+        offset = 0;
+        if (!IS_ALIGNED(addr | length, PAGE_SIZE))
+            return -EOPNOTSUPP;
+        for (at = 0; at < length; at += PAGE_SIZE) {
+            ret = emit(data, done + at, addr + at, false);
+            if (ret)
+                return ret;
+        }
+        done += length;
+        if (done == bytes)
+            return 0;
+    }
+    return -EINVAL;
+}
+
 struct gpgpu_file_bo {
     struct list_head link;
     struct drm_gem_object *obj;

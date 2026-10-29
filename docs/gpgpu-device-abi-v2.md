@@ -1,6 +1,6 @@
 # GPGPU 设备 ABI v2 / GPUVM 协议（阶段 3A 冻结）
 
-> **状态**：3D-1/3D-2 已实现并通过自有 QTest。默认设备保留 ABI `1.0`/caps `0x3f`；显式 `experimental-gpuvm=on` 上报 ABI `1.1`/caps `0x37f`，支持 GPUVM、engine reset 和批量终态 IRQ，fault replay 仍为零。DRM 正式 VM_BIND/SUBMIT/COPY 要到 3E 接通，不能把设备协议完成误称为用户 GPUVA 已可用。正式常量见 [gpgpu_abi_v2.h](../include/hw/gpgpu_abi_v2.h)，QEMU 使用同名一致副本，`make check` 校验一致性。
+> **状态**：3D设备协议与3E正式DRM GPUVA入口已实现。默认设备保留ABI `1.0`/caps `0x3f`；显式 `experimental-gpuvm=on` 上报ABI `1.1`/caps `0x37f`，fault replay仍为零。KMD/runtime已接通VM_BIND/SUBMIT/COPY，见 [3E记录](阶段3E实现记录.md)。正式常量见 [gpgpu_abi_v2.h](../include/hw/gpgpu_abi_v2.h)，QEMU使用一致副本，`make check`校验。
 
 ## 0. 研究线启用方式与边界
 
@@ -67,4 +67,4 @@ KMD 在发布 VM_BIND 前写 PTE 并执行 DMA 写屏障；设备收到 descript
 
 ## 5. 3D 设备测试门禁
 
-自有 QTest 为 48 项：原 40 项 page walk/core/fault，加 8 项多 context、局部失效保留别的 context 缓存、换根、ID 复用、engine reset、v1/v2 隔离、终态 IRQ 和 COPY 权限 fault。stale-TLB 用例先暖缓存，再改 PTE，证明未失效仍读旧数据、收到失效 ACK 后才读新数据。正式驱动 GPUVA 生命周期和恶意用户 kernel 隔离仍由 3E 验收。
+自有QTest为48项：原40项page walk/core/fault，加8项context/TLB/换根/ID复用/reset/兼容/IRQ/COPY fault。另3E guest行为测试覆盖KMD映射生命周期与恶意kernel隔离，不能用受信QTest代替。KMD首版通过不可变根REPLACE做全context失效，同快照计算用NOP复用TLB；设备的局部失效能力保留，但KMD尚未启用范围合并优化。

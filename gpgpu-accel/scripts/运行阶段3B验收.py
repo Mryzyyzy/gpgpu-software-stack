@@ -36,7 +36,7 @@ def main():
     accel = pathlib.Path(__file__).resolve().parents[1]
     workspace = accel.parent.parent
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--phase", choices=("3b", "3c"), default="3b")
+    parser.add_argument("--phase", choices=("3b", "3c", "3e"), default="3b")
     parser.add_argument("--gpuvm", action="store_true",
                         help="显式启用研究线设备 ABI 1.1，验证新旧 descriptor 共存")
     parser.add_argument("--qemu", type=pathlib.Path,
@@ -49,6 +49,8 @@ def main():
                         default=None)
     parser.add_argument("--timeout", type=int, default=240)
     args = parser.parse_args()
+    if args.phase == "3e" and not args.gpuvm:
+        parser.error("3E 正式 GPUVA 必须显式 --gpuvm，不自动降级到 legacy")
     args.image = args.image or accel / f"build/rootfs-stage{args.phase}.ext2"
     args.log = args.log or accel / f"build/stage{args.phase}-guest.log"
     for path in (args.qemu, args.kernel, args.image):

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /*
  * 一个真实串行引擎对应一个 scheduler，每个 file 对应一个 entity。
- * 3C 只允许特权的受控 NOP/BO COPY；正式 GPUVA 接口留给 3E。
+ * 正式 GPUVA 任务与特权验收任务共用同一发布、完成和错误回收路径。
  */
 #include <linux/capability.h>
 #include <linux/dma-fence-chain.h>
@@ -19,6 +19,7 @@
 #include "../include/uapi/drm/gpgpu_accel.h"
 #include "../include/hw/gpgpu_abi_v2.h"
 #include "gpgpu_gem.h"
+#include "gpgpu_vm.h"
 /* 复用已经冻结的 v1 线协议定义，不另造一套魔数；没有链接旧 cdev 驱动。 */
 #include "../gpgpu-kmd/gpgpu_hw.h"
 
@@ -26,8 +27,15 @@
 #define GPGPU_POLL_DELAY msecs_to_jiffies(2)
 #define GPGPU_COPY_CHUNK (64U << 10)
 #define GPGPU_RING_BYTES (GPGPU_QUEUE_ENTRIES * GPGPU_DESC_BYTES)
-#define GPGPU_JOB_OBJECTS (GPGPU_ACCEL_MAX_ACCESS_BOS + 2)
+#define GPGPU_JOB_OBJECTS (GPGPU_VM_MAX_MAPPINGS + 3)
 #define GPGPU_REG_ERROR_STATUS 0x0108U
+#define GPGPU_COMPUTE_MAX_BLOCK_THREADS 1024U
+#define GPGPU_COMPUTE_MAX_BLOCKS 65536U
+#define GPGPU_COMPUTE_MAX_THREADS 1048576U
+#define GPGPU_COMPUTE_DEFAULT_CYCLES 100000U
+#define GPGPU_COMPUTE_LIMIT_CYCLES 1000000U
+#define GPGPU_COMPUTE_WARP_BUDGET 8000000ULL
+#define GPGPU_COMPUTE_LANES 32U
 
 static bool enable_test_submit;
 module_param(enable_test_submit, bool, 0600);
@@ -47,6 +55,11 @@ void gpgpu_sched_module_exit(void)
     destroy_workqueue(gpgpu_release_wq);
 }
 
+void gpgpu_release_queue(struct work_struct *work)
+{
+    queue_work(gpgpu_release_wq, work);
+}
+
 struct gpgpu_hw_fence {
     struct dma_fence base;
     /* spinlock 与 fence 一起存活；job 释放后，sync_file 仍可能引用 fence。 */
@@ -55,6 +68,9 @@ struct gpgpu_hw_fence {
     unsigned long deadline;
     unsigned long publish_at;
     u32 delayed_tail;
+    struct gpgpu_file *ctx;
+    bool formal;
+    struct gpgpu_vm_image *reset_image;
 };
 
 struct gpgpu_job {
@@ -69,6 +85,8 @@ struct gpgpu_job {
     u32 test_flags;
     u64 epoch;
     struct work_struct release_work;
+    bool formal, bind;
+    struct gpgpu_vm_image *image, *old_plan, *retired_active;
 };
 
 static const char *gpgpu_fence_driver(struct dma_fence *f) { return "gpgpu_accel"; }
@@ -150,6 +168,15 @@ static void gpgpu_complete(struct gpgpu_accel *gpu, int forced_error,
     hw = gpu->pending;
     gpu->pending = NULL;
     if (result) {
+        if (hw->formal) {
+            writel(hw->ctx->context_id, gpu->bar0 + GPGPU_V2_REG_CTX_SELECT);
+            hw->ctx->fault_gpuva = (u64)hw_read(gpu, GPGPU_V2_REG_CTX_FAULT_HI) << 32 |
+                                       hw_read(gpu, GPGPU_V2_REG_CTX_FAULT_LO);
+            hw->ctx->fault_reason = hw_read(gpu, GPGPU_V2_REG_CTX_FAULT_INFO) ?:
+                                        (GPGPU_ACCEL_FAULT_ERRNO | -result);
+        }
+        /* IRQ 只转移引用，不能在硬中断内 free coherent 页或 GEM。 */
+        hw->reset_image = gpgpu_vm_hw_clear(gpu);
         gpgpu_ring_reset(gpu);
         gpu->reset_epoch++;
     }
@@ -222,11 +249,22 @@ static struct dma_fence *gpgpu_run_job(struct drm_sched_job *base)
         ret = gpu->stopping ? -ENODEV : -ECANCELED;
         goto out;
     }
+    if (job->formal && (job->ctx->vm_epoch != gpu->reset_epoch ||
+                        READ_ONCE(job->ctx->fault_reason))) {
+        ret = -EIO;
+        goto out;
+    }
     /* credit_limit=1 之外仍检查整个 descriptor 批次的容量。 */
     if (gpu->pending || (u32)(gpu->tail - hw_read(gpu, GPGPU_REG_QUEUE_HEAD)) +
                         job->ndescs > GPGPU_QUEUE_ENTRIES) {
         ret = -ENOSPC;
         goto out;
+    }
+    if (job->formal) {
+        ret = gpgpu_vm_install(job->ctx, job->image, job->descs[0].payload,
+                               &job->descs[0].opcode, &job->retired_active);
+        if (ret)
+            goto out;
     }
     caps = hw_read(gpu, GPGPU_REG_DEVICE_CAPS);
     for (i = 0; i < job->ndescs; i++) {
@@ -234,13 +272,16 @@ static struct dma_fence *gpgpu_run_job(struct drm_sched_job *base)
         unsigned slot = (gpu->tail + i) & (GPGPU_QUEUE_ENTRIES - 1);
 
         desc->seqno = cpu_to_le64(++gpu->next_seqno);
-        if (desc->opcode == GPGPU_CMD_DMA &&
+        if ((desc->opcode == GPGPU_CMD_DMA || desc->opcode == GPGPU_CMD_COMPUTE ||
+             desc->opcode == GPGPU_V2_CMD_COPY) &&
             (caps & GPGPU_V2_CAP_BATCH_IRQ))
             desc->flags = GPGPU_V2_DESC_QUIET;
         memcpy(gpu->ring + slot * GPGPU_DESC_BYTES, desc, sizeof(*desc));
     }
     job->hw->transport_seqno = gpu->next_seqno;
     job->hw->epoch = gpu->reset_epoch;
+    job->hw->ctx = job->ctx;
+    job->hw->formal = job->formal;
     job->hw->deadline = jiffies + GPGPU_JOB_TIMEOUT;
     gpu->pending = job->hw;
     dma_fence_get(&job->hw->base);
@@ -291,9 +332,17 @@ static void gpgpu_job_free(struct drm_sched_job *base)
     struct gpgpu_job *job = container_of(base, struct gpgpu_job, base);
     unsigned i;
 
+    if (job->formal && base->s_fence->finished.error &&
+        job->ctx->vm_epoch == READ_ONCE(job->gpu->reset_epoch))
+        cmpxchg(&job->ctx->fault_reason, 0,
+                 GPGPU_ACCEL_FAULT_ERRNO | -base->s_fence->finished.error);
     drm_sched_job_cleanup(base);
     for (i = 0; i < job->nobjects; i++)
         drm_gem_object_put(job->objects[i]);
+    gpgpu_vm_put(job->image);
+    gpgpu_vm_put(job->old_plan);
+    gpgpu_vm_put(job->retired_active);
+    gpgpu_vm_put(job->hw->reset_image);
     dma_fence_put(&job->hw->base);
     kfree(job->descs);
     atomic_dec(&job->ctx->pending_jobs);
@@ -317,6 +366,7 @@ static void gpgpu_sched_fini(struct drm_device *drm, void *data)
 
 void gpgpu_sched_unplug(struct gpgpu_accel *gpu)
 {
+    struct gpgpu_vm_image *image;
     unsigned long flags;
     unsigned i;
 
@@ -327,6 +377,10 @@ void gpgpu_sched_unplug(struct gpgpu_accel *gpu)
     gpgpu_complete(gpu, -ENODEV, NULL);
     hw_write(gpu, GPGPU_REG_IRQ_ENABLE, 0);
     hw_write(gpu, GPGPU_REG_QUEUE_CTRL, GPGPU_QUEUE_CTRL_RESET);
+    spin_lock_irqsave(&gpu->ring_lock, flags);
+    image = gpgpu_vm_hw_clear(gpu);
+    spin_unlock_irqrestore(&gpu->ring_lock, flags);
+    gpgpu_vm_put(image);
     for (i = 0; i < gpu->irq_count; i++)
         free_irq(pci_irq_vector(gpu->pdev, i), gpu);
     gpu->irq_count = 0;
@@ -467,20 +521,140 @@ static int gpgpu_prepare_copy(struct gpgpu_job *job, struct drm_file *file,
     return 0;
 }
 
+/* 调用者持有 submit_lock；只有成功返回才将 job 的所有权交给 scheduler。 */
+static int gpgpu_job_publish(struct gpgpu_job *job, struct drm_file *file,
+                              u32 in_handle, u64 in_point, u32 out_handle, u64 out_point)
+{
+    struct gpgpu_accel *gpu = job->gpu;
+    struct gpgpu_file *ctx = job->ctx;
+    struct drm_syncobj *out = NULL;
+    struct dma_fence_chain *chain = NULL;
+    struct dma_fence *input = NULL, *previous = NULL;
+    struct drm_exec exec;
+    unsigned i, j;
+    bool initialized = false;
+    int ret;
+
+    if ((!in_handle && in_point) || (!out_handle && out_point) ||
+        (in_handle && in_handle == out_handle && (!out_point || in_point >= out_point)))
+        return -EINVAL;
+    if (job->formal && job->ctx->vm_epoch != READ_ONCE(gpu->reset_epoch))
+        return -ENODEV;
+    job->epoch = READ_ONCE(gpu->reset_epoch);
+    if (in_handle) {
+        /* flags=0 拒绝尚未提交的未来点，防止用户构造不可回收的等待环。 */
+        ret = drm_syncobj_find_fence(file, in_handle, in_point, 0, &input);
+        if (ret)
+            goto unlock_submit;
+    }
+    if (out_handle) {
+        out = drm_syncobj_find(file, out_handle);
+        if (!out) {
+            ret = -ENOENT;
+            goto unlock_submit;
+        }
+        previous = drm_syncobj_fence_get(out);
+        if ((out_point && previous &&
+             (!dma_fence_is_chain(previous) || out_point <= previous->seqno)) ||
+            (!out_point && previous && dma_fence_is_chain(previous))) {
+            ret = -EINVAL;
+            goto unlock_submit;
+        }
+        if (out_point) {
+            chain = dma_fence_chain_alloc();
+            if (!chain) {
+                ret = -ENOMEM;
+                goto unlock_submit;
+            }
+        }
+    }
+    ret = drm_sched_job_init(&job->base, &ctx->entity, 1, NULL, file->client_id);
+    if (ret)
+        goto unlock_submit;
+    initialized = true;
+    drm_exec_init(&exec, DRM_EXEC_INTERRUPTIBLE_WAIT | DRM_EXEC_IGNORE_DUPLICATES,
+                   job->nobjects);
+    drm_exec_until_all_locked(&exec) {
+        for (i = 0; i < job->nobjects; i++) {
+            ret = drm_exec_prepare_obj(&exec, job->objects[i], 1);
+            drm_exec_retry_on_contention(&exec);
+            if (ret)
+                goto fini_exec;
+        }
+    }
+    /* 即使前序 bind 失败，也不能让后续计算跳过它使用尚未安装的新根。 */
+    if (job->formal && ctx->last_vm_fence) {
+        ret = drm_sched_job_add_dependency(&job->base, dma_fence_get(ctx->last_vm_fence));
+        if (ret)
+            goto fini_exec;
+    }
+    if (input) {
+        ret = drm_sched_job_add_dependency(&job->base, dma_fence_get(input));
+        if (ret)
+            goto fini_exec;
+    }
+    for (i = 0; i < job->nobjects; i++) {
+        u32 access = job->access[i];
+
+        /* 跨设备导入对象可能共用 resv；先求访问并集，再收集一次依赖。 */
+        for (j = 0; j < job->nobjects; j++)
+            if (job->objects[j]->resv == job->objects[i]->resv)
+                access |= job->access[j];
+        job->access[i] = access;
+        ret = drm_sched_job_add_implicit_dependencies(&job->base, job->objects[i],
+                                            access & GPGPU_ACCEL_BO_WRITE);
+        if (ret)
+            goto fini_exec;
+    }
+    /* 从这里开始不再有可失败的分配：arm -> resv/syncobj -> push 是一个发布事务。 */
+    drm_sched_job_arm(&job->base);
+    set_bit(DRM_SCHED_FENCE_DONT_PIPELINE, &job->base.s_fence->finished.flags);
+    for (i = 0; i < job->nobjects; i++)
+        dma_resv_add_fence(job->objects[i]->resv, &job->base.s_fence->finished,
+            job->access[i] & GPGPU_ACCEL_BO_WRITE ? DMA_RESV_USAGE_WRITE :
+                                                       DMA_RESV_USAGE_READ);
+    if (out) {
+        if (chain) {
+            drm_syncobj_add_point(out, chain, &job->base.s_fence->finished,
+                                  out_point);
+            chain = NULL; /* syncobj 接管 chain */
+        } else {
+            drm_syncobj_replace_fence(out, &job->base.s_fence->finished);
+        }
+    }
+    if (job->formal) {
+        if (job->bind) {
+            job->old_plan = ctx->planned;
+            ctx->planned = gpgpu_vm_get(job->image);
+        }
+        dma_fence_put(ctx->last_vm_fence);
+        ctx->last_vm_fence = dma_fence_get(&job->base.s_fence->finished);
+    }
+    drm_sched_entity_push_job(&job->base);
+    ret = 0;
+fini_exec:
+    drm_exec_fini(&exec);
+unlock_submit:
+    dma_fence_put(input);
+    dma_fence_put(previous);
+    if (chain)
+        dma_fence_chain_free(chain);
+    if (out)
+        drm_syncobj_put(out);
+    if (ret && initialized)
+        drm_sched_job_cleanup(&job->base);
+    return ret;
+}
+
 int gpgpu_test_submit(struct drm_device *drm, void *data, struct drm_file *file)
 {
     struct drm_gpgpu_test_job *args = data;
     struct gpgpu_accel *gpu = to_gpgpu(drm);
     struct gpgpu_file *ctx = file->driver_priv;
     struct drm_gpgpu_bo_access *accesses = NULL;
-    struct drm_syncobj *out = NULL;
-    struct dma_fence_chain *chain = NULL;
-    struct dma_fence *input = NULL, *previous = NULL;
-    struct drm_exec exec;
     struct gpgpu_job *job;
-    unsigned i, j;
+    unsigned i;
     int ret, idx;
-    bool initialized = false;
 
     if (!enable_test_submit || !capable(CAP_SYS_ADMIN))
         return -EPERM;
@@ -564,100 +738,14 @@ int gpgpu_test_submit(struct drm_device *drm, void *data, struct drm_file *file)
         job->descs[0].version = 0; /* 真实设备校验错误，不在软件中伪造完成。 */
 
     mutex_lock(&gpu->submit_lock);
-    job->epoch = READ_ONCE(gpu->reset_epoch);
-    if (args->in_syncobj) {
-        /* flags=0 拒绝尚未提交的未来点，防止用户构造不可回收的等待环。 */
-        ret = drm_syncobj_find_fence(file, args->in_syncobj, args->in_point, 0, &input);
-        if (ret)
-            goto unlock_submit;
-    }
-    if (args->out_syncobj) {
-        out = drm_syncobj_find(file, args->out_syncobj);
-        if (!out) {
-            ret = -ENOENT;
-            goto unlock_submit;
-        }
-        previous = drm_syncobj_fence_get(out);
-        if ((args->out_point && previous &&
-             (!dma_fence_is_chain(previous) || args->out_point <= previous->seqno)) ||
-            (!args->out_point && previous && dma_fence_is_chain(previous))) {
-            ret = -EINVAL;
-            goto unlock_submit;
-        }
-        if (args->out_point) {
-            chain = dma_fence_chain_alloc();
-            if (!chain) {
-                ret = -ENOMEM;
-                goto unlock_submit;
-            }
-        }
-    }
-    ret = drm_sched_job_init(&job->base, &ctx->entity, 1, NULL, file->client_id);
-    if (ret)
-        goto unlock_submit;
-    initialized = true;
-    drm_exec_init(&exec, DRM_EXEC_INTERRUPTIBLE_WAIT | DRM_EXEC_IGNORE_DUPLICATES,
-                   job->nobjects);
-    drm_exec_until_all_locked(&exec) {
-        for (i = 0; i < job->nobjects; i++) {
-            ret = drm_exec_prepare_obj(&exec, job->objects[i], 1);
-            drm_exec_retry_on_contention(&exec);
-            if (ret)
-                goto fini_exec;
-        }
-    }
-    if (input) {
-        ret = drm_sched_job_add_dependency(&job->base, dma_fence_get(input));
-        if (ret)
-            goto fini_exec;
-    }
-    for (i = 0; i < job->nobjects; i++) {
-        u32 access = job->access[i];
-
-        /* 跨设备导入对象可能共用 resv；先求访问并集，再收集一次依赖。 */
-        for (j = 0; j < job->nobjects; j++)
-            if (job->objects[j]->resv == job->objects[i]->resv)
-                access |= job->access[j];
-        job->access[i] = access;
-        ret = drm_sched_job_add_implicit_dependencies(&job->base, job->objects[i],
-                                            access & GPGPU_ACCEL_BO_WRITE);
-        if (ret)
-            goto fini_exec;
-    }
-    /* 从这里开始不再有可失败的分配：arm -> resv/syncobj -> push 是一个发布事务。 */
-    drm_sched_job_arm(&job->base);
-    set_bit(DRM_SCHED_FENCE_DONT_PIPELINE, &job->base.s_fence->finished.flags);
-    for (i = 0; i < job->nobjects; i++)
-        dma_resv_add_fence(job->objects[i]->resv, &job->base.s_fence->finished,
-            job->access[i] & GPGPU_ACCEL_BO_WRITE ? DMA_RESV_USAGE_WRITE :
-                                                       DMA_RESV_USAGE_READ);
-    if (out) {
-        if (chain) {
-            drm_syncobj_add_point(out, chain, &job->base.s_fence->finished,
-                                  args->out_point);
-            chain = NULL; /* syncobj 接管 chain */
-        } else {
-            drm_syncobj_replace_fence(out, &job->base.s_fence->finished);
-        }
-    }
-    drm_sched_entity_push_job(&job->base);
-    job = NULL; /* scheduler 接管 job 及所有 BO/硬件 fence 引用。 */
-    ret = 0;
-fini_exec:
-    drm_exec_fini(&exec);
-unlock_submit:
+    ret = gpgpu_job_publish(job, file, args->in_syncobj, args->in_point,
+                            args->out_syncobj, args->out_point);
     mutex_unlock(&gpu->submit_lock);
-    dma_fence_put(input);
-    dma_fence_put(previous);
-    if (chain)
-        dma_fence_chain_free(chain);
-    if (out)
-        drm_syncobj_put(out);
+    if (!ret)
+        job = NULL;
 free_job:
     kfree(accesses);
     if (job) {
-        if (initialized)
-            drm_sched_job_cleanup(&job->base);
         for (i = 0; i < job->nobjects; i++)
             drm_gem_object_put(job->objects[i]);
         if (job->hw && job->hw->base.ops)
@@ -676,17 +764,319 @@ exit_dev:
     return ret;
 }
 
+/* 未发布任务的析构与 scheduler free_job 分开，绝不 cleanup 未初始化的 sched job。 */
+static void formal_abort(struct gpgpu_job *job)
+{
+    unsigned i;
+
+    for (i = 0; i < job->nobjects; i++)
+        drm_gem_object_put(job->objects[i]);
+    gpgpu_vm_put(job->image);
+    if (job->hw && job->hw->base.ops)
+        dma_fence_put(&job->hw->base);
+    else
+        kfree(job->hw);
+    kfree(job->descs);
+    atomic_dec(&job->ctx->pending_jobs);
+    gpgpu_file_put(job->ctx);
+    drm_dev_put(&job->gpu->drm);
+    kfree(job);
+    module_put(THIS_MODULE);
+}
+
+static struct gpgpu_job *formal_alloc(struct gpgpu_file *ctx)
+{
+    struct gpgpu_job *job;
+
+    if (ctx->vm_epoch != READ_ONCE(ctx->gpu->reset_epoch) || READ_ONCE(ctx->fault_reason))
+        return ERR_PTR(-EIO);
+    if (atomic_inc_return(&ctx->pending_jobs) > GPGPU_PENDING_LIMIT) {
+        atomic_dec(&ctx->pending_jobs);
+        return ERR_PTR(-EAGAIN);
+    }
+    job = kzalloc(sizeof(*job), GFP_KERNEL);
+    if (!job) {
+        atomic_dec(&ctx->pending_jobs);
+        return ERR_PTR(-ENOMEM);
+    }
+    job->gpu = ctx->gpu;
+    job->ctx = ctx;
+    job->formal = true;
+    kref_get(&ctx->ref);
+    drm_dev_get(&ctx->gpu->drm);
+    __module_get(THIS_MODULE);
+    job->hw = kzalloc(sizeof(*job->hw), GFP_KERNEL);
+    job->descs = kcalloc(GPGPU_QUEUE_ENTRIES, sizeof(*job->descs), GFP_KERNEL);
+    if (!job->hw || !job->descs) {
+        formal_abort(job);
+        return ERR_PTR(-ENOMEM);
+    }
+    spin_lock_init(&job->hw->lock);
+    dma_fence_init(&job->hw->base, &gpgpu_fence_ops, &job->hw->lock,
+                    dma_fence_context_alloc(1), 1);
+    set_bit(DMA_FENCE_FLAG_SEQNO64_BIT, &job->hw->base.flags);
+    gpgpu_job_desc(job, GPGPU_V2_CMD_VM_BIND);
+    return job;
+}
+
+static int formal_object(struct gpgpu_job *job, struct drm_gem_object *obj, u32 access)
+{
+    unsigned i;
+
+    for (i = 0; i < job->nobjects; i++)
+        if (job->objects[i] == obj) {
+            job->access[i] |= access;
+            return 0;
+        }
+    if (job->nobjects == GPGPU_JOB_OBJECTS)
+        return -E2BIG;
+    drm_gem_object_get(obj);
+    job->objects[job->nobjects] = obj;
+    job->access[job->nobjects++] = access;
+    return 0;
+}
+
+/* 计算无法静态证明 RV32 程序访问集合，默认同步全部映射；COPY 则按双端范围收集。 */
+static int formal_accesses(struct gpgpu_job *job, bool compute, u64 src, u64 dst, u64 bytes)
+{
+    struct drm_gpuva *va;
+    int ret;
+
+    ret = formal_object(job, job->ctx->vm_resv, GPGPU_ACCEL_BO_WRITE);
+    if (ret)
+        return ret;
+    drm_gpuvm_for_each_va(va, &job->image->vm) {
+        u32 access = 0;
+        u16 perms = container_of(va, struct gpgpu_mapping, va)->perms;
+
+        if (compute)
+            access = perms & GPGPU_ACCEL_PERM_WRITE ? GPGPU_ACCEL_BO_WRITE : GPGPU_ACCEL_BO_READ;
+        else {
+            if (src < va->va.addr + va->va.range && va->va.addr < src + bytes)
+                access |= GPGPU_ACCEL_BO_READ;
+            if (dst < va->va.addr + va->va.range && va->va.addr < dst + bytes)
+                access |= GPGPU_ACCEL_BO_WRITE;
+        }
+        if (access) {
+            ret = formal_object(job, va->gem.obj, access);
+            if (ret)
+                return ret;
+        }
+    }
+    return 0;
+}
+
+static int formal_publish(struct gpgpu_job *job, struct drm_file *file,
+                          u32 in, u64 ip, u32 out, u64 op)
+{
+    unsigned i;
+
+    gpgpu_job_desc(job, GPGPU_CMD_FENCE);
+    for (i = 0; i < job->ndescs; i++) {
+        job->descs[i].version = cpu_to_le16(GPGPU_V2_DESC_VERSION);
+        job->descs[i].context_id = cpu_to_le32(job->ctx->context_id);
+    }
+    return gpgpu_job_publish(job, file, in, ip, out, op);
+}
+
+int gpgpu_vm_bind_ioctl(struct drm_device *drm, void *data, struct drm_file *file)
+{
+    struct drm_gpgpu_vm_bind *a = data;
+    struct gpgpu_file *ctx = file->driver_priv;
+    struct drm_gpgpu_bind_op *ops;
+    struct gpgpu_job *job;
+    int ret, idx;
+
+    if (!ctx->gpu->gpuvm)
+        return -EOPNOTSUPP;
+    if (a->size != sizeof(*a) || a->version != GPGPU_ACCEL_UAPI_VERSION ||
+        a->flags || a->reserved || a->reserved2 || !a->ops_ptr || !a->op_count ||
+        a->op_count > GPGPU_ACCEL_MAX_BIND_OPS)
+        return -EINVAL;
+    ops = memdup_array_user(u64_to_user_ptr(a->ops_ptr), a->op_count, sizeof(*ops));
+    if (IS_ERR(ops))
+        return PTR_ERR(ops);
+    if (!drm_dev_enter(drm, &idx)) {
+        kfree(ops);
+        return -ENODEV;
+    }
+    mutex_lock(&ctx->gpu->submit_lock);
+    job = formal_alloc(ctx);
+    if (IS_ERR(job)) {
+        ret = PTR_ERR(job);
+        goto out;
+    }
+    job->bind = true;
+    job->image = gpgpu_vm_batch(ctx, file, ops, a->op_count);
+    if (IS_ERR(job->image)) {
+        ret = PTR_ERR(job->image);
+        job->image = NULL;
+    } else {
+        ret = formal_object(job, ctx->vm_resv, GPGPU_ACCEL_BO_WRITE);
+        if (!ret)
+            ret = formal_publish(job, file, a->in_syncobj, a->in_point, a->out_syncobj, a->out_point);
+    }
+    if (ret)
+        formal_abort(job);
+out:
+    mutex_unlock(&ctx->gpu->submit_lock);
+    drm_dev_exit(idx);
+    kfree(ops);
+    return ret;
+}
+
+int gpgpu_submit_ioctl(struct drm_device *drm, void *data, struct drm_file *file)
+{
+    struct drm_gpgpu_submit *a = data;
+    struct gpgpu_file *ctx = file->driver_priv;
+    struct drm_gpgpu_bo_access *access = NULL;
+    struct gpgpu_command_desc *desc;
+    struct gpgpu_job *job;
+    u64 grid = 1, block = 1;
+    unsigned i;
+    int ret, idx;
+
+    if (!ctx->gpu->gpuvm)
+        return -EOPNOTSUPP;
+    if (a->size != sizeof(*a) || a->version != GPGPU_ACCEL_UAPI_VERSION ||
+        a->flags || a->reserved || a->reserved2 || a->kernel_gpuva & 3 ||
+        (a->args_bytes != 0 && a->args_bytes != GPGPU_KERNEL_ARGS_BYTES) ||
+        (!a->args_bytes && a->args_gpuva) || (a->args_gpuva & 7) ||
+        a->max_cycles > GPGPU_COMPUTE_LIMIT_CYCLES || a->access_count > GPGPU_ACCEL_MAX_ACCESS_BOS ||
+        (!!a->access_count != !!a->accesses_ptr))
+        return -EINVAL;
+    /* 教学解释器在 QEMU 主线程运行，限制总线程和每 warp 指令预算以约束宿主开销。 */
+    for (i = 0; i < 3; i++) {
+        if (!a->grid[i] || !a->block[i])
+            return -EINVAL;
+        grid *= a->grid[i];
+        block *= a->block[i];
+    }
+    if (block > GPGPU_COMPUTE_MAX_BLOCK_THREADS || grid > GPGPU_COMPUTE_MAX_BLOCKS ||
+        grid * block > GPGPU_COMPUTE_MAX_THREADS ||
+        grid * DIV_ROUND_UP_ULL(block, GPGPU_COMPUTE_LANES) *
+        (a->max_cycles ?: GPGPU_COMPUTE_DEFAULT_CYCLES) > GPGPU_COMPUTE_WARP_BUDGET)
+        return -E2BIG;
+    if (a->access_count) {
+        access = memdup_array_user(u64_to_user_ptr(a->accesses_ptr), a->access_count, sizeof(*access));
+        if (IS_ERR(access))
+            return PTR_ERR(access);
+    }
+    if (!drm_dev_enter(drm, &idx)) {
+        kfree(access);
+        return -ENODEV;
+    }
+    mutex_lock(&ctx->gpu->submit_lock);
+    job = formal_alloc(ctx);
+    if (IS_ERR(job)) {
+        ret = PTR_ERR(job);
+        goto out;
+    }
+    job->image = gpgpu_vm_get(ctx->planned);
+    ret = gpgpu_vm_range(job->image, a->kernel_gpuva, 4, GPGPU_ACCEL_PERM_EXEC);
+    if (!ret && a->args_bytes)
+        ret = gpgpu_vm_range(job->image, a->args_gpuva, a->args_bytes, GPGPU_ACCEL_PERM_READ);
+    for (i = 0; !ret && i < a->access_count; i++) {
+        if (!access[i].access || (access[i].access & ~(GPGPU_ACCEL_BO_READ | GPGPU_ACCEL_BO_WRITE)))
+            ret = -EINVAL;
+        else {
+            ret = gpgpu_job_object(job, file, access[i].handle, access[i].access);
+            if (ret >= 0)
+                ret = 0;
+        }
+    }
+    if (!ret)
+        ret = formal_accesses(job, true, 0, 0, 0);
+    if (!ret) {
+        desc = gpgpu_job_desc(job, GPGPU_CMD_COMPUTE);
+        put_unaligned_le64(a->kernel_gpuva, desc->payload + GPGPU_COMPUTE_KERNEL_ADDR);
+        put_unaligned_le64(a->args_gpuva, desc->payload + GPGPU_COMPUTE_KERNEL_ARGS);
+        for (i = 0; i < 3; i++) {
+            put_unaligned_le16(a->grid[i], desc->payload + GPGPU_COMPUTE_GRID_X + i * 2);
+            put_unaligned_le16(a->block[i], desc->payload + GPGPU_COMPUTE_BLOCK_X + i * 2);
+        }
+        put_unaligned_le32(a->args_bytes, desc->payload + GPGPU_COMPUTE_ARGS_SIZE);
+        put_unaligned_le32(a->max_cycles ?: GPGPU_COMPUTE_DEFAULT_CYCLES,
+                             desc->payload + GPGPU_COMPUTE_MAX_CYCLES);
+        ret = formal_publish(job, file, a->in_syncobj, a->in_point, a->out_syncobj, a->out_point);
+    }
+    if (ret)
+        formal_abort(job);
+out:
+    mutex_unlock(&ctx->gpu->submit_lock);
+    drm_dev_exit(idx);
+    kfree(access);
+    return ret;
+}
+
+int gpgpu_copy_ioctl(struct drm_device *drm, void *data, struct drm_file *file)
+{
+    struct drm_gpgpu_copy *a = data;
+    struct gpgpu_file *ctx = file->driver_priv;
+    struct gpgpu_command_desc *desc;
+    struct gpgpu_job *job;
+    int ret, idx;
+
+    if (!ctx->gpu->gpuvm)
+        return -EOPNOTSUPP;
+    if (a->size != sizeof(*a) || a->version != GPGPU_ACCEL_UAPI_VERSION ||
+        a->flags || a->reserved || !a->bytes || a->bytes > GPGPU_BO_MAX_BYTES)
+        return -EINVAL;
+    if (!drm_dev_enter(drm, &idx))
+        return -ENODEV;
+    mutex_lock(&ctx->gpu->submit_lock);
+    job = formal_alloc(ctx);
+    if (IS_ERR(job)) {
+        ret = PTR_ERR(job);
+        goto out;
+    }
+    job->image = gpgpu_vm_get(ctx->planned);
+    ret = gpgpu_vm_range(job->image, a->src_gpuva, a->bytes, GPGPU_ACCEL_PERM_READ);
+    if (!ret)
+        ret = gpgpu_vm_range(job->image, a->dst_gpuva, a->bytes, GPGPU_ACCEL_PERM_WRITE);
+    if (!ret && gpgpu_vm_copy_overlap(job->image, a->src_gpuva, a->dst_gpuva, a->bytes))
+        ret = -EINVAL;
+    if (!ret)
+        ret = formal_accesses(job, false, a->src_gpuva, a->dst_gpuva, a->bytes);
+    if (!ret) {
+        desc = gpgpu_job_desc(job, GPGPU_V2_CMD_COPY);
+        put_unaligned_le64(a->src_gpuva, desc->payload + GPGPU_V2_COPY_SRC_OFF);
+        put_unaligned_le64(a->dst_gpuva, desc->payload + GPGPU_V2_COPY_DST_OFF);
+        put_unaligned_le32(a->bytes, desc->payload + GPGPU_V2_COPY_LENGTH_OFF);
+        ret = formal_publish(job, file, a->in_syncobj, a->in_point, a->out_syncobj, a->out_point);
+    }
+    if (ret)
+        formal_abort(job);
+out:
+    mutex_unlock(&ctx->gpu->submit_lock);
+    drm_dev_exit(idx);
+    return ret;
+}
+
 int gpgpu_context_status(struct drm_device *drm, void *data, struct drm_file *file)
 {
     struct drm_gpgpu_context_status *args = data;
     struct gpgpu_accel *gpu = to_gpgpu(drm);
+    struct gpgpu_file *ctx = file->driver_priv;
+    unsigned long flags;
 
     if (args->size != sizeof(*args) || args->version != GPGPU_ACCEL_UAPI_VERSION ||
         args->flags || args->reserved || args->state || args->fault_reason ||
         args->reset_epoch || args->fault_gpuva)
         return -EINVAL;
+    /* 和IRQ记录fault/推进epoch取同一把锁，避免读到两代拼接的地址与状态。 */
+    spin_lock_irqsave(&gpu->ring_lock, flags);
     args->state = READ_ONCE(gpu->stopping) ? GPGPU_ACCEL_CONTEXT_LOST :
                                            GPGPU_ACCEL_CONTEXT_READY;
     args->reset_epoch = READ_ONCE(gpu->reset_epoch);
+    if (ctx->context_id) {
+        args->fault_reason = READ_ONCE(ctx->fault_reason);
+        args->fault_gpuva = READ_ONCE(ctx->fault_gpuva);
+        if (args->fault_reason)
+            args->state = GPGPU_ACCEL_CONTEXT_FAULT;
+        else if (ctx->vm_epoch != args->reset_epoch)
+            args->state = GPGPU_ACCEL_CONTEXT_LOST;
+    }
+    spin_unlock_irqrestore(&gpu->ring_lock, flags);
     return 0;
 }

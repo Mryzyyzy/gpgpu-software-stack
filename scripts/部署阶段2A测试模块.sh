@@ -47,7 +47,7 @@ make -C "$module_dir" KDIR="$kernel_build" BUILD_DIR="$module_build"
 
 # 同时交叉编译 2B/2C UAPI 回归到 build/tests，以及 2D UMD smoke。
 make -C "$module_dir/tests" CC="$cross_cc" BUILD_DIR="$module_build/tests"
-make -C "$runtime_dir" CC="$cross_cc"
+make -C "$runtime_dir" CC="$cross_cc" TRANSPORT=legacy
 
 # debugfs 可直接编辑 ext2，无需 loop mount 或 root 权限。
 debugfs -w -R 'rm /gpgpu.ko' "$rootfs" 2>/dev/null || true

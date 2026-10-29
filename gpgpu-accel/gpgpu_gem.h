@@ -38,5 +38,8 @@ void gpgpu_prime_sync_locked(struct drm_gem_object *, bool for_cpu);
 /* 返回从 offset 开始的一段连续 DMA 地址/VRAM offset；不接受用户物理地址。 */
 int gpgpu_bo_dma_span(struct drm_gem_object *, u64 offset, u64 *addr,
                       u64 *length, u8 *space);
+/* 按 DMA-mapped SG 顺序展开设备页，复杂度 O(SG数+页数)，不逐页重扫 SG。 */
+int gpgpu_bo_dma_pages(struct drm_gem_object *, u64 offset, u64 bytes,
+                       int (*emit)(void *, u64, u64, bool), void *data);
 
 #endif

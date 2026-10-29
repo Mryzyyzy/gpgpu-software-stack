@@ -1,6 +1,6 @@
-# 阶段 3A/3B/3C：DRM/accel、GEM/PRIME 与调度同步
+# 阶段3：DRM/accel、GEM/PRIME、调度与GPUVM
 
-这里是独立于 Linux 源码树的驱动正本。3A 提供 PCI probe、accel 节点和 QUERY；3B 增加 SYSTEM/VRAM GEM、CPU 访问和 SYSTEM PRIME；3C 增加 scheduler/entity、独立 hardware fence、resv/syncobj/sync_file、MSI-X/poll 和特权 NOP/COPY 验收。正式 GPUVA 用户提交仍待3E；完整接口见 [UAPI v1](../docs/gpgpu-accel-uapi-v1.md)、[设备 ABI v2](../docs/gpgpu-device-abi-v2.md)。不要同时加载阶段2的 `gpgpu.ko`，两者匹配同一个 PCI ID。
+这里是独立于Linux源码树的驱动正本。3A/3B提供PCI/accel和GEM/PRIME；3C提供调度同步；3E接通drm_gpuvm、事务化VM_BIND、GPUVA SUBMIT/COPY及runtime。完整接口见 [UAPI v1](../docs/gpgpu-accel-uapi-v1.md)、[设备ABI v2](../docs/gpgpu-device-abi-v2.md)。不要同时加载阶段2的 `gpgpu.ko`，两者匹配同一个PCI ID。
 
 ## 目录
 
@@ -8,6 +8,7 @@
 - [单设备 QUERY 回归](#宿主机启动专用-guest)
 - [3B 三设备完整验收](#3b-三设备完整验收)
 - [3C 调度同步验收](#3c-调度同步验收)
+- [3E 正式GPUVA验收](#3e-正式gpuva验收)
 - [源码阅读顺序](#源码阅读顺序)
 - [阶段边界](#阶段边界)
 
@@ -111,11 +112,24 @@ bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段3
 bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段3C验收.sh --log /tmp/stage3c-v1.log
 ```
 
-guest 脚本先 `modprobe gpu-sched sched_policy=0` 使用标准 RR，再 `modprobe gpgpu_accel enable_test_submit=1`。验收入口同时要求 CAP_SYS_ADMIN，默认关闭；普通用户 QUERY 仍是 caps0x9，不声称正式 SUBMIT/COPY 已开放。
+guest脚本用标准RR并显式启用特权TEST_JOB；此入口默认关闭。当前只有研究线ABI1.1为普通用户开放正式GPUVA能力caps0xf，默认ABI1.0仍为0x9。
 
 测试包含 SG/尾部/H2D/D2H/VRAM复制、丢IRQ轮询、RAW/WAR/WAW/多reader、binary/timeline/sync_file、依赖错误、超时/旧epoch取消/恢复、整job容量和双file公平性；之后回归3B的解绑、PRIME/VMA，再卸载重载重复3C。进度wait与错误检查分开，错误来自预先保留的sync_file叶fence快照，不能把旧timeline点当永久错误日志。
 
 设计、实际内核崩溃/错误状态测试的排查，以及带注释的 lspci/sysfs/proc 命令见 [3C与3D-2实现记录](../docs/阶段3C与3D-2实现记录.md)。
+
+## 3E 正式GPUVA验收
+
+先按前文构建树内模块，再运行：
+
+```bash
+# host：生成独立3E镜像，交叉编译VM行为测试和accel runtime smoke。
+PHASE=3e bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/部署阶段3A镜像.sh
+# host：显式开启研究线ABI1.1，自动登录、验收、重载并关机。
+python3 /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段3B验收.py --phase 3e --gpuvm
+```
+
+正式GPUVA用例不启用TEST_JOB；覆盖失败batch与输出校验回滚、部分unmap、重映射、旧TLB权限降级、handle关闭、恶意kernel隔离、三算子、并发args、双进程与全部D2H收尾。末尾混合回归才显式开启3C特权入口，验证GPUVA file关闭后旧COPY仍可用，再关闭测试参数返回正式计算，避免重载掩盖全局ring状态问题。原始日志在 `build/stage3e-guest.log`，实际问题、锁序和引用关系见 [3E实现记录](../docs/阶段3E实现记录.md)。fault后旧file为FAULT/LOST，关闭重开，不自动重放。
 
 ## 源码阅读顺序
 
@@ -126,10 +140,13 @@ guest 脚本先 `modprobe gpu-sched sched_policy=0` 使用标准 RR，再 `modpr
 5. `tests/gpgpu-bo-test.c`：按测试断言反查上述路径，尤其关注错误回收和 VMA 延长生命周期。
 6. `gpgpu_sched.c`：先看 test_submit 的发布事务，再看 run_job、complete、job_free；区分两种 fence 和三种序号。
 7. `tests/gpgpu-sched-test.c`：看如何证明依赖、错误传播与恢复，而不是只测 ioctl 返回0。
+8. `gpgpu_vm.c`：区分planned/active快照，跟踪drm_gpuvm拆分、SG填PTE、换根与ACK后回收。
+9. `gpgpu_sched.c`的三个正式ioctl，以及`tests/gpgpu-vm-test.c`：验证事务回滚和设备权限隔离。
+10. `../gpgpu-runtime/gpgpu_runtime.c`：GPUVA分配、SYSTEM staging、独立args和CPU收尾。
 
 ## 阶段边界
 
-- `../include/uapi/drm/gpgpu_accel.h` 是 native ioctl 正本；当前注册 QUERY、BO、CPU_PREP/FINI、CONTEXT_STATUS 与特权 TEST_JOB。
+- `../include/uapi/drm/gpgpu_accel.h` 是native ioctl正本；当前含正式VM_BIND/SUBMIT/COPY与默认关闭的特权TEST_JOB。
 - VRAM PRIME export 明确拒绝；SYSTEM 使用标准 PRIME handle/fd 接口和共享 reservation。
-- 正式 VM_BIND/SUBMIT/GPUVA COPY 仍未注册，GPUVM/SCHED 用户能力位仍为零；CONTEXT_STATUS 当前只提供在线状态/恢复epoch。
-- 设备 3D 已完成两级页表、多context/TLB/reset，但受信 QTest 与 DRM 用户入口是两个边界，不能用前者绕过后者的权限检查。
+- GPUVM/SCHED能力仅研究线ABI1.1开启；旧ABI1.0拒绝正式GPUVA ioctl，不能静默当成VRAM offset解释。
+- bind目前使用不可变全根替换，计算保守同步全部映射；范围COW、性能A/B、完整压力与热拔门禁仍属于3F，不宣称阶段3整体结束。

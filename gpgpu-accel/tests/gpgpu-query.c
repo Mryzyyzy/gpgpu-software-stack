@@ -47,10 +47,10 @@ int main(int argc, char **argv)
            (unsigned long long)query.context_id);
     ok &= (query.device_abi == 0x00010000 || query.device_abi == 0x00010001);
     ok &= query.vram_bytes == 64ULL << 20;
-    /* 3B 已提供对象和共享能力；GPUVM 与调度尚未开放给用户。 */
-    ok &= query.accel_caps == (GPGPU_ACCEL_CAP_BO | GPGPU_ACCEL_CAP_PRIME);
-    ok &= query.gpuva_bits == 0;
-    /* 两次 open 各有自己的逻辑 context，仍都不具备硬件 GPUVM 能力。 */
+    /* 旧 ABI 只提供 BO/PRIME；研究线额外提供正式 GPUVA 与调度。 */
+    ok &= query.accel_caps == (query.device_abi == 0x00010001 ? 15 : 9);
+    ok &= query.gpuva_bits == (query.device_abi == 0x00010001 ? 32 : 0);
+    /* 两次 open 必须有不同的逻辑 context。 */
     {
         struct drm_gpgpu_query other = {
             .size = sizeof(other), .version = GPGPU_ACCEL_UAPI_VERSION,
@@ -87,7 +87,7 @@ int main(int argc, char **argv)
         ok &= expect_bad(fd, &bad);
     }
 
-    /* 对象可用不等于计算可用；SUBMIT 仍未注册，防止提前暴露裸地址。 */
+    /* 未映射的零地址、零维度始终不能构成可执行任务。 */
     {
         struct drm_gpgpu_submit submit = {
             .size = sizeof(submit), .version = GPGPU_ACCEL_UAPI_VERSION,

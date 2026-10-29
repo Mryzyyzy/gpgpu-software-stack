@@ -1,16 +1,36 @@
 # runtime 只依赖 libc、pthread 和 KMD 的公开 UAPI 头文件。
 CC ?= gcc
 CFLAGS ?= -O2 -g -Wall -Wextra -Werror
-CFLAGS += -Iinclude -I../gpgpu-kmd/include/uapi
+CFLAGS += -Iinclude -I../gpgpu-kmd/include/uapi -I../include/uapi -D_GNU_SOURCE
 LDLIBS += -pthread
+TRANSPORT ?= accel
+ifeq ($(TRANSPORT),legacy)
+SOURCE := gpgpu_runtime_legacy.c
+CFLAGS += -DGPGPU_RUNTIME_LEGACY
+else ifeq ($(TRANSPORT),accel)
+SOURCE := gpgpu_runtime.c
+else
+$(error TRANSPORT 只能为 accel 或 legacy，不自动降级)
+endif
 
 all: gpgpu-smoke
 
-gpgpu_runtime.o: gpgpu_runtime.c include/gpgpu.h ../gpgpu-kmd/include/uapi/linux/gpgpu.h
+.PHONY: check
+check: gpgpu-completion-test
+	./gpgpu-completion-test
+
+gpgpu-completion-test: tests/gpgpu-completion-test.c gpgpu_runtime.c include/gpgpu.h
+	$(CC) $(CFLAGS) $< $(LDLIBS) -o $@
+
+.PHONY: FORCE
+FORCE:
+# 用户会在宿主与 Buildroot CC 之间切换；小运行时强制重编，避免复用错误 libc 的 .o。
+gpgpu_runtime_$(TRANSPORT).o: $(SOURCE) include/gpgpu.h ../include/uapi/drm/gpgpu_accel.h FORCE
 	$(CC) $(CFLAGS) -c $< -o $@
 
-gpgpu-smoke: gpgpu_runtime.o tests/gpgpu-smoke.c include/gpgpu.h
-	$(CC) $(CFLAGS) gpgpu_runtime.o tests/gpgpu-smoke.c $(LDLIBS) -o $@
+.PHONY: gpgpu-smoke
+gpgpu-smoke: gpgpu_runtime_$(TRANSPORT).o tests/gpgpu-smoke.c include/gpgpu.h
+	$(CC) $(CFLAGS) $< tests/gpgpu-smoke.c $(LDLIBS) -o $@
 
 clean:
-	rm -f gpgpu_runtime.o gpgpu-smoke
+	rm -f gpgpu_runtime.o gpgpu_runtime_accel.o gpgpu_runtime_legacy.o gpgpu-smoke gpgpu-completion-test

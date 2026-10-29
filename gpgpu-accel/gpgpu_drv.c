@@ -10,8 +10,10 @@
 #include <drm/drm_file.h>
 #include <drm/drm_gem.h>
 #include <drm/drm_ioctl.h>
+#include <drm/drm_managed.h>
 #include "../include/uapi/drm/gpgpu_accel.h"
 #include "gpgpu_gem.h"
+#include "gpgpu_vm.h"
 
 #define GPGPU_PCI_VENDOR 0x1234
 #define GPGPU_PCI_DEVICE 0x1337
@@ -25,6 +27,7 @@
 #define GPGPU_REG_ABI 0x0014
 #define GPGPU_ID_MAGIC 0x47505055U
 #define GPGPU_ABI_V1 0x00010000U
+#define GPGPU_ABI_GPUVM 0x00010001U
 
 static int gpgpu_open(struct drm_device *drm, struct drm_file *file)
 {
@@ -35,7 +38,8 @@ static int gpgpu_open(struct drm_device *drm, struct drm_file *file)
     if (!ctx)
         return -ENOMEM;
 
-    /* 每 file 的逻辑 ID 不等于硬件槽 ID；3E 接入 GPUVM 后才分配受信设备槽。 */
+    ctx->gpu = gpu;
+    /* 用户看到的逻辑 ID 单调增长；硬件槽 ID 由内核单独分配和回收。 */
     ctx->logical_context_id = atomic64_inc_return(&gpu->next_context_id);
     mutex_init(&ctx->bo_lock);
     INIT_LIST_HEAD(&ctx->bos);
@@ -50,16 +54,37 @@ static int gpgpu_open(struct drm_device *drm, struct drm_file *file)
             kfree(ctx);
             return ret;
         }
+        ret = gpgpu_vm_file_init(ctx);
+        if (ret) {
+            gpgpu_vm_file_fini(ctx);
+            drm_sched_entity_fini(&ctx->entity);
+            kfree(ctx);
+            return ret;
+        }
     }
+    drm_dev_get(drm);
+    __module_get(THIS_MODULE);
     file->driver_priv = ctx;
     return 0;
+}
+
+static void gpgpu_file_release_work(struct work_struct *work)
+{
+    struct gpgpu_file *ctx = container_of(work, struct gpgpu_file, release_work);
+
+    gpgpu_vm_file_fini(ctx);
+    drm_dev_put(&ctx->gpu->drm);
+    kfree(ctx);
+    module_put(THIS_MODULE);
 }
 
 static void gpgpu_file_release(struct kref *ref)
 {
     struct gpgpu_file *ctx = container_of(ref, struct gpgpu_file, ref);
 
-    kfree(ctx);
+    /* coherent 页和 GEM 的最终释放可能睡眠，不能借 IRQ/scheduler 栈完成。 */
+    INIT_WORK(&ctx->release_work, gpgpu_file_release_work);
+    gpgpu_release_queue(&ctx->release_work);
 }
 
 void gpgpu_file_put(struct gpgpu_file *ctx)
@@ -108,13 +133,14 @@ static int gpgpu_query(struct drm_device *drm, void *data,
 
     query->device_abi = abi;
     query->device_caps = caps;
-    /* 普通用户仅开放 BO/PRIME；3C 的特权 TEST_JOB 不代表正式 GPUVA 提交能力。 */
     query->accel_caps = GPGPU_ACCEL_CAP_BO | GPGPU_ACCEL_CAP_PRIME;
-    query->gpuva_bits = 0;
+    if (gpu->gpuvm)
+        query->accel_caps |= GPGPU_ACCEL_CAP_GPUVM | GPGPU_ACCEL_CAP_SCHED;
+    query->gpuva_bits = gpu->gpuvm ? GPGPU_ACCEL_GPUVA_BITS : 0;
     query->page_size = GPGPU_ACCEL_PAGE_SIZE;
-    query->max_contexts = 1;
-    query->max_bind_ops = 0;
-    query->max_pending_jobs = 0;
+    query->max_contexts = gpu->gpuvm ? GPGPU_ACCEL_MAX_CONTEXTS : 1;
+    query->max_bind_ops = gpu->gpuvm ? GPGPU_ACCEL_MAX_BIND_OPS : 0;
+    query->max_pending_jobs = gpu->gpuvm ? GPGPU_PENDING_LIMIT : 0;
     query->vram_bytes = (u64)hi << 32 | lo;
     query->context_id = ctx->logical_context_id;
     query->reset_epoch = READ_ONCE(gpu->reset_epoch);
@@ -128,6 +154,9 @@ static const struct drm_ioctl_desc gpgpu_ioctls[] = {
     DRM_IOCTL_DEF_DRV(GPGPU_BO_MMAP_OFFSET, gpgpu_bo_mmap_offset, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_CPU_PREP, gpgpu_cpu_prep, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_CPU_FINI, gpgpu_cpu_fini, 0),
+    DRM_IOCTL_DEF_DRV(GPGPU_VM_BIND, gpgpu_vm_bind_ioctl, 0),
+    DRM_IOCTL_DEF_DRV(GPGPU_SUBMIT, gpgpu_submit_ioctl, 0),
+    DRM_IOCTL_DEF_DRV(GPGPU_COPY, gpgpu_copy_ioctl, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_CONTEXT_STATUS, gpgpu_context_status, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_TEST_JOB, gpgpu_test_submit, 0),
 };
@@ -161,6 +190,11 @@ static const struct drm_driver gpgpu_drm_driver = {
     .major = 0,
     .minor = 1,
 };
+
+static void gpgpu_ids_fini(struct drm_device *drm, void *data)
+{
+    ida_destroy(&to_gpgpu(drm)->context_ids);
+}
 
 static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
 {
@@ -214,6 +248,15 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
         return ret;
 
     atomic64_set(&gpu->next_context_id, 0);
+    atomic64_set(&gpu->pt_bytes, 0);
+    ida_init(&gpu->context_ids);
+    ret = drmm_add_action_or_reset(&gpu->drm, gpgpu_ids_fini, NULL);
+    if (ret)
+        return ret;
+    gpu->gpuvm = abi == GPGPU_ABI_GPUVM &&
+        (readl(gpu->bar0 + GPGPU_REG_CAPS) &
+         (GPGPU_V2_CAP_GPUVM | GPGPU_V2_CAP_ENGINE_RESET)) ==
+         (GPGPU_V2_CAP_GPUVM | GPGPU_V2_CAP_ENGINE_RESET);
     pci_set_drvdata(pdev, gpu);
     pci_set_master(pdev);
     ret = gpgpu_sched_init(gpu);
