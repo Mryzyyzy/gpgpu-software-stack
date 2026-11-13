@@ -46,7 +46,13 @@ mkdir -p "$STAGE/lib/modules/$RELEASE"
 # 从 modinfo 递归查找模块依赖，不假设 DRM helper 一定是内建的。
 copy_module() {
     local name=$1 path rel target dep version
-    path=$(find "$OUT" -type f -name "$name.ko" -print -quit)
+    # 顶层检查要求的正式树内模块必须是同一份文件，不能被OUT下某个
+    # 外部MO构建残留的同名ko抢先命中。依赖模块仍按内核输出树查找。
+    if [[ $name == gpgpu_accel ]]; then
+        path="$OUT/drivers/accel/gpgpu/gpgpu_accel.ko"
+    else
+        path=$(find "$OUT" -type f -name "$name.ko" -print -quit)
+    fi
     if [[ -z $path ]]; then
         echo "缺少依赖模块 $name.ko；请先 make bzImage modules" >&2
         exit 1

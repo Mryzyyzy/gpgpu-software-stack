@@ -20,6 +20,7 @@
 
 struct gpgpu_hw_fence;
 struct gpgpu_vm_image;
+struct gpgpu_fault_lease;
 
 /* 活跃数用于泄漏门禁，累计数用于定位/性能；不能把两种数字混为一谈。 */
 enum gpgpu_stat {
@@ -28,7 +29,8 @@ enum gpgpu_stat {
     GS_ERRORS, GS_IRQ, GS_POLL, GS_RESETS, GS_FULL_RESETS, GS_VM_REUSE,
     GS_VM_REPLACE, GS_VM_SWITCH, GS_DESCRIPTORS, GS_DOORBELLS, GS_COPY_BYTES,
     GS_RUN_NS, GS_TOTAL_NS, GS_PT_ALLOCS, GS_CPU_SYNCS, GS_UP_RANGES, GS_UP_PINS, GS_UP_DMA,
-    GS_UP_HMM, GS_UP_INVALIDATIONS, GS_UP_RETRIES, GS_COUNT
+    GS_UP_HMM, GS_UP_INVALIDATIONS, GS_UP_RETRIES,
+    GS_FAULT_RECEIVED, GS_FAULT_REPAIRED, GS_FAULT_STALE, GS_FAULT_FATAL, GS_COUNT
 };
 
 /* 一块PCI设备的共享状态。内嵌drm_device让框架引用能保住整个gpu；
@@ -60,6 +62,13 @@ struct gpgpu_accel {
     bool stopping; /* 永久停止/解绑标记；不等于一次可恢复的epoch变化。 */
     unsigned irq_count; /* 已申请并注册的向量数，决定反向清理范围。 */
     bool gpuvm; /* 同时满足设备版本和能力位才开放正式GPUVA接口。 */
+    bool replay; /* ABI1.2与REPLAY能力同时具备，才分配FQ/申请第四个MSI-X。 */
+    void *fault_ring; /* coherent故障记录；设备写，worker按producer消费。 */
+    dma_addr_t fault_dma;
+    u32 fault_consumer; /* ring_lock保护的单调消费计数；IRQ不直接解析记录。 */
+    struct work_struct fault_work;
+    struct mutex fault_mutex; /* 全设备最多一个同步demand租期，trylock提供背压。 */
+    struct gpgpu_fault_lease *fault_lease; /* ring_lock保护；detach后排空work再释放。 */
     struct ida context_ids; /* 分配有限硬件槽ID；与逻辑context ID分开。 */
     atomic64_t pt_bytes; /* 所有仍存活快照的页表字节，包括等待ACK的旧版本。 */
     /* 单引擎只需一个驻留 context；切换时停空队列，销毁旧槽后安装新根。 */

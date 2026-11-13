@@ -1,0 +1,16 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'
+make -C "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3" M="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel" MO="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4a4-module" modules
+make[1]: Entering directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3'
+make[2]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4a4-module'
+  CC [M]  gpgpu_drv.o
+  CC [M]  gpgpu_sched.o
+  CC [M]  gpgpu_vm.o
+  CC [M]  gpgpu_debugfs.o
+  CC [M]  gpgpu_userptr.o
+  CC [M]  gpgpu_fault.o
+  LD [M]  gpgpu_accel.o
+  MODPOST Module.symvers
+  LD [M]  gpgpu_accel.ko
+make[2]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4a4-module'
+make[1]: Leaving directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3'
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'

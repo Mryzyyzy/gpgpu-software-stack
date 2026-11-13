@@ -1,6 +1,6 @@
 # 设备 ABI 1.2：精确暂停、fault queue 与维护 mailbox
 
-更新日期：2026-10-30。数值正本：[公共设备头](../include/hw/gpgpu_abi_v3.h)，与 QEMU `hw/gpgpu/gpgpu_abi_v3.h` 逐字节相同。
+更新日期：2026-11-13。数值正本：[公共设备头](../include/hw/gpgpu_abi_v3.h)，与 QEMU `hw/gpgpu/gpgpu_abi_v3.h` 逐字节相同。
 
 ## 目录
 
@@ -15,9 +15,9 @@
 
 显式指定 `-device gpgpu,experimental-gpuvm=on,experimental-replay=on` 才开放 ABI `0x00010002`、设备 caps `0x3ff`。单独开启 replay 会在 realize 阶段拒绝；默认 ABI1.0/caps0x3f 和仅 GPUVM 的 ABI1.1/caps0x37f 保留。
 
-descriptor 仍是 v2、64 字节，旧字段和 opcode 不变。新增设备能力是 bit7：可保存执行状态、报告缺页并接受显式恢复。它不表示 Linux 已有自动补页 worker、device-private 迁移或 Vortex 后端。
+descriptor仍是v2、64字节，旧字段和opcode不变。设备bit7表示保存执行状态、报告缺页并接受恢复；Linux是否提供自动补页，要额外协商accel能力bit5，不能仅凭设备bit7推断驱动或迁移能力。
 
-本轮 4A-2 的 QTest 由测试程序手工改 PTE、换根和恢复，独立验证设备机制。4A-3 的 Linux 主动 userptr 路径使用 ABI1.1；当前 accel 驱动继续拒绝 ABI1.2，防止尚未接通 4A-4 的驱动把新缺页当普通完成或无声卡住。
+4A-2的QTest仍独立验证设备机制；4A-3主动userptr在ABI1.1/1.2均可使用。2026-11-13的4A-4已接通Linux FQ/vector3/HMM worker/换根/RESUME，当前正式入口为同步USERPTR_COPY的DEMAND flag。实现与边界见[4A-4记录](阶段4A4缺页闭环实现记录.md)，不包含通用异步userptr kernel或device-private迁移。
 
 ## 2. 新寄存器总表
 

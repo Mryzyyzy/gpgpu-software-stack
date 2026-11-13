@@ -1,0 +1,69 @@
+TAP version 13
+# random seed: R02Sf62cf9ce243a42ae974eed65281e2252
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-2923934.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-2923934.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-gpuvm tests
+# Start of gpgpu-gpuvm-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-2923934.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-2923934.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=06.0,experimental-gpuvm=on -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/system-cross-page
+ok 2 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/vram-cross-page
+ok 3 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/mixed-cross-page
+ok 4 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/float-system-cross-page
+ok 5 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/float-vram-cross-page
+ok 6 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/execute-permission
+ok 7 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/read-permission
+ok 8 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/write-permission
+ok 9 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/float-read-permission
+ok 10 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/float-write-permission
+ok 11 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/second-page-execute
+ok 12 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/second-page-read
+ok 13 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/second-page-write
+ok 14 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/float-second-page-read
+ok 15 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/float-second-page-write
+ok 16 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/directory-unmapped
+ok 17 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/directory-invalid-nonzero
+ok 18 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/directory-no-table
+ok 19 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/directory-permission-bits
+ok 20 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/directory-vram-bit
+ok 21 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/directory-reserved
+ok 22 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/directory-8k-alignment
+ok 23 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/leaf-unmapped
+ok 24 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/leaf-invalid-nonzero
+ok 25 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/leaf-table-bit
+ok 26 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/leaf-reserved
+ok 27 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/leaf-no-permissions
+ok 28 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/leaf-write-without-read
+ok 29 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/root-dma-fault
+ok 30 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/table-dma-fault
+ok 31 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/leaf-dma-fault
+ok 32 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/vram-range-fault
+ok 33 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/null-guard
+ok 34 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/low-64k-guard
+ok 35 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/4g-cross-page-read
+ok 36 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/4g-cross-page-fetch
+ok 37 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/last-valid-instruction
+ok 38 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/args-read-permission
+ok 39 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/args-second-page-permission
+ok 40 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/reject-high-descriptor-address
+ok 41 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/multi-context
+ok 42 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/range-invalidate
+ok 43 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/replace-root
+ok 44 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/reuse-id
+ok 45 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/engine-reset
+ok 46 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/v1-v2-isolation
+ok 47 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/terminal-irq
+ok 48 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/copy-permission-fault
+ok 49 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-gpuvm/gpgpu-gpuvm-tests/tlb-stats
+# End of gpgpu-gpuvm-tests tests
+# End of gpgpu-gpuvm tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..49

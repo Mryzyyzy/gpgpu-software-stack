@@ -1,0 +1,544 @@
+{
+  "date": "2026-11-13",
+  "scope": "4A-4 synchronous DEMAND COPY; no generic asynchronous userptr COMPUTE, migration, UFFD or new KASAN/lockdep claim",
+  "repos": {
+    "gpgpu-software-stack": {
+      "head": "cdcd65367d42a63b64bde0710924200808ce695e",
+      "dirty": true
+    },
+    "qemu-camp-2026-exper-Mryzyyzy": {
+      "head": "6372678ba7ab4a7a198e16839cca024ea756c327",
+      "dirty": false
+    },
+    "GPU-guide": {
+      "head": "bf32b87feccd7667a5009c28b7b2bf223d536ee2",
+      "dirty": true
+    }
+  },
+  "results": {
+    "qtest": [
+      17,
+      14,
+      49,
+      35
+    ],
+    "guest_new_cases": 21,
+    "guest_active_cases": 11,
+    "fault_received": 569,
+    "fault_repaired": 569,
+    "fault_stale_delta": 0,
+    "fault_fatal_delta": 0,
+    "poll_irq_before": 557,
+    "poll_irq_after": 557,
+    "host_python_tests": 26,
+    "accepted_guest_abis": [
+      "1.2",
+      "1.1",
+      "1.0"
+    ],
+    "guest_exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "qemu_exit_codes": [
+      0,
+      0,
+      0
+    ]
+  },
+  "hmm_config": {
+    "HMM_MIRROR": true,
+    "MMU_NOTIFIER": true,
+    "USERFAULTFD": false,
+    "KASAN": false,
+    "PROVE_LOCKING": false
+  },
+  "source": [
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/Makefile",
+      "sha256": "c91c0f8e73b5417e332476cf0fcbcc2c27bd717bf8629c3c6641934618031dcf",
+      "bytes": 1184
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/gpgpu_debugfs.c",
+      "sha256": "907f906e20d4e0da4360beb3d6766fb287546c0e29c0c85ed259024bc6ceba56",
+      "bytes": 9363
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/gpgpu_drv.c",
+      "sha256": "40415f557f1de6864f4655c74c5947a081f2a20d686e8a7f705aaebcd09351e6",
+      "bytes": 16725
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/gpgpu_drv.h",
+      "sha256": "3810e8a82f264eee0089beba445c7ba257898e70fedbeb30b5ff017470aa6826",
+      "bytes": 8595
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/gpgpu_fault.c",
+      "sha256": "eabc19da75416cc357cbf7780dcfe2024a53d515c977ae7bd5f998476e2702d0",
+      "bytes": 5653
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/gpgpu_fault.h",
+      "sha256": "027fe30c3e0cbae18fd0a161507ba6433573662b8bdb628c198c23cf8fb890f9",
+      "bytes": 2033
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/gpgpu_gem.c",
+      "sha256": "ed36ddee67c71c6121297d92bc065c1146c418cc9fc9dd476deafb72920ffed8",
+      "bytes": 29200
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/gpgpu_gem.h",
+      "sha256": "bfbbb92c8e638e627b382a70ae8bb74b797652a13806ff52f173db5348877bf5",
+      "bytes": 2626
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/gpgpu_prime.c",
+      "sha256": "8492066d670f080ca796cb8100f4f060d157f47c5cb83e85fe93fe84a17b35f8",
+      "bytes": 12494
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/gpgpu_sched.c",
+      "sha256": "e27ea453e23bd5327fd143bd22831da63e03adf335da3f84aeaaa6691bbb775d",
+      "bytes": 60949
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/gpgpu_trace.h",
+      "sha256": "5930356f2a431f2fbd75ab206fe7292f0c08a4ed2305da49aa86ad251084626f",
+      "bytes": 1634
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/gpgpu_userptr.c",
+      "sha256": "5b3740dd8c068e9d4f15525f3f06e0fef776f628a809d2bc0c8a929a58c72020",
+      "bytes": 27412
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/gpgpu_userptr.h",
+      "sha256": "1c468f973d2320ff3110e0be2d197ee2f9288269b11b82f56527b9f963cdc7c7",
+      "bytes": 2446
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/gpgpu_vm.c",
+      "sha256": "9f80f9ad6c62f7ed592fa27c55af7dd207f4afad1b2e0b721f4a2aa4edc36ab9",
+      "bytes": 23702
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/gpgpu_vm.h",
+      "sha256": "2ad7a49cc34c19047ae28e0b502468772f62a1bbc2956b3a88528cb2b336f70d",
+      "bytes": 2929
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/guest阶段3A验收.sh",
+      "sha256": "0953b75d0dc2c562db877b5723ffdc33b7469dce4c1f82d79fa9b0e544b763e4",
+      "bytes": 665
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/guest阶段3B验收.sh",
+      "sha256": "136de88e27158011e672bbc214c2ffb116dced55e2f71880e102e3b06edcb40a",
+      "bytes": 696
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/guest阶段3C验收.sh",
+      "sha256": "825e09e0e8bd5c8e3df8c5b47a4d3cedeb1db2a8752681b558f212bb6a4d618f",
+      "bytes": 769
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/guest阶段3E验收.sh",
+      "sha256": "09160b244e899a245749d285dae046052e56a7f19dc1f14fc001da79838aa571",
+      "bytes": 1199
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/guest阶段3F性能.sh",
+      "sha256": "0f56690ae64e9ece2900bf2808b1be44262478199d49a40b66c574f49f0e0fcb",
+      "bytes": 1250
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/guest阶段3F验收.sh",
+      "sha256": "4b643a3a3563ed98a1f1320660026af9d7c131aee7933202e87f26c34f76e3b7",
+      "bytes": 1982
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/guest阶段4A3验收.sh",
+      "sha256": "b4f53e19ea8be957ad821c9c4ab5bc0f9a232563179de66e82d804baa44fe523",
+      "bytes": 1181
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/guest阶段4A4验收.sh",
+      "sha256": "157e1d3b6325d5ac4f20d2b7ecaa9f4033308ff4dbbe13d5d0f0a5bed076efca",
+      "bytes": 2169
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/保存阶段3F证据.py",
+      "sha256": "24f8f478c131a6a13a7840482076e25774266ed1072aa99d463e9b6ad9edc84e",
+      "bytes": 5119
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/准备阶段3A内核.sh",
+      "sha256": "a62ef7334fb6e232afd291885e926aa15b32c3b79f75a2b2a05587c1c29479b3",
+      "bytes": 2634
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/准备阶段3F调试内核.sh",
+      "sha256": "12c4c679df999292b82382c47d1fc2875de01b8d4081e9901f8011780dcd39e4",
+      "bytes": 864
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/准备阶段4A3内核.sh",
+      "sha256": "1b31e53be91d02321f8d94f72321ef7c822028fd4496821783d609459b2e8a42",
+      "bytes": 1248
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/汇总阶段3F性能.py",
+      "sha256": "6a46aec697da4be963ad2cd18a149a4604e4bcfec051d67f1620b40e0fc336d4",
+      "bytes": 5431
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/运行阶段3B验收.py",
+      "sha256": "05195a5d66b25645d750e48b47f22ac0269cfd4e13b6a2a55de4b8ab6b8750a0",
+      "bytes": 12419
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/运行阶段3C验收.sh",
+      "sha256": "99c44985dbddd4fc1b07e502f425a3e456454aabac30b722de3a4c3e58f9f88b",
+      "bytes": 215
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/运行阶段3F完整验收.sh",
+      "sha256": "a51dd099fc446bef64a9e9871aaf902361139021b979be77759065352d36ddd0",
+      "bytes": 2318
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/运行阶段4A3验收.sh",
+      "sha256": "02a5445e88aac93666cf5d42fa4886f5e09019bd4f6b77a25c65e2751b30a472",
+      "bytes": 349
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/运行阶段4A4验收.sh",
+      "sha256": "d2effc4cde6f95dc3a0551eba654a8865a223ea8ec86eec383bb3cb38803d77d",
+      "bytes": 418
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/部署阶段3A镜像.sh",
+      "sha256": "0c01392149355919dc11f9111a1cc442d192a6740ca821c0f1abc6acd699d3ca",
+      "bytes": 9364
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/部署阶段3B镜像.sh",
+      "sha256": "c178fecbc9456a903b124fd52cd8672edfa8e0c6acc9e390df971245d9e99e6f",
+      "bytes": 213
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/部署阶段3C镜像.sh",
+      "sha256": "c8e50753e1105c1e661989137c62239c66895665b929e35de15dddf78d55a8ce",
+      "bytes": 188
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/部署阶段4A3镜像.sh",
+      "sha256": "f84d189ad409247d2907205c975a7dcb4cf7254b0261d38b39e971b6a9521dd1",
+      "bytes": 1291
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/scripts/部署阶段4A4镜像.sh",
+      "sha256": "2822b269c0b4ec845f390272b9ec0953bc7cbc95d7da8b3fea476ef7453efaba",
+      "bytes": 4964
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/tests/Makefile",
+      "sha256": "2685a7e65fbba845de6e68c263843f71edeeddf342d405b1e70dc51c5544b713",
+      "bytes": 2272
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/tests/gpgpu-bo-test.c",
+      "sha256": "cf9e4f03f1b34011484735d9ae434003472d5c42f2f1bc82c4c1729c01e126bc",
+      "bytes": 23901
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/tests/gpgpu-device-abi-v2-layout.c",
+      "sha256": "e401e59ef4e9108129633a35807abffb28d473d1416ced1ba5a717fe00a3c11e",
+      "bytes": 2543
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/tests/gpgpu-lifecycle-test.c",
+      "sha256": "e5a312b9f4dcf85291260f8f67a334ddf8afcbb3073271ae859c5582efc42417",
+      "bytes": 20426
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/tests/gpgpu-perf-test.c",
+      "sha256": "2dc8ef20c76344b7499a9f7f830244ec070fee8cfe4ae503563fbec82acc2f60",
+      "bytes": 6766
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/tests/gpgpu-query.c",
+      "sha256": "c7c8ba88328d8f0fc76ffbcfa54fd68adfc6582269e9a37026488368f186249d",
+      "bytes": 4564
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/tests/gpgpu-sched-test.c",
+      "sha256": "0fd6908bbf06d98cc3953e3c5710cd2a5b38dcdc51679fff10258fe4e7805018",
+      "bytes": 16005
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/tests/gpgpu-test.h",
+      "sha256": "85876ea3d3bc7af952233ff42dc9c9d01e269c919aa399f904811cf3b4b7c348",
+      "bytes": 4547
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/tests/gpgpu-uapi-layout.c",
+      "sha256": "94eb42e5d58634eb4808c99e4b22d6eb089979a7a6c52124bac46043a6f58d2a",
+      "bytes": 1999
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/tests/gpgpu-userptr-fault-test.c",
+      "sha256": "3d29af4c55f5318582e1f6c6549f0c2310dc62f7023871cbef598d00998600d1",
+      "bytes": 31247
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/tests/gpgpu-userptr-test.c",
+      "sha256": "f8164eaf77be42c9c97cfd0e1cfc5d6b66acb538816a9ca1fc30d679ff856e06",
+      "bytes": 17178
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/tests/gpgpu-vm-test.c",
+      "sha256": "ac017baf5b12bc87ae8fec77cdcd8c6b78653001f90e7f9035b09076ecdb37cc",
+      "bytes": 11363
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/tests/test_guest_runner.py",
+      "sha256": "fcfbeb4bb49bc5b4c50621eedbf8b3c05c5e61dac427c355694fa3d2bef17dca",
+      "bytes": 16764
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/tests/test_kernel_setup.py",
+      "sha256": "55f53083d681bd43ae9b46ec5da939fb5708efcab918b656ca84315b9a7cf00d",
+      "bytes": 2952
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/tests/test_perf_report.py",
+      "sha256": "906e4dcab4b12d8624e17b7a4223d31e715925fdc105ae528031a6879ca391be",
+      "bytes": 1005
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-kmd/gpgpu_hw.h",
+      "sha256": "1e1782c260ac5528e73deb89143b5f9e592937c92a3b56f60183c4eb3fb9758b",
+      "bytes": 6724
+    },
+    {
+      "path": "gpgpu-software-stack/include/hw/gpgpu_abi_v2.h",
+      "sha256": "4aadda2cab703a65d8b79667356ef24048c0f2bbc6b01db86d907c0743f7ae6e",
+      "bytes": 4241
+    },
+    {
+      "path": "gpgpu-software-stack/include/hw/gpgpu_abi_v3.h",
+      "sha256": "503d7978a1c402bca0b547c2d83980d973c3bbceb42e2092b226ce988104cbb0",
+      "bytes": 4552
+    },
+    {
+      "path": "gpgpu-software-stack/include/uapi/drm/gpgpu_accel.h",
+      "sha256": "15fca1ff6300ad3865af701b28adca8f1324aecf0d41660c06cce67d3c07aac2",
+      "bytes": 11501
+    },
+    {
+      "path": "qemu-camp-2026-exper-Mryzyyzy/Makefile.camp",
+      "sha256": "9879d1e7582d9381ceb24c76b3f1058571a31b3a0a75894e9fb40acad32fde34",
+      "bytes": 10907
+    },
+    {
+      "path": "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.c",
+      "sha256": "049dd3824be455044e480ad76b01f3d9b852ebf77550ab9b9572c7a8fc2ad1e7",
+      "bytes": 61315
+    },
+    {
+      "path": "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.h",
+      "sha256": "6a10bc209263b25c9d88d74b699870848339408caa9e86889f8673e00a43b2f9",
+      "bytes": 17522
+    },
+    {
+      "path": "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi.h",
+      "sha256": "edf57ffbaf2354d483255fec2af2ade19c3106b0a488f7df22abe561d69ce07e",
+      "bytes": 6565
+    },
+    {
+      "path": "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi_v2.h",
+      "sha256": "4aadda2cab703a65d8b79667356ef24048c0f2bbc6b01db86d907c0743f7ae6e",
+      "bytes": 4241
+    },
+    {
+      "path": "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi_v3.h",
+      "sha256": "503d7978a1c402bca0b547c2d83980d973c3bbceb42e2092b226ce988104cbb0",
+      "bytes": 4552
+    },
+    {
+      "path": "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_backend.h",
+      "sha256": "fa6002410f04a44147b6ef2c822061ffb5c5b7debd667a4a3e6b6508f8609efc",
+      "bytes": 2112
+    },
+    {
+      "path": "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_core.c",
+      "sha256": "ba12fd41a8826517b5b2b97c88c37b902447ac1413be93f805f8eef59820851d",
+      "bytes": 44300
+    },
+    {
+      "path": "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_core.h",
+      "sha256": "c92a0b775a1ccc1e147bc0b01af80207b731607bc9b227ddd06bd73b7bc9118c",
+      "bytes": 11759
+    },
+    {
+      "path": "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_replay.c",
+      "sha256": "69c478dee13a5911e76f5cfc9a7dae2519f29cb236ee72b01f90490c527be562",
+      "bytes": 16080
+    },
+    {
+      "path": "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_replay.h",
+      "sha256": "a1e994f873cf91402b9a8fabc8b489df93401e8aa86b5dc9968a3b15cf60b18e",
+      "bytes": 2291
+    },
+    {
+      "path": "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_vm.c",
+      "sha256": "a190fef298a4861508c04fd23399cb0c83c0f08f170442023cf85077939ab371",
+      "bytes": 12677
+    },
+    {
+      "path": "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_vm.h",
+      "sha256": "37723d5754cf57f24a51d253227edcb9067f6e8be2c624f159551a5704eb9962",
+      "bytes": 3133
+    },
+    {
+      "path": "qemu-camp-2026-exper-Mryzyyzy/tests/qtest/gpgpu-gpuvm-test.c",
+      "sha256": "d387d4d07392d690ea17d21a08353eaead5e06b990face171d446cb61b1cc3b3",
+      "bytes": 28260
+    },
+    {
+      "path": "qemu-camp-2026-exper-Mryzyyzy/tests/qtest/gpgpu-replay-test.c",
+      "sha256": "06165503ed2c3131b63afa4459fe230d0bde3e8edc4dc3b4d9a9fcf3ecf34987",
+      "bytes": 50930
+    },
+    {
+      "path": "qemu-camp-2026-exper-Mryzyyzy/tests/qtest/gpgpu-stage1-test.c",
+      "sha256": "cc4ccabbfc84f91eef02bf309170ca3b9d932148465a5683f5788ba2b9593145",
+      "bytes": 60748
+    },
+    {
+      "path": "qemu-camp-2026-exper-Mryzyyzy/tests/qtest/gpgpu-test.c",
+      "sha256": "9bf0d9d3d12af5caee257386a319eacc05fcf8ed1767ab732aa6b6092915cfc2",
+      "bytes": 36623
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/build/4a4-module/gpgpu_accel.ko",
+      "sha256": "1a895d046a06ee7494c9e77ae55faabfc386116ffc0e1132174a7bdbf7c578d3",
+      "bytes": 218920
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/build/4a4-nohmm/gpgpu_accel.ko",
+      "sha256": "0fbe1dab7bb3d448a3bc09312dd0cdfa1c79075cfbf02c331f1aa1cd3483ac62",
+      "bytes": 203048
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/build/rootfs-stage4a4.ext2",
+      "sha256": "96b7b8ac39c52cacdc7da718d55e78942247010b70be392da092421d3118adb8",
+      "bytes": 100663296
+    },
+    {
+      "path": "linux-7.2/build-gpgpu-4a3/arch/x86/boot/bzImage",
+      "sha256": "57addd400721692098c02a6c0f444299916988fb8c9e999c4452206f428094df",
+      "bytes": 14844928
+    },
+    {
+      "path": "linux-7.2/build-gpgpu-4a3/.config",
+      "sha256": "279615369d158e2c8566bb12b718312089339aaf24532b3d86292505de2b64ed",
+      "bytes": 147169
+    },
+    {
+      "path": "linux-7.2/build/.config",
+      "sha256": "906aa12f4c9471d4cc3a2ff352e79bea99184e7ee50566da11d61f9ff52031f5",
+      "bytes": 147149
+    },
+    {
+      "path": "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64",
+      "sha256": "3f467c70cd23f748a305b3cc2278462d2fd78a1218a08e4f8cfe98eca892ddb6",
+      "bytes": 72450232
+    },
+    {
+      "path": "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64",
+      "sha256": "b86333af62d4e61580941367ccca826fe0f80fbbd9b9a847d19e8007bd0c27e8",
+      "bytes": 54872752
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/build/gpgpu-userptr-fault-test",
+      "sha256": "99f2da42412839d5dadcebe49f7a5f32cbae8264f6eecb6cc75dfaf7ac201757",
+      "bytes": 43728
+    },
+    {
+      "path": "gpgpu-software-stack/gpgpu-accel/build/gpgpu-userptr-test",
+      "sha256": "fd3f1e1578a7dc83f865ed1d1f4ef218d03c806a42e35f42fe2ec1baa8b8cac0",
+      "bytes": 30072
+    }
+  ],
+  "evidence": [
+    {
+      "path": "gpgpu-software-stack/docs/实验记录/阶段4A4/README.md",
+      "sha256": "9cadb58e4162110cf1220aba5217f7ae07698334af93a1165e8cf98b44fbe90f",
+      "bytes": 2878
+    },
+    {
+      "path": "gpgpu-software-stack/docs/实验记录/阶段4A4/build-hmm.log",
+      "sha256": "85cb69ec8f4170e23e2c28f91c1547e794a4be3ae32a9dfbecf698450bab07ec",
+      "bytes": 931
+    },
+    {
+      "path": "gpgpu-software-stack/docs/实验记录/阶段4A4/build-nohmm.log",
+      "sha256": "fab2348a4d5ca6be485f05f283f97438f4846973a9bdd1bee8dd62c1945ef2b2",
+      "bytes": 898
+    },
+    {
+      "path": "gpgpu-software-stack/docs/实验记录/阶段4A4/deploy-before-build-path-fix.log",
+      "sha256": "125d5f072886343ed0912633b52f7d589575e2b2fe2c768d0d04b1b4bae4dfcf",
+      "bytes": 453
+    },
+    {
+      "path": "gpgpu-software-stack/docs/实验记录/阶段4A4/deploy.log",
+      "sha256": "0add319de615494e1b168e6be6b79fbf0c9c340778febc5dd6adb617f2657e2a",
+      "bytes": 1046
+    },
+    {
+      "path": "gpgpu-software-stack/docs/实验记录/阶段4A4/guest-abi12.log",
+      "sha256": "ab516f4a7fa0d67ef509c30f5360157709062caef6856cdfab6e2ebc618f2879",
+      "bytes": 35092
+    },
+    {
+      "path": "gpgpu-software-stack/docs/实验记录/阶段4A4/guest-compat-abi10.log",
+      "sha256": "ad002cbef939294aa978a4e78214dda8d5dfb4221144eccc46af0e081290b721",
+      "bytes": 33661
+    },
+    {
+      "path": "gpgpu-software-stack/docs/实验记录/阶段4A4/guest-compat-abi11.log",
+      "sha256": "0d6e7f592b863d4862412210f5dc8eaf6afcf1a5d64acf7e2a21f1ea086a728f",
+      "bytes": 32746
+    },
+    {
+      "path": "gpgpu-software-stack/docs/实验记录/阶段4A4/host-check.log",
+      "sha256": "dd5bb2f9ca7081540b08534dd334a853eaa5c7cfc83742980f8e9622ae33f8e1",
+      "bytes": 952
+    },
+    {
+      "path": "gpgpu-software-stack/docs/实验记录/阶段4A4/qtest-camp-stage1.log",
+      "sha256": "04123a1dc9681c13f85500589263d2b7edd0908a03bfe52997258819dcf1c46d",
+      "bytes": 42232
+    },
+    {
+      "path": "gpgpu-software-stack/docs/实验记录/阶段4A4/qtest-gpuvm.log",
+      "sha256": "eaee168a0013868d57921193719de1622cc8030649a16d50ac2ff1f83187922b",
+      "bytes": 6567
+    },
+    {
+      "path": "gpgpu-software-stack/docs/实验记录/阶段4A4/qtest-replay.log",
+      "sha256": "35f9d282fb987444729c0360582bed71666378dea6a87949a33fd8a597c1fcfa",
+      "bytes": 5330
+    }
+  ],
+  "diagnostic_note": "deploy-before-build-path-fix.log is an intermediate failed deployment, not acceptance of the final artifacts. Historical manifests are unchanged."
+}

@@ -19,6 +19,7 @@
 #include "gpgpu_gem.h"
 #include "gpgpu_vm.h"
 #include "gpgpu_userptr.h"
+#include "gpgpu_fault.h"
 
 #define GPGPU_PCI_VENDOR 0x1234
 #define GPGPU_PCI_DEVICE 0x1337
@@ -177,6 +178,8 @@ static int gpgpu_query(struct drm_device *drm, void *data,
         query->accel_caps |= GPGPU_ACCEL_CAP_GPUVM | GPGPU_ACCEL_CAP_SCHED;
     if (gpgpu_userptr_supported(gpu))
         query->accel_caps |= GPGPU_ACCEL_CAP_USERPTR_COPY;
+    if (gpu->replay && gpgpu_userptr_supported(gpu))
+        query->accel_caps |= GPGPU_ACCEL_CAP_USERPTR_REPLAY;
     query->gpuva_bits = gpu->gpuvm ? GPGPU_ACCEL_GPUVA_BITS : 0;
     query->page_size = GPGPU_ACCEL_PAGE_SIZE;
     query->max_contexts = gpu->gpuvm ? GPGPU_ACCEL_MAX_CONTEXTS : 1;
@@ -279,7 +282,7 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
     gpu->doorbell = pcim_iomap_table(pdev)[GPGPU_BAR_DOORBELL];
     abi = readl(gpu->bar0 + GPGPU_REG_ABI);
     if (readl(gpu->bar0 + GPGPU_REG_ID) != GPGPU_ID_MAGIC ||
-        (abi >> 16) != 1 || (abi & 0xffff) > 1)
+        (abi >> 16) != 1 || (abi & 0xffff) > 2)
         return -ENODEV;
 
     /* 设备报告的容量不能越过 BAR；4 KiB GPU 页与当前 CPU 页必须一致。 */
@@ -314,10 +317,15 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
     ret = drmm_add_action_or_reset(&gpu->drm, gpgpu_ids_fini, NULL);
     if (ret)
         return ret;
-    gpu->gpuvm = abi == GPGPU_ABI_GPUVM &&
+    gpu->gpuvm = abi >= GPGPU_ABI_GPUVM &&
         (readl(gpu->bar0 + GPGPU_REG_CAPS) &
          (GPGPU_V2_CAP_GPUVM | GPGPU_V2_CAP_ENGINE_RESET)) ==
          (GPGPU_V2_CAP_GPUVM | GPGPU_V2_CAP_ENGINE_RESET);
+    gpu->replay = abi == GPGPU_V3_ABI_VERSION && gpu->gpuvm &&
+        (readl(gpu->bar0 + GPGPU_REG_CAPS) & GPGPU_V3_CAP_REPLAY);
+    /* 声称1.2却没有恢复协议的设备不能退回旧fatal路径继续使用。 */
+    if (abi == GPGPU_V3_ABI_VERSION && !gpu->replay)
+        return -ENODEV;
     pci_set_drvdata(pdev, gpu);
     /* 只有完成能力与地址mask检查后，才允许设备经PCI DMA读取ring/PTE。 */
     pci_set_master(pdev);

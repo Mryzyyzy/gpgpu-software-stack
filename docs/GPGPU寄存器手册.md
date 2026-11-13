@@ -307,7 +307,8 @@ VRAM 页表项才访问显存；32 位 GPUVA 的每次跨 4 KiB 页访问都会�
 
 仅 `experimental-gpuvm=on,experimental-replay=on` 启用。地址仍是BAR0内偏移；
 默认ABI1.0及仅GPUVM的ABI1.1不开放这些寄存器。完整记录格式/状态机见
-[ABI1.2说明](gpgpu-abi-v1.2.md)，Linux最小主动userptr路径当前仍用ABI1.1。
+[ABI1.2说明](gpgpu-abi-v1.2.md)。Linux现已通过FQ/vector3和HMM worker接通
+DEMAND COPY自动补页，见[4A-4记录](阶段4A4缺页闭环实现记录.md)；主动路径仍兼容ABI1.1。
 
 | BAR0偏移 | 寄存器 | 访问 | 功能 |
 | --- | --- | --- | --- |

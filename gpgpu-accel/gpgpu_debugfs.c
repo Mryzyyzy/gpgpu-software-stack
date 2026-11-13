@@ -17,7 +17,8 @@ static const char * const names[GS_COUNT] = {
     "vm_replace", "vm_switch", "descriptors", "doorbells", "copy_bytes",
     "run_ns", "total_ns", "pt_allocs", "cpu_syncs",
     "userptr_ranges", "userptr_pins", "userptr_dma_maps", "userptr_hmm",
-    "userptr_invalidations", "userptr_retries"
+    "userptr_invalidations", "userptr_retries",
+    "fault_received", "fault_repaired", "fault_stale", "fault_fatal"
 };
 
 /* 设备64位计数拆成两次32位MMIO，高-低-高重读避免进位时拼接错误。 */

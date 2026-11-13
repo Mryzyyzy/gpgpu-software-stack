@@ -17,3 +17,4 @@ gpgpu-runtime/*.o
 gpgpu-runtime/gpgpu-smoke
 
 gpgpu-accel/tests/gpgpu-userptr-test
+gpgpu-accel/tests/gpgpu-userptr-fault-test

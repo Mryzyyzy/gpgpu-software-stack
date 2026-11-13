@@ -21,6 +21,7 @@
 #include "gpgpu_gem.h"
 #include "gpgpu_vm.h"
 #include "gpgpu_userptr.h"
+#include "gpgpu_fault.h"
 /* 复用已经冻结的 v1 线协议定义，不另造一套魔数；没有链接旧 cdev 驱动。 */
 #include "../gpgpu-kmd/gpgpu_hw.h"
 #define CREATE_TRACE_POINTS
@@ -81,6 +82,7 @@ struct gpgpu_hw_fence {
     bool formal;
     struct gpgpu_vm_image *reset_image; /* IRQ移出的旧active引用，留给free_job睡眠回收。 */
     u64 started_ns, submitted_ns;
+    u64 fault_seqno, context_epoch, device_epoch; /* 任务开始身份，补页换根不修改。 */
 };
 
 /* 对外完成事实不借用scheduler/device内存。Linux的scheduler fence名称回调
@@ -151,7 +153,8 @@ static void gpgpu_ring_reset(struct gpgpu_accel *gpu)
             gpu->stopping = true;
     }
     hw_write(gpu, GPGPU_REG_ERROR_STATUS, U32_MAX);
-    hw_write(gpu, GPGPU_REG_IRQ_ACK, GPGPU_IRQ_ALL);
+    hw_write(gpu, GPGPU_REG_IRQ_ACK, GPGPU_IRQ_ALL | GPGPU_V3_IRQ_FAULT);
+    gpgpu_fault_reset(gpu);
     hw_write(gpu, GPGPU_REG_QUEUE_CONTEXT, 0);
     hw_write(gpu, GPGPU_REG_QUEUE_BASE_LO, lower_32_bits(gpu->ring_dma));
     hw_write(gpu, GPGPU_REG_QUEUE_BASE_HI, upper_32_bits(gpu->ring_dma));
@@ -159,6 +162,31 @@ static void gpgpu_ring_reset(struct gpgpu_accel *gpu)
     hw_write(gpu, GPGPU_REG_GLOBAL_CTRL, GPGPU_GLOBAL_CTRL_ENABLE);
     hw_write(gpu, GPGPU_REG_QUEUE_CTRL, GPGPU_QUEUE_CTRL_ENABLE);
     gpu->tail = 0;
+}
+
+/* 故障记录不是授权凭证。caller持ring_lock，必须同时匹配在途批次、其临时
+ * 根、context、开始代次、真正COPY descriptor序号和设备reset代次。
+ * INSTALL_ROOT只推进hw_generation，不能把开始身份一起改掉。 */
+bool gpgpu_fault_live(struct gpgpu_accel *gpu, const u8 *record)
+{
+    struct gpgpu_hw_fence *hw = gpu->pending;
+
+    return hw && !gpu->stopping && hw->epoch == gpu->reset_epoch &&
+        get_unaligned_le32(record + GPGPU_V3_F_CONTEXT) == hw->ctx->context_id &&
+        get_unaligned_le64(record + GPGPU_V3_F_CONTEXT_EPOCH) == hw->context_epoch &&
+        get_unaligned_le64(record + GPGPU_V3_F_RESET_EPOCH) == hw->device_epoch &&
+        get_unaligned_le64(record + GPGPU_V3_F_SEQNO) == hw->fault_seqno &&
+        get_unaligned_le64(record + GPGPU_V3_F_TOKEN) != 0 &&
+        get_unaligned_le64(record + GPGPU_V3_F_TOKEN) ==
+            ((u64)hw_read(gpu, GPGPU_V3_REG_TOKEN_HI) << 32 |
+                  hw_read(gpu, GPGPU_V3_REG_TOKEN_LO));
+}
+
+bool gpgpu_fault_matches(struct gpgpu_accel *gpu, struct gpgpu_fault_lease *lease,
+                          const u8 *record)
+{
+    return gpgpu_fault_live(gpu, record) && gpu->active_image == lease->image &&
+        !lease->image->userptr_revoked && gpu->pending->ctx == lease->ctx;
 }
 
 /*
@@ -242,6 +270,61 @@ out:
     }
 }
 
+/* notifier/worker复用唯一完成仲裁；只取消仍引用该根的任务。先撤销排队安装
+ * 权限，再在完整停止ACK之后signal。绝不持lease锁等待job fence或mmap锁。 */
+void gpgpu_fault_abort(struct gpgpu_accel *gpu, struct gpgpu_vm_image *image, int error)
+{
+    struct gpgpu_hw_fence *hw = NULL;
+    unsigned long flags;
+
+    spin_lock_irqsave(&gpu->ring_lock, flags);
+    if (image)
+        image->userptr_revoked = true;
+    if (gpu->pending && (!image || gpu->active_image == image)) {
+        hw = gpu->pending;
+        dma_fence_get(&hw->base);
+    }
+    spin_unlock_irqrestore(&gpu->ring_lock, flags);
+    if (hw) {
+        gpgpu_complete(gpu, error, hw);
+        dma_fence_put(&hw->base);
+    }
+}
+
+/* 只按仍活跃的完整record身份捕获hw引用；之后即使换了context，expected
+ * 参数也保证统一complete不会取消新任务。普通BO没有可借用的userptr根。 */
+void gpgpu_fault_abort_record(struct gpgpu_accel *gpu, const u8 *record, int error)
+{
+    struct gpgpu_hw_fence *hw = NULL;
+    unsigned long flags;
+
+    spin_lock_irqsave(&gpu->ring_lock, flags);
+    if (gpgpu_fault_live(gpu, record)) {
+        hw = gpu->pending;
+        dma_fence_get(&hw->base);
+    }
+    spin_unlock_irqrestore(&gpu->ring_lock, flags);
+    if (hw) {
+        gpgpu_complete(gpu, error, hw);
+        dma_fence_put(&hw->base);
+    }
+}
+
+/* FQ损坏时没有可信record，观察错误与选中取消对象必须在同一ring_lock内。
+ * 捕获的硬件fence引用稳定旧pending身份，绝不在解锁后重新选择“当前任务”。 */
+struct dma_fence *gpgpu_fault_capture(struct gpgpu_accel *gpu)
+{
+    return gpu->pending ? dma_fence_get(&gpu->pending->base) : NULL;
+}
+
+void gpgpu_fault_cancel(struct gpgpu_accel *gpu, struct dma_fence *expected, int error)
+{
+    if (!expected)
+        return;
+    gpgpu_complete(gpu, error, container_of(expected, struct gpgpu_hw_fence, base));
+    dma_fence_put(expected);
+}
+
 /* root诊断入口；不扩展稳定ioctl。停止/ACK在signal前，旧epoch一律取消，不自动重放。 */
 int gpgpu_device_reset(struct gpgpu_accel *gpu, bool full)
 {
@@ -293,6 +376,8 @@ static irqreturn_t gpgpu_irq(int irq, void *data)
     if (status) {
         gpgpu_count(gpu, GS_IRQ, 1);
         hw_write(gpu, GPGPU_REG_IRQ_ACK, status);
+        if (status & GPGPU_V3_IRQ_FAULT)
+            gpgpu_fault_kick(gpu);
         gpgpu_complete(gpu, 0, NULL);
     }
     drm_dev_exit(idx);
@@ -310,6 +395,8 @@ static void gpgpu_poll(struct work_struct *work)
     if (!drm_dev_enter(&gpu->drm, &idx))
         return;
     gpgpu_count(gpu, GS_POLL, 1);
+    /* 不能依赖IRQ_STATUS：ACK只清提醒，FQ producer才是缺页事实。 */
+    gpgpu_fault_kick(gpu);
     gpgpu_complete(gpu, 0, NULL);
     if (!READ_ONCE(gpu->stopping) && READ_ONCE(gpu->pending))
         mod_delayed_work(system_dfl_wq, &gpu->poll_work, GPGPU_POLL_DELAY);
@@ -375,6 +462,8 @@ static struct dma_fence *gpgpu_run_job(struct drm_sched_job *base)
         unsigned slot = (gpu->tail + i) & (GPGPU_QUEUE_ENTRIES - 1);
 
         desc->seqno = cpu_to_le64(++gpu->next_seqno);
+        if (desc->opcode == GPGPU_V2_CMD_COPY || desc->opcode == GPGPU_CMD_COMPUTE)
+            job->hw->fault_seqno = gpu->next_seqno;
         if (desc->opcode == GPGPU_CMD_DMA)
             gpgpu_count(gpu, GS_COPY_BYTES, get_unaligned_le32(desc->payload + GPGPU_DMA_PAYLOAD_LENGTH));
         else if (desc->opcode == GPGPU_V2_CMD_COPY)
@@ -389,7 +478,13 @@ static struct dma_fence *gpgpu_run_job(struct drm_sched_job *base)
     job->hw->epoch = gpu->reset_epoch;
     job->hw->ctx = job->ctx;
     job->hw->formal = job->formal;
-    job->hw->deadline = jiffies + GPGPU_JOB_TIMEOUT;
+    /* replay设备允许有界HMM修复，不能沿用1秒旧watchdog提前取消合法任务。
+     * 总deadline只设置一次，RESUME不续期；QEMU仍有每次1秒修复和总5秒限制。 */
+    job->hw->deadline = jiffies + (gpu->replay ?
+        msecs_to_jiffies(GPGPU_USERPTR_DEMAND_TIMEOUT_MS) : GPGPU_JOB_TIMEOUT);
+    job->hw->context_epoch = gpu->hw_generation;
+    job->hw->device_epoch = (u64)hw_read(gpu, GPGPU_V2_REG_RESET_EPOCH_HI) << 32 |
+                                hw_read(gpu, GPGPU_V2_REG_RESET_EPOCH_LO);
     job->hw->started_ns = ktime_get_ns();
     gpgpu_count(gpu, GS_RUN, 1);
     gpgpu_count(gpu, GS_DESCRIPTORS, job->ndescs);
@@ -398,9 +493,10 @@ static struct dma_fence *gpgpu_run_job(struct drm_sched_job *base)
     gpu->pending = job->hw;
     dma_fence_get(&job->hw->base);
     gpu->tail += job->ndescs;
-    hw_write(gpu, GPGPU_REG_IRQ_ACK, GPGPU_IRQ_ALL);
+    hw_write(gpu, GPGPU_REG_IRQ_ACK, GPGPU_IRQ_ALL | GPGPU_V3_IRQ_FAULT);
     hw_write(gpu, GPGPU_REG_IRQ_ENABLE,
-             job->test_flags & GPGPU_TEST_DROP_IRQ ? 0 : GPGPU_IRQ_ALL);
+             job->test_flags & GPGPU_TEST_DROP_IRQ ? 0 : GPGPU_IRQ_ALL |
+             ((gpu->replay && !READ_ONCE(gpgpu_fault_poll_only)) ? GPGPU_V3_IRQ_FAULT : 0));
     /* coherent 不是发布屏障：先让整个批次可见，最后只敲一次 32 位 doorbell。 */
     dma_wmb();
     if (job->test_flags & GPGPU_TEST_DELAY) {
@@ -422,7 +518,8 @@ static enum drm_gpu_sched_stat gpgpu_timeout(struct drm_sched_job *base)
     struct gpgpu_job *job = container_of(base, struct gpgpu_job, base);
     int idx;
 
-    /* 正常由 1s 的 poll 兜底；5s scheduler timeout 防止 poll 自身失去进展。 */
+    /* 旧模式1秒poll deadline/5秒scheduler；replay为6秒/8秒。
+     * 后者不抢先取消设备允许的5秒总任务预算，也不随每次RESUME续期。 */
     if (drm_dev_enter(&job->gpu->drm, &idx)) {
         /* 超时回调可能晚到，绝不能取消已经换上的下一条任务。 */
         gpgpu_complete(job->gpu, -ETIMEDOUT, job->hw);
@@ -519,23 +616,24 @@ void gpgpu_sched_unplug(struct gpgpu_accel *gpu)
         free_irq(pci_irq_vector(gpu->pdev, i), gpu);
     gpu->irq_count = 0;
     pci_free_irq_vectors(gpu->pdev);
+    gpgpu_fault_fini(gpu);
     dma_free_coherent(&gpu->pdev->dev, GPGPU_RING_BYTES,
                        gpu->ring, gpu->ring_dma);
     gpu->ring = NULL;
     /* scheduler 仍服务于已有 entity 的错误回收，最后一个 DRM 引用消失才 fini。 */
 }
 
-/* 建立设备传输层：coherent ring、三路MSI-X和单engine scheduler。
+/* 建立设备传输层：coherent ring、旧三路/replay四路MSI-X和单engine scheduler。
  * 设备timer/IRQ/ring按绑定期回收；scheduler本体通过drmm跟随最后DRM引用。 */
 int gpgpu_sched_init(struct gpgpu_accel *gpu)
 {
     struct drm_sched_init_args args = {
         .ops = &gpgpu_sched_ops, .num_rqs = DRM_SCHED_PRIORITY_COUNT,
-        .credit_limit = 1, .timeout = msecs_to_jiffies(5000),
+        .credit_limit = 1, .timeout = msecs_to_jiffies(gpu->replay ? 8000 : 5000),
         .name = "gpgpu-queue0", .dev = &gpu->pdev->dev,
     };
     const char *names[] = { "gpgpu-accel-compute", "gpgpu-accel-dma",
-                            "gpgpu-accel-error" };
+                            "gpgpu-accel-error", "gpgpu-accel-fault" };
     int ret;
 
     mutex_init(&gpu->submit_lock);
@@ -545,10 +643,14 @@ int gpgpu_sched_init(struct gpgpu_accel *gpu)
                                    &gpu->ring_dma, GFP_KERNEL);
     if (!gpu->ring)
         return -ENOMEM;
-    ret = pci_alloc_irq_vectors(gpu->pdev, 3, 3, PCI_IRQ_MSIX);
-    if (ret < 0)
+    ret = gpgpu_fault_init(gpu);
+    if (ret)
         goto free_ring;
-    for (; gpu->irq_count < 3; gpu->irq_count++) {
+    ret = pci_alloc_irq_vectors(gpu->pdev, gpu->replay ? 4 : 3,
+                                gpu->replay ? 4 : 3, PCI_IRQ_MSIX);
+    if (ret < 0)
+        goto free_fault;
+    for (; gpu->irq_count < (gpu->replay ? 4 : 3); gpu->irq_count++) {
         ret = request_irq(pci_irq_vector(gpu->pdev, gpu->irq_count), gpgpu_irq,
                            0, names[gpu->irq_count], gpu);
         if (ret)
@@ -564,6 +666,8 @@ int gpgpu_sched_init(struct gpgpu_accel *gpu)
 free_irq:
     gpgpu_sched_unplug(gpu);
     return ret;
+free_fault:
+    gpgpu_fault_fini(gpu);
 free_ring:
     dma_free_coherent(&gpu->pdev->dev, GPGPU_RING_BYTES, gpu->ring, gpu->ring_dma);
     return ret;
@@ -1318,10 +1422,11 @@ int gpgpu_context_status(struct drm_device *drm, void *data, struct drm_file *fi
  * 只校验普通BO端，另一端由注册范围和direction校验，不能让用户自报访问集。
  * 在调度前取image引用，在publish后从ctx取得done引用，避免job已free的竞争。
  * 接收submit_lock的持有权，所有返回路径均已解锁，避免notifier清理再等发布锁。
- * 等待有2秒上限且不可被信号提前打断：SIGKILL也先确保停止旧访存再归还pin。
+ * 等待按本次操作选择主动2秒/DEMAND6秒，信号不能提前归还设备仍可访问的pin。
  */
 int gpgpu_userptr_copy_job(struct gpgpu_file *ctx, struct drm_file *file,
-                           struct gpgpu_vm_image *image, u64 src, u64 dst, u64 bytes)
+                           struct gpgpu_vm_image *image, u64 src, u64 dst, u64 bytes,
+                           unsigned timeout_ms)
 {
     struct gpgpu_job *job = formal_alloc(ctx);
     struct gpgpu_command_desc *desc;
@@ -1359,7 +1464,7 @@ int gpgpu_userptr_copy_job(struct gpgpu_file *ctx, struct drm_file *file,
      */
     mutex_unlock(&ctx->gpu->submit_lock);
     ret = dma_fence_wait_timeout(done, false,
-                    msecs_to_jiffies(GPGPU_USERPTR_COPY_TIMEOUT_MS));
+                    msecs_to_jiffies(timeout_ms));
     if (!ret) {
         struct gpgpu_hw_fence *hw = NULL;
         unsigned long flags;

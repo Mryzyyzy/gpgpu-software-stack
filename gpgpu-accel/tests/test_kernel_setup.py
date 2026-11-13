@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""只用临时假内核树测试setup拒绝危险状态，不修改用户的Linux配置或源码。"""
+"""用假内核树验证setup拒绝危险状态，并验证外部MO路径；不构建真实内核。"""
 import os
 import pathlib
 import subprocess
@@ -40,6 +40,27 @@ class KernelSetupTest(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("源码链接指向其他目录", result.stdout)
             self.assertEqual((accel / "gpgpu").resolve(), wrong)
+
+
+class ModuleOutputTest(unittest.TestCase):
+    def build_dir(self, requested):
+        # 只增设打印变量的目标，不执行modules recipe。回归真实遇到的GNU
+        # make命令行变量优先级问题：普通 := 不能规范化命令行BUILD_DIR。
+        driver = SCRIPT.parents[1]
+        result = subprocess.run([
+            "make", "--no-print-directory", "-s",
+            "--eval=print-build-dir:;@echo '$(BUILD_DIR)'",
+            "print-build-dir", f"BUILD_DIR={requested}",
+        ], cwd=driver, text=True, capture_output=True, check=True)
+        return result.stdout.strip()
+
+    def test_relative_module_output_is_anchored_in_driver(self):
+        self.assertEqual(self.build_dir("build/4a4-path-test"),
+                         str(SCRIPT.parents[1] / "build/4a4-path-test"))
+
+    def test_absolute_module_output_is_preserved(self):
+        self.assertEqual(self.build_dir("/tmp/gpgpu-4a4-path-test"),
+                         "/tmp/gpgpu-4a4-path-test")
 
 
 if __name__ == "__main__":

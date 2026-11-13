@@ -2,13 +2,13 @@
 
 > **状态**：已接通 3E 的 VM_BIND、GPUVA SUBMIT/COPY 和 runtime accel transport。研究线设备 ABI1.1 提供正式用户 GPUVA；默认设备 ABI1.0 仍只提供 BO/PRIME，正式 GPUVA ioctl 返回 EOPNOTSUPP。特权 TEST_JOB 仍默认关闭，不用于正式计算。实现与真实问题见 [3E 实现记录](阶段3E实现记录.md)。
 
-2026-10-30新增4A-3最小主动userptr路径：HMM配置开启时，ABI1.1提供REGISTER/UNREGISTER/同步USERPTR_COPY/专属QUERY。它每次主动准备SYSTEM PTE并经真实设备复制，尚未接入自动fault worker或任意userptr kernel提交。设备ABI1.2的手工恢复另见[设备协议](gpgpu-abi-v1.2.md)；当前Linux驱动拒绝1.2以避免误启用不完整的自动恢复路径。
+4A-3主动userptr接口继续支持。2026-11-13的4A-4新增ABI1.2自动补页路径：USERPTR_COPY设置DEMAND flag后，真实缺页经FQ/vector3/HMM worker修复并恢复原COPY；QUERY以bit5单独声明。仍不支持通用异步userptr kernel、DEVICE_PRIVATE或迁移。详见[实现记录](阶段4A4缺页闭环实现记录.md)及[设备协议](gpgpu-abi-v1.2.md)。
 
 ## 1. 边界与四种地址
 
 | 地址 | 由谁持有 | 用途 | 能否作为用户 GPUVA |
 | --- | --- | --- | --- |
-| CPU 用户虚拟地址 | 进程 | `mmap`、应用指针 | 否 |
+| CPU 用户虚拟地址 | 进程 | `mmap`、应用指针 | 仅REGISTER授权的userptr范围可同址使用 |
 | CPU 内核虚拟地址 | KMD | MMIO/页表的 CPU 访问 | 否 |
 | PCI DMA 地址/IOVA | KMD + DMA API | ring、SYSTEM 页、设备页表 | 否 |
 | GPUVA | 每个 DRM file 的 GPUVM | COMPUTE/COPY 参数 | 是，仅设备 ABI v2 启用后 |
@@ -48,6 +48,8 @@
 
 HMM配置开启时，ABI1.1再增加 `GPGPU_ACCEL_CAP_USERPTR_COPY=bit4`，当前 `accel_caps=0x1f`。不支持时保持0xf，新接口返回EOPNOTSUPP。原QUERY仍72字节，新增限额通过32字节USERPTR_QUERY返回，不能把新增能力写成旧程序必须接受的固定caps等式。
 
+ABI1.2同时具备设备REPLAY及驱动HMM门禁时增加 `GPGPU_ACCEL_CAP_USERPTR_REPLAY=bit5`，当前accel_caps=0x3f。HMM不满足时不声明bit4/5，但普通GPUVM/BO仍可用。
+
 ### 3.0 userptr主动镜像接口
 
 REGISTER输入 `cpu_va/bytes/perms`，输出每file私有handle；READ必需、WRITE可选，拒绝EXEC。范围须4KiB对齐，位于 `[0x10000,0x80000000)`，单范围最多1MiB、每file最多64范围。仅匿名私有普通页；文件/shared/IO/hugetlb和实际compound页不支持。它与普通GPUVA共用冲突检查，注册不能覆盖BO映射，VM_BIND也不能覆盖登记区间。
@@ -56,11 +58,19 @@ UNREGISTER输入handle，输出没有异步完成对象。注销不复用ID，�
 
 USERPTR_COPY输入 `handle/direction/offset/gpuva/bytes`。direction=0把userptr复制到普通GPUVA，direction=1把普通GPUVA复制回userptr。只准备本操作触及的页面，CPU VA作为临时GPUVA，SYSTEM PTE内填DMA API返回的地址。另一端必须由当前file的普通BO映射授权，不接受物理地址或原始descriptor。
 
-操作按 HMM快照→短pin→序号重试检查→DMA map→临时页表→已有调度/COPY→停止/撤销ACK→DMA unmap/dirty unpin 收尾。临时根不进入planned，因此返回之后不会被后续普通任务再次安装。mprotect/munmap通知需要与活跃租期互斥；本最小路径等待有界COPY结束并撤销，完整主动暂停/补页worker留给后续。
+操作按 HMM快照→短pin→序号重试检查→DMA map→临时页表→已有调度/COPY→停止/撤销ACK→DMA unmap/dirty unpin 收尾。临时根不进入planned，因此返回之后不会被后续普通任务再次安装。mprotect/munmap通知需要与活跃租期互斥；本最小路径等待有界COPY结束并撤销，此处描述flags=0路径；DEMAND worker及其撤销策略见下一小节。
 
 接口同步返回，用户不提供外部依赖或syncobj；发现未完成依赖/锁竞争返回EBUSY并回滚。发布后最多等待2000ms，超时先标记临时image不可再次安装，再停止匹配硬件任务、撤销可达性。成功只说明此次COPY完成，不保证范围长期驻留。错误也可能已有部分数据写入，写回页按契约dirty unpin，不承诺全范围事务回滚。
 
 USERPTR_QUERY仅输入size/version，其余字段为0，返回 `max_range_bytes=1048576/max_ranges=64/copy_timeout_ms=2000`。所有size/version/flags/reserved规则沿用v1，结构大小为40/24/48/32字节，u64字段按8字节对齐。
+
+#### 3.0.1 DEMAND自动补页COPY（4A-4）
+
+原48B请求结构不变。`flags=GPGPU_USERPTR_COPY_DEMAND`（bit0）选择自动缺页；未知flags仍EINVAL，设备ABI1.1返回EOPNOTSUPP。普通端仍须当前file的BO GPUVA，范围/方向/权限/跨mm/上限校验与主动路径相同，拒绝UFFD注册的VMA。
+
+驱动提交空叶PTE，设备首访缺页；worker只对授权范围内的真实COPY fault做HMM/remote GUP/DMA map，然后INSTALL_ROOT/RESUME。只pin操作触及的页，下一次调用重新fault。全设备最多一个DEMAND租期，冲突EBUSY；未完成外部依赖仍EBUSY，不提供异步完成对象或用户指定token/页表。
+
+DEMAND的fence等待上限为 `GPGPU_USERPTR_DEMAND_TIMEOUT_MS=6000`；旧QUERY的2000ms继续只描述flags=0主动COPY。设备每次修复1秒/单任务5秒预算另行生效。同步返回前撤销根并归还pin/map；失败可有部分写入，不承诺数据事务回滚。已驻留页被MM撤销则停止并取消任务，不等待自身fence；并发撤销后的透明续跑与诊断压力留给4A-5。
 
 ### 3.1 3B 对象、限额和 CPU 访问细则
 
@@ -124,7 +134,7 @@ CPU_PREP 的 timeout 约束 reservation fence 等待；外部 dma-buf exporter �
 - 用户 accesses 只是附加依赖，不能缩小安全访问集合；计算保守遍历所有映射，W映射加 WRITE reservation，其余加 READ。COPY 精确收集双端相交映射的 READ/WRITE。显式输入、隐式 resv 和前序 VM fence 取并集。
 - COPY 单请求 bytes 为1至64MiB，支持 SYSTEM/SYSTEM、SYSTEM/VRAM、VRAM/SYSTEM、VRAM/VRAM。源需R、目标需W；同一 backing/resv 的实际范围重叠 EINVAL，包括两个不同GPUVA别名。不提供 memmove 语义。
 - 驱动每file一个 entity/逻辑VM；串行 engine 同时驻留一个硬件context，换file时仅在队列空闲边界停队列、销毁旧槽、创建新槽。相同快照连续任务使用NOP，保留TLB；bind换根使用REPLACE/full-context失效，当前不做KMD范围失效优化。
-- CONTEXT_STATUS：发生设备GPUVA fault先保存设备 fault_info/fault_gpuva，再停止引擎并推进epoch；出错file为FAULT，同设备其他旧file为LOST。通用依赖错误以 `GPGPU_ACCEL_FAULT_ERRNO | 正errno` 表示。FAULT_REPLAY关闭，无自动任务重放；关闭旧file并重新open创建新context。
+- CONTEXT_STATUS：不可恢复GPUVA fault先保存fault_info/fault_gpuva，再停止引擎并推进epoch；出错file为FAULT，同设备其他旧file为LOST。通用错误以 `GPGPU_ACCEL_FAULT_ERRNO | 正errno` 表示。ABI1.2上授权DEMAND缺页可保持任务未终态并恢复原执行点；其他错误不自动重放，关闭旧file重新open。
 - 3F补充 `CONTENT_LOST=3`：root诊断full reset清VRAM并推进content_epoch；旧file优先报告此状态，不能误认为原VRAM数据仍在。engine reset只推进reset_epoch并保留VRAM。结构布局/版本不变，没有新增普通用户RESET ioctl；root的debugfs control不是稳定UAPI。
 
 ### 4.2 runtime 的完成约定

@@ -13,6 +13,7 @@
 - [3E 正式GPUVA验收](#3e-正式gpuva验收)
 - [3F 恢复与压力验收](#3f-恢复与压力验收)
 - [4A-3 最小主动镜像](#4a-3-最小主动镜像)
+- [4A-4 自动缺页COPY](#4a-4-自动缺页copy)
 - [源码阅读顺序](#源码阅读顺序)
 - [阶段边界](#阶段边界)
 
@@ -166,7 +167,22 @@ bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/部署阶段4
 bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段4A3验收.sh
 ```
 
-该路径没有Linux自动缺页worker。QEMU `experimental-replay=on` 是另一个ABI1.2设备测试模式，当前驱动会拒绝它；手工缺页恢复使用QTest入口 `make -f Makefile.camp test-gpgpu-replay`，详见[设备协议](../docs/gpgpu-abi-v1.2.md)。
+上述ABI1.1脚本保持主动COPY语义。当前驱动另支持ABI1.2的DEMAND自动缺页路径，见下一节；手工设备恢复QTest继续独立运行，详见[设备协议](../docs/gpgpu-abi-v1.2.md)。
+
+## 4A-4 自动缺页COPY
+
+新增 `gpgpu_fault.[ch]` 管理coherent FQ及IRQ/轮询唤醒；`gpgpu_userptr_repair()` 在后台对正确mm做HMM/remote GUP/DMA，再经独立mailbox换根并RESUME。新入口是原USERPTR_COPY的DEMAND flag，返回前归还全部短pin，不提供通用异步userptr kernel。详细设计、真实问题、21项测试和带注释命令见[4A-4实现记录](../docs/阶段4A4缺页闭环实现记录.md)。
+
+```bash
+# host：HMM内核尚未准备时，先执行上一节的准备脚本；已有时只编独立模块。
+make -C /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel \
+  KDIR=/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3 \
+  BUILD_DIR=build/4a4-module W=1 -j4
+# host：打包独立4A4镜像，不覆盖基础rootfs或4A3镜像。
+bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/部署阶段4A4镜像.sh
+# host：snapshot启动单设备ABI1.2并验收真实缺页、丢IRQ轮询与主动/算子兼容。
+bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段4A4验收.sh
+```
 
 ## 源码阅读顺序
 
@@ -188,5 +204,5 @@ bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段4
 
 - `../include/uapi/drm/gpgpu_accel.h` 是native ioctl正本；当前含正式VM_BIND/SUBMIT/COPY与默认关闭的特权TEST_JOB。
 - VRAM PRIME export 明确拒绝；SYSTEM 使用标准 PRIME handle/fd 接口和共享 reservation。
-- GPUVM/SCHED能力仅研究线ABI1.1开启；旧ABI1.0拒绝正式GPUVA ioctl，不能静默当成VRAM offset解释。
-- bind目前使用不可变全根替换，计算保守同步全部映射；3F补齐压力、热拔、KASAN/lockdep和性能证据。4A-3新增主动HMM镜像COPY；QEMU另有手工fault replay。Linux自动补页闭环、范围COW和参数池仍待后续，不把TCG实验等同真实GPU性能。
+- GPUVM/SCHED能力在研究线ABI1.1/1.2开启；旧ABI1.0拒绝正式GPUVA ioctl，不能静默当成VRAM offset解释。
+- 普通bind采用不可变快照，计算保守同步全部映射；DEMAND的独占临时根允许暂停时补叶并推进代次。4A-4只交付自动COPY缺页闭环；新路径诊断压力、范围COW和managed runtime仍待后续，不拿3F历史KASAN证据替代本轮验收。

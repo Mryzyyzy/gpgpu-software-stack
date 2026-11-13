@@ -1,0 +1,26 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/tests'
+./gpgpu-uapi-layout
+GPGPU UAPI 布局检查通过
+./gpgpu-device-abi-v2-layout
+GPGPU 设备 ABI v2 布局检查通过（协议检查，非 QEMU 功能测试）
+cmp ../../include/hw/gpgpu_abi_v3.h ../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi_v3.h
+cmp ../../include/hw/gpgpu_abi_v2.h ../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi_v2.h
+python3 -B test_guest_runner.py
+........................
+----------------------------------------------------------------------
+Ran 24 tests in 0.581s
+
+OK
+python3 -B test_perf_report.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+python3 -B test_kernel_setup.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.016s
+
+OK
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/tests'

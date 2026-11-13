@@ -529,13 +529,35 @@ struct gpgpu_vm_image *gpgpu_vm_userptr(struct gpgpu_file *ctx, struct drm_file 
     }
     map.va.va.addr = start;
     for (i = 0; i < bytes / PAGE_SIZE; i++) {
-        ret = emit_pte(&state, (u64)i * PAGE_SIZE, dma[i], false);
+        /* dma=NULL仅用于DEMAND：预分配L2但保留无效叶，避免暂停后再分配
+         * 页表失败。临时写出的地址0从未发布给硬件，不把0当有效DMA映射。 */
+        ret = emit_pte(&state, (u64)i * PAGE_SIZE, dma ? dma[i] : 0, false);
         if (ret) goto fail;
+        if (!dma) {
+            u64 va = start + (u64)i * PAGE_SIZE;
+
+            image->l2[va >> 22].cpu[(va >> 12) & (GPGPU_V2_ENTRIES - 1)] = 0;
+        }
     }
     return image;
 fail:
     gpgpu_vm_put(image);
     return ERR_PTR(ret);
+}
+
+/* 唯一允许原地补PTE的快照：一次性userptr租期，绝不进入planned。
+ * caller持lease_lock和ring_lock，且刚验证同一任务已暂停；随后必须通过
+ * INSTALL_ROOT递增物理代次并全TLB失效，不能只写内存就直接RESUME。
+ * L2在提交前全部预分配，此处不分配/睡眠，不修改普通BO的不可变映射。 */
+void gpgpu_vm_userptr_page(struct gpgpu_vm_image *image, u64 va,
+                          dma_addr_t dma, bool write)
+{
+    u64 pte = dma | GPGPU_V2_PTE_VALID | GPGPU_V2_PTE_READ;
+
+    if (write)
+        pte |= GPGPU_V2_PTE_WRITE;
+    WRITE_ONCE(image->l2[va >> 22].cpu[(va >> 12) & (GPGPU_V2_ENTRIES - 1)],
+               cpu_to_le64(pte));
 }
 
 /* 已等待当前COPY终态或设置临时根撤销位；不再等待scheduler的回收路径。

@@ -4,18 +4,21 @@
 #include "gpgpu_vm.h"
 #include <linux/mmu_notifier.h>
 #include <drm/drm_file.h>
-/* file 的范围表只持 mmgrab，不保活 mm_users；exec/退出不会遗留一个活 mm。
- * userptr_lock 串行化表操作；每范围 lease_lock 只在不持 mmap_lock 时获取。
- * 最小实现不缓存 PFN：每次 COPY 都重新 HMM/短 pin，queued/planned 从不持 userptr。
+struct gpgpu_fault_lease;
+/* file的范围表只持mmgrab，不保活mm_users；worker补页才mmget_not_zero。
+ * userptr_lock串行化表操作/同步COPY，lease_lock保护物理租期与notifier撤销。
+ * 每次COPY重新HMM/短pin，queued/planned不保留已释放的userptr backing。
+ * 主动COPY持lease直到撤销；DEMAND等待不持lease，允许worker/notifier推进。
  */
 struct gpgpu_userptr {
     struct list_head link; /* ctx->userptrs的节点；范围保留/普通VM_BIND共用submit锁。 */
-    struct mmu_interval_notifier notifier; /* MM撤销CPU映射之前，等待本范围的设备租期收尾。 */
-    struct mutex lease_lock; /* 同时保护read_retry后的PFN有效性与整个设备访问窗口。 */
+    struct mmu_interval_notifier notifier; /* CPU撤销映射前停止旧访问；DEMAND不等待fence。 */
+    struct mutex lease_lock; /* 序号复查/补PTE/停止回收的共同互斥，不跨HMM申请mmap锁。 */
     struct gpgpu_accel *gpu; /* ctx保证设备对象存活；硬件可访问性另由drm_dev_enter保证。 */
     struct mm_struct *mm; /* 登记时的地址空间；仅mmgrab，不阻止进程退出/exec。 */
     u64 start, bytes; /* 用户CPU VA范围，同时保留为GPUVA；不是DMA或BAR物理地址。 */
     u32 id, perms; /* file私有、不复用的ID；perms是授权上限，不替代当前VMA权限。 */
+    struct gpgpu_fault_lease *active; /* lease_lock保护，notifier只取消本范围当前租期。 */
 };
 /* 下列ioctl回调由DRM核心提供已经复制好的参数，不能把data再当用户指针。
  * REGISTER只建元数据/notifier；QUERY只返回能力和限额，二者都不提前pin。
@@ -29,5 +32,5 @@ int gpgpu_userptr_copy(struct drm_device *, void *, struct drm_file *);
 void gpgpu_userptr_fini(struct gpgpu_file *);
 bool gpgpu_userptr_overlap(struct gpgpu_file *, u64, u64);
 int gpgpu_userptr_copy_job(struct gpgpu_file *, struct drm_file *,
-                           struct gpgpu_vm_image *, u64, u64, u64);
+                           struct gpgpu_vm_image *, u64, u64, u64, unsigned);
 #endif

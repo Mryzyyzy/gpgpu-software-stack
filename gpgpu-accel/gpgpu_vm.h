@@ -18,7 +18,9 @@ struct gpgpu_pt_page {
     dma_addr_t dma; /* 设备只看 DMA 地址；每张表8KiB，不同于4KiB数据页。 */
 };
 struct gpgpu_vm_image {
-    /* 已发布后映射树与PTE均不可变；planned、active及每个job各自持引用。 */
+    /* 普通快照发布后不可变；planned、active及每个job各自持引用。
+     * DEMAND临时根绝不进入planned；仅同一暂停任务在lease_lock/ring_lock下
+     * 补叶PTE，再INSTALL_ROOT递增物理代次/清TLB，普通BO元数据仍不可变。 */
     struct kref ref;
     struct drm_gpuvm vm; /* CPU侧区间元数据；设备不会遍历这个内核RB树。 */
     struct gpgpu_accel *gpu; /* image额外持有DRM引用，覆盖最后一页coherent释放。 */
@@ -39,6 +41,7 @@ struct gpgpu_vm_image *gpgpu_vm_batch(struct gpgpu_file *, struct drm_file *,
 struct gpgpu_vm_image *gpgpu_vm_userptr(struct gpgpu_file *, struct drm_file *,
                                       u64, u64, u32, const dma_addr_t *);
 void gpgpu_vm_revoke_userptr(struct gpgpu_file *, struct gpgpu_vm_image *);
+void gpgpu_vm_userptr_page(struct gpgpu_vm_image *, u64, dma_addr_t, bool);
 int gpgpu_vm_range(struct gpgpu_vm_image *, u64, u64, unsigned);
 bool gpgpu_vm_copy_overlap(struct gpgpu_vm_image *, u64, u64, u64);
 /* 调用方已持有 ring_lock；返回被替换的 active 引用，由可睡眠路径回收。 */

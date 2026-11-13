@@ -23,6 +23,8 @@
 #define GPGPU_ACCEL_CAP_PRIME    (1U << 3)
 /* 仅显式同步 COPY 镜像，不包含设备 fault replay 或页面迁移。 */
 #define GPGPU_ACCEL_CAP_USERPTR_COPY (1U << 4)
+/* 设备ABI1.2 + HMM就绪时，COPY可先提交空PTE，由真实GPU缺页驱动补页。 */
+#define GPGPU_ACCEL_CAP_USERPTR_REPLAY (1U << 5)
 
 /* QUERY输入仅填size/version，其余为0。device_caps是硬件协议能力，
  * accel_caps是此驱动实际开放给用户的接口能力；资源限额以返回值为准。 */
@@ -164,11 +166,16 @@ struct drm_gpgpu_context_status {
  * 注册只保留范围/notifier，不 pin；handle 独立于 GEM，不可 mmap/PRIME。
  * COPY 仅准备操作触及的页（最多1MiB），在 ioctl 返回前撤销设备根、
  * DMA unmap 和 unpin。普通端为现有GPUVA；direction=TO_USERPTR 表示设备写CPU页。
- * 不提供异步/外部依赖，忙的依赖返回EBUSY。调用期间 CPU/GPU 数据由应用同步。
+ * flags=0主动准备；DEMAND在ABI1.2上先提交无效PTE，再由真实缺页补页续跑。
+ * 不提供异步/外部依赖，忙的依赖返回EBUSY。调用期间CPU/GPU数据由应用同步。
+ * 当前拒绝UFFD注册VMA；DEMAND遇已驻留页撤销将取消任务，不承诺并发MM继续执行。
  */
 #define GPGPU_USERPTR_MAX_BYTES (1U << 20)
 #define GPGPU_USERPTR_MAX_RANGES 64U
 #define GPGPU_USERPTR_COPY_TIMEOUT_MS 2000U
+/* flags=0保持4A-3主动准备语义；DEMAND不改变结构布局或授权边界。 */
+#define GPGPU_USERPTR_COPY_DEMAND (1U << 0)
+#define GPGPU_USERPTR_DEMAND_TIMEOUT_MS 6000U
 #define GPGPU_USERPTR_TO_GPUVA 0U
 #define GPGPU_USERPTR_TO_USERPTR 1U
 struct drm_gpgpu_userptr_register {

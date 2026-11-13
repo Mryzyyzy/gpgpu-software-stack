@@ -1,0 +1,15 @@
+Cannot open a network socket.
+Cannot open a network socket.
+Cannot open a network socket.
+Cannot open a network socket.
+resize2fs 1.47.0 (5-Feb-2023)
+guest 镜像: /tmp/gpgpu-stage4a4.mRVM5d/rootfs-stage4a4.ext2
+内核镜像: /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/arch/x86/boot/bzImage
+模块版本: 7.2.0 SMP preempt mod_unload 
+66ffef67d91611449417c0085616ce99c3f0d67771eeef8111db83e28b32085a  /tmp/gpgpu-stage4a4.mRVM5d/rootfs-stage4a4.ext2
+Cannot open a network socket.
+Cannot open a network socket.
+4A4 guest 镜像: /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/rootfs-stage4a4.ext2
+96b7b8ac39c52cacdc7da718d55e78942247010b70be392da092421d3118adb8  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/rootfs-stage4a4.ext2
+57addd400721692098c02a6c0f444299916988fb8c9e999c4452206f428094df  /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/arch/x86/boot/bzImage
+1a895d046a06ee7494c9e77ae55faabfc386116ffc0e1132174a7bdbf7c578d3  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4a4-module/gpgpu_accel.ko

@@ -1,11 +1,32 @@
 #!/usr/bin/env python3
 """宿主端纯逻辑测试：不需要 QEMU，避免日志解析错误掩盖 guest 的真正结果。"""
+import json
+import os
 import pathlib
 import runpy
+import subprocess
+import sys
+import tempfile
+from types import SimpleNamespace
 import unittest
 
-GuestOutput = runpy.run_path(str(pathlib.Path(__file__).resolve().parents[1] /
-                                "scripts/运行阶段3B验收.py"))["GuestOutput"]
+RUNNER = pathlib.Path(__file__).resolve().parents[1] / "scripts/运行阶段3B验收.py"
+RUNNER_MODULE = runpy.run_path(str(RUNNER))
+GuestOutput = RUNNER_MODULE["GuestOutput"]
+qemu_command = RUNNER_MODULE["qemu_command"]
+SMOKE_SUCCESS = "阶段 3E accel smoke 通过：乱序 wait、vector-add 97、ReLU 67、8x8 GEMM"
+
+
+def phase4a4_output():
+    """缺页新门禁与 4A3 兼容门禁均齐全，guest 最后返回零。"""
+    return ("4A4_ABI=1.2 PASS\r\n4A4_MSIX=4 PASS\r\n" +
+            "".join(f"4A4 {n:02d} PASS 用例\r\n" for n in range(1, 22)) +
+            "4A4_TOTAL=21 PASS\r\n阶段4A-4缺页验收通过\r\n" +
+            "".join(f"4A3 {n:02d} PASS 用例\r\n" for n in range(1, 12)) +
+            "4A3_TOTAL=11 PASS\r\n4A3_LIFETIME_reset=PASS\r\n"
+            "4A3_LIFETIME_unbind=PASS\r\n" + (SMOKE_SUCCESS + "\r\n") * 4 +
+            "阶段 4A4 guest 自动验收通过\r\n"
+            "GPGPU_4A4_RESULT=0\r\n")
 
 
 class GuestOutputTest(unittest.TestCase):
@@ -85,6 +106,221 @@ class GuestOutputTest(unittest.TestCase):
             output = self.success_output()
             output.feed(marker.encode())
             self.assertFalse(output.passed(0))
+
+    def test_phase4a4_requires_fault_abi_msix_and_compatibility(self):
+        complete = phase4a4_output()
+        output = GuestOutput("4a4")
+        output.feed(complete.encode())
+        self.assertTrue(output.passed(0))
+        # 分别遗漏每道门禁，不得依靠 guest 总成功或旧阶段结果蒙混过关。
+        for missing in ("4A4_ABI=1.2 PASS", "4A4_MSIX=4 PASS", "阶段4A-4缺页验收通过",
+                        "4A4 09 PASS 用例", "4A4_TOTAL=21 PASS",
+                        "4A3 07 PASS 用例", "4A3_TOTAL=11 PASS", "4A3_LIFETIME_reset=PASS",
+                        "4A3_LIFETIME_unbind=PASS", "阶段 4A4 guest 自动验收通过",
+                        "GPGPU_4A4_RESULT=0"):
+            with self.subTest(missing=missing):
+                output = GuestOutput("4a4")
+                output.feed(complete.replace(missing + "\r\n", "").encode())
+                self.assertFalse(output.passed(0))
+
+    def test_phase4a4_split_utf8_and_wrong_phase(self):
+        output = GuestOutput("4a4")
+        for byte in phase4a4_output().encode():
+            output.feed(bytes([byte]))
+        self.assertTrue(output.passed(0))
+        for code in (1, 7, -6, -15):
+            self.assertFalse(output.passed(code))
+        wrong = GuestOutput("4a3")
+        wrong.feed(phase4a4_output().encode())
+        self.assertFalse(wrong.passed(0))
+
+    def test_phase4a4_every_case_occurs_exactly_once(self):
+        # 逐个遗漏或重复编号；集合相同也不能放过重复执行或日志拼接。
+        complete = phase4a4_output()
+        for prefix, total in (("4A4", 21), ("4A3", 11)):
+            for number in range(1, total + 1):
+                line = f"{prefix} {number:02d} PASS 用例\r\n"
+                for payload in (complete.replace(line, ""), complete + line):
+                    with self.subTest(prefix=prefix, number=number, duplicated=payload.endswith(line)):
+                        output = GuestOutput("4a4")
+                        output.feed(payload.encode())
+                        self.assertFalse(output.passed(0))
+                        self.assertTrue(output.phase4a4_errors())
+        for extra in ("4A4 00 PASS 意外编号\r\n", "4A4 22 PASS 意外编号\r\n",
+                      "4A3 12 PASS 意外编号\r\n"):
+            output = GuestOutput("4a4")
+            output.feed((complete + extra).encode())
+            self.assertFalse(output.passed(0))
+
+    def test_phase4a4_smoke_must_succeed_exactly_four_times(self):
+        without_smoke = phase4a4_output().replace(SMOKE_SUCCESS + "\r\n", "")
+        for count in (0, 1, 2, 3, 4, 5):
+            with self.subTest(count=count):
+                output = GuestOutput("4a4")
+                payload = without_smoke + (SMOKE_SUCCESS + "\r\n") * count
+                # 跨行、跨 UTF-8 字节输入，不能把反复扫描的历史行计为新一次。
+                for byte in payload.encode():
+                    output.feed(bytes([byte]))
+                self.assertEqual(output.smoke_count, count)
+                self.assertEqual(output.passed(0), count == 4)
+                if count != 4:
+                    self.assertIn(f"smoke 成功次数应为 4，实际为 {count}", output.phase4a4_errors())
+        for fake in ("# echo '" + SMOKE_SUCCESS + "'\r\n", SMOKE_SUCCESS + " FAIL\r\n"):
+            output = GuestOutput("4a4")
+            output.feed((without_smoke + fake * 4).encode())
+            self.assertFalse(output.passed(0))
+
+    def test_phase4a4_summary_and_case_lines_are_strict(self):
+        complete = phase4a4_output()
+        for marker in RUNNER_MODULE["PHASE4A4_MARKERS"]:
+            output = GuestOutput("4a4")
+            output.feed((complete + marker + "\r\n").encode())
+            self.assertFalse(output.passed(0))
+        for marker in ("4A4 09 PASS 用例", "4A3 07 PASS 用例", "4A4_TOTAL=21 PASS",
+                       "4A3_TOTAL=11 PASS", "4A3_LIFETIME_unbind=PASS"):
+            for replacement in ("# echo '" + marker + "'", marker + " FAIL" if "TOTAL" in marker else
+                                "echo " + marker):
+                output = GuestOutput("4a4")
+                output.feed(complete.replace(marker, replacement).encode())
+                self.assertFalse(output.passed(0))
+
+    def test_phase4a4_history_truncation_does_not_change_counts(self):
+        output = GuestOutput("4a4")
+        output.feed(phase4a4_output().encode())
+        # 后续无关输出不能重计历史标记，也不能清空已经收到的计数。
+        for _ in range(12):
+            output.feed(b"unrelated output\r\n" * 1000)
+        self.assertTrue(output.passed(0))
+        self.assertEqual(output.smoke_count, 4)
+
+    def test_phase4a4_oversized_incomplete_line_cannot_forge_smoke(self):
+        output = GuestOutput("4a4")
+        output.feed(phase4a4_output().replace(SMOKE_SUCCESS + "\r\n", "", 1).encode())
+        output.feed(b"x" * 140000)
+        output.feed((SMOKE_SUCCESS + "\r\n").encode())
+        self.assertEqual(output.smoke_count, 3)
+        self.assertFalse(output.passed(0))
+
+    def test_phase4a4_rejects_echo_and_marker_suffix(self):
+        # 完整行匹配也能拒绝尾随 FAIL、命令回显和未收齐换行的伪成功。
+        for replacement in ("# echo '阶段4A-4缺页验收通过'\r\n",
+                            "阶段4A-4缺页验收通过 FAIL\r\n",
+                            "阶段4A-4缺页验收通过"):
+            output = GuestOutput("4a4")
+            output.feed(phase4a4_output().replace("阶段4A-4缺页验收通过\r\n", "").encode())
+            output.feed(replacement.encode())
+            self.assertFalse(output.passed(0))
+        output = GuestOutput("4a4")
+        output.feed(phase4a4_output().replace("\r\n", "\n").encode())
+        self.assertTrue(output.passed(0))
+
+    def test_phase4a4_all_kernel_failures_are_sticky(self):
+        for marker in ("Kernel panic", "BUG:", "WARNING:", "KASAN:",
+                       "possible circular locking", "inconsistent lock state",
+                       "held lock freed", "DEBUG_LOCKS_WARN_ON"):
+            with self.subTest(marker=marker):
+                output = GuestOutput("4a4")
+                # 整个大块超过历史保留量，块首告警不能在裁剪时丢失。
+                output.feed((marker + "\r\n" + "x" * 140000 + "\r\n").encode())
+                output.feed(phase4a4_output().encode())
+                self.assertFalse(output.passed(0))
+
+    def test_nonzero_result_cannot_be_overwritten(self):
+        for phase in ("3b", "4a3", "4a4"):
+            for result in (1, 7, 127):
+                output = GuestOutput(phase)
+                output.feed(f"GPGPU_{phase.upper()}_RESULT={result}\r\n".encode())
+                output.feed(phase4a4_output().encode() if phase == "4a4" else
+                            f"阶段 {phase.upper()} guest 自动验收通过\r\n"
+                            f"GPGPU_{phase.upper()}_RESULT=0\r\n".encode())
+                self.assertTrue(output.failed)
+                self.assertFalse(output.passed(0))
+
+
+class QemuCommandTest(unittest.TestCase):
+    def command(self, phase, gpuvm):
+        return qemu_command(SimpleNamespace(phase=phase, gpuvm=gpuvm, qemu="qemu",
+                                            kernel="bzImage", image=f"rootfs-stage{phase}.ext2"))
+
+    def test_phase4a4_single_replay_device_and_snapshot(self):
+        command = self.command("4a4", True)
+        self.assertEqual([arg for arg in command if arg.startswith("gpgpu,")],
+                         ["gpgpu,addr=04.0,experimental-gpuvm=on,experimental-replay=on"])
+        self.assertIn("q35,hpet=off", command)
+        self.assertIn("-snapshot", command)
+        self.assertIn("file=rootfs-stage4a4.ext2,format=raw,if=none,id=rootfs", command)
+
+    def test_existing_phases_keep_device_counts_and_attributes(self):
+        for phase in ("2", "3b", "3c", "3e", "3f", "3p", "4a3"):
+            for gpuvm in (False, True):
+                with self.subTest(phase=phase, gpuvm=gpuvm):
+                    devices = [arg for arg in self.command(phase, gpuvm) if arg.startswith("gpgpu,")]
+                    addresses = ("04.0",) if phase in ("2", "3p", "4a3") else ("04.0", "05.0", "06.0")
+                    self.assertEqual(devices, [f"gpgpu,addr={address}" +
+                                              (",experimental-gpuvm=on" if gpuvm else "")
+                                              for address in addresses])
+
+
+class RunnerIntegrationTest(unittest.TestCase):
+    """假 QEMU 只模拟串口握手，验证真实 runner 的命令、原始日志与退出判断。"""
+
+    def run_guest(self, payload, qemu_code=0):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            fake = root / "qemu"
+            fake.write_text(f"#!{sys.executable}\n" + '''import json, os, pathlib, sys
+pathlib.Path(os.environ["GPGPU_TEST_CAPTURE"]).write_text(json.dumps({
+    "args": sys.argv[1:], "tmpdir": os.environ.get("TMPDIR")}))
+print("buildroot login:", flush=True)
+assert sys.stdin.readline() == "root\\n"
+print("# ", flush=True)
+request = sys.stdin.readline()
+assert "sh /usr/bin/gpgpu-stage4a4-guest; rc=$?; " in request
+assert "echo GPGPU_4A4_RESULT=$rc; poweroff -f" in request
+sys.stdout.buffer.write(os.environ["GPGPU_TEST_PAYLOAD"].encode())
+sys.stdout.buffer.flush()
+sys.exit(int(os.environ["GPGPU_TEST_EXIT"]))
+''')
+            fake.chmod(0o755)
+            kernel = root / "bzImage"
+            image = root / "rootfs-stage4a4.ext2"
+            kernel.touch()
+            image.touch()
+            log = root / "guest.log"
+            capture = root / "capture.json"
+            result = subprocess.run(
+                [sys.executable, "-B", str(RUNNER), "--phase", "4a4", "--gpuvm",
+                 "--qemu", str(fake), "--kernel", str(kernel), "--image", str(image),
+                 "--log", str(log), "--timeout", "10"],
+                env={**os.environ, "TMPDIR": "/tmp/invalid-stage4a4-tmpdir",
+                     "GPGPU_TEST_CAPTURE": str(capture), "GPGPU_TEST_PAYLOAD": payload,
+                     "GPGPU_TEST_EXIT": str(qemu_code)},
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=20)
+            return result, log.read_bytes(), json.loads(capture.read_text())
+
+    def test_phase4a4_serial_login_and_raw_log(self):
+        result, raw, capture = self.run_guest(phase4a4_output())
+        self.assertEqual(result.returncode, 0, result.stdout.decode())
+        self.assertIn(phase4a4_output().encode(), raw)
+        self.assertEqual(capture["tmpdir"], "/tmp/")
+        self.assertIn("gpgpu,addr=04.0,experimental-gpuvm=on,experimental-replay=on", capture["args"])
+        self.assertIn("-snapshot", capture["args"])
+        self.assertIn("q35,hpet=off", capture["args"])
+
+    def test_phase4a4_failures_propagate_through_cli(self):
+        for payload, code in ((phase4a4_output(), 7),
+                              (phase4a4_output().replace("RESULT=0", "RESULT=7"), 0),
+                              (phase4a4_output() + "WARNING: 模拟内核告警\r\n", 0)):
+            with self.subTest(qemu_code=code, payload_end=payload[-60:]):
+                result, raw, _ = self.run_guest(payload, code)
+                self.assertEqual(result.returncode, 1, result.stdout.decode())
+                self.assertIn(payload.encode(), raw)
+
+    def test_phase4a4_requires_gpuvm_before_launch(self):
+        result = subprocess.run([sys.executable, "-B", str(RUNNER), "--phase", "4a4"],
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=10)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn(b"--gpuvm", result.stdout)
 
 
 if __name__ == "__main__":
