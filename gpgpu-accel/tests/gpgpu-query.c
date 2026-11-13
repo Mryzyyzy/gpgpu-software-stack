@@ -51,7 +51,21 @@ int main(int argc, char **argv)
     ok &= (query.device_abi == 0x00010000 || query.device_abi == 0x00010001);
     ok &= query.vram_bytes == 64ULL << 20;
     /* 旧 ABI 只提供 BO/PRIME；研究线额外提供正式 GPUVA 与调度。 */
-    ok &= query.accel_caps == (query.device_abi == 0x00010001 ? 15 : 9);
+    unsigned required = GPGPU_ACCEL_CAP_BO | GPGPU_ACCEL_CAP_PRIME;
+    if (query.device_abi == 0x00010001)
+        required |= GPGPU_ACCEL_CAP_GPUVM | GPGPU_ACCEL_CAP_SCHED;
+    ok &= (query.accel_caps & required) == required;
+    if (query.device_abi == 0x00010000)
+        ok &= !(query.accel_caps & (GPGPU_ACCEL_CAP_GPUVM | GPGPU_ACCEL_CAP_SCHED |
+                                   GPGPU_ACCEL_CAP_USERPTR_COPY));
+    if (query.accel_caps & GPGPU_ACCEL_CAP_USERPTR_COPY) {
+        struct drm_gpgpu_userptr_query up = {
+            .size = sizeof(up), .version = GPGPU_ACCEL_UAPI_VERSION,
+        };
+        ok &= query.device_abi == 0x00010001;
+        ok &= !ioctl(fd, DRM_IOCTL_GPGPU_USERPTR_QUERY, &up);
+        ok &= up.max_range_bytes && up.max_ranges && up.copy_timeout_ms;
+    }
     ok &= query.gpuva_bits == (query.device_abi == 0x00010001 ? 32 : 0);
     /* 两次 open 必须有不同的逻辑 context。 */
     {

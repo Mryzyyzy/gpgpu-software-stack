@@ -21,6 +21,8 @@
 #define GPGPU_ACCEL_CAP_GPUVM    (1U << 1)
 #define GPGPU_ACCEL_CAP_SCHED    (1U << 2)
 #define GPGPU_ACCEL_CAP_PRIME    (1U << 3)
+/* 仅显式同步 COPY 镜像，不包含设备 fault replay 或页面迁移。 */
+#define GPGPU_ACCEL_CAP_USERPTR_COPY (1U << 4)
 
 /* QUERY输入仅填size/version，其余为0。device_caps是硬件协议能力，
  * accel_caps是此驱动实际开放给用户的接口能力；资源限额以返回值为准。 */
@@ -157,6 +159,45 @@ struct drm_gpgpu_context_status {
     __u32 state, fault_reason;
     __aligned_u64 reset_epoch, fault_gpuva;
 };
+
+/* 4A-3：仅支持低于2GiB的匿名私有VMA，READ必需，WRITE可选，无EXEC。
+ * 注册只保留范围/notifier，不 pin；handle 独立于 GEM，不可 mmap/PRIME。
+ * COPY 仅准备操作触及的页（最多1MiB），在 ioctl 返回前撤销设备根、
+ * DMA unmap 和 unpin。普通端为现有GPUVA；direction=TO_USERPTR 表示设备写CPU页。
+ * 不提供异步/外部依赖，忙的依赖返回EBUSY。调用期间 CPU/GPU 数据由应用同步。
+ */
+#define GPGPU_USERPTR_MAX_BYTES (1U << 20)
+#define GPGPU_USERPTR_MAX_RANGES 64U
+#define GPGPU_USERPTR_COPY_TIMEOUT_MS 2000U
+#define GPGPU_USERPTR_TO_GPUVA 0U
+#define GPGPU_USERPTR_TO_USERPTR 1U
+struct drm_gpgpu_userptr_register {
+    __u32 size, version, flags, reserved;
+    __aligned_u64 cpu_va, bytes;
+    __u32 perms, handle;
+};
+struct drm_gpgpu_userptr_unregister {
+    __u32 size, version, flags, reserved;
+    __u32 handle, reserved2;
+};
+struct drm_gpgpu_userptr_copy {
+    __u32 size, version, flags, reserved;
+    __u32 handle, direction;
+    __aligned_u64 offset, gpuva, bytes;
+};
+/* 专属QUERY保持原QUERY布局稳定；输入仅size/version，其余字段必须清零。 */
+struct drm_gpgpu_userptr_query {
+    __u32 size, version, flags, reserved;
+    __u32 max_range_bytes, max_ranges, copy_timeout_ms, reserved2;
+};
+#define DRM_GPGPU_USERPTR_QUERY 0x0e
+#define DRM_IOCTL_GPGPU_USERPTR_QUERY DRM_IOWR(DRM_COMMAND_BASE + DRM_GPGPU_USERPTR_QUERY, struct drm_gpgpu_userptr_query)
+#define DRM_GPGPU_USERPTR_REGISTER 0x0b
+#define DRM_GPGPU_USERPTR_UNREGISTER 0x0c
+#define DRM_GPGPU_USERPTR_COPY 0x0d
+#define DRM_IOCTL_GPGPU_USERPTR_REGISTER DRM_IOWR(DRM_COMMAND_BASE + DRM_GPGPU_USERPTR_REGISTER, struct drm_gpgpu_userptr_register)
+#define DRM_IOCTL_GPGPU_USERPTR_UNREGISTER DRM_IOWR(DRM_COMMAND_BASE + DRM_GPGPU_USERPTR_UNREGISTER, struct drm_gpgpu_userptr_unregister)
+#define DRM_IOCTL_GPGPU_USERPTR_COPY DRM_IOWR(DRM_COMMAND_BASE + DRM_GPGPU_USERPTR_COPY, struct drm_gpgpu_userptr_copy)
 
 #define DRM_GPGPU_QUERY            0x00
 #define DRM_GPGPU_BO_CREATE        0x01

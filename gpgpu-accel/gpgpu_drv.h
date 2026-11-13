@@ -27,7 +27,8 @@ enum gpgpu_stat {
     GS_VRAM_BYTES, GS_ATTACHMENTS, GS_DMA_MAPS, GS_SUBMITTED, GS_RUN, GS_FINISHED,
     GS_ERRORS, GS_IRQ, GS_POLL, GS_RESETS, GS_FULL_RESETS, GS_VM_REUSE,
     GS_VM_REPLACE, GS_VM_SWITCH, GS_DESCRIPTORS, GS_DOORBELLS, GS_COPY_BYTES,
-    GS_RUN_NS, GS_TOTAL_NS, GS_PT_ALLOCS, GS_CPU_SYNCS, GS_COUNT
+    GS_RUN_NS, GS_TOTAL_NS, GS_PT_ALLOCS, GS_CPU_SYNCS, GS_UP_RANGES, GS_UP_PINS, GS_UP_DMA,
+    GS_UP_HMM, GS_UP_INVALIDATIONS, GS_UP_RETRIES, GS_COUNT
 };
 
 /* 一块PCI设备的共享状态。内嵌drm_device让框架引用能保住整个gpu；
@@ -82,6 +83,10 @@ struct gpgpu_file {
     u64 logical_context_id; /* 用于查询/日志，不直接作为设备有限槽号。 */
     u64 done_context, done_seqno; /* submit_lock下按发布顺序编号，与硬件transport seqno无关。 */
     /* 保护 handle 计费、同一 file 的 PREP/FINI 配对和关闭清理。 */
+    struct mutex userptr_lock; /* 范围表锁；不从 notifier 回调获取。 */
+    struct list_head userptrs;
+    struct mm_struct *owner_mm; /* open所属mm，mmgrab防地址复用；跨mm拒绝userptr。 */
+    u32 next_userptr; /* 单调ID，注销后不复用，避免旧ID误指新范围。 */
     struct mutex bo_lock;
     struct list_head bos; /* 本file的BO计费和CPU_PREP记录；不是GEM全局对象表。 */
     u64 bo_bytes; /* 按该file持有的对象关系计费，不等于全系统唯一物理字节数。 */

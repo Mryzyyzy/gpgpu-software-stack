@@ -12,6 +12,7 @@
 - [3C 调度同步验收](#3c-调度同步验收)
 - [3E 正式GPUVA验收](#3e-正式gpuva验收)
 - [3F 恢复与压力验收](#3f-恢复与压力验收)
+- [4A-3 最小主动镜像](#4a-3-最小主动镜像)
 - [源码阅读顺序](#源码阅读顺序)
 - [阶段边界](#阶段边界)
 
@@ -150,6 +151,23 @@ debugfs实际入口是 `/sys/kernel/debug/accel/0000:00:04.0/gpgpu/`，提供sta
 
 engine reset保留VRAM；full reset清VRAM并让旧file报告CONTENT_LOST；两者都不重放旧job。SIGKILL、hung job、真实页表预算、pending拔除、保留VMA/dma-buf及probe unwind均有独立用例。设计/实际失败/手工命令见 [3F记录](../docs/阶段3F实现记录.md)，原始结果见 [证据索引](../docs/实验记录/阶段3F/README.md)。
 
+## 4A-3 最小主动镜像
+
+新增 `gpgpu_userptr.[ch]` 管理低地址匿名私有范围、MMU interval notifier、HMM快照和操作期短pin。主动USERPTR_COPY沿用已有调度器、COPY descriptor与完成fence，返回前撤销临时根并归还DMA mapping/pin。接口/限额见[UAPI](../docs/gpgpu-accel-uapi-v1.md#30-userptr主动镜像接口)，真实问题及验证见[4A-3实现记录](../docs/阶段4A3最小镜像实现记录.md)。
+
+```sh
+# host：从现有阶段3配置建立独立HMM内核并编译；不改普通build/.config。
+bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/准备阶段4A3内核.sh
+
+# host：打包配套内核模块、测试和脚本到独立rootfs-stage4a3.ext2。
+bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/部署阶段4A3镜像.sh
+
+# host：用snapshot启动单设备ABI1.1 guest，执行11项主动镜像及reset/unbind回归。
+bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段4A3验收.sh
+```
+
+该路径没有Linux自动缺页worker。QEMU `experimental-replay=on` 是另一个ABI1.2设备测试模式，当前驱动会拒绝它；手工缺页恢复使用QTest入口 `make -f Makefile.camp test-gpgpu-replay`，详见[设备协议](../docs/gpgpu-abi-v1.2.md)。
+
 ## 源码阅读顺序
 
 1. `../include/uapi/drm/gpgpu_accel.h`：看用户拿到的是 handle/fake mmap offset，而非 VRAM 或 DMA 物理地址。
@@ -171,4 +189,4 @@ engine reset保留VRAM；full reset清VRAM并让旧file报告CONTENT_LOST；两�
 - `../include/uapi/drm/gpgpu_accel.h` 是native ioctl正本；当前含正式VM_BIND/SUBMIT/COPY与默认关闭的特权TEST_JOB。
 - VRAM PRIME export 明确拒绝；SYSTEM 使用标准 PRIME handle/fd 接口和共享 reservation。
 - GPUVM/SCHED能力仅研究线ABI1.1开启；旧ABI1.0拒绝正式GPUVA ioctl，不能静默当成VRAM offset解释。
-- bind目前使用不可变全根替换，计算保守同步全部映射；3F补齐压力、热拔、KASAN/lockdep和性能证据。范围COW、参数池、HMM、fault replay仍未实现，不把TCG实验等同真实GPU性能。
+- bind目前使用不可变全根替换，计算保守同步全部映射；3F补齐压力、热拔、KASAN/lockdep和性能证据。4A-3新增主动HMM镜像COPY；QEMU另有手工fault replay。Linux自动补页闭环、范围COW和参数池仍待后续，不把TCG实验等同真实GPU性能。

@@ -8,6 +8,7 @@
 #include <drm/drm_drv.h>
 #include <drm/drm_file.h>
 #include "gpgpu_vm.h"
+#include "gpgpu_userptr.h"
 #include "../gpgpu-kmd/gpgpu_hw.h"
 
 /* 预扣全设备页表预算，再申请coherent表。cpu用于写PTE，dma交给设备；
@@ -364,6 +365,12 @@ struct gpgpu_vm_image *gpgpu_vm_batch(struct gpgpu_file *ctx, struct drm_file *f
                 GPGPU_ACCEL_PERM_WRITE | GPGPU_ACCEL_PERM_EXEC)) ||
             ((op->perms & GPGPU_ACCEL_PERM_WRITE) && !(op->perms & GPGPU_ACCEL_PERM_READ)))
             goto fail;
+        /* submit_lock 保护范围保留表与 planned；普通BO不得覆盖已注册CPU VA。
+         * UNMAP不影响userptr的保留范围；注销后才能在该GPUVA绑定普通BO。 */
+        if (gpgpu_userptr_overlap(ctx, op->gpuva, op->bytes)) {
+            ret = -EEXIST;
+            goto fail;
+        }
         obj = drm_gem_object_lookup(file, op->handle);
         if (!obj) {
             ret = -ENOENT;
@@ -500,4 +507,58 @@ int gpgpu_vm_install(struct gpgpu_file *ctx, struct gpgpu_vm_image *image,
     put_unaligned_le32(op, payload + GPGPU_V2_BIND_OP_OFF);
     put_unaligned_le64(gpu->hw_generation, payload + GPGPU_V2_BIND_GENERATION_OFF);
     return 0;
+}
+
+/* submit_lock内构建一次性根；普通端仍沿用drm_gpuvm范围/权限/resv校验。
+ * SYSTEM叶只写DMA API返回值；CPU VA仅用作GPUVA索引，不强转成物理/DMA地址。
+ */
+struct gpgpu_vm_image *gpgpu_vm_userptr(struct gpgpu_file *ctx, struct drm_file *file,
+                                      u64 start, u64 bytes, u32 perms,
+                                      const dma_addr_t *dma)
+{
+    struct gpgpu_vm_image *image = gpgpu_vm_batch(ctx, file, NULL, 0);
+    struct gpgpu_mapping map = { .perms = perms };
+    struct emit_state state = { image, &map };
+    unsigned i;
+    int ret;
+
+    if (IS_ERR(image)) return image;
+    if (!drm_gpuvm_interval_empty(&image->vm, start, bytes)) {
+        ret = -EEXIST;
+        goto fail;
+    }
+    map.va.va.addr = start;
+    for (i = 0; i < bytes / PAGE_SIZE; i++) {
+        ret = emit_pte(&state, (u64)i * PAGE_SIZE, dma[i], false);
+        if (ret) goto fail;
+    }
+    return image;
+fail:
+    gpgpu_vm_put(image);
+    return ERR_PTR(ret);
+}
+
+/* 已等待当前COPY终态或设置临时根撤销位；不再等待scheduler的回收路径。
+ * 不持submit_lock等待硬件；其他context可以运行，ring_lock下仅active仍为临时根
+ * 时销毁该槽。排队临时job在超时后由userptr_revoked禁止安装。
+ * DESTROY是已有ABI1.1的同步失效ACK；完成寄存器读回后才准许DMA unmap。
+ * 若已经切换，之前的换槽ACK已消除旧可达性；reset/unplug同样先停DMA。
+ */
+void gpgpu_vm_revoke_userptr(struct gpgpu_file *ctx, struct gpgpu_vm_image *image)
+{
+    struct gpgpu_accel *gpu = ctx->gpu;
+    struct gpgpu_vm_image *old = NULL;
+    unsigned long flags;
+
+    spin_lock_irqsave(&gpu->ring_lock, flags);
+    if (gpu->active_image == image) {
+        writel(GPGPU_QUEUE_CTRL_STOP, gpu->bar0 + GPGPU_REG_QUEUE_CTRL);
+        writel(ctx->context_id, gpu->bar0 + GPGPU_V2_REG_CTX_SELECT);
+        writel(GPGPU_V2_CTX_DESTROY, gpu->bar0 + GPGPU_V2_REG_CTX_CTRL);
+        readl(gpu->bar0 + GPGPU_V2_REG_CTX_STATUS);
+        old = gpgpu_vm_hw_clear(gpu);
+        writel(GPGPU_QUEUE_CTRL_ENABLE, gpu->bar0 + GPGPU_REG_QUEUE_CTRL);
+    }
+    spin_unlock_irqrestore(&gpu->ring_lock, flags);
+    gpgpu_vm_put(old);
 }

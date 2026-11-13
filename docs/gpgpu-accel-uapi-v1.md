@@ -2,6 +2,8 @@
 
 > **状态**：已接通 3E 的 VM_BIND、GPUVA SUBMIT/COPY 和 runtime accel transport。研究线设备 ABI1.1 提供正式用户 GPUVA；默认设备 ABI1.0 仍只提供 BO/PRIME，正式 GPUVA ioctl 返回 EOPNOTSUPP。特权 TEST_JOB 仍默认关闭，不用于正式计算。实现与真实问题见 [3E 实现记录](阶段3E实现记录.md)。
 
+2026-10-30新增4A-3最小主动userptr路径：HMM配置开启时，ABI1.1提供REGISTER/UNREGISTER/同步USERPTR_COPY/专属QUERY。它每次主动准备SYSTEM PTE并经真实设备复制，尚未接入自动fault worker或任意userptr kernel提交。设备ABI1.2的手工恢复另见[设备协议](gpgpu-abi-v1.2.md)；当前Linux驱动拒绝1.2以避免误启用不完整的自动恢复路径。
+
 ## 1. 边界与四种地址
 
 | 地址 | 由谁持有 | 用途 | 能否作为用户 GPUVA |
@@ -31,6 +33,10 @@
 | `0x08` | COPY | 64 | 已实现，src/dst 均为 GPUVA | 3E |
 | `0x09` | CONTEXT_STATUS | 40 | READY/FAULT/LOST/CONTENT_LOST、fault 信息及 reset epoch | 3C/3E/3F |
 | `0x0a` | TEST_JOB | 96 | 仅模块参数开启且 CAP_SYS_ADMIN | 3C 特权验收 |
+| `0x0b` | USERPTR_REGISTER | 40 | 低地址匿名私有范围登记，不pin | 4A-3最小路径 |
+| `0x0c` | USERPTR_UNREGISTER | 24 | 注销私有handle与notifier | 4A-3最小路径 |
+| `0x0d` | USERPTR_COPY | 48 | HMM/短pin/DMA/同址PTE，返回前撤销 | 4A-3最小路径 |
+| `0x0e` | USERPTR_QUERY | 32 | 查询注册上限、范围数、同步COPY时限 | 4A-1/3 |
 
 标准 `GEM_CLOSE`、PRIME、SYNCOBJ 继续用 DRM 自带 ioctl；声明 `DRIVER_GEM/SYNCOBJ` 只是接入框架，不代表 3A 已能创建 BO 或执行 GPU 作业。
 
@@ -39,6 +45,22 @@
 输入除 `size=72,version=1` 外全部清零；输出包含设备ABI/caps、accel能力、VRAM容量、限额、file逻辑context_id及reset_epoch。历史3A的accel_caps=0只表示当时尚未开放对象/作业，不是当前实现值。不能把逻辑context_id直接写成设备context选择器；硬件槽和页表根只能由KMD管理。
 
 当前 ABI1.0 输出 `accel_caps=0x9`、`gpuva_bits=0`、`max_bind_ops=0`、`max_pending_jobs=0`。研究线 ABI1.1 输出 `accel_caps=0xf`、`gpuva_bits=32`、`page_size=4096`、`max_contexts=64`、`max_bind_ops=64`、`max_pending_jobs=128`。头文件的1024是协议上限，不是当前实现保证值，用户必须以 QUERY 为准。QUERY 的 context_id 是逻辑标识，不允许用户选择硬件槽；reset_epoch 是设备级队列恢复代次。
+
+HMM配置开启时，ABI1.1再增加 `GPGPU_ACCEL_CAP_USERPTR_COPY=bit4`，当前 `accel_caps=0x1f`。不支持时保持0xf，新接口返回EOPNOTSUPP。原QUERY仍72字节，新增限额通过32字节USERPTR_QUERY返回，不能把新增能力写成旧程序必须接受的固定caps等式。
+
+### 3.0 userptr主动镜像接口
+
+REGISTER输入 `cpu_va/bytes/perms`，输出每file私有handle；READ必需、WRITE可选，拒绝EXEC。范围须4KiB对齐，位于 `[0x10000,0x80000000)`，单范围最多1MiB、每file最多64范围。仅匿名私有普通页；文件/shared/IO/hugetlb和实际compound页不支持。它与普通GPUVA共用冲突检查，注册不能覆盖BO映射，VM_BIND也不能覆盖登记区间。
+
+UNREGISTER输入handle，输出没有异步完成对象。注销不复用ID，旧ID返回ENOENT；普通GEM_CLOSE不能关闭userptr handle。跨mm使用继承/传递来的fd返回EXDEV；共享mm线程允许。范围不导出PRIME、不提供mmap，原CPU VMA归应用管理。
+
+USERPTR_COPY输入 `handle/direction/offset/gpuva/bytes`。direction=0把userptr复制到普通GPUVA，direction=1把普通GPUVA复制回userptr。只准备本操作触及的页面，CPU VA作为临时GPUVA，SYSTEM PTE内填DMA API返回的地址。另一端必须由当前file的普通BO映射授权，不接受物理地址或原始descriptor。
+
+操作按 HMM快照→短pin→序号重试检查→DMA map→临时页表→已有调度/COPY→停止/撤销ACK→DMA unmap/dirty unpin 收尾。临时根不进入planned，因此返回之后不会被后续普通任务再次安装。mprotect/munmap通知需要与活跃租期互斥；本最小路径等待有界COPY结束并撤销，完整主动暂停/补页worker留给后续。
+
+接口同步返回，用户不提供外部依赖或syncobj；发现未完成依赖/锁竞争返回EBUSY并回滚。发布后最多等待2000ms，超时先标记临时image不可再次安装，再停止匹配硬件任务、撤销可达性。成功只说明此次COPY完成，不保证范围长期驻留。错误也可能已有部分数据写入，写回页按契约dirty unpin，不承诺全范围事务回滚。
+
+USERPTR_QUERY仅输入size/version，其余字段为0，返回 `max_range_bytes=1048576/max_ranges=64/copy_timeout_ms=2000`。所有size/version/flags/reserved规则沿用v1，结构大小为40/24/48/32字节，u64字段按8字节对齐。
 
 ### 3.1 3B 对象、限额和 CPU 访问细则
 

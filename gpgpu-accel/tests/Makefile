@@ -5,10 +5,10 @@ CC ?= cc
 CPPFLAGS += -I$(STACK)/include/uapi -I$(STACK)/include/hw -I$(QEMU)/hw/gpgpu
 CFLAGS += -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE
 .PHONY: all check clean
-all: gpgpu-uapi-layout gpgpu-device-abi-v2-layout gpgpu-query gpgpu-bo-test gpgpu-sched-test gpgpu-vm-test gpgpu-lifecycle-test
+all: gpgpu-userptr-test gpgpu-uapi-layout gpgpu-device-abi-v2-layout gpgpu-query gpgpu-bo-test gpgpu-sched-test gpgpu-vm-test gpgpu-lifecycle-test
 gpgpu-uapi-layout: gpgpu-uapi-layout.c $(STACK)/include/uapi/drm/gpgpu_accel.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $<
-gpgpu-device-abi-v2-layout: gpgpu-device-abi-v2-layout.c $(STACK)/include/hw/gpgpu_abi_v2.h $(QEMU)/hw/gpgpu/gpgpu_abi.h
+gpgpu-device-abi-v2-layout: gpgpu-device-abi-v2-layout.c $(STACK)/include/hw/gpgpu_abi_v3.h $(STACK)/include/hw/gpgpu_abi_v2.h $(QEMU)/hw/gpgpu/gpgpu_abi.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $<
 gpgpu-query: gpgpu-query.c $(STACK)/include/uapi/drm/gpgpu_accel.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $<
@@ -23,9 +23,13 @@ gpgpu-lifecycle-test: gpgpu-lifecycle-test.c gpgpu-test.h $(STACK)/include/uapi/
 check: all
 	./gpgpu-uapi-layout
 	./gpgpu-device-abi-v2-layout
+	cmp $(STACK)/include/hw/gpgpu_abi_v3.h $(QEMU)/hw/gpgpu/gpgpu_abi_v3.h
 	cmp $(STACK)/include/hw/gpgpu_abi_v2.h $(QEMU)/hw/gpgpu/gpgpu_abi_v2.h
 	python3 -B test_guest_runner.py
 	python3 -B test_perf_report.py
 	python3 -B test_kernel_setup.py
 clean:
-	rm -f gpgpu-uapi-layout gpgpu-device-abi-v2-layout gpgpu-query gpgpu-bo-test gpgpu-sched-test gpgpu-vm-test gpgpu-lifecycle-test
+	rm -f gpgpu-userptr-test gpgpu-uapi-layout gpgpu-device-abi-v2-layout gpgpu-query gpgpu-bo-test gpgpu-sched-test gpgpu-vm-test gpgpu-lifecycle-test
+
+gpgpu-userptr-test: gpgpu-userptr-test.c gpgpu-test.h $(STACK)/include/uapi/drm/gpgpu_accel.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -pthread -o $@ $<

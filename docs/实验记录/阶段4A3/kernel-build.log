@@ -1,0 +1,139 @@
+make: Entering directory '/home/yzy/work/gpgpu/linux-7.2'
+make[1]: Entering directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3'
+  SYNC    include/config/auto.conf.cmd
+  DESCEND objtool
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/libsubcmd/exec-cmd.o
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/libsubcmd/help.o
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/libsubcmd/pager.o
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/libsubcmd/parse-options.o
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/libsubcmd/run-command.o
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/libsubcmd/sigchain.o
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/libsubcmd/subcmd-config.o
+  LD      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/libsubcmd/libsubcmd-in.o
+  AR      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/libsubcmd/libsubcmd.a
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/weak.o
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/check.o
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/special.o
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/builtin-check.o
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/arch/x86/decode.o
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/elf.o
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/objtool.o
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/arch/x86/special.o
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/orc_gen.o
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/orc_dump.o
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/arch/x86/orc.o
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/libstring.o
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/libctype.o
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/str_error_r.o
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/librbtree.o
+  CC      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/signal.o
+  LD      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/arch/x86/objtool-in.o
+  LD      /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/objtool-in.o
+  LINK    /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/tools/objtool/objtool
+  CC      arch/x86/boot/startup/gdt_idt.o
+  CC      arch/x86/boot/startup/map_kernel.o
+  CC      mm/hmm.o
+  OBJCOPY arch/x86/boot/startup/gdt_idt.pi.o
+  OBJCOPY arch/x86/boot/startup/map_kernel.pi.o
+  AR      arch/x86/boot/startup/built-in.a
+  AR      arch/x86/built-in.a
+  LD [M]  fs/efivarfs/efivarfs.o
+  AR      mm/built-in.a
+  CC [M]  net/netfilter/nf_log_syslog.o
+  CC [M]  net/netfilter/xt_mark.o
+  CC [M]  net/ipv4/netfilter/nf_reject_ipv4.o
+  CC [M]  net/ipv6/netfilter/nf_reject_ipv6.o
+  CC [M]  net/netfilter/xt_LOG.o
+  CC [M]  net/netfilter/xt_MASQUERADE.o
+  CC [M]  net/netfilter/xt_addrtype.o
+  CC [M]  net/ipv4/ip_tunnel.o
+  CC [M]  net/ipv4/tunnel4.o
+  CC [M]  drivers/gpu/drm/drm_exec.o
+  CC [M]  drivers/gpu/drm/drm_gpuvm.o
+  CC [M]  net/ipv6/sit.o
+  LD [M]  drivers/gpu/drm/scheduler/gpu-sched.o
+  CC [M]  drivers/thermal/intel/x86_pkg_temp_thermal.o
+  CC [M]  drivers/accel/gpgpu/gpgpu_drv.o
+  CC [M]  drivers/accel/gpgpu/gpgpu_gem.o
+  CC [M]  drivers/accel/gpgpu/gpgpu_prime.o
+  CC [M]  drivers/accel/gpgpu/gpgpu_sched.o
+  CC [M]  drivers/accel/gpgpu/gpgpu_vm.o
+  CC [M]  drivers/accel/gpgpu/gpgpu_debugfs.o
+  CC [M]  drivers/accel/gpgpu/gpgpu_userptr.o
+  LD [M]  drivers/accel/gpgpu/gpgpu_accel.o
+  AR      built-in.a
+  AR      built-in-fixup.a
+  COPY    vmlinux.a
+  LD      vmlinux.o
+  MODPOST Module.symvers
+  CC      .vmlinux.export.o
+  CC [M]  fs/efivarfs/efivarfs.mod.o
+  CC [M]  .module-common.o
+  CC [M]  drivers/gpu/drm/drm_exec.mod.o
+  CC [M]  drivers/gpu/drm/drm_gpuvm.mod.o
+  CC [M]  drivers/gpu/drm/scheduler/gpu-sched.mod.o
+  CC [M]  drivers/thermal/intel/x86_pkg_temp_thermal.mod.o
+  CC [M]  drivers/accel/gpgpu/gpgpu_accel.mod.o
+  CC [M]  net/netfilter/nf_log_syslog.mod.o
+  CC [M]  net/netfilter/xt_mark.mod.o
+  CC [M]  net/netfilter/xt_LOG.mod.o
+  CC [M]  net/netfilter/xt_MASQUERADE.mod.o
+  CC [M]  net/netfilter/xt_addrtype.mod.o
+  CC [M]  net/ipv4/netfilter/nf_reject_ipv4.mod.o
+  CC [M]  net/ipv4/ip_tunnel.mod.o
+  CC [M]  net/ipv4/tunnel4.mod.o
+  CC [M]  net/ipv6/netfilter/nf_reject_ipv6.mod.o
+  CC [M]  net/ipv6/sit.mod.o
+  LD [M]  fs/efivarfs/efivarfs.ko
+  LD [M]  drivers/gpu/drm/drm_exec.ko
+  LD [M]  drivers/gpu/drm/drm_gpuvm.ko
+  LD [M]  drivers/gpu/drm/scheduler/gpu-sched.ko
+  LD [M]  drivers/thermal/intel/x86_pkg_temp_thermal.ko
+  LD [M]  drivers/accel/gpgpu/gpgpu_accel.ko
+  LD [M]  net/netfilter/nf_log_syslog.ko
+  LD [M]  net/netfilter/xt_mark.ko
+  LD [M]  net/netfilter/xt_LOG.ko
+  LD [M]  net/netfilter/xt_MASQUERADE.ko
+  LD [M]  net/ipv4/netfilter/nf_reject_ipv4.ko
+  LD [M]  net/ipv4/ip_tunnel.ko
+  LD [M]  net/netfilter/xt_addrtype.ko
+  LD [M]  net/ipv4/tunnel4.ko
+  LD [M]  net/ipv6/sit.ko
+  LD [M]  net/ipv6/netfilter/nf_reject_ipv6.ko
+  UPD     include/generated/utsversion.h
+  CC      init/version-timestamp.o
+  KSYMS   .tmp_vmlinux0.kallsyms.S
+  AS      .tmp_vmlinux0.kallsyms.o
+  LD      .tmp_vmlinux1
+  NM      .tmp_vmlinux1.syms
+  KSYMS   .tmp_vmlinux1.kallsyms.S
+  AS      .tmp_vmlinux1.kallsyms.o
+  LD      .tmp_vmlinux2
+  NM      .tmp_vmlinux2.syms
+  KSYMS   .tmp_vmlinux2.kallsyms.S
+  AS      .tmp_vmlinux2.kallsyms.o
+  LD      vmlinux.unstripped
+  NM      System.map
+  SORTTAB vmlinux.unstripped
+  OBJCOPY vmlinux
+  GEN     modules.builtin.modinfo
+  GEN     modules.builtin
+  CC      arch/x86/boot/version.o
+  VOFFSET arch/x86/boot/compressed/../voffset.h
+  OBJCOPY arch/x86/boot/compressed/vmlinux.bin
+  RELOCS  arch/x86/boot/compressed/vmlinux.relocs
+  CC      arch/x86/boot/compressed/kaslr.o
+  GZIP    arch/x86/boot/compressed/vmlinux.bin.gz
+  CC      arch/x86/boot/compressed/misc.o
+  MKPIGGY arch/x86/boot/compressed/piggy.S
+  AS      arch/x86/boot/compressed/piggy.o
+  LD      arch/x86/boot/compressed/vmlinux
+  ZOFFSET arch/x86/boot/zoffset.h
+  OBJCOPY arch/x86/boot/vmlinux.bin
+  AS      arch/x86/boot/header.o
+  LD      arch/x86/boot/setup.elf
+  OBJCOPY arch/x86/boot/setup.bin
+  BUILD   arch/x86/boot/bzImage
+Kernel: arch/x86/boot/bzImage is ready  (#4)
+make[1]: Leaving directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3'
+make: Leaving directory '/home/yzy/work/gpgpu/linux-7.2'

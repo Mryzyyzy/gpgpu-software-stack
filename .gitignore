@@ -15,3 +15,5 @@ gpgpu-kmd/tests/gpgpu-bar2-bench
 # 用户态本地和交叉编译生成文件。
 gpgpu-runtime/*.o
 gpgpu-runtime/gpgpu-smoke
+
+gpgpu-accel/tests/gpgpu-userptr-test

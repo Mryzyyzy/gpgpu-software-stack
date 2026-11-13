@@ -20,6 +20,7 @@
 #include "../include/hw/gpgpu_abi_v2.h"
 #include "gpgpu_gem.h"
 #include "gpgpu_vm.h"
+#include "gpgpu_userptr.h"
 /* 复用已经冻结的 v1 线协议定义，不另造一套魔数；没有链接旧 cdev 驱动。 */
 #include "../gpgpu-kmd/gpgpu_hw.h"
 #define CREATE_TRACE_POINTS
@@ -106,7 +107,7 @@ struct gpgpu_job {
     u32 test_flags;
     u64 epoch;
     struct work_struct release_work;
-    bool formal, bind;
+    bool formal, bind, short_lease;
     struct gpgpu_vm_image *image, *old_plan, *retired_active; /* 当前任务/旧计划/旧驻留三份所有权。 */
     bool counted; /* 成功发布后才计入设备job统计，准备失败不能扣未加过的账。 */
 };
@@ -355,6 +356,10 @@ static struct dma_fence *gpgpu_run_job(struct drm_sched_job *base)
     if (gpu->pending || (u32)(gpu->tail - hw_read(gpu, GPGPU_REG_QUEUE_HEAD)) +
                         job->ndescs > GPGPU_QUEUE_ENTRIES) {
         ret = -ENOSPC;
+        goto out;
+    }
+    if (job->formal && job->image->userptr_revoked) {
+        ret = -ECANCELED;
         goto out;
     }
     if (job->formal) {
@@ -668,6 +673,8 @@ static int gpgpu_job_publish(struct gpgpu_job *job, struct drm_file *file,
     struct dma_fence_chain *chain = NULL;
     struct dma_fence *input = NULL, *previous = NULL;
     struct drm_exec exec;
+    struct dma_resv **lease_resvs = NULL;
+    unsigned lease_count = 0;
     unsigned i, j;
     bool initialized = false;
     int ret;
@@ -713,12 +720,41 @@ static int gpgpu_job_publish(struct gpgpu_job *job, struct drm_file *file,
                    job->nobjects);
     /* 多BO不可按用户数组顺序硬套mutex；drm_exec处理锁冲突回退/重试，
      * prepare同时为稍后add_fence预留空间，避免发布到一半再分配失败。 */
-    drm_exec_until_all_locked(&exec) {
+    if (job->short_lease) {
+        /* notifier可能正持mmap写锁等待租期；短租期不能反向等待另一个
+         * exporter的resv持锁者。逐个trylock，竞争立即回滚为EBUSY。
+         * 普通异步BO任务继续采用drm_exec的完整WW重试，不改变既有行为。
+         */
+        lease_resvs = kcalloc(job->nobjects, sizeof(*lease_resvs), GFP_KERNEL);
+        if (!lease_resvs) {
+            ret = -ENOMEM;
+            goto fini_exec;
+        }
         for (i = 0; i < job->nobjects; i++) {
-            ret = drm_exec_prepare_obj(&exec, job->objects[i], 1);
-            drm_exec_retry_on_contention(&exec);
+            struct dma_resv *resv = job->objects[i]->resv;
+
+            for (j = 0; j < lease_count; j++)
+                if (lease_resvs[j] == resv)
+                    break;
+            if (j < lease_count)
+                continue;
+            if (!dma_resv_trylock(resv)) {
+                ret = -EBUSY;
+                goto fini_exec;
+            }
+            lease_resvs[lease_count++] = resv;
+            ret = dma_resv_reserve_fences(resv, 1);
             if (ret)
                 goto fini_exec;
+        }
+    } else {
+        drm_exec_until_all_locked(&exec) {
+            for (i = 0; i < job->nobjects; i++) {
+                ret = drm_exec_prepare_obj(&exec, job->objects[i], 1);
+                drm_exec_retry_on_contention(&exec);
+                if (ret)
+                    goto fini_exec;
+            }
         }
     }
     /* 即使前序 bind 失败，也不能让后续计算跳过它使用尚未安装的新根。 */
@@ -745,6 +781,19 @@ static int gpgpu_job_publish(struct gpgpu_job *job, struct drm_file *file,
                                             access & GPGPU_ACCEL_BO_WRITE);
         if (ret)
             goto fini_exec;
+    }
+    /* 短pin不得等用户可永久悬挂的外部fence；在resv锁内检查已收集依赖。
+     * 失败仍在arm前，由formal_abort统一回滚，不发布输出对象。 */
+    if (job->short_lease) {
+        struct dma_fence *dep;
+        unsigned long index;
+
+        xa_for_each(&job->base.dependencies, index, dep) {
+            if (!dma_fence_is_signaled(dep)) {
+                ret = -EBUSY;
+                goto fini_exec;
+            }
+        }
     }
     /* 从这里开始不再有可失败的分配：arm -> resv/syncobj -> push 是一个发布事务。 */
     if (job->formal) {
@@ -791,6 +840,9 @@ static int gpgpu_job_publish(struct gpgpu_job *job, struct drm_file *file,
     drm_sched_entity_push_job(&job->base);
     ret = 0;
 fini_exec:
+    while (lease_count)
+        dma_resv_unlock(lease_resvs[--lease_count]);
+    kfree(lease_resvs);
     drm_exec_fini(&exec);
 unlock_submit:
     dma_fence_put(input);
@@ -1260,4 +1312,76 @@ int gpgpu_context_status(struct drm_device *drm, void *data, struct drm_file *fi
     }
     spin_unlock_irqrestore(&gpu->ring_lock, flags);
     return 0;
+}
+
+/* userptr调用方持submit_lock和lease_lock；CPU VA已由HMM/DMA建立临时PTE。
+ * 只校验普通BO端，另一端由注册范围和direction校验，不能让用户自报访问集。
+ * 在调度前取image引用，在publish后从ctx取得done引用，避免job已free的竞争。
+ * 接收submit_lock的持有权，所有返回路径均已解锁，避免notifier清理再等发布锁。
+ * 等待有2秒上限且不可被信号提前打断：SIGKILL也先确保停止旧访存再归还pin。
+ */
+int gpgpu_userptr_copy_job(struct gpgpu_file *ctx, struct drm_file *file,
+                           struct gpgpu_vm_image *image, u64 src, u64 dst, u64 bytes)
+{
+    struct gpgpu_job *job = formal_alloc(ctx);
+    struct gpgpu_command_desc *desc;
+    struct dma_fence *done;
+    int ret;
+
+    if (IS_ERR(job)) {
+        mutex_unlock(&ctx->gpu->submit_lock);
+        return PTR_ERR(job);
+    }
+    job->short_lease = true;
+    job->image = gpgpu_vm_get(image);
+    /* 临时PTE没有假GEM节点：恰有一端必须是可信普通映射。 */
+    ret = gpgpu_vm_range(image, src, bytes, GPGPU_ACCEL_PERM_READ);
+    if (ret)
+        ret = gpgpu_vm_range(image, dst, bytes, GPGPU_ACCEL_PERM_WRITE);
+    if (!ret)
+        ret = formal_accesses(job, false, src, dst, bytes);
+    if (!ret) {
+        desc = gpgpu_job_desc(job, GPGPU_V2_CMD_COPY);
+        put_unaligned_le64(src, desc->payload + GPGPU_V2_COPY_SRC_OFF);
+        put_unaligned_le64(dst, desc->payload + GPGPU_V2_COPY_DST_OFF);
+        put_unaligned_le32(bytes, desc->payload + GPGPU_V2_COPY_LENGTH_OFF);
+        ret = formal_publish(job, file, 0, 0, 0, 0);
+    }
+    if (ret) {
+        formal_abort(job);
+        mutex_unlock(&ctx->gpu->submit_lock);
+        return ret;
+    }
+    done = dma_fence_get(ctx->last_vm_fence);
+    /* 发布后让reset/unbind控制线程能获取submit_lock；run_job/free_job不需要
+     * lease_lock/mmap_lock。超时不等待scheduler free_job，而是先隔离旧image。
+     * 取消位与run_job安装都持ring_lock：排队与正在运行两种状态不会漏掉。
+     */
+    mutex_unlock(&ctx->gpu->submit_lock);
+    ret = dma_fence_wait_timeout(done, false,
+                    msecs_to_jiffies(GPGPU_USERPTR_COPY_TIMEOUT_MS));
+    if (!ret) {
+        struct gpgpu_hw_fence *hw = NULL;
+        unsigned long flags;
+
+        spin_lock_irqsave(&ctx->gpu->ring_lock, flags);
+        image->userptr_revoked = true;
+        if (ctx->gpu->pending && ctx->gpu->active_image == image) {
+            hw = ctx->gpu->pending;
+            dma_fence_get(&hw->base);
+        }
+        spin_unlock_irqrestore(&ctx->gpu->ring_lock, flags);
+        if (hw) {
+            /* expected身份避免错误地中止在此期间已经切换的其他context。
+             * complete先engine reset/停止ACK再signal，旧DMA不再进行。
+             */
+            gpgpu_complete(ctx->gpu, -ETIMEDOUT, hw);
+            dma_fence_put(&hw->base);
+        }
+        ret = -ETIMEDOUT;
+    } else {
+        ret = dma_fence_get_status(done);
+    }
+    dma_fence_put(done);
+    return ret < 0 ? ret : 0;
 }

@@ -1,0 +1,83 @@
+{
+  "date": "2026-10-30",
+  "guest_device": "ABI 1.1 experimental-gpuvm=on; replay disabled",
+  "guest_tests": {
+    "numbered": 11,
+    "reset": 1,
+    "unbind": 1,
+    "guest_result": 0,
+    "qemu_exit": 0
+  },
+  "host_python_tests": {
+    "guest_parser": 9,
+    "perf_parser": 3,
+    "kernel_setup": 2
+  },
+  "artifacts": {
+    "linux-7.2/build-gpgpu-4a3/arch/x86/boot/bzImage": "57addd400721692098c02a6c0f444299916988fb8c9e999c4452206f428094df",
+    "linux-7.2/build-gpgpu-4a3/drivers/accel/gpgpu/gpgpu_accel.ko": "d3b1c29b1434be5844c5ab943f59e7a85b4d05a02b52c3f83283cda207a0f392",
+    "gpgpu-software-stack/gpgpu-accel/build/4a3-module/gpgpu_accel.ko": "bd58169c6dd04901e9a737a7c7b42e85229a46c2ecf1e1ccf29994ebbeb49a8a",
+    "gpgpu-software-stack/gpgpu-accel/build/rootfs-stage4a3.ext2": "d01a370e17ce04e4bfe0a4011fc19ade25f3ea826e00f8b83ab3438ef02457b2",
+    "gpgpu-software-stack/gpgpu-accel/build/gpgpu-userptr-test": "6596f0ef0d2f1d8448d735bfb699b2c9918b803b36eb9662f6a3bdf3a7c4df80",
+    "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64": "3f467c70cd23f748a305b3cc2278462d2fd78a1218a08e4f8cfe98eca892ddb6"
+  },
+  "repos": {
+    "gpgpu-software-stack": "f2381a4e5e86f39455623024a4e83b93fe54caf5",
+    "qemu-camp-2026-exper-Mryzyyzy": "77d2f8f96af36374af323ab7247e87c2d9f03ed0"
+  },
+  "kernel_source": "local linux-7.2, no .git metadata",
+  "source_sha256": {
+    "gpgpu-accel/gpgpu_sched.c": "aa4e79e76a2882366d6c518aac41eee1cd0da262722c94afb624a9ab6515ddaa",
+    "gpgpu-accel/gpgpu_gem.c": "ed36ddee67c71c6121297d92bc065c1146c418cc9fc9dd476deafb72920ffed8",
+    "gpgpu-accel/gpgpu_prime.c": "8492066d670f080ca796cb8100f4f060d157f47c5cb83e85fe93fe84a17b35f8",
+    "gpgpu-accel/gpgpu_drv.c": "35e4d63e4df19aa2d41a318fc77fa85725d47d4a3906471ff63f4dfcc0793720",
+    "gpgpu-accel/gpgpu_vm.c": "c02ff045c682e8cdb45cb3b2ae4ae60d587866831a7bc7183338a008e0e733d0",
+    "gpgpu-accel/gpgpu_userptr.c": "d5294b5ee102b3f16f494e54f0ebddd00e7812a669157bd54d43270da806db29",
+    "gpgpu-accel/gpgpu_debugfs.c": "fc1ffdc9879e56f070a680da109501888729c3d56bd9304b8db9b5566736b43a",
+    "gpgpu-accel/gpgpu_vm.h": "44f55c5ffcc86c9511cf1afebc3e26f62a2d3f3833939da1028481b8a1e22463",
+    "gpgpu-accel/gpgpu_trace.h": "5930356f2a431f2fbd75ab206fe7292f0c08a4ed2305da49aa86ad251084626f",
+    "gpgpu-accel/gpgpu_userptr.h": "fc987a933c14997d8d6480ec30be4e75625842caabb8f367a21ca31e877ab928",
+    "gpgpu-accel/gpgpu_drv.h": "92d1dbd996d483b1a6c94b896be3212f1ff889aa12aca7d5d3cee3f7e65687c7",
+    "gpgpu-accel/gpgpu_gem.h": "bfbbb92c8e638e627b382a70ae8bb74b797652a13806ff52f173db5348877bf5",
+    "gpgpu-accel/tests/gpgpu-userptr-test.c": "a7ea098aa5320738e07923b0e0a6b6bce93b2b1786121b11e57b141642b82c58",
+    "include/uapi/drm/gpgpu_accel.h": "559744d0b5e0d467c6d429659eecbc97b839a7d049a0cd07bad4f65fbcaddb8e",
+    "include/hw/gpgpu_abi_v3.h": "503d7978a1c402bca0b547c2d83980d973c3bbceb42e2092b226ce988104cbb0"
+  },
+  "evidence_sha256": {
+    "final-run.log": "25e2ba8adc577837c8c92456a971d697a166f24e96cb9a71154139bc5ea317c9",
+    "fail-ioctl-number-excerpt.md": "a1b4c2fe2ff53366893d89e1d8cf5882acf84de5c8896279e7a9bc66f7ffb6a4",
+    "fail-sandbox-first.log": "6e3da358e6a649cd428f46dbf5976d4e6747a952c752d6eccf1d66a64100a1c2",
+    "kernel-build.log": "6305638283e22581618ffc1da7d8729db731ee2609d83b8fd83cbcd3db8213a5",
+    "fail-debugfs-after-unbind.log": "f08527167601705308b1802c30c690180d72b0c46cbe455b9309dfb74828bb29",
+    "kernel-hmm-off.config": "906aa12f4c9471d4cc3a2ff352e79bea99184e7ee50566da11d61f9ff52031f5",
+    "module-W1-hmm-off.log": "468d8dc49627e08ab4b0312397a37f1917cbf91fa9da7c765755ef79f5c0aea1",
+    "pre-supported-guest.log": "c13927806773906bbfea5d1b83aee1abfd747b7c09a3431ea5d60ab817038a24",
+    "host-check.log": "b85742c0abfd4090b4dbd9dbfc0128dbb32c7dc5f0a6dce535559ee0ad3c7283",
+    "kernel.config": "279615369d158e2c8566bb12b718312089339aaf24532b3d86292505de2b64ed",
+    "fail-sandbox-second.log": "dab0ff8e1f83244fb0c3230e1af4cce30e76fd8ee981fdcd69c156e2bad29226",
+    "modules-build.log": "11417e973f416ad0a9605a0f46cac02d0b0fecaa7a12e9f28b9cc23d0c17a2ca",
+    "fail-no-thp-advice.log": "4640dfed2b0baf84484308de7f552aff4b908ba783293f491a7fec9f234d5b3a",
+    "deploy.log": "6b462c44b60cfe4239f9164ca63439a5c1701da282ae03a0042adc8855ca64b4",
+    "module-W1-hmm-on.log": "b5d5fa4d84003f3907dc0f467a92ca5d0fb829230d6fd1a611952b1b602a16df",
+    "final-image-verify.log": "600dc7f6657b8e8c2436ed3a67e6e8f6a58c906bc4f51012e0796673278b74c7",
+    "final-guest.log": "e26108b5802cb5d91f5bea29698abcc4a3a86ef39d25e8884312d7918d9dd166"
+  },
+  "limitations": [
+    "normal kernel only; KASAN/lockdep not rerun",
+    "no 4A-4 fault worker/replay in Linux",
+    "no 4B migration",
+    "source repositories dirty; no commits",
+    "initial ioctl build full log overwritten; honest excerpt retained",
+    "QEMU source/binary may be concurrently updated by main agent; artifact hash is captured at evidence archival"
+  ],
+  "verification": {
+    "strict_final_parser": true,
+    "deployed_module_dump_matches_in_tree_module": true,
+    "deployed_module_sha256": "d3b1c29b1434be5844c5ab943f59e7a85b4d05a02b52c3f83283cda207a0f392",
+    "main_final_serial_strict_parser": {
+      "path": "gpgpu-accel/build/stage4a3-final-serial.log",
+      "result": true
+    },
+    "final_module_source_unchanged_after_supported_guest": true
+  }
+}

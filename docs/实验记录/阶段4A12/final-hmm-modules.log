@@ -1,0 +1,83 @@
+make: Entering directory '/home/yzy/work/gpgpu/linux-7.2'
+make[1]: Entering directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3'
+  DESCEND objtool
+  CC      scripts/mod/empty.o
+  CC      scripts/mod/devicetable-offsets.s
+  MKELF   scripts/mod/elfconfig.h
+  HOSTCC  scripts/mod/modpost.o
+  HOSTCC  scripts/mod/file2alias.o
+  HOSTCC  scripts/mod/sumversion.o
+  HOSTCC  scripts/mod/symsearch.o
+  HOSTLD  scripts/mod/modpost
+  CC      kernel/bounds.s
+  CC      arch/x86/kernel/asm-offsets.s
+  CC      kernel/sched/rq-offsets.s
+  CALL    ../scripts/checksyscalls.sh 
+  LDS     scripts/module.lds
+  CC [M]  fs/efivarfs/inode.o
+  CC [M]  fs/efivarfs/file.o
+  CC [M]  fs/efivarfs/super.o
+  CC [M]  net/netfilter/nf_log_syslog.o
+  CC [M]  fs/efivarfs/vars.o
+  CC [M]  net/netfilter/xt_mark.o
+  LD [M]  fs/efivarfs/efivarfs.o
+  CC [M]  drivers/gpu/drm/drm_exec.o
+  CC [M]  drivers/gpu/drm/drm_gpuvm.o
+  CC [M]  net/netfilter/xt_LOG.o
+  CC [M]  net/netfilter/xt_MASQUERADE.o
+  CC [M]  net/netfilter/xt_addrtype.o
+  CC [M]  net/ipv4/ip_tunnel.o
+  CC [M]  net/ipv4/tunnel4.o
+  CC [M]  net/ipv6/sit.o
+  CC [M]  drivers/gpu/drm/scheduler/sched_main.o
+  CC [M]  drivers/gpu/drm/scheduler/sched_fence.o
+  CC [M]  net/ipv4/netfilter/nf_reject_ipv4.o
+  CC [M]  net/ipv6/netfilter/nf_reject_ipv6.o
+  CC [M]  drivers/gpu/drm/scheduler/sched_entity.o
+  CC [M]  drivers/gpu/drm/scheduler/sched_rq.o
+  LD [M]  drivers/gpu/drm/scheduler/gpu-sched.o
+  CC [M]  drivers/thermal/intel/x86_pkg_temp_thermal.o
+  CC [M]  drivers/accel/gpgpu/gpgpu_drv.o
+  CC [M]  drivers/accel/gpgpu/gpgpu_gem.o
+  CC [M]  drivers/accel/gpgpu/gpgpu_prime.o
+  CC [M]  drivers/accel/gpgpu/gpgpu_sched.o
+  CC [M]  drivers/accel/gpgpu/gpgpu_vm.o
+  CC [M]  drivers/accel/gpgpu/gpgpu_debugfs.o
+  CC [M]  drivers/accel/gpgpu/gpgpu_userptr.o
+  LD [M]  drivers/accel/gpgpu/gpgpu_accel.o
+  MODPOST Module.symvers
+  CC [M]  fs/efivarfs/efivarfs.mod.o
+  CC [M]  .module-common.o
+  CC [M]  drivers/gpu/drm/drm_exec.mod.o
+  CC [M]  drivers/gpu/drm/drm_gpuvm.mod.o
+  CC [M]  drivers/gpu/drm/scheduler/gpu-sched.mod.o
+  CC [M]  drivers/thermal/intel/x86_pkg_temp_thermal.mod.o
+  CC [M]  drivers/accel/gpgpu/gpgpu_accel.mod.o
+  CC [M]  net/netfilter/nf_log_syslog.mod.o
+  CC [M]  net/netfilter/xt_mark.mod.o
+  CC [M]  net/netfilter/xt_LOG.mod.o
+  CC [M]  net/netfilter/xt_MASQUERADE.mod.o
+  CC [M]  net/netfilter/xt_addrtype.mod.o
+  CC [M]  net/ipv4/netfilter/nf_reject_ipv4.mod.o
+  CC [M]  net/ipv4/ip_tunnel.mod.o
+  CC [M]  net/ipv4/tunnel4.mod.o
+  CC [M]  net/ipv6/netfilter/nf_reject_ipv6.mod.o
+  CC [M]  net/ipv6/sit.mod.o
+  LD [M]  fs/efivarfs/efivarfs.ko
+  LD [M]  drivers/gpu/drm/drm_exec.ko
+  LD [M]  drivers/gpu/drm/drm_gpuvm.ko
+  LD [M]  drivers/gpu/drm/scheduler/gpu-sched.ko
+  LD [M]  drivers/thermal/intel/x86_pkg_temp_thermal.ko
+  LD [M]  drivers/accel/gpgpu/gpgpu_accel.ko
+  LD [M]  net/netfilter/nf_log_syslog.ko
+  LD [M]  net/netfilter/xt_mark.ko
+  LD [M]  net/netfilter/xt_LOG.ko
+  LD [M]  net/netfilter/xt_MASQUERADE.ko
+  LD [M]  net/netfilter/xt_addrtype.ko
+  LD [M]  net/ipv4/netfilter/nf_reject_ipv4.ko
+  LD [M]  net/ipv4/ip_tunnel.ko
+  LD [M]  net/ipv4/tunnel4.ko
+  LD [M]  net/ipv6/netfilter/nf_reject_ipv6.ko
+  LD [M]  net/ipv6/sit.ko
+make[1]: Leaving directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3'
+make: Leaving directory '/home/yzy/work/gpgpu/linux-7.2'

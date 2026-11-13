@@ -1,0 +1,41 @@
+make -C /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build -j4
+make[1]: Entering directory '/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build'
+ninja: no work to do.
+/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/meson introspect --targets --tests --benchmarks | /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/python3 -B scripts/mtest2make.py > Makefile.mtest
+[1/93] Generating tests/include/QAPI test (include) with a custom command
+[2/61] Generating rust_riscv64_softmmu.rs with a custom command (wrapped by meson to capture output)
+[3/60] Generating rust_x86_64_softmmu.rs with a custom command (wrapped by meson to capture output)
+[4/59] Generating qemu-version.h with a custom command (wrapped by meson to capture output)
+[5/12] Generating tests/qapi-schema/QAPI rST doc newline-sanitized with a custom command (wrapped by meson to capture output, to feed input)
+[6/12] Generating block.syms with a custom command (wrapped by meson to capture output)
+[7/8] Generating qemu.syms with a custom command (wrapped by meson to capture output)
+make[1]: Leaving directory '/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build'
+--- Build done ---
+Replay QTest log: /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/gpgpu-replay.tV6yQf8J.log
+TAP version 13
+# random seed: R02S51accb753c40d6bc72b0851434072b56
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-32330.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-32330.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-replay tests
+# Start of gpgpu-replay-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-32330.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-32330.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=07.0,experimental-gpuvm=on,experimental-replay=on -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/abi-negotiation
+ok 2 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/fq-invalid-size
+ok 3 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/fq-invalid-address
+ok 4 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/mailbox-invalid-arguments
+ok 5 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/paused-ring-no-completion
+ok 6 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/install-root-resume-once
+ok 7 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/multi-lane-warp-block
+ok 8 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/cross-page-fetch
+**
+ERROR:../tests/qtest/gpgpu-replay-test.c:623:compute_test: assertion failed (get32(&t, t.count) == 1): (16 == 1)
+not ok /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/cross-page-sw - ERROR:../tests/qtest/gpgpu-replay-test.c:623:compute_test: assertion failed (get32(&t, t.count) == 1): (16 == 1)
+Bail out!
+bash: line 15: 32330 Aborted                 (core dumped) QTEST_QEMU_BINARY=/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/tests/qtest/qos-test --tap -p /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests 2>&1
+     32331 Done                    | tee "$log"
+make: *** [Makefile.camp:190: test-gpgpu-replay] Error 134

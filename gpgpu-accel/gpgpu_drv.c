@@ -7,6 +7,7 @@
 #include <linux/module.h>
 #include <linux/pci.h>
 #include <linux/slab.h>
+#include <linux/sched/mm.h>
 
 #include <drm/drm_accel.h>
 #include <drm/drm_drv.h>
@@ -17,6 +18,7 @@
 #include "../include/uapi/drm/gpgpu_accel.h"
 #include "gpgpu_gem.h"
 #include "gpgpu_vm.h"
+#include "gpgpu_userptr.h"
 
 #define GPGPU_PCI_VENDOR 0x1234
 #define GPGPU_PCI_DEVICE 0x1337
@@ -55,6 +57,8 @@ static int gpgpu_open(struct drm_device *drm, struct drm_file *file)
     /* 用户看到的逻辑 ID 单调增长；硬件槽 ID 由内核单独分配和回收。 */
     ctx->logical_context_id = atomic64_inc_return(&gpu->next_context_id);
     ctx->done_context = dma_fence_context_alloc(1);
+    mutex_init(&ctx->userptr_lock);
+    INIT_LIST_HEAD(&ctx->userptrs);
     mutex_init(&ctx->bo_lock);
     INIT_LIST_HEAD(&ctx->bos);
     kref_init(&ctx->ref);
@@ -83,6 +87,8 @@ static int gpgpu_open(struct drm_device *drm, struct drm_file *file)
     list_add_tail(&ctx->link, &gpu->contexts);
     mutex_unlock(&gpu->submit_lock);
     gpgpu_count(gpu, GS_CONTEXTS, 1);
+    ctx->owner_mm = current->mm;
+    mmgrab(ctx->owner_mm);
     file->driver_priv = ctx;
     return 0;
 }
@@ -99,6 +105,7 @@ static void gpgpu_file_release_work(struct work_struct *work)
     gpgpu_vm_file_fini(ctx);
     gpgpu_count(ctx->gpu, GS_CONTEXTS, -1);
     drm_dev_put(&ctx->gpu->drm);
+    mmdrop(ctx->owner_mm);
     kfree(ctx);
     module_put(THIS_MODULE);
 }
@@ -127,6 +134,7 @@ static void gpgpu_postclose(struct drm_device *drm, struct drm_file *file)
     WARN_ON(!list_empty(&ctx->bos) || ctx->bo_handles || ctx->bo_bytes);
     /* entity 关闭新提交，job 自己持有 ctx 引用直到异步 free_job 完成。 */
     /* 不在 close 等待外部依赖：未发出的任务由 helper 异步错误回收。 */
+    gpgpu_userptr_fini(ctx);
     drm_sched_entity_fini(&ctx->entity);
     gpgpu_file_put(ctx);
 }
@@ -167,6 +175,8 @@ static int gpgpu_query(struct drm_device *drm, void *data,
     query->accel_caps = GPGPU_ACCEL_CAP_BO | GPGPU_ACCEL_CAP_PRIME;
     if (gpu->gpuvm)
         query->accel_caps |= GPGPU_ACCEL_CAP_GPUVM | GPGPU_ACCEL_CAP_SCHED;
+    if (gpgpu_userptr_supported(gpu))
+        query->accel_caps |= GPGPU_ACCEL_CAP_USERPTR_COPY;
     query->gpuva_bits = gpu->gpuvm ? GPGPU_ACCEL_GPUVA_BITS : 0;
     query->page_size = GPGPU_ACCEL_PAGE_SIZE;
     query->max_contexts = gpu->gpuvm ? GPGPU_ACCEL_MAX_CONTEXTS : 1;
@@ -181,6 +191,10 @@ static int gpgpu_query(struct drm_device *drm, void *data,
 /* 自定义命令只实现本设备语义；GEM_CLOSE、PRIME和syncobj等通用ioctl由DRM分发。
  * TEST_JOB的特权检查在处理函数内，表中flags=0不代表普通用户能绕过它。 */
 static const struct drm_ioctl_desc gpgpu_ioctls[] = {
+    DRM_IOCTL_DEF_DRV(GPGPU_USERPTR_QUERY, gpgpu_userptr_query, 0),
+    DRM_IOCTL_DEF_DRV(GPGPU_USERPTR_REGISTER, gpgpu_userptr_register, 0),
+    DRM_IOCTL_DEF_DRV(GPGPU_USERPTR_UNREGISTER, gpgpu_userptr_unregister, 0),
+    DRM_IOCTL_DEF_DRV(GPGPU_USERPTR_COPY, gpgpu_userptr_copy, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_QUERY, gpgpu_query, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_BO_CREATE, gpgpu_bo_create, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_BO_INFO, gpgpu_bo_info, 0),
@@ -338,6 +352,12 @@ static void gpgpu_remove(struct pci_dev *pdev)
 
     /* unplug 阻止新的 ioctl，并等待 drm_dev_enter() 保护的 MMIO 完成。 */
     drm_dev_unplug(&gpu->drm);
+    /* USERPTR_COPY从准备到unmap/unpin均持drm_dev_enter。unplug已经排空
+     * 这些租期，才允许移除DMA资源；范围元数据可由仍打开的file延后回收。
+     * 此处真实状态断言也覆盖debugfs随remove消失、无法事后读取统计的边界。
+     */
+    WARN_ON_ONCE(atomic64_read(&gpu->stats[GS_UP_PINS]));
+    WARN_ON_ONCE(atomic64_read(&gpu->stats[GS_UP_DMA]));
     /* 停旧DMA、给任务错误终态、注销IRQ/ring；保留软件对象到最后引用消失。 */
     gpgpu_sched_unplug(gpu);
     pci_clear_master(pdev);

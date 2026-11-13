@@ -1,0 +1,12 @@
+make: Entering directory '/home/yzy/work/gpgpu/linux-7.2'
+make[1]: Entering directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3'
+  DESCEND objtool
+  CC [M]  drivers/accel/gpgpu/gpgpu_drv.o
+  CC [M]  drivers/accel/gpgpu/gpgpu_sched.o
+  CC [M]  drivers/accel/gpgpu/gpgpu_vm.o
+  CC [M]  drivers/accel/gpgpu/gpgpu_userptr.o
+  LD [M]  drivers/accel/gpgpu/gpgpu_accel.o
+  MODPOST Module.symvers
+  LD [M]  drivers/accel/gpgpu/gpgpu_accel.ko
+make[1]: Leaving directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3'
+make: Leaving directory '/home/yzy/work/gpgpu/linux-7.2'

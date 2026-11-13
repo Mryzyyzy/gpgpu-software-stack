@@ -1,0 +1,11 @@
+Cannot open a network socket.
+Cannot open a network socket.
+Cannot open a network socket.
+Cannot open a network socket.
+resize2fs 1.47.0 (5-Feb-2023)
+guest 镜像: /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/rootfs-stage4a3.ext2
+内核镜像: /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/arch/x86/boot/bzImage
+模块版本: 7.2.0 SMP preempt mod_unload 
+2fdf6785685c6b7630db0e289b8de349ef1ab5e6ee2bed61679d1b6ec20f34a9  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/rootfs-stage4a3.ext2
+456da459bbe47df7c26140b6514eafb06ae8d2abfe96dd7d3d0fc2f39f6f4ae4  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/rootfs-stage4a3.ext2
+57addd400721692098c02a6c0f444299916988fb8c9e999c4452206f428094df  /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/arch/x86/boot/bzImage

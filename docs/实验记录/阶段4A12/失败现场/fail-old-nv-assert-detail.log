@@ -1,0 +1,16 @@
+TAP version 13
+# random seed: R02S73fc0040776a5665b1d9556932dc8f06
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-50213.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-50213.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-stage1 tests
+# Start of gpgpu-stage1-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-50213.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-50213.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=05.0 -accel qtest
+**
+ERROR:../tests/qtest/gpgpu-stage1-test.c:961:gpgpu_stage1_test_softfloat_rv32f: assertion failed (qpci_io_readl(&gpgpu->dev, bars.bar2, 0x310c) == 1): (16 == 1)
+not ok /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/softfloat-rv32f - ERROR:../tests/qtest/gpgpu-stage1-test.c:961:gpgpu_stage1_test_softfloat_rv32f: assertion failed (qpci_io_readl(&gpgpu->dev, bars.bar2, 0x310c) == 1): (16 == 1)
+Bail out!

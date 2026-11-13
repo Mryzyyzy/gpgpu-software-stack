@@ -3,6 +3,7 @@
 import argparse
 import codecs
 import pathlib
+import re
 import selectors
 import subprocess
 import sys
@@ -19,9 +20,16 @@ class GuestOutput:
         self.success = False
         self.result_zero = False
         self.failed = False
+        self.userptr_cases = set()
+        self.userptr_total = False
+        self.userptr_lifetimes = set()
 
     def feed(self, chunk):
         self.tail = (self.tail + self.decoder.decode(chunk))[-131072:]
+        if self.phase == "4a3":
+            self.userptr_cases.update(re.findall(r"4A3 ([0-9]{2}) PASS ", self.tail))
+            self.userptr_total |= "4A3_TOTAL=11 PASS" in self.tail
+            self.userptr_lifetimes.update(re.findall(r"4A3_LIFETIME_(reset|unbind)=PASS", self.tail))
         self.success |= f"阶段 {self.phase.upper()} guest 自动验收通过" in self.tail
         # 回显的 shell 命令含 $rc，不能误当成真正执行结果。
         self.result_zero |= f"\nGPGPU_{self.phase.upper()}_RESULT=0\r\n" in self.tail
@@ -31,14 +39,18 @@ class GuestOutput:
                             "held lock freed", "DEBUG_LOCKS_WARN_ON"))
 
     def passed(self, code):
-        return self.success and self.result_zero and not self.failed and code == 0
+        complete = True
+        if self.phase == "4a3":
+            complete = (self.userptr_cases == {f"{n:02d}" for n in range(1, 12)} and
+                        self.userptr_total and self.userptr_lifetimes == {"reset", "unbind"})
+        return complete and self.success and self.result_zero and not self.failed and code == 0
 
 
 def main():
     accel = pathlib.Path(__file__).resolve().parents[1]
     workspace = accel.parent.parent
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--phase", choices=("2", "3b", "3c", "3e", "3f", "3p"), default="3b")
+    parser.add_argument("--phase", choices=("2", "3b", "3c", "3e", "3f", "3p", "4a3"), default="3b")
     parser.add_argument("--gpuvm", action="store_true",
                         help="显式启用研究线设备 ABI 1.1，验证新旧 descriptor 共存")
     parser.add_argument("--qemu", type=pathlib.Path,
@@ -51,7 +63,7 @@ def main():
                         default=None)
     parser.add_argument("--timeout", type=int, default=240)
     args = parser.parse_args()
-    if args.phase in ("3e", "3f", "3p") and not args.gpuvm:
+    if args.phase in ("3e", "3f", "3p", "4a3") and not args.gpuvm:
         parser.error("3E 正式 GPUVA 必须显式 --gpuvm，不自动降级到 legacy")
     args.image = args.image or accel / f"build/rootfs-stage{args.phase}.ext2"
     args.log = args.log or accel / f"build/stage{args.phase}-guest.log"
@@ -70,7 +82,7 @@ def main():
     if args.gpuvm:
         command = [arg + ",experimental-gpuvm=on" if arg.startswith("gpgpu,addr=")
                    else arg for arg in command]
-    if args.phase in ("2", "3p"):
+    if args.phase in ("2", "3p", "4a3"):
         # 旧cdev回归使用独立单设备，避免额外设备改变其计数基线。
         command = command[:-4]
     # snapshot 只写临时覆盖层；不能通过关闭镜像锁绕过并发写入保护。

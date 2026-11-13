@@ -1,6 +1,8 @@
 config DRM_ACCEL_GPGPU
 	tristate "QEMU teaching GPGPU accelerator"
 	depends on DRM_ACCEL && PCI && PCI_MSI
+	select MMU_NOTIFIER
+	select HMM_MIRROR if X86_64
 	select DRM_SCHED
 	select DRM_GPUVM
 	select DRM_GEM_SHMEM_HELPER

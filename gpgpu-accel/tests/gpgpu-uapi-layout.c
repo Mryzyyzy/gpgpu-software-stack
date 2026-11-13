@@ -19,6 +19,12 @@ _Static_assert(sizeof(struct drm_gpgpu_submit) == 96, "submit layout");
 _Static_assert(sizeof(struct drm_gpgpu_copy) == 64, "copy layout");
 _Static_assert(sizeof(struct drm_gpgpu_context_status) == 40, "status layout");
 
+_Static_assert(sizeof(struct drm_gpgpu_userptr_query) == 32, "userptr query");
+_Static_assert(sizeof(struct drm_gpgpu_userptr_register) == 40, "userptr register");
+_Static_assert(sizeof(struct drm_gpgpu_userptr_unregister) == 24, "userptr unregister");
+_Static_assert(sizeof(struct drm_gpgpu_userptr_copy) == 48, "userptr copy");
+_Static_assert(offsetof(struct drm_gpgpu_userptr_copy, offset) == 24, "userptr aligned offset");
+
 int main(void)
 {
     _Static_assert(sizeof(struct drm_gpgpu_test_job) == 96, "3C test job size");
