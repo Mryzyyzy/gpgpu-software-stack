@@ -24,6 +24,7 @@ struct gpgpu_hw_fence;
 struct gpgpu_vm_image;
 struct gpgpu_fault_lease;
 struct gpgpu_private;
+struct gpgpu_migration;
 
 /* 活跃数用于泄漏门禁，累计数用于定位/性能；不能把两种数字混为一谈。 */
 enum gpgpu_stat {
@@ -44,6 +45,8 @@ enum gpgpu_stat {
 struct gpgpu_accel {
     struct drm_device drm;
     struct gpgpu_private *private; /* 默认NULL；4B-0独立页元数据/单VRAM槽，不是普通GEM BO。 */
+    struct gpgpu_migration *migration; /* 4B-1/2有界批量池；与spike互斥，MM回调可晚于file。 */
+    atomic64_t migration_owner_notifications; /* 本设备迁移通知计数，不跳过其他范围的失效。 */
     struct pci_dev *pdev;
     void __iomem *bar0; /* ioremap后的CPU控制寄存器窗口，只用readl/writel访问。 */
     void __iomem *vram; /* CPU访问BAR2的映射，不是GPU指令使用的GPUVA。 */

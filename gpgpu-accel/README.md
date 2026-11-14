@@ -256,3 +256,14 @@ bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段4
 ```
 
 本轮设备最新数据由维护RMW验证，不能当作SIMT kernel已支持PRIVATE GPU PTE；managed runtime依旧是4A SYSTEM镜像。4B-1至4B-6、批量/超售/LRU/完整故障压力未完成。
+
+## 4B-1/2：独立多页真实迁移
+
+默认关闭，`private_migrate=1 migration_pages=2048`启用8MiB保留池，与`private_spike`互斥。112B批量ioctl一次最多64页，逐页报告状态/错误/代次；普通BO和private池共用drm_mm，CPU缺页使用专属应急页真实回迁。XOR/INSPECT/幂等迁入均核对实际PTE，防mremap后旧VA缓存误用；共享COW页不允许诊断设备写。详细中文注释见gpgpu_migrate.c/h及gpgpu-migrate-test.c。
+
+```bash
+# host：独立模块/镜像、普通与KASAN+lockdep，复用已验收的真实4B0内核。
+bash gpgpu-accel/scripts/运行阶段4B12全门禁.sh
+```
+
+普通/诊断各26项新测试、旧14项单页、3项HMM和完整4A回归，设备121题；布局/ABI副本、46项host自测及旧内核兼容构建。真实编译错误、mremap失败及修复见[4B-1/2记录](../docs/阶段4B1-4B2实现记录.md)和[证据索引](../docs/实验记录/阶段4B1-4B2/README.md)。LRU/超售/正式runtime预取和SIMT PRIVATE GPU PTE仍待后续，不由显式迁移能力推导。

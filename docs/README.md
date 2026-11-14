@@ -22,6 +22,7 @@
 | 想看MM变化与GPU任务怎样安全竞争 | [阶段4A5并发撤销实现记录.md](阶段4A5并发撤销实现记录.md) | 暂停撤销继续、generation/kref/SRCU、真实lockdep/SRCU失败、双内核验收 |
 | 想看managed kernel和性能优化/全门禁 | [阶段4A6-4A7实现记录.md](阶段4A6-4A7实现记录.md) | 原SUBMIT/fence、heap租期、有限预取、L2 COW、216样本、真实错误与新旧验收 |
 | 想理解PRIVATE页如何真正进出VRAM | [阶段4B0真实迁移可行性报告.md](阶段4B0真实迁移可行性报告.md) | 维护DMA、CPU自动回迁、页/槽/pgmap引用、128MiB元数据区间、真实失败和双内核门禁 |
+| 想理解多页所有权和部分成功迁移 | [阶段4B1-4B2实现记录.md](阶段4B1-4B2实现记录.md) | 8MiB预算、逐页状态/代次、零页/COW、真实pin、mremap误写复现与PFN身份修复 |
 | 想知道 `pcim_enable_device()`、`pci_set_master()` 的效果 | [PCI配置空间与驱动反馈.md](PCI配置空间与驱动反馈.md) | 从 Linux PCI API 跟到 QEMU 配置空间变化 |
 | 想看加载驱动前后 `lspci` 为什么不同 | [加载驱动前后PCI状态对比.md](加载驱动前后PCI状态对比.md) | 理解 Bus Master、MSI-X、IRQ、driver binding |
 | 想深入 KMD 的 PCI、DMA、IRQ、锁和引用计数 | [KMD内核子系统与API详解.md](KMD内核子系统与API详解.md) | 把当前代码连接到 Linux 内核子系统原理 |

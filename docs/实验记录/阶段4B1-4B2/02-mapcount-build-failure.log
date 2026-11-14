@@ -1,0 +1,20 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'
+make -C "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0" M="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel" MO="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4b12-module" modules
+make[1]: Entering directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0'
+make[2]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4b12-module'
+  CC [M]  gpgpu_gem.o
+  CC [M]  gpgpu_migrate.o
+/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/gpgpu_migrate.c: In function ‘gpgpu_migrate_ioctl’:
+/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/gpgpu_migrate.c:628:57: error: implicit declaration of function ‘page_mapcount’; did you mean ‘page_count’? [-Werror=implicit-function-declaration]
+  628 |                 else if (!PageAnonExclusive(r->page) || page_mapcount(r->page) != 1)
+      |                                                         ^~~~~~~~~~~~~
+      |                                                         page_count
+cc1: all warnings being treated as errors
+make[4]: *** [/home/yzy/work/gpgpu/linux-7.2/scripts/Makefile.build:289: gpgpu_migrate.o] Error 1
+make[3]: *** [/home/yzy/work/gpgpu/linux-7.2/Makefile:2187: .] Error 2
+make[2]: *** [/home/yzy/work/gpgpu/linux-7.2/Makefile:248: __sub-make] Error 2
+make[2]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4b12-module'
+make[1]: *** [/home/yzy/work/gpgpu/linux-7.2/Makefile:248: __sub-make] Error 2
+make[1]: Leaving directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0'
+make: *** [Makefile:20: modules] Error 2
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'

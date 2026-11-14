@@ -23,6 +23,7 @@
 #include "gpgpu_userptr.h"
 #include "gpgpu_fault.h"
 #include "gpgpu_private.h"
+#include "gpgpu_migrate.h"
 /* 复用已经冻结的 v1 线协议定义，不另造一套魔数；没有链接旧 cdev 驱动。 */
 #include "../gpgpu-kmd/gpgpu_hw.h"
 #define CREATE_TRACE_POINTS
@@ -420,6 +421,11 @@ int gpgpu_device_reset(struct gpgpu_accel *gpu, bool full)
         drm_dev_exit(idx);
         return -EBUSY;
     }
+    if (full && gpgpu_migrate_reset_lock(gpu)) {
+        gpgpu_private_reset_unlock(gpu);
+        drm_dev_exit(idx);
+        return -EBUSY;
+    }
     mutex_lock(&gpu->submit_lock);
     spin_lock_irqsave(&gpu->ring_lock, flags);
     hw = gpu->pending;
@@ -444,7 +450,10 @@ int gpgpu_device_reset(struct gpgpu_accel *gpu, bool full)
     }
     gpgpu_vm_put(old);
     mutex_unlock(&gpu->submit_lock);
-    if (full) gpgpu_private_reset_unlock(gpu);
+    if (full) {
+        gpgpu_migrate_reset_unlock(gpu);
+        gpgpu_private_reset_unlock(gpu);
+    }
     drm_dev_exit(idx);
     return 0;
 }

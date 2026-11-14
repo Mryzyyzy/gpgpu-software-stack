@@ -233,6 +233,41 @@ class PrivateOutput(GuestOutput):
                     "4B0_PGMAP_UNLOAD=PASS": 1, "4B0_HMM_SELFTEST=3 PASS": 1}))
 
 
+class MigrationOutput(PrivateOutput):
+    """批量26题与旧4B0/4A必须同时完整；UTF-8分块、重复/漏题均严格检查。"""
+    def __init__(self, diagnostic=False):
+        super().__init__(diagnostic)
+        self.batch_cases = Counter()
+        self.batch_totals = 0
+        self.batch_success = False
+        self.batch_result = False
+        self.batch_tail = ""
+        self.batch_decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+
+    def feed(self, chunk):
+        super().feed(chunk)
+        lines = (self.batch_tail + self.batch_decoder.decode(chunk)).split("\n")
+        self.batch_tail = lines.pop()
+        if len(self.batch_tail) > 131072:
+            self.failed = True
+            self.batch_tail = ""
+        for raw in lines:
+            line = raw.rstrip("\r")
+            match = re.fullmatch(r"4B12 ([0-9]{2}) PASS .+", line)
+            if match: self.batch_cases[match[1]] += 1
+            if line == "4B12_TOTAL=26 PASS": self.batch_totals += 1
+            if line == "阶段 4B12 guest 自动验收通过": self.batch_success = True
+            match = re.fullmatch(r"GPGPU_4B12_RESULT=(-?[0-9]+)", line)
+            if match:
+                self.batch_result |= int(match[1]) == 0
+                self.failed |= int(match[1]) != 0
+
+    def passed(self, code):
+        return (super().passed(code) and self.batch_success and self.batch_result and
+                self.batch_totals == 1 and
+                self.batch_cases == Counter({f"{i:02d}": 1 for i in range(1,27)}))
+
+
 def qemu_command(args):
     """集中选择设备属性；4A4 独立开启 replay，旧阶段保持原有设备数量和属性。"""
     command = [str(args.qemu), "-M", "q35,hpet=off", "-m", "2G", "-smp", "2",
@@ -246,12 +281,12 @@ def qemu_command(args):
     if args.gpuvm:
         command = [arg + ",experimental-gpuvm=on" if arg.startswith("gpgpu,addr=")
                    else arg for arg in command]
-    if args.phase in ("4a4", "4a5", "4a6", "4b0"):
+    if args.phase in ("4a4", "4a5", "4a6", "4b0", "4b12"):
         command = [arg + ",experimental-replay=on" if arg.startswith("gpgpu,addr=")
                    else arg for arg in command]
-    if args.phase == "4b0":
+    if args.phase in ("4b0", "4b12"):
         command = [arg + ",experimental-maintenance=on" if arg.startswith("gpgpu,addr=") else arg for arg in command]
-    if args.phase in ("2", "3p", "4a3", "4a4", "4a5", "4a6", "4b0"):
+    if args.phase in ("2", "3p", "4a3", "4a4", "4a5", "4a6", "4b0", "4b12"):
         # 单设备阶段保持固定 BDF，不让额外设备改变计数或缺页测试基线。
         command = command[:-4]
     return command
@@ -261,7 +296,7 @@ def main():
     accel = pathlib.Path(__file__).resolve().parents[1]
     workspace = accel.parent.parent
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--phase", choices=("2", "3b", "3c", "3e", "3f", "3p", "4a3", "4a4", "4a5", "4a6", "4b0"), default="3b")
+    parser.add_argument("--phase", choices=("2", "3b", "3c", "3e", "3f", "3p", "4a3", "4a4", "4a5", "4a6", "4b0", "4b12"), default="3b")
     parser.add_argument("--gpuvm", action="store_true",
                         help="显式启用研究线 GPUVM；4A4 同时启用 ABI 1.2 replay")
     parser.add_argument("--diagnostic", action="store_true", help="4A5要求真实KASAN/lockdep内核标记")
@@ -274,11 +309,11 @@ def main():
                         default=None)
     parser.add_argument("--timeout", type=int, default=240)
     args = parser.parse_args()
-    if args.phase in ("3e", "3f", "3p", "4a3", "4a4", "4a5", "4a6", "4b0") and not args.gpuvm:
+    if args.phase in ("3e", "3f", "3p", "4a3", "4a4", "4a5", "4a6", "4b0", "4b12") and not args.gpuvm:
         parser.error("3E 正式 GPUVA 必须显式 --gpuvm，不自动降级到 legacy")
     # 直接使用共享入口的 4A4 调用也默认复用已有 HMM 内核。
     kernel_build = "build-gpgpu-4a3" if args.phase in ("4a4", "4a5", "4a6", "4b0") else "build"
-    if args.phase == "4b0":
+    if args.phase in ("4b0", "4b12"):
         kernel_build = "build-gpgpu-4b0" + ("-debug" if args.diagnostic else "")
     args.kernel = args.kernel or workspace / f"linux-7.2/{kernel_build}/arch/x86/boot/bzImage"
     args.image = args.image or accel / f"build/rootfs-stage{args.phase}.ext2"
@@ -294,7 +329,8 @@ def main():
                                # 此 QEMU 对字面 /tmp 强制改用 /var/tmp；尾斜线保留同一目录，
                                # 让 snapshot 仍写入 /tmp，不绕过镜像锁或关闭 snapshot。
                                env={**os.environ, "TMPDIR": "/tmp/"})
-    output = PrivateOutput(args.diagnostic) if args.phase == "4b0" else GuestOutput(args.phase, args.diagnostic)
+    output = (MigrationOutput(args.diagnostic) if args.phase == "4b12" else
+              PrivateOutput(args.diagnostic) if args.phase == "4b0" else GuestOutput(args.phase, args.diagnostic))
     login_sent = test_sent = False
     deadline = time.monotonic() + args.timeout
     try:

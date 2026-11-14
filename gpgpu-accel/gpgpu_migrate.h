@@ -1,0 +1,17 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+#ifndef GPGPU_MIGRATE_H
+#define GPGPU_MIGRATE_H
+#include "gpgpu_drv.h"
+#include <drm/drm_file.h>
+
+/* 多页迁移与4B-0是互斥的显式模式。init在发布minor前，stop在BAR仍有效时，
+ * fini在unplug排空ioctl后。没有驻留页仍须拆pgmap/预算/应急页，不用devm缩短寿命。 */
+int gpgpu_migrate_init(struct gpgpu_accel *gpu);
+void gpgpu_migrate_stop(struct gpgpu_accel *gpu);
+void gpgpu_migrate_fini(struct gpgpu_accel *gpu);
+bool gpgpu_migrate_enabled(struct gpgpu_accel *gpu);
+int gpgpu_migrate_ioctl(struct drm_device *, void *, struct drm_file *);
+/* full reset的锁必须覆盖检查到清VRAM；不能检查完即解锁，留下迁入竞态。 */
+int gpgpu_migrate_reset_lock(struct gpgpu_accel *gpu);
+void gpgpu_migrate_reset_unlock(struct gpgpu_accel *gpu);
+#endif

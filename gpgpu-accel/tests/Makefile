@@ -5,7 +5,7 @@ CC ?= cc
 CPPFLAGS += -I$(STACK)/include/uapi -I$(STACK)/include/hw -I$(QEMU)/hw/gpgpu
 CFLAGS += -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE
 .PHONY: all check clean
-all: gpgpu-private-test gpgpu-managed-lifecycle-test gpgpu-userptr-race-test gpgpu-userptr-fault-test gpgpu-userptr-test gpgpu-uapi-layout gpgpu-device-abi-v2-layout gpgpu-query gpgpu-bo-test gpgpu-sched-test gpgpu-vm-test gpgpu-lifecycle-test
+all: gpgpu-migrate-test gpgpu-private-test gpgpu-managed-lifecycle-test gpgpu-userptr-race-test gpgpu-userptr-fault-test gpgpu-userptr-test gpgpu-uapi-layout gpgpu-device-abi-v2-layout gpgpu-query gpgpu-bo-test gpgpu-sched-test gpgpu-vm-test gpgpu-lifecycle-test
 gpgpu-uapi-layout: gpgpu-uapi-layout.c $(STACK)/include/uapi/drm/gpgpu_accel.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $<
 gpgpu-device-abi-v2-layout: gpgpu-device-abi-v2-layout.c $(STACK)/include/hw/gpgpu_abi_v3.h $(STACK)/include/hw/gpgpu_abi_v2.h $(QEMU)/hw/gpgpu/gpgpu_abi.h
@@ -31,6 +31,7 @@ check: all
 	python3 -B test_4a6_perf.py
 	python3 -B test_kernel_setup.py
 clean:
+	rm -f gpgpu-migrate-test
 	rm -f gpgpu-private-test
 	rm -f gpgpu-managed-lifecycle-test
 	rm -f gpgpu-userptr-race-test
@@ -54,3 +55,7 @@ gpgpu-managed-lifecycle-test: gpgpu-managed-lifecycle-test.c gpgpu-test.h $(STAC
 # PRIVATE真实迁移仅在独立启用spike的guest执行，host check只编译。
 gpgpu-private-test: gpgpu-private-test.c gpgpu-test.h $(STACK)/include/uapi/drm/gpgpu_accel.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Werror -o $@ $<
+
+# 批量迁移需真实DEVICE_PRIVATE guest；线程竞争要链接pthread，主机只编译。
+gpgpu-migrate-test: gpgpu-migrate-test.c gpgpu-test.h $(STACK)/include/uapi/drm/gpgpu_accel.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -Werror -pthread -o $@ $<

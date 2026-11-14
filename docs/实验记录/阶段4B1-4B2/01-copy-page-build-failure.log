@@ -1,0 +1,35 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'
+make -C "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0" M="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel" MO="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4b12-module" modules
+make[1]: Entering directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0'
+make[2]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4b12-module'
+  UPD     /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4b12-module/Makefile
+  CC [M]  gpgpu_drv.o
+  CC [M]  gpgpu_gem.o
+  CC [M]  gpgpu_prime.o
+  CC [M]  gpgpu_sched.o
+  CC [M]  gpgpu_vm.o
+  CC [M]  gpgpu_debugfs.o
+  CC [M]  gpgpu_userptr.o
+  CC [M]  gpgpu_fault.o
+  CC [M]  gpgpu_private.o
+  CC [M]  gpgpu_migrate.o
+/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/gpgpu_migrate.c:118:12: error: conflicting types for ‘copy_page’; have ‘int(struct migration_page *, struct page *, bool,  unsigned int)’ {aka ‘int(struct migration_page *, struct page *, _Bool,  unsigned int)’}
+  118 | static int copy_page(struct migration_page *r, struct page *ram, bool to_vram,
+      |            ^~~~~~~~~
+In file included from /home/yzy/work/gpgpu/linux-7.2/arch/x86/include/asm/page.h:12,
+                 from /home/yzy/work/gpgpu/linux-7.2/arch/x86/include/asm/processor.h:20,
+                 from /home/yzy/work/gpgpu/linux-7.2/include/linux/sched.h:13,
+                 from /home/yzy/work/gpgpu/linux-7.2/include/linux/delay.h:13,
+                 from /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/gpgpu_migrate.c:15:
+/home/yzy/work/gpgpu/linux-7.2/arch/x86/include/asm/page_64.h:117:6: note: previous declaration of ‘copy_page’ with type ‘void(void *, void *)’
+  117 | void copy_page(void *to, void *from);
+      |      ^~~~~~~~~
+make[4]: *** [/home/yzy/work/gpgpu/linux-7.2/scripts/Makefile.build:289: gpgpu_migrate.o] Error 1
+make[4]: *** Waiting for unfinished jobs....
+make[3]: *** [/home/yzy/work/gpgpu/linux-7.2/Makefile:2187: .] Error 2
+make[2]: *** [/home/yzy/work/gpgpu/linux-7.2/Makefile:248: __sub-make] Error 2
+make[2]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4b12-module'
+make[1]: *** [/home/yzy/work/gpgpu/linux-7.2/Makefile:248: __sub-make] Error 2
+make[1]: Leaving directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0'
+make: *** [Makefile:20: modules] Error 2
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'

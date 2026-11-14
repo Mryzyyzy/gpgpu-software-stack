@@ -17,6 +17,7 @@
 #include <drm/drm_managed.h>
 #include "../include/uapi/drm/gpgpu_accel.h"
 #include "gpgpu_private.h"
+#include "gpgpu_migrate.h"
 #include "gpgpu_gem.h"
 #include "gpgpu_vm.h"
 #include "gpgpu_userptr.h"
@@ -148,7 +149,7 @@ static int gpgpu_query(struct drm_device *drm, void *data,
     struct drm_gpgpu_query *query = data;
     struct gpgpu_file *ctx = file->driver_priv;
     u32 abi, caps, lo, hi;
-    bool private_ready;
+    bool private_ready, migrate_ready;
     int idx;
 
     /* 输出字段也要求输入为0：避免旧程序误传垃圾，保留未来扩展的可判别性。
@@ -171,6 +172,7 @@ static int gpgpu_query(struct drm_device *drm, void *data,
     lo = readl(gpu->bar0 + GPGPU_REG_VRAM_LO);
     hi = readl(gpu->bar0 + GPGPU_REG_VRAM_HI);
     private_ready = gpgpu_private_enabled(gpu);
+    migrate_ready = gpgpu_migrate_enabled(gpu);
     drm_dev_exit(idx);
 
     /* 设备caps描述硬件协议；accel_caps描述普通用户实际可调用的功能，两者不混用。 */
@@ -185,6 +187,8 @@ static int gpgpu_query(struct drm_device *drm, void *data,
         query->accel_caps |= GPGPU_ACCEL_CAP_USERPTR_REPLAY | GPGPU_ACCEL_CAP_USERPTR_COMPUTE;
     if (private_ready)
         query->accel_caps |= GPGPU_ACCEL_CAP_PRIVATE_SPIKE;
+    if (migrate_ready)
+        query->accel_caps |= GPGPU_ACCEL_CAP_PRIVATE_MIGRATE;
     query->gpuva_bits = gpu->gpuvm ? GPGPU_ACCEL_GPUVA_BITS : 0;
     query->page_size = GPGPU_ACCEL_PAGE_SIZE;
     query->max_contexts = gpu->gpuvm ? GPGPU_ACCEL_MAX_CONTEXTS : 1;
@@ -204,6 +208,7 @@ static const struct drm_ioctl_desc gpgpu_ioctls[] = {
     DRM_IOCTL_DEF_DRV(GPGPU_USERPTR_UNREGISTER, gpgpu_userptr_unregister, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_USERPTR_COPY, gpgpu_userptr_copy, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_PRIVATE_SPIKE, gpgpu_private_ioctl, 0),
+    DRM_IOCTL_DEF_DRV(GPGPU_MIGRATE, gpgpu_migrate_ioctl, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_QUERY, gpgpu_query, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_BO_CREATE, gpgpu_bo_create, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_BO_INFO, gpgpu_bo_info, 0),
@@ -346,6 +351,14 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
         pci_clear_master(pdev);
         return ret;
     }
+    ret = gpgpu_migrate_init(gpu);
+    if (ret) {
+        gpgpu_private_stop(gpu);
+        gpgpu_private_fini(gpu);
+        gpgpu_sched_unplug(gpu);
+        pci_clear_master(pdev);
+        return ret;
+    }
     /* 发布节点是外部可见边界；发布后失败必须考虑已经open的file。 */
     ret = drm_dev_register(&gpu->drm, 0);
     if (!ret && cmpxchg(&fail_probe_step, 3, -1) == 3) {
@@ -355,8 +368,10 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
         ret = -ENOMEM;
     }
     if (ret) {
+        gpgpu_migrate_stop(gpu);
         gpgpu_private_stop(gpu);
         gpgpu_sched_unplug(gpu);
+        gpgpu_migrate_fini(gpu);
         gpgpu_private_fini(gpu);
         pci_clear_master(pdev);
     } else {
@@ -373,6 +388,7 @@ static void gpgpu_remove(struct pci_dev *pdev)
     struct gpgpu_accel *gpu = pci_get_drvdata(pdev);
 
     /* 在BAR仍有效时先回迁PRIVATE页；按PFN台账处理，不能只遍历仍打开的file。 */
+    gpgpu_migrate_stop(gpu);
     gpgpu_private_stop(gpu);
     /* unplug 阻止新的 ioctl，并等待 drm_dev_enter() 保护的 MMIO 完成。 */
     drm_dev_unplug(&gpu->drm);
@@ -380,6 +396,7 @@ static void gpgpu_remove(struct pci_dev *pdev)
     gpgpu_sched_unplug(gpu);
     /* DEMAND等待不再钉住SRCU。sched_unplug先完成dma_stopped，再排空worker
      * 与fault_slot保护的租期；到这里才断言全部pin/map确实已经归还。 */
+    gpgpu_migrate_fini(gpu);
     gpgpu_private_fini(gpu);
     WARN_ON_ONCE(atomic64_read(&gpu->stats[GS_UP_PINS]));
     WARN_ON_ONCE(atomic64_read(&gpu->stats[GS_UP_DMA]));

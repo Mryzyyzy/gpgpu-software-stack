@@ -281,4 +281,49 @@ struct drm_gpgpu_private_spike {
 #define DRM_GPGPU_PRIVATE_SPIKE 0x0f
 #define DRM_IOCTL_GPGPU_PRIVATE_SPIKE DRM_IOWR(DRM_COMMAND_BASE + DRM_GPGPU_PRIVATE_SPIKE, struct drm_gpgpu_private_spike)
 
+/* 4B-1/2：独立于单页spike的显式批量迁移接口，仍不代表SIMT PRIVATE PTE能力。
+ * 64页为一个有界批次，按CPU VA升序处理并逐页返回结果；ioctl返回0仅表示
+ * results写回成功，各页是否迁移必须检查status。无效请求在动页前整体拒绝。
+ * results_ptr指向count个16B结果；输入数组无需初始化，内核不读取其内容。
+ * XOR仅是root诊断写，要求INSPECT得到的generation，旧代次返回ESTALE。
+ */
+#define GPGPU_ACCEL_CAP_PRIVATE_MIGRATE (1U << 8)
+#define GPGPU_MIGRATE_MAX_PAGES 64U
+#define GPGPU_MIGRATE_QUERY    0U
+#define GPGPU_MIGRATE_TO_VRAM  1U
+#define GPGPU_MIGRATE_TO_RAM   2U
+#define GPGPU_MIGRATE_INSPECT  3U
+#define GPGPU_MIGRATE_XOR32    4U
+#define GPGPU_MIGRATE_INJECT   5U
+#define GPGPU_MIGRATE_PIN      6U /* root测试：真实FOLL_PIN，必须UNPIN或解绑释放。 */
+#define GPGPU_MIGRATE_UNPIN    7U
+#define GPGPU_PAGE_CPU         0U
+#define GPGPU_PAGE_TO_GPU      1U
+#define GPGPU_PAGE_GPU         2U
+#define GPGPU_PAGE_TO_CPU      3U
+#define GPGPU_PAGE_FAULTED     4U
+#define GPGPU_PAGE_UNRESOLVED  5U /* 隔离/权限失败时未判明backing，不能冒报CPU/GPU。 */
+/* INJECT的value，word_offset是批次内从0开始的页序号；只消费一次。
+ * BAD_DMA真正向设备提交不可达总线地址，区别于仅在驱动返回EIO的COPY注入。 */
+#define GPGPU_MIGRATE_FAIL_MAP      1U
+#define GPGPU_MIGRATE_FAIL_COPY     2U
+#define GPGPU_MIGRATE_FAIL_RESERVE  3U
+#define GPGPU_MIGRATE_BAD_DMA       4U
+#define GPGPU_MIGRATE_FAIL_COMMIT   5U
+struct drm_gpgpu_migrate_page {
+    __s32 status; /* 0成功或已在目标域；负errno为该页失败，其他页继续。 */
+    __u32 state;
+    __aligned_u64 generation; /* 非0的槽代次，不是PFN/VRAM地址。 */
+};
+struct drm_gpgpu_migrate {
+    __u32 size, version, flags, reserved;
+    __u32 op, count;
+    __aligned_u64 cpu_va, results_ptr, generation;
+    __u32 word_offset, value;
+    __aligned_u64 migrated, resident, quota_bytes, emergency_bytes;
+    __aligned_u64 h2d_bytes, d2h_bytes, owner_notifications;
+};
+#define DRM_GPGPU_MIGRATE 0x10
+#define DRM_IOCTL_GPGPU_MIGRATE DRM_IOWR(DRM_COMMAND_BASE + DRM_GPGPU_MIGRATE, struct drm_gpgpu_migrate)
+
 #endif

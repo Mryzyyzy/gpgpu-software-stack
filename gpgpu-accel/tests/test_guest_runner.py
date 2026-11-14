@@ -426,5 +426,37 @@ class Phase4B0Test(unittest.TestCase):
         self.assertIn("experimental-maintenance=on",devices[0])
 
 
+class Phase4B12Test(unittest.TestCase):
+    def log(self, debug=False):
+        cases = "".join(f"4B12 {i:02d} PASS 批量迁移\n" for i in range(1,27))
+        return (cases + "4B12_TOTAL=26 PASS\n" + Phase4B0Test().log(debug) +
+                "阶段 4B12 guest 自动验收通过\nGPGPU_4B12_RESULT=0\n")
+
+    def test_complete_and_utf8_split(self):
+        for debug in (False, True):
+            out = RUNNER_MODULE["MigrationOutput"](debug)
+            raw = self.log(debug).encode()
+            for start in range(0,len(raw),71): out.feed(raw[start:start+71])
+            self.assertTrue(out.passed(0))
+            self.assertFalse(out.passed(1))
+
+    def test_missing_duplicate_and_nested_failure(self):
+        good = self.log(True)
+        for bad in (good.replace("4B12 26 PASS 批量迁移\n", ""),
+                    good.replace("4B12 26", "4B12 23"),
+                    good.replace("4B0 14 PASS PRIVATE\n", ""),
+                    good.replace("4A6_LIFE 17 PASS 生命周期\n", ""),
+                    "GPGPU_4B12_RESULT=1\n"+good,
+                    "GPGPU_4B0_RESULT=1\n"+good):
+            out = RUNNER_MODULE["MigrationOutput"](True); out.feed(bad.encode())
+            self.assertFalse(out.passed(0))
+
+    def test_single_maintenance_device(self):
+        args=SimpleNamespace(qemu="qemu",kernel="bzImage",image="rootfs.ext2",gpuvm=True,phase="4b12")
+        devices=[v for v in qemu_command(args) if v.startswith("gpgpu,addr=")]
+        self.assertEqual(len(devices),1)
+        self.assertIn("experimental-maintenance=on",devices[0])
+
+
 if __name__ == "__main__":
     unittest.main()

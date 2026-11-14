@@ -2,7 +2,7 @@
 
 > **状态**：已接通 3E 的 VM_BIND、GPUVA SUBMIT/COPY 和 runtime accel transport。研究线设备 ABI1.1 提供正式用户 GPUVA；默认设备 ABI1.0 仍只提供 BO/PRIME，正式 GPUVA ioctl 返回 EOPNOTSUPP。特权 TEST_JOB 仍默认关闭，不用于正式计算。实现与真实问题见 [3E 实现记录](阶段3E实现记录.md)。
 
-4A-3主动userptr接口继续支持。2026-11-13的4A-4新增ABI1.2自动补页路径：USERPTR_COPY设置DEMAND flag后，真实缺页经FQ/vector3/HMM worker修复并恢复原COPY；QUERY以bit5单独声明。4A-6现已通过原SUBMIT开放单注册范围的异步managed kernel（bit6），通用DEVICE_PRIVATE managed迁移接口仍未提供；4B-0仅开放下文独立root单页实验接口。详见[实现记录](阶段4A4缺页闭环实现记录.md)及[设备协议](gpgpu-abi-v1.2.md)。
+4A-3主动userptr接口继续支持。2026-11-13的4A-4新增ABI1.2自动补页路径：USERPTR_COPY设置DEMAND flag后，真实缺页经FQ/vector3/HMM worker修复并恢复原COPY；QUERY以bit5单独声明。4A-6现已通过原SUBMIT开放单注册范围的异步managed kernel（bit6），通用DEVICE_PRIVATE managed迁移接口仍未提供；4B-0开放独立root单页实验接口，4B-1/2另提供下文有界批量迁移入口。详见[实现记录](阶段4A4缺页闭环实现记录.md)及[设备协议](gpgpu-abi-v1.2.md)。
 
 ## 1. 边界与四种地址
 
@@ -193,3 +193,27 @@ MIGRATE仅接受 `[0x10000,0x80000000)` 内4KiB对齐匿名私有RW普通页；�
 XOR32使用设备维护通道更新真实VRAM，是用于验证“回迁读取最新设备内容”的诊断，不是SIMT计算能力。RETURN按PRIVATE PFN回迁，成功不增加cpu_faults。INJECT 1模拟下一次DMA-map失败、2模拟下一次复制失败、3拒绝下一次迁入的应急容量保证；0清除。它们是一次性软件诊断，不能称为真实IOMMU故障。CPU fault D2H失败返回SIGBUS，不能给应用旧shadow或零页冒充原数据。
 
 驱动控制的full reset在private驻留时EBUSY；正常unbind先按PFN回迁，再拆pgmap。未经驱动协调的强制reset、物理surprise removal、完整managed/SIMT PRIVATE映射不在本轮保证内。设计、14项双内核门禁、3项HMM selftest和真实问题见[4B-0报告](阶段4B0真实迁移可行性报告.md)。
+## 4B-1/2：显式批量迁移接口
+
+`DRM_GPGPU_MIGRATE=0x10`、`DRM_IOCTL_GPGPU_MIGRATE`，固定112B；`accel_caps`新增PRIVATE_MIGRATE bit8。仅`private_migrate=1`、维护设备/DEVICE_PRIVATE内核就绪、CAP_SYS_ADMIN且调用mm为file原mm时开放；与单页spike互斥，旧接口布局不变。它是MM/数据迁移接口，不是SIMT直接访问PRIVATE GPU页表的承诺。
+
+| 偏移 | 字段 | 规则 |
+| ---: | --- | --- |
+| 0–15 | size/version/flags/reserved | 112/1/0/0；未知输入拒绝 |
+| 16/20 | op/count | 迁移/INSPECT最多64页；QUERY/INJECT/UNPIN为0页 |
+| 24 | cpu_va | 页对齐，低于2GiB，匿名私有；不是DMA地址 |
+| 32 | results_ptr | count个16B逐页输出，不能覆盖源区间 |
+| 40 | generation | 仅XOR32填写，取自当次INSPECT；其他操作输入0 |
+| 48/52 | word_offset/value | XOR字节偏移/32位mask；INJECT为目标页序号/故障种类 |
+| 56/64 | migrated/resident | 输入0；迁移操作成功页数（含已在目标域）/池驻留总数 |
+| 72/80 | quota_bytes/emergency_bytes | 输入0；预留VRAM配额/仍归池所有的RAM目标容量 |
+| 88/96 | h2d_bytes/d2h_bytes | 输入0；实际成功复制字节，不撤销后续MM提交失败前已发生的DMA |
+| 104 | owner_notifications | 输入0；本设备迁移到达原userptr notifier的计数，不代表跳过失效 |
+
+op：QUERY=0、TO_VRAM=1、TO_RAM=2、INSPECT=3、XOR32=4、INJECT=5、PIN=6、UNPIN=7。XOR/PIN仅count=1；PIN是真实FOLL_PIN特权诊断，stop或UNPIN归还。INJECT value=1/2/3/4/5分别为map失败、软件copy失败、拒绝应急容量、真实设备不可达DMA、提交拒绝；word_offset为批次页序号0..63，一次性消费，value=0清除。
+
+16B结果：status(s32)、state(u32)、generation(u64)。state CPU=0、TO_GPU=1、GPU=2、TO_CPU=3、FAULTED=4、UNRESOLVED=5；隔离/权限失败未判明页域时必须UNRESOLVED，不能靠缓存猜测。ioctl=0不表示所有页成功，调用者逐页检查status；非0页错误保留原权威数据。INSPECT不增加migrated，会经MM隔离核对实际PTE并还原，不是无副作用的纯计数读取。
+
+默认配额2048页=8MiB，probe从普通BO共用drm_mm预留同量VRAM，空池也占预算；同量应急RAM用于回迁，目标交给MM后下次接纳前在锁外补充。没有LRU/超售/净释放RAM承诺。CPU普通访问可自动回迁，正常unbind先按PFN回迁；full reset驻留时EBUSY。XOR需当前VMA可写且物理页独占，fork/COW共享时EACCES；旧代次或mremap后旧VA指向别的PTE时ESTALE。generation仅为当前池内槽接纳身份，新file/重绑应重新INSPECT，不替代reset_epoch或file授权。mremap不自动迁移诊断哈希，新VA的诊断写需先CPU回迁再重新迁入；INSPECT代次不是独立授权凭证。
+
+输出页在预检时不可写EFAULT；运行中输出VMA消失仍可能在迁移副作用发生后copyout失败，应重新INSPECT或CPU访问确认，不重放非幂等XOR。设计、真实mremap失败复现、完整测试和手工命令见[4B-1/2记录](阶段4B1-4B2实现记录.md)。

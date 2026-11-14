@@ -88,6 +88,11 @@ static bool invalidate(struct mmu_interval_notifier *ni,
         mutex_lock(&up->lease_lock);
     }
     mmu_interval_set_seq(ni, seq);
+    /* pgmap_owner只识别这一次迁移通知，不能据此跳过失效处理。4B-1/2目前
+     * 不发布PRIVATE GPU PTE，重叠的4A SYSTEM租期仍照常暂停/撤根/归还pin。
+     * 不借用migration指针、不取其gate，避免remove寿命和setup自通知锁循环。 */
+    if (range->event == MMU_NOTIFY_MIGRATE && range->owner == up->gpu)
+        atomic64_inc(&up->gpu->migration_owner_notifications);
     atomic64_inc(&up->generation);
     gpgpu_count(up->gpu, GS_UP_INVALIDATIONS, 1);
     if (range->event == MMU_NOTIFY_RELEASE) {
