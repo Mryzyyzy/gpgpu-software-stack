@@ -458,5 +458,34 @@ class Phase4B12Test(unittest.TestCase):
         self.assertIn("experimental-maintenance=on",devices[0])
 
 
+class Phase4B34Test(unittest.TestCase):
+    def log(self, debug=False):
+        cases="".join(f"4B34 {i:02d} PASS 压力\n" for i in range(1,19))
+        return (cases+"4B34_TOTAL=18 PASS\n"+"4B34_RELOAD_CHECK=PASS\n"*3+
+                "4B34_RELOAD=3 PASS\n"+Phase4B12Test().log(debug)+
+                "阶段 4B34 guest 自动验收通过\nGPGPU_4B34_RESULT=0\n")
+
+    def test_complete_utf8_and_nonzero_exit(self):
+        for debug in (False,True):
+            out=RUNNER_MODULE["PolicyOutput"](debug); raw=self.log(debug).encode()
+            for i in range(0,len(raw),83):out.feed(raw[i:i+83])
+            self.assertTrue(out.passed(0)); self.assertFalse(out.passed(1))
+
+    def test_missing_duplicate_reload_and_nested_failure(self):
+        good=self.log(True)
+        for bad in (good.replace("4B34 18 PASS 压力\n",""),good.replace("4B34 18","4B34 17"),
+                    good.replace("4B34_RELOAD_CHECK=PASS\n","",1),
+                    good.replace("4B12 26 PASS 批量迁移\n",""),
+                    "GPGPU_4B34_RESULT=1\n"+good,"GPGPU_4B12_RESULT=1\n"+good):
+            out=RUNNER_MODULE["PolicyOutput"](True);out.feed(bad.encode());self.assertFalse(out.passed(0))
+
+    def test_explicit_tracking_single_device(self):
+        args=SimpleNamespace(qemu="qemu",kernel="bzImage",image="rootfs.ext2",gpuvm=True,phase="4b34")
+        devices=[v for v in qemu_command(args) if v.startswith("gpgpu,addr=")]
+        self.assertEqual(len(devices),1)
+        self.assertIn("experimental-access=on",devices[0])
+        self.assertIn("experimental-maintenance=on",devices[0])
+
+
 if __name__ == "__main__":
     unittest.main()

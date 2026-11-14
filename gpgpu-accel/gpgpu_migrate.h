@@ -11,6 +11,10 @@ void gpgpu_migrate_stop(struct gpgpu_accel *gpu);
 void gpgpu_migrate_fini(struct gpgpu_accel *gpu);
 bool gpgpu_migrate_enabled(struct gpgpu_accel *gpu);
 int gpgpu_migrate_ioctl(struct drm_device *, void *, struct drm_file *);
+bool gpgpu_migrate_policy_enabled(struct gpgpu_accel *gpu);
+int gpgpu_migrate_policy_ioctl(struct drm_device *, void *, struct drm_file *);
+struct seq_file;
+void gpgpu_migrate_debug(struct seq_file *, struct gpgpu_accel *);
 /* full reset的锁必须覆盖检查到清VRAM；不能检查完即解锁，留下迁入竞态。 */
 int gpgpu_migrate_reset_lock(struct gpgpu_accel *gpu);
 void gpgpu_migrate_reset_unlock(struct gpgpu_accel *gpu);

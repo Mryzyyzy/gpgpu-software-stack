@@ -8,6 +8,7 @@
 #include <drm/drm_file.h>
 #include "gpgpu_vm.h"
 #include "gpgpu_fault.h"
+#include "gpgpu_migrate.h"
 
 /* 顺序必须和enum gpgpu_stat一致；前GS_DMA_MAPS+1项是存活量，后面是累计量。
  * debugfs格式仅供诊断，不是可以让普通应用依赖的稳定UAPI。 */
@@ -45,6 +46,7 @@ static int stats_show(struct seq_file *s, void *unused)
     u64 system, peak_system;
     int idx;
 
+    gpgpu_migrate_debug(s, gpu);
     mutex_lock(&gpu->memory_lock);
     system = gpu->system_bytes;
     peak_system = gpu->peak_system_bytes;

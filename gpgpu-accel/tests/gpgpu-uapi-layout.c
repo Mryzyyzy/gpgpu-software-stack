@@ -18,6 +18,8 @@ _Static_assert(sizeof(struct drm_gpgpu_bo_access) == 8, "access entry layout");
 _Static_assert(sizeof(struct drm_gpgpu_private_spike) == 64, "private spike layout");
 _Static_assert(offsetof(struct drm_gpgpu_private_spike, cpu_va) == 24, "private VA alignment");
 _Static_assert(sizeof(struct drm_gpgpu_migrate) == 112, "batch migration layout");
+_Static_assert(sizeof(struct drm_gpgpu_migrate_policy) == 136, "policy layout");
+_Static_assert(offsetof(struct drm_gpgpu_migrate_policy, sampled) == 48, "policy statistics alignment");
 _Static_assert(sizeof(struct drm_gpgpu_migrate_page) == 16, "migration per-page result");
 _Static_assert(offsetof(struct drm_gpgpu_migrate, cpu_va) == 24, "migration VA alignment");
 _Static_assert(offsetof(struct drm_gpgpu_migrate, migrated) == 56, "migration output offset");

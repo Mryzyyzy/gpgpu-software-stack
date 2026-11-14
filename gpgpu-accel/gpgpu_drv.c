@@ -149,7 +149,7 @@ static int gpgpu_query(struct drm_device *drm, void *data,
     struct drm_gpgpu_query *query = data;
     struct gpgpu_file *ctx = file->driver_priv;
     u32 abi, caps, lo, hi;
-    bool private_ready, migrate_ready;
+    bool private_ready, migrate_ready, policy_ready;
     int idx;
 
     /* 输出字段也要求输入为0：避免旧程序误传垃圾，保留未来扩展的可判别性。
@@ -173,6 +173,7 @@ static int gpgpu_query(struct drm_device *drm, void *data,
     hi = readl(gpu->bar0 + GPGPU_REG_VRAM_HI);
     private_ready = gpgpu_private_enabled(gpu);
     migrate_ready = gpgpu_migrate_enabled(gpu);
+    policy_ready = gpgpu_migrate_policy_enabled(gpu);
     drm_dev_exit(idx);
 
     /* 设备caps描述硬件协议；accel_caps描述普通用户实际可调用的功能，两者不混用。 */
@@ -189,6 +190,8 @@ static int gpgpu_query(struct drm_device *drm, void *data,
         query->accel_caps |= GPGPU_ACCEL_CAP_PRIVATE_SPIKE;
     if (migrate_ready)
         query->accel_caps |= GPGPU_ACCEL_CAP_PRIVATE_MIGRATE;
+    if (policy_ready)
+        query->accel_caps |= GPGPU_ACCEL_CAP_PRIVATE_POLICY;
     query->gpuva_bits = gpu->gpuvm ? GPGPU_ACCEL_GPUVA_BITS : 0;
     query->page_size = GPGPU_ACCEL_PAGE_SIZE;
     query->max_contexts = gpu->gpuvm ? GPGPU_ACCEL_MAX_CONTEXTS : 1;
@@ -209,6 +212,7 @@ static const struct drm_ioctl_desc gpgpu_ioctls[] = {
     DRM_IOCTL_DEF_DRV(GPGPU_USERPTR_COPY, gpgpu_userptr_copy, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_PRIVATE_SPIKE, gpgpu_private_ioctl, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_MIGRATE, gpgpu_migrate_ioctl, 0),
+    DRM_IOCTL_DEF_DRV(GPGPU_MIGRATE_POLICY, gpgpu_migrate_policy_ioctl, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_QUERY, gpgpu_query, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_BO_CREATE, gpgpu_bo_create, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_BO_INFO, gpgpu_bo_info, 0),

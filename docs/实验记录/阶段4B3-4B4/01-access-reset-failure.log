@@ -1,0 +1,33 @@
+make -C /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build -j4
+make[1]: Entering directory '/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build'
+[1/57] Generating rust_riscv64_softmmu.rs with a custom command (wrapped by meson to capture output)
+[2/56] Generating qemu-version.h with a custom command (wrapped by meson to capture output)
+[3/5] Generating rust_x86_64_softmmu.rs with a custom command (wrapped by meson to capture output)
+make[1]: Leaving directory '/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build'
+--- Build done ---
+TAP version 13
+# random seed: R02S8cbe2768b69b278ec09832a815d88b16
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-59266.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-59266.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-access tests
+# Start of gpgpu-access-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-59266.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-59266.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=07.0,experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on,experimental-access=on -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-access/gpgpu-access-tests/cap-migration-not-hot
+ok 2 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-access/gpgpu-access-tests/atomic-take-clear
+ok 3 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-access/gpgpu-access-tests/slot-w1c-neighbor
+ok 4 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-access/gpgpu-access-tests/invalid-index
+ok 5 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-access/gpgpu-access-tests/gpuvm-read-write
+ok 6 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-access/gpgpu-access-tests/tlb-hit-marks-again
+ok 7 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-access/gpgpu-access-tests/cross-page
+**
+ERROR:../tests/qtest/gpgpu-replay-test.c:1319:access_test: assertion failed (rd(&t, GPGPU_V5_REG_ACCESS_DATA) == mode == 7 ? 0 : mode == 2 ? 0x10 : 0x18): (0x00000018 == 0x00000000)
+not ok /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-access/gpgpu-access-tests/reset-clears - ERROR:../tests/qtest/gpgpu-replay-test.c:1319:access_test: assertion failed (rd(&t, GPGPU_V5_REG_ACCESS_DATA) == mode == 7 ? 0 : mode == 2 ? 0x10 : 0x18): (0x00000018 == 0x00000000)
+Bail out!
+bash: line 4: 59266 Aborted                 (core dumped) QTEST_QEMU_BINARY=/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/tests/qtest/qos-test --tap -p /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-access/gpgpu-access-tests 2>&1
+     59267 Done                    | tee /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/gpgpu-access.log
+make: *** [Makefile.camp:273: test-gpgpu-access] Error 134

@@ -358,6 +358,22 @@ IRQ bit3对应MSI-X vector3；IRQ ACK、消费fault记录和RESUME互相独立�
 XOR32仅用于单页可行性验证，不能称为SIMT kernel支持PRIVATE页。详细协议与测试见
 [4B-0报告](阶段4B0真实迁移可行性报告.md)。驱动使用时不要用devmem并发改维护寄存器。
 
+### 0.2.4 阶段4B-3可选访问位图
+
+在维护能力之外显式启用`experimental-access=on`，新增DEV_CAPS bit11，设备ABI仍1.2。
+正本为`gpgpu_abi_v5.h`；下列均为BAR0内32位小端寄存器，不是CPU物理地址。
+
+| BAR0偏移 | 名称 | 访问 | 功能 |
+| --- | --- | --- | --- |
+| `0x0840` | ACCESS_INDEX | RW | 选择位图字0..511，非法索引不能影响合法字 |
+| `0x0844` | ACCESS_DATA | RO | 原子取走并清零所选32位访问集合 |
+| `0x0848` | ACCESS_WORDS | RO | 512字，覆盖64MiB的4KiB物理VRAM页 |
+| `0x084c` | ACCESS_CLEAR | WO/W1C | 写1只清该槽旧位，保留邻槽访问 |
+
+实际GPUVM读写及TLB命中、设备维护XOR置位；probe、H2D/D2H迁移和CPU直接BAR访问不置位。
+KMD是唯一采样消费者，驱动接管后不要用devmem读取DATA抢走访问记录。集合没有同批时间全序，
+只能称为采样LRU。槽复用清位、全局RESET以及冷热淘汰见[4B-3/4记录](阶段4B3-4B4实现记录.md)。
+
 ### 0.3 其他 BAR 地址总表
 
 | BAR | BAR 内偏移 | 名称 | 功能 |

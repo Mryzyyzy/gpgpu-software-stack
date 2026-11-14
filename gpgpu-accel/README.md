@@ -267,3 +267,14 @@ bash gpgpu-accel/scripts/运行阶段4B12全门禁.sh
 ```
 
 普通/诊断各26项新测试、旧14项单页、3项HMM和完整4A回归，设备121题；布局/ABI副本、46项host自测及旧内核兼容构建。真实编译错误、mremap失败及修复见[4B-1/2记录](../docs/阶段4B1-4B2实现记录.md)和[证据索引](../docs/实验记录/阶段4B1-4B2/README.md)。LRU/超售/正式runtime预取和SIMT PRIVATE GPU PTE仍待后续，不由显式迁移能力推导。
+
+## 4B-3/4：采样策略和生命周期压力
+
+显式`private_migrate=1 migration_lru=1`开启，设备还需`experimental-access=on`；默认关闭。新136B策略接口查询/设置90%/75%水位、有限扫描、1/4/16预取、防抖与特权注入。旧112B请求以ALLOW_SYSTEM选择软策略，严格请求仍ENOSPC。CPU回迁继续用预留目标；持久复制失败隔离旧pgmap到最后VMA消失，CPU明确SIGBUS。
+
+```bash
+# host：标准小池压力、实际KASAN/lockdep、旧26/14/HMM/4A与129题设备回归。
+bash gpgpu-accel/scripts/运行阶段4B34全门禁.sh
+```
+
+普通/诊断各18项与三次模块重载通过。真实全局RESET遗漏、隔离minor变化和小窗口槽复用结果污染见[4B-3/4实现记录](../docs/阶段4B3-4B4实现记录.md)；原始配置/hash/日志见[证据目录](../docs/实验记录/阶段4B3-4B4/README.md)。正式runtime/PRIVATE GPU PTE/完整性能矩阵仍待后续，不以迁移字节下降冒称物理GPU性能提升。

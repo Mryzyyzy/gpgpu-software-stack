@@ -217,3 +217,22 @@ op：QUERY=0、TO_VRAM=1、TO_RAM=2、INSPECT=3、XOR32=4、INJECT=5、PIN=6、U
 默认配额2048页=8MiB，probe从普通BO共用drm_mm预留同量VRAM，空池也占预算；同量应急RAM用于回迁，目标交给MM后下次接纳前在锁外补充。没有LRU/超售/净释放RAM承诺。CPU普通访问可自动回迁，正常unbind先按PFN回迁；full reset驻留时EBUSY。XOR需当前VMA可写且物理页独占，fork/COW共享时EACCES；旧代次或mremap后旧VA指向别的PTE时ESTALE。generation仅为当前池内槽接纳身份，新file/重绑应重新INSPECT，不替代reset_epoch或file授权。mremap不自动迁移诊断哈希，新VA的诊断写需先CPU回迁再重新迁入；INSPECT代次不是独立授权凭证。
 
 输出页在预检时不可写EFAULT；运行中输出VMA消失仍可能在迁移副作用发生后copyout失败，应重新INSPECT或CPU访问确认，不重放非幂等XOR。设计、真实mremap失败复现、完整测试和手工命令见[4B-1/2记录](阶段4B1-4B2实现记录.md)。
+## 4B-3/4：采样策略与生命周期诊断
+
+`DRM_GPGPU_MIGRATE_POLICY=0x11`，136B；原MIGRATE仍112B。PRIVATE_POLICY为驱动bit9，只有`private_migrate=1 migration_lru=1`与设备ACCESS bit11就绪才声明；默认关闭。要求CAP_SYS_ADMIN、file原mm、size/version=136/1，flags/reserved及所有输出输入为0。
+
+| 偏移 | 字段 | 用法 |
+| ---: | --- | --- |
+| 0–15 | size/version/flags/reserved | 固定136/1/0/0 |
+| 16–31 | op/high_percent/low_percent/scan_limit | QUERY=0、CONFIG=1、INJECT=2；CONFIG为0<low<high<=100、scan=1..256 |
+| 32–47 | prefetch_pages/cooldown_ms/inject/inject_arg | CONFIG窗口1/4/16，冷却0..10000ms；INJECT种类1..3、arg=0/1 |
+| 48–95 | sampled/scanned/evicted/fallback/cpu_faults/bounce_skips | 各u64策略累计量；cpu_faults为自动回迁，不把显式RETURN算入 |
+| 96–135 | copy_errors/quarantined/emergency_pages/resident/pools | 各u64；quarantined/pools是模块全局资源量，包含旧设备隔离pool |
+
+QUERY除请求头外均填0；CONFIG只填配置、不带inject；INJECT只填inject/arg，不携配置。INJECT 1禁止后续回迁目标补充分配，2让下一次D2H走真实错误DMA，3让所有D2H失败以验证隔离；arg=0清除。它们是特权实验控制，不是物理故障承诺。
+
+MIGRATE仅TO_VRAM新增可选flag `GPGPU_MIGRATE_ALLOW_SYSTEM`：软请求允许留SYSTEM，status=0/state=CPU不计入migrated。flags=0仍严格ENOSPC，不改变旧程序语义。1/4/16窗口不越请求/VMA片段；可选页map/copy/提交失败只有在MM finalize确认CPU权威后才降级。逐页state/generation在各窗口结束时按值保存，不是全请求末尾的原子驻留快照；之后可能被CPU回迁或后续窗口淘汰。
+
+默认水位90%/75%、扫描128、窗口4、冷却100ms，可查询实际值。固定VRAM/应急RAM池的容量保留仍存在，LRU不代表向普通BO弹性归还整个池。后续分配失败不能透支已接纳页的回迁保底。full reset驻留时EBUSY，engine保数据；持续D2H失败最多三轮复制错误后隔离，旧CPU访问SIGBUS，到最后VMA消失才回收pgmap/模块关联。
+
+root诊断sysfs门闩migration_fault_gate/reached/stop_reached用于确定性竞争，等待有界，不是应用同步ABI。完整源码、真实全局RESET/DRM minor/窗口槽复用问题和双内核证据见[4B-3/4记录](阶段4B3-4B4实现记录.md)。PRIVATE GPU PTE、正式runtime与性能矩阵仍待后续。

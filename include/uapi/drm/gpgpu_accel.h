@@ -326,4 +326,24 @@ struct drm_gpgpu_migrate {
 #define DRM_GPGPU_MIGRATE 0x10
 #define DRM_IOCTL_GPGPU_MIGRATE DRM_IOWR(DRM_COMMAND_BASE + DRM_GPGPU_MIGRATE, struct drm_gpgpu_migrate)
 
+/* 4B-3：仅显式开启采样策略时接受ALLOW_SYSTEM。status=0、state=CPU表示
+ * 已安全留在系统页，不计为migrated；flags=0仍保持原严格迁入/ENOSPC语义。 */
+#define GPGPU_MIGRATE_ALLOW_SYSTEM (1U << 0)
+#define GPGPU_ACCEL_CAP_PRIVATE_POLICY (1U << 9)
+#define GPGPU_POLICY_QUERY  0U
+#define GPGPU_POLICY_CONFIG 1U
+#define GPGPU_POLICY_INJECT 2U
+#define GPGPU_POLICY_REPLENISH_OOM 1U /* 禁止后续补充GFP目标，不透支已有回迁保底。 */
+#define GPGPU_POLICY_D2H_ONCE      2U /* 下一次D2H提交真实不可达DMA地址。 */
+#define GPGPU_POLICY_D2H_STICKY    3U /* 每次D2H失败，验证隔离/SIGBUS和延迟回收。 */
+struct drm_gpgpu_migrate_policy {
+    __u32 size, version, flags, reserved;
+    __u32 op, high_percent, low_percent, scan_limit;
+    __u32 prefetch_pages, cooldown_ms, inject, inject_arg;
+    __aligned_u64 sampled, scanned, evicted, fallback, cpu_faults, bounce_skips;
+    __aligned_u64 copy_errors, quarantined, emergency_pages, resident, pools;
+};
+#define DRM_GPGPU_MIGRATE_POLICY 0x11
+#define DRM_IOCTL_GPGPU_MIGRATE_POLICY DRM_IOWR(DRM_COMMAND_BASE + DRM_GPGPU_MIGRATE_POLICY, struct drm_gpgpu_migrate_policy)
+
 #endif

@@ -1,0 +1,35 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'
+make -C "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0" M="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel" MO="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4b34-module" modules
+make[1]: Entering directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0'
+make[2]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4b34-module'
+make[2]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4b34-module'
+make[1]: Leaving directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0'
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'
+resize2fs 1.47.0 (5-Feb-2023)
+guest 镜像: /tmp/gpgpu-stage4a4.5tG6bU/rootfs-stage4a4.ext2
+内核镜像: /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage
+模块版本: 7.2.0-gpgpu-4b0 SMP preempt mod_unload 
+eef52162e11b93ca0a988068f78afeda222c00cbb4a73a3420f26d91b07e5e8f  /tmp/gpgpu-stage4a4.5tG6bU/rootfs-stage4a4.ext2
+4A4 guest 镜像: /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/rootfs-stage4b34.ext2
+b860a94ec4553a2434db428ffd2ab41dc72be7ecbcd310688ab8b24c4e7cc24a  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/rootfs-stage4b34.ext2
+65963d01ecd94b5712984b5ec71473bab867d51f8252fbba66bcca3b947827a5  /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage
+5e98b4dfdb52d0cac1c17a8bbca59f54ad84c7972cae6c1c6ce4036a71b55c1d  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4b34-module/gpgpu_accel.ko
+57144cd6915902e8a58009d01bdc19f20cdac0dc8b8412a59e283e3ab2a18ecb  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/rootfs-stage4b34.ext2
+65963d01ecd94b5712984b5ec71473bab867d51f8252fbba66bcca3b947827a5  /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage
+83c08b48e06c5e490e7d6c33d19108fe00cc6948141edf79411ed2adeccc1e1c  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/rootfs-stage4b34.ext2
+65963d01ecd94b5712984b5ec71473bab867d51f8252fbba66bcca3b947827a5  /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage
+make: Entering directory '/home/yzy/work/gpgpu/linux-7.2'
+make[1]: Entering directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0'
+  INSTALL /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4b0-headers/include
+make[1]: Leaving directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0'
+make: Leaving directory '/home/yzy/work/gpgpu/linux-7.2'
+make: Entering directory '/home/yzy/work/gpgpu/linux-7.2/tools/testing/selftests/mm'
+make: '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4b0-selftests/hmm-tests' is up to date.
+make: Leaving directory '/home/yzy/work/gpgpu/linux-7.2/tools/testing/selftests/mm'
+df21d48729aad8a159a4975761aadc812d12b56c8ccdf672cd2100f00c1912b6  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/rootfs-stage4b34.ext2
+65963d01ecd94b5712984b5ec71473bab867d51f8252fbba66bcca3b947827a5  /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage
+5e98b4dfdb52d0cac1c17a8bbca59f54ad84c7972cae6c1c6ce4036a71b55c1d  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4b34-module/gpgpu_accel.ko
+f8c889641b70df21053c08ae61354861d82986382991010f1d20b81eb0c367f2  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/rootfs-stage4b34.ext2
+5e98b4dfdb52d0cac1c17a8bbca59f54ad84c7972cae6c1c6ce4036a71b55c1d  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4b34-module/gpgpu_accel.ko
+8ada49556c88ed97182f69f58c4bd6d75c2c36e994520b375493fda790b1b147  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/rootfs-stage4b34.ext2
+5e98b4dfdb52d0cac1c17a8bbca59f54ad84c7972cae6c1c6ce4036a71b55c1d  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4b34-module/gpgpu_accel.ko

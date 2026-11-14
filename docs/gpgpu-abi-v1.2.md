@@ -4,6 +4,8 @@
 
 2026-11-14补充：4B-0增加可选单页维护DMA，数值正本为[gpgpu_abi_v4.h](../include/hw/gpgpu_abi_v4.h)，设备版本仍为1.2。显式开启`experimental-maintenance=on`且已有gpuvm/replay时，新增MAINT bit10（合计caps0x7ff）及BAR0的0x0800–0x0828；未开启时仍保持本文原caps0x3ff。它独立于下文用于暂停任务控制的维护mailbox，执行同步H2D/D2H或诊断XOR32，不修改任务PC/token。寄存器、复制提交语义和驱动单页门禁见[4B-0报告](阶段4B0真实迁移可行性报告.md)。
 
+4B-3/4另增`experimental-access=on`，要求maintenance，新增设备cap bit11（全部显式扩展时0xfff），仍ABI1.2。数值正本[gpgpu_abi_v5.h](../include/hw/gpgpu_abi_v5.h)，BAR0 0x0840–0x084c为实际VRAM访问位图的索引/原子取走/字数/单槽W1C；真实GPUVM访问包含TLB命中，H2D/D2H不置位。全局/engine reset均清采样状态；详见[4B-3/4记录](阶段4B3-4B4实现记录.md)。
+
 ## 目录
 
 - [1. 协商与本轮边界](#1-协商与本轮边界)
