@@ -629,8 +629,8 @@ done:
 /* 与普通Launch共用pending/sync_file/Wait，只改变数据地址的授权来源。
  * 参数使用独占SYSTEM BO，返回之前已拍快照，调用者栈上的args可以立即复用。
  * 设备仍逐次GPUVM检查任意计算得到的地址；不信任应用声称“只访问某个数组”。 */
-gpgpu_status gpgpuLaunchManaged(gpgpu_device *d, const gpgpu_launch_info *a,
-        const uint64_t args[8], unsigned prefetch_pages, gpgpu_job *out)
+static gpgpu_status launch_managed(gpgpu_device *d, const gpgpu_launch_info *a,
+        const uint64_t args[8], unsigned prefetch_pages, bool private, gpgpu_job *out)
 {
     if (!d || !a || !args || !out || !a->kernel || a->kernel->dev != d ||
         a->args || a->address_arg_mask || (a->kernel_offset & 3) ||
@@ -641,7 +641,7 @@ gpgpu_status gpgpuLaunchManaged(gpgpu_device *d, const gpgpu_launch_info *a,
     struct pending *j = NULL;
     gpgpu_status s = GPGPU_STATUS_INVALID;
     uint32_t sync = 0;
-    if (!d->managed) goto done;
+    if (!d->managed || (private && !(d->accel_caps & GPGPU_ACCEL_CAP_PRIVATE_COMPUTE))) goto done;
     j = job_new(d);
     if (!j) { s = GPGPU_STATUS_BUSY; goto done; }
     s = buffer_new(d, 64, GPGPU_ACCEL_DOMAIN_SYSTEM, &j->temporary);
@@ -651,7 +651,7 @@ gpgpu_status gpgpuLaunchManaged(gpgpu_device *d, const gpgpu_launch_info *a,
     for (unsigned i = 0; i < 8; i++) ((uint64_t *)j->temporary->map)[i] = htole64(args[i]);
     s = cpu_access(j->temporary, GPGPU_ACCEL_CPU_WRITE, true);
     if (s != GPGPU_STATUS_OK) goto done;
-    struct drm_gpgpu_submit submit = { INIT(submit), .flags = GPGPU_SUBMIT_MANAGED |
+    struct drm_gpgpu_submit submit = { INIT(submit), .flags = GPGPU_SUBMIT_MANAGED | (private ? GPGPU_SUBMIT_PRIVATE : 0) |
         (prefetch_pages == 4 ? GPGPU_SUBMIT_PREFETCH_4 : prefetch_pages == 16 ? GPGPU_SUBMIT_PREFETCH_16 : 0),
         .userptr_handle = d->managed_handle, .kernel_gpuva = a->kernel->va + a->kernel_offset,
         .args_gpuva = j->temporary->va, .args_bytes = 64, .max_cycles = a->max_cycles,
@@ -671,5 +671,76 @@ done:
         if (j->temporary) buffer_delete(j->temporary);
         free(j);
     }
+    pthread_mutex_unlock(&d->lock); return s;
+}
+
+/* 两个入口共用锁/参数快照/完成fd与错误收尾，避免两套调度路径逐渐分叉。 */
+gpgpu_status gpgpuLaunchManaged(gpgpu_device *d, const gpgpu_launch_info *a,
+        const uint64_t args[8], unsigned window, gpgpu_job *job)
+{ return launch_managed(d, a, args, window, false, job); }
+gpgpu_status gpgpuLaunchManagedPrivate(gpgpu_device *d, const gpgpu_launch_info *a,
+        const uint64_t args[8], unsigned window, gpgpu_job *job)
+{ return launch_managed(d, a, args, window, true, job); }
+
+/* 累计DMA字节与当前驻留量是不同维度；页级结果只描述各窗口提交时状态，
+ * 后面的窗口或CPU访问都可能改变驻留，不能拿private_pages当最终resident。 */
+static void migration_snapshot(gpgpu_managed_stats *out, const struct drm_gpgpu_migrate *a)
+{
+    out->resident_pages = a->resident; out->quota_bytes = a->quota_bytes;
+    out->emergency_bytes = a->emergency_bytes;
+    out->h2d_bytes = a->h2d_bytes; out->d2h_bytes = a->d2h_bytes;
+}
+gpgpu_status gpgpuManagedQuery(gpgpu_device *d, gpgpu_managed_stats *out)
+{
+    if (!d || !out) return GPGPU_STATUS_INVALID;
+    memset(out, 0, sizeof(*out));
+    pthread_mutex_lock(&d->lock);
+    struct drm_gpgpu_migrate a = { INIT(a), .op = GPGPU_MIGRATE_QUERY };
+    gpgpu_status s = !(d->accel_caps & GPGPU_ACCEL_CAP_PRIVATE_MIGRATE) ? GPGPU_STATUS_INVALID :
+        ioctl(d->fd, DRM_IOCTL_GPGPU_MIGRATE, &a) ? status_errno(errno) : GPGPU_STATUS_OK;
+    if (s == GPGPU_STATUS_OK) migration_snapshot(out, &a);
+    pthread_mutex_unlock(&d->lock); return s;
+}
+
+gpgpu_status gpgpuManagedPrefetch(gpgpu_device *d, void *ptr, size_t n,
+        gpgpu_managed_target target, unsigned window, gpgpu_managed_stats *out)
+{
+    if (!d || !ptr || !out || !n || ((uintptr_t)ptr & (PAGE_BYTES-1)) ||
+        (n & (PAGE_BYTES-1)) || (window != 1 && window != 4 && window != 16) ||
+        (target != GPGPU_MANAGED_SYSTEM && target != GPGPU_MANAGED_PRIVATE)) return GPGPU_STATUS_INVALID;
+    memset(out, 0, sizeof(*out));
+    pthread_mutex_lock(&d->lock);
+    gpgpu_status s = GPGPU_STATUS_INVALID;
+    uintptr_t start = (uintptr_t)ptr, base = (uintptr_t)d->managed;
+    if (!base || start < base || n > d->managed_bytes || start-base > d->managed_bytes-n ||
+        !(d->accel_caps & GPGPU_ACCEL_CAP_PRIVATE_POLICY)) goto done;
+    if (d->managed_owned) {
+        struct managed_block *b;
+        for (b = d->managed_blocks; b; b = b->next)
+            if (start-base >= b->offset && start-base-b->offset <= b->bytes &&
+                n <= b->bytes-(start-base-b->offset)) break;
+        if (!b) goto done; /* arena中的空洞不是已分配的授权子块。 */
+    }
+    s = synchronize_locked(d);
+    if (s != GPGPU_STATUS_OK) goto done;
+    for (size_t off = 0; off < n; ) {
+        struct drm_gpgpu_migrate_page result[16] = {{0}};
+        unsigned count = (n-off)/PAGE_BYTES < window ? (n-off)/PAGE_BYTES : window;
+        struct drm_gpgpu_migrate a = { INIT(a),
+            .flags = target == GPGPU_MANAGED_PRIVATE ? GPGPU_MIGRATE_ALLOW_SYSTEM : 0,
+            .op = target == GPGPU_MANAGED_PRIVATE ? GPGPU_MIGRATE_TO_VRAM : GPGPU_MIGRATE_TO_RAM,
+            .cpu_va = start+off, .count = count, .results_ptr = (uintptr_t)result };
+        if (ioctl(d->fd, DRM_IOCTL_GPGPU_MIGRATE, &a)) { s = status_errno(errno); break; }
+        migration_snapshot(out, &a);
+        for (unsigned i = 0; i < count; i++) {
+            out->processed_pages++;
+            if (result[i].status) { out->failed_pages++; if (s == GPGPU_STATUS_OK) s = status_errno(-result[i].status); }
+            else if (result[i].state == GPGPU_PAGE_GPU) out->private_pages++;
+            else if (result[i].state == GPGPU_PAGE_CPU) out->system_pages++;
+        }
+        off += count*PAGE_BYTES;
+        if (s != GPGPU_STATUS_OK) break; /* 已完成窗口不可回滚；out显式保留部分结果。 */
+    }
+done:
     pthread_mutex_unlock(&d->lock); return s;
 }

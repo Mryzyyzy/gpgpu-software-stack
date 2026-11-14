@@ -1386,7 +1386,7 @@ int gpgpu_submit_ioctl(struct drm_device *drm, void *data, struct drm_file *file
     if (!ctx->gpu->gpuvm)
         return -EOPNOTSUPP;
     if (a->size != sizeof(*a) || a->version != GPGPU_ACCEL_UAPI_VERSION ||
-        (a->flags & ~(GPGPU_SUBMIT_MANAGED | GPGPU_SUBMIT_PREFETCH_4 | GPGPU_SUBMIT_PREFETCH_16)) ||
+        (a->flags & ~(GPGPU_SUBMIT_MANAGED | GPGPU_SUBMIT_PREFETCH_4 | GPGPU_SUBMIT_PREFETCH_16 | GPGPU_SUBMIT_PRIVATE)) ||
         ((a->flags & (GPGPU_SUBMIT_PREFETCH_4 | GPGPU_SUBMIT_PREFETCH_16)) ==
             (GPGPU_SUBMIT_PREFETCH_4 | GPGPU_SUBMIT_PREFETCH_16)) ||
         (!(a->flags & GPGPU_SUBMIT_MANAGED) && (a->flags || a->reserved2)) ||

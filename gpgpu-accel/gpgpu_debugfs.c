@@ -22,7 +22,7 @@ static const char * const names[GS_COUNT] = {
     "userptr_invalidations", "userptr_retries",
     "fault_received", "fault_repaired", "fault_stale", "fault_fatal",
     "userptr_revoked", "userptr_resumed", "userptr_rebased", "userptr_nonblock_retry",
-    "fault_workers", "userptr_ack_failures", "userptr_mm_released", "pt_copied_bytes", "pt_l2_shared"
+    "fault_workers", "userptr_ack_failures", "userptr_mm_released", "pt_copied_bytes", "pt_l2_shared", "userptr_private_refs", "private_pte_installs"
 };
 
 /* 设备64位计数拆成两次32位MMIO，高-低-高重读避免进位时拼接错误。 */

@@ -19,3 +19,7 @@ gpgpu-runtime/gpgpu-smoke
 gpgpu-accel/tests/gpgpu-userptr-test
 gpgpu-accel/tests/gpgpu-userptr-fault-test
 gpgpu-accel/tests/gpgpu-userptr-race-test
+
+gpgpu-accel/tests/gpgpu-private-compute-test
+
+gpgpu-runtime/gpgpu-managed-api-test

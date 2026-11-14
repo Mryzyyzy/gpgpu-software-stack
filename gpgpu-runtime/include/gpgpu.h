@@ -82,7 +82,7 @@ gpgpu_status gpgpuWait(gpgpu_device *dev, gpgpu_job job, uint64_t timeout_ns);
 gpgpu_status gpgpuDeviceSynchronize(gpgpu_device *dev);
 /* legacy 请求 queue reset；accel 未提供用户 RESET，返回 DEVICE_LOST，需 Close/Open。 */
 gpgpu_status gpgpuReset(gpgpu_device *dev);
-/* 4A managed SYSTEM镜像：CPU指针数值就是GPUVA；不迁入VRAM，不永久pin。
+/* managed同址映射：默认SYSTEM；4B接口可显式预取/按需迁入PRIVATE，不永久pin。
  * Alloc在一个1MiB低地址匿名arena中按页首适配，多个数组可属于同一提交范围。
  * Register用于已有的页对齐低地址匿名私有范围，与arena互斥；不接管CPU内存。
  * Free/Unregister先同步所有任务；提交成功至Wait之间应用不得并发改写相关CPU数据。
@@ -99,6 +99,25 @@ gpgpu_status gpgpuManagedUnregister(gpgpu_device *);
  */
 gpgpu_status gpgpuLaunchManaged(gpgpu_device *, const gpgpu_launch_info *,
                                const uint64_t args[8], unsigned prefetch_pages, gpgpu_job *);
+/* 4B实验接口：仍使用同一CPU指针。SYSTEM为同步回迁，PRIVATE为尽力预取。
+ * runtime先等待本device全部任务；应用仍须自行排除其他线程/进程的并发写。
+ * 只接受本runtime已分配子块或Register范围内的整页区间，窗口1/4/16页。
+ * PRIVATE受配额/冷却影响，成功不保证全部页仍驻留；绝不等同于pin到显存。
+ * CAP_SYS_ADMIN及显式private_migrate/migration_lru模式必需，缺能力明确拒绝。
+ */
+typedef enum { GPGPU_MANAGED_SYSTEM = 0, GPGPU_MANAGED_PRIVATE = 1 } gpgpu_managed_target;
+typedef struct {
+    uint64_t processed_pages, private_pages, system_pages, failed_pages;
+    uint64_t resident_pages, quota_bytes, emergency_bytes, h2d_bytes, d2h_bytes;
+} gpgpu_managed_stats;
+gpgpu_status gpgpuManagedQuery(gpgpu_device *, gpgpu_managed_stats *);
+gpgpu_status gpgpuManagedPrefetch(gpgpu_device *, void *, size_t,
+                                gpgpu_managed_target, unsigned window, gpgpu_managed_stats *);
+/* 与LaunchManaged共用提交实现；额外允许GPU缺页尝试迁入PRIVATE，容量不足
+ * 使用真实SYSTEM PTE。已驻留PRIVATE直接映射VRAM，不绕道CPU fault回迁。
+ * Wait确认撤根/引用归还后CPU才读取；GPU写脏内容由CPU普通缺页自动回迁。 */
+gpgpu_status gpgpuLaunchManagedPrivate(gpgpu_device *, const gpgpu_launch_info *,
+                                      const uint64_t args[8], unsigned, gpgpu_job *);
 const char *gpgpuStatusString(gpgpu_status status);
 
 /*

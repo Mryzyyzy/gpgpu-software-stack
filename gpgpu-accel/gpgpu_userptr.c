@@ -14,6 +14,9 @@
 #include <drm/drm_drv.h>
 #include "gpgpu_userptr.h"
 #include "gpgpu_fault.h"
+#include "gpgpu_migrate.h"
+#include <linux/memremap.h>
+#include <linux/capability.h>
 #include <linux/unaligned.h>
 
 /* 本驱动只接匿名普通页，GPU写页在map前额外确认PageAnon。pin稳定该folio，
@@ -41,6 +44,14 @@ static void gpgpu_userptr_release_pages(struct gpgpu_fault_lease *lease)
     for (i = 0; i < lease->n; i++) {
         if (!lease->pages[i])
             continue;
+        /* PRIVATE只有页引用，没有FOLL_PIN/DMA map。先前的空根/停止ACK
+         * 已禁止SIMT再访问该槽，put才允许MM迁移/回收；此处绝不取pool gate。 */
+        if (is_device_private_page(lease->pages[i])) {
+            put_page(lease->pages[i]);
+            lease->pages[i] = NULL;
+            gpgpu_count(lease->ctx->gpu, GS_UP_PRIVATE, -1);
+            continue;
+        }
         dma_unmap_page(&lease->ctx->gpu->pdev->dev, lease->dma[i], PAGE_SIZE,
                          DMA_BIDIRECTIONAL);
         gpgpu_userptr_unpin(&lease->pages[i], 1,
@@ -88,8 +99,8 @@ static bool invalidate(struct mmu_interval_notifier *ni,
         mutex_lock(&up->lease_lock);
     }
     mmu_interval_set_seq(ni, seq);
-    /* pgmap_owner只识别这一次迁移通知，不能据此跳过失效处理。4B-1/2目前
-     * 不发布PRIVATE GPU PTE，重叠的4A SYSTEM租期仍照常暂停/撤根/归还pin。
+    /* pgmap_owner只识别这一次迁移通知，不能据此跳过失效处理。SYSTEM与
+     * PRIVATE租期均须暂停/撤根；前者归还pin，后者归还普通页引用。
      * 不借用migration指针、不取其gate，避免remove寿命和setup自通知锁循环。 */
     if (range->event == MMU_NOTIFY_MIGRATE && range->owner == up->gpu)
         atomic64_inc(&up->gpu->migration_owner_notifications);
@@ -780,13 +791,19 @@ static int repair_page(struct gpgpu_fault_lease *lease, const u8 *record, u64 va
     mutex_unlock(&up->lease_lock);
     if (ret) return 0;
     if (!mmget_not_zero(up->mm)) return -ESRCH;
+    if (lease->private) {
+        ret = gpgpu_migrate_fault_page(gpu, up->mm, va, access == GPGPU_V2_FAULT_ACCESS_W);
+        if (ret) { mmput(up->mm); return ret; }
+    }
     for (retries = 0; retries < 16; retries++) {
         unsigned long pfn = 0;
         struct page *page = NULL;
-        dma_addr_t dma;
-        u64 generation;
+        dma_addr_t dma = 0;
+        u64 generation, private_offset = 0;
+        bool private_page = false;
         struct hmm_range range = {
             .notifier = &up->notifier, .start = va, .end = va + PAGE_SIZE,
+            .dev_private_owner = lease->compute && gpgpu_migrate_enabled(gpu) ? gpu : NULL,
             .hmm_pfns = &pfn, .default_flags = HMM_PFN_REQ_FAULT |
                 (lease->write ? HMM_PFN_REQ_WRITE : 0),
         };
@@ -819,7 +836,14 @@ static int repair_page(struct gpgpu_fault_lease *lease, const u8 *record, u64 va
         if (!ret) ret = hmm_range_fault(&range);
 #endif
         /* HMM已fault-in；remote GUP只短pin，NOWAIT避免用户可控制的缺页等待。 */
-        if (!ret)
+        /* 自有PRIVATE由HMM直接返回元数据PFN，不能GUP：GUP会触发CPU回迁。
+         * 此刻只保存分类；真正get_page在lease锁与read_retry之后完成。 */
+        if (!ret && (pfn & HMM_PFN_VALID) && !(pfn & HMM_PFN_ERROR))
+            private_page = is_device_private_page(hmm_pfn_to_page(pfn));
+        if (private_page) {
+            page = hmm_pfn_to_page(pfn);
+            pinned = 1;
+        } else if (!ret)
             pinned = pin_user_pages_remote(up->mm, va, 1, FOLL_NOWAIT |
                         (page_write ? FOLL_WRITE : 0), &page, &locked);
         if (locked) mmap_read_unlock(up->mm);
@@ -838,7 +862,7 @@ static int repair_page(struct gpgpu_fault_lease *lease, const u8 *record, u64 va
             ret = pinned;
             break;
         }
-        gpgpu_count(gpu, GS_UP_PINS, 1);
+        if (!private_page) gpgpu_count(gpu, GS_UP_PINS, 1);
         if (!optional) gpgpu_fault_gate(gpu, 2); /* 已pin但尚未安装：MM可改变PFN，必须read_retry。 */
         mutex_lock(&up->lease_lock);
         if (lease->cancelled || READ_ONCE(up->dying) || lease->resume_pending) {
@@ -864,16 +888,28 @@ static int repair_page(struct gpgpu_fault_lease *lease, const u8 *record, u64 va
         }
         if (gpgpu_fault_take_injection(gpu, 2) ||
             (optional && gpgpu_fault_take_injection(gpu, 5))) { ret = -EIO; goto unpin; }
-        dma = dma_map_page(&gpu->pdev->dev, page, 0, PAGE_SIZE, DMA_BIDIRECTIONAL);
-        if (dma_mapping_error(&gpu->pdev->dev, dma)) { ret = -EIO; goto unpin; }
+        if (private_page) {
+            ret = gpgpu_migrate_page_offset(gpu, page, &private_offset);
+            if (ret) goto unpin;
+        } else {
+            dma = dma_map_page(&gpu->pdev->dev, page, 0, PAGE_SIZE, DMA_BIDIRECTIONAL);
+            if (dma_mapping_error(&gpu->pdev->dev, dma)) { ret = -EIO; goto unpin; }
+        }
         spin_lock_irqsave(&gpu->ring_lock, flags);
         if (!gpgpu_fault_matches(gpu, lease, record) || (token < lease->last_token || (!optional && token == lease->last_token))) {
             ret = -ESTALE;
             spin_unlock_irqrestore(&gpu->ring_lock, flags);
-            dma_unmap_page(&gpu->pdev->dev, dma, PAGE_SIZE, DMA_BIDIRECTIONAL);
+            if (!private_page) dma_unmap_page(&gpu->pdev->dev, dma, PAGE_SIZE, DMA_BIDIRECTIONAL);
             goto unpin;
         }
-        gpgpu_vm_userptr_page(lease->image, va, dma, page_write);
+        if (private_page) {
+            /* 一般引用稳定PRIVATE页身份，CPU迁移notifier撤根后归还。
+             * 不能使用FOLL_PIN，也不能在持lease时获取迁移gate或folio锁。 */
+            get_page(page);
+            gpgpu_vm_userptr_private(lease->image, va, private_offset, page_write);
+            gpgpu_count(gpu, GS_UP_PRIVATE, 1);
+            gpgpu_count(gpu, GS_PRIVATE_PTES, 1);
+        } else gpgpu_vm_userptr_page(lease->image, va, dma, page_write);
         control_identity(gpu, record);
         control64(gpu, GPGPU_V3_REG_CONTROL_ROOT_LO, lease->image->root.dma);
         control64(gpu, GPGPU_V3_REG_CONTROL_GEN_LO, ++gpu->hw_generation);
@@ -891,7 +927,7 @@ static int repair_page(struct gpgpu_fault_lease *lease, const u8 *record, u64 va
         lease->pages[slot] = page;
         lease->dma[slot] = dma;
         if (lease->writable) lease->writable[slot] = page_write;
-        gpgpu_count(gpu, GS_UP_DMA, 1);
+        if (!private_page) gpgpu_count(gpu, GS_UP_DMA, 1);
         spin_unlock_irqrestore(&gpu->ring_lock, flags);
         drm_dev_exit(commit_idx);
         mutex_unlock(&up->lease_lock);
@@ -900,8 +936,10 @@ static int repair_page(struct gpgpu_fault_lease *lease, const u8 *record, u64 va
 unpin:
         if (commit_idx >= 0) drm_dev_exit(commit_idx);
         mutex_unlock(&up->lease_lock);
-        unpin_user_pages(&page, 1);
-        gpgpu_count(gpu, GS_UP_PINS, -1);
+        if (!private_page) {
+            unpin_user_pages(&page, 1);
+            gpgpu_count(gpu, GS_UP_PINS, -1);
+        }
         if (ret != -EAGAIN) break;
         gpgpu_count(gpu, GS_UP_RETRIES, 1);
     }
@@ -1034,6 +1072,8 @@ struct gpgpu_fault_lease *gpgpu_userptr_prepare(struct gpgpu_file *ctx,
 
     if (!gpu->replay || !gpgpu_userptr_supported(gpu)) return ERR_PTR(-EOPNOTSUPP);
     if (current->mm != ctx->owner_mm) return ERR_PTR(-EXDEV);
+    if ((flags & GPGPU_SUBMIT_PRIVATE) && !capable(CAP_SYS_ADMIN)) return ERR_PTR(-EPERM);
+    if ((flags & GPGPU_SUBMIT_PRIVATE) && !gpgpu_migrate_policy_enabled(gpu)) return ERR_PTR(-EOPNOTSUPP);
     range = lookup(ctx, id);
     if (!range || READ_ONCE(range->dying)) return ERR_PTR(-ENOENT);
     if (down_trylock(&gpu->fault_slot)) return ERR_PTR(-EBUSY);
@@ -1042,6 +1082,7 @@ struct gpgpu_fault_lease *gpgpu_userptr_prepare(struct gpgpu_file *ctx,
     lease->up = range;
     lease->ctx = ctx;
     lease->compute = true;
+    lease->private = flags & GPGPU_SUBMIT_PRIVATE;
     lease->prefetch = flags & GPGPU_SUBMIT_PREFETCH_16 ? 16 :
                       flags & GPGPU_SUBMIT_PREFETCH_4 ? 4 : 1;
     lease->write = range->perms & GPGPU_ACCEL_PERM_WRITE;

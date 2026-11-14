@@ -302,6 +302,37 @@ class PolicyOutput(MigrationOutput):
                 "4B34_RELOAD=3 PASS": 1, "4B34_RELOAD_CHECK=PASS": 3}))
 
 
+class ApplicationsOutput(PolicyOutput):
+    """新应用标记必须与全部旧门禁同时出现；不能只凭关机/退出0判通过。"""
+    def __init__(self, diagnostic=False):
+        super().__init__(diagnostic)
+        self.app_bytes = bytearray()
+    def feed(self, chunk):
+        super().feed(chunk)
+        self.app_bytes.extend(chunk)
+        if len(self.app_bytes)>8*1024*1024: self.failed=True
+    def passed(self, code):
+        data = bytes(self.app_bytes)
+        text=data.decode("utf-8",errors="replace").replace("\r","")
+        if re.search(r"(?:^|\n)GPGPU_4B56_RESULT=(?!0(?:\n|$))-?[0-9]+",text): return False
+        cases=Counter(re.findall(r"^4B56_LIFE ([0-9]{2}) PASS .+$",text,re.M))
+        if cases!=Counter({f"{i:02d}":1 for i in range(1,8)}): return False
+        if self.diagnostic:
+            performance=text.splitlines().count("4B56_PERF_MODE=diagnostic-skip")==1 and "4B56_PERF " not in text
+        else:
+            import runpy
+            try:
+                parser=runpy.run_path(str(pathlib.Path(__file__).with_name("汇总阶段4B56性能.py")))
+                parser["parse"](text); parser["parse_extra"](text)
+                performance=True
+            except ValueError: performance=False
+        return (super().passed(code) and performance and
+                text.splitlines().count("4B56_LIFE_TOTAL=7 PASS")==1 and
+                text.splitlines().count("4B56_OPERATORS mode=1 PASS")==1 and
+                text.splitlines().count("4B56_OPERATORS mode=2 PASS")==1 and
+                text.splitlines().count("GPGPU_4B56_RESULT=0")==1 and
+                "阶段 4B56 guest 自动验收通过" in text)
+
 def qemu_command(args):
     """集中选择设备属性；4A4 独立开启 replay，旧阶段保持原有设备数量和属性。"""
     command = [str(args.qemu), "-M", "q35,hpet=off", "-m", "2G", "-smp", "2",
@@ -315,14 +346,14 @@ def qemu_command(args):
     if args.gpuvm:
         command = [arg + ",experimental-gpuvm=on" if arg.startswith("gpgpu,addr=")
                    else arg for arg in command]
-    if args.phase in ("4a4", "4a5", "4a6", "4b0", "4b12", "4b34"):
+    if args.phase in ("4a4", "4a5", "4a6", "4b0", "4b12", "4b34", "4b56"):
         command = [arg + ",experimental-replay=on" if arg.startswith("gpgpu,addr=")
                    else arg for arg in command]
-    if args.phase == "4b34":
+    if args.phase in ("4b34", "4b56"):
         command = [arg + ",experimental-access=on" if arg.startswith("gpgpu,addr=") else arg for arg in command]
-    if args.phase in ("4b0", "4b12", "4b34"):
+    if args.phase in ("4b0", "4b12", "4b34", "4b56"):
         command = [arg + ",experimental-maintenance=on" if arg.startswith("gpgpu,addr=") else arg for arg in command]
-    if args.phase in ("2", "3p", "4a3", "4a4", "4a5", "4a6", "4b0", "4b12", "4b34"):
+    if args.phase in ("2", "3p", "4a3", "4a4", "4a5", "4a6", "4b0", "4b12", "4b34", "4b56"):
         # 单设备阶段保持固定 BDF，不让额外设备改变计数或缺页测试基线。
         command = command[:-4]
     return command
@@ -332,7 +363,7 @@ def main():
     accel = pathlib.Path(__file__).resolve().parents[1]
     workspace = accel.parent.parent
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--phase", choices=("2", "3b", "3c", "3e", "3f", "3p", "4a3", "4a4", "4a5", "4a6", "4b0", "4b12", "4b34"), default="3b")
+    parser.add_argument("--phase", choices=("2", "3b", "3c", "3e", "3f", "3p", "4a3", "4a4", "4a5", "4a6", "4b0", "4b12", "4b34", "4b56"), default="3b")
     parser.add_argument("--gpuvm", action="store_true",
                         help="显式启用研究线 GPUVM；4A4 同时启用 ABI 1.2 replay")
     parser.add_argument("--diagnostic", action="store_true", help="4A5要求真实KASAN/lockdep内核标记")
@@ -345,11 +376,11 @@ def main():
                         default=None)
     parser.add_argument("--timeout", type=int, default=240)
     args = parser.parse_args()
-    if args.phase in ("3e", "3f", "3p", "4a3", "4a4", "4a5", "4a6", "4b0", "4b12", "4b34") and not args.gpuvm:
+    if args.phase in ("3e", "3f", "3p", "4a3", "4a4", "4a5", "4a6", "4b0", "4b12", "4b34", "4b56") and not args.gpuvm:
         parser.error("3E 正式 GPUVA 必须显式 --gpuvm，不自动降级到 legacy")
     # 直接使用共享入口的 4A4 调用也默认复用已有 HMM 内核。
     kernel_build = "build-gpgpu-4a3" if args.phase in ("4a4", "4a5", "4a6", "4b0") else "build"
-    if args.phase in ("4b0", "4b12", "4b34"):
+    if args.phase in ("4b0", "4b12", "4b34", "4b56"):
         kernel_build = "build-gpgpu-4b0" + ("-debug" if args.diagnostic else "")
     args.kernel = args.kernel or workspace / f"linux-7.2/{kernel_build}/arch/x86/boot/bzImage"
     args.image = args.image or accel / f"build/rootfs-stage{args.phase}.ext2"
@@ -365,7 +396,8 @@ def main():
                                # 此 QEMU 对字面 /tmp 强制改用 /var/tmp；尾斜线保留同一目录，
                                # 让 snapshot 仍写入 /tmp，不绕过镜像锁或关闭 snapshot。
                                env={**os.environ, "TMPDIR": "/tmp/"})
-    output = (PolicyOutput(args.diagnostic) if args.phase == "4b34" else
+    output = (ApplicationsOutput(args.diagnostic) if args.phase == "4b56" else
+              PolicyOutput(args.diagnostic) if args.phase == "4b34" else
               MigrationOutput(args.diagnostic) if args.phase == "4b12" else
               PrivateOutput(args.diagnostic) if args.phase == "4b0" else GuestOutput(args.phase, args.diagnostic))
     login_sent = test_sent = False

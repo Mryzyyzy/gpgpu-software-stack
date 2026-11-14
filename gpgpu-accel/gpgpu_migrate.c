@@ -7,9 +7,9 @@
  * 不保留有效RAM shadow。应急RAM仅保证每个接纳页有一个回迁目标。
  *
  * 简单策略：默认8MiB配额，一次64页，预留同量VRAM/应急RAM，单迁移事务锁。
- * 这是容量保留而非LRU：普通BO与本池从同一drm_mm取空间，不能重复分配。
+ * 池预算固定，显式策略在池内采样LRU：普通BO与本池共用drm_mm，不能重复分配。
  * 池内bitmap分配槽，PFN直接索引页记录，哈希按(mm,VA)查授权/代次。
- * 4B-0保持独立；本轮不把诊断XOR称为SIMT直接访问PRIVATE GPU PTE。
+ * 4B-0保持独立；4B-5通过HMM自有PFN→VRAM PTE连接SIMT，诊断XOR仍单独标识。
  */
 #include <linux/capability.h>
 #include <linux/delay.h>
@@ -115,12 +115,12 @@ static unsigned long owner_key(struct mm_struct *mm, unsigned long va)
 
 /* gate保护哈希；folio_free只改状态/bitmap，不删节点，不睡眠。CPU态旧记录可供
  * INSPECT报告最后代次，直到这个槽被下一次接纳覆盖；不泄露其他mm的记录。 */
-static struct migration_page *lookup(struct gpgpu_migration *p, unsigned long va)
+static struct migration_page *lookup_mm(struct gpgpu_migration *p, struct mm_struct *mm, unsigned long va)
 {
     struct migration_page *r;
 
-    hash_for_each_possible(p->owners, r, hash, owner_key(current->mm, va))
-        if (r->mm == current->mm && r->va == va)
+    hash_for_each_possible(p->owners, r, hash, owner_key(mm, va))
+        if (r->mm == mm && r->va == va)
             return r;
     return NULL;
 }
@@ -511,7 +511,7 @@ static void migrate_chunk(struct gpgpu_migration *p, struct migration_batch *b,
             continue;
         }
         if (soft) {
-            struct migration_page *history = lookup(p, address);
+            struct migration_page *history = lookup_mm(p, vma->vm_mm, address);
             if (history && atomic_read(&history->state) == GPGPU_PAGE_CPU && history->last_cpu_ns &&
                 ktime_get_ns() - history->last_cpu_ns < (u64)p->cooldown_ms * NSEC_PER_MSEC) {
                 p->bounce_skips++; fallback_page(p, out); continue;
@@ -536,10 +536,10 @@ static void migrate_chunk(struct gpgpu_migration *p, struct migration_batch *b,
         }
         /* 复制完整页成功才初始化PRIVATE目标，并把释放责任交给MM核心。
          * 先记录身份/引用，再zone_device_page_init；失败finalize也会调用page_free。 */
-        if (r->mm != current->mm || r->va != address) r->last_cpu_ns = 0;
+        if (r->mm != vma->vm_mm || r->va != address) r->last_cpu_ns = 0;
         if (!hlist_unhashed(&r->hash)) hash_del(&r->hash);
         b->old_mm[first+i] = r->mm;
-        r->mm = current->mm; mmgrab(r->mm);
+        r->mm = vma->vm_mm; mmgrab(r->mm);
         r->va = address;
         r->generation = atomic64_inc_return(&p->generation);
         hash_add(p->owners, &r->hash, owner_key(r->mm, address));
@@ -596,6 +596,60 @@ static void migrate_chunk(struct gpgpu_migration *p, struct migration_batch *b,
             atomic_read(&b->target[i]->state) == GPGPU_PAGE_CPU)
             fallback_page(p, &b->result[first+i]);
     }
+}
+
+/* 4B-5桥接：HMM序号复查和lease_lock保证该PFN仍属于此次CPU映射。
+ * 不取gate：CPU迁移持gate进入notifier，后者需要lease_lock；反向取锁会自锁。
+ * page引用在安装前取得，撤根ACK后put；元数据范围/槽偏移在池寿命内不变。
+ */
+int gpgpu_migrate_page_offset(struct gpgpu_accel *gpu, struct page *page, u64 *offset)
+{
+    struct gpgpu_migration *p = gpu->migration;
+    struct migration_page *r = p ? from_page(p, page) : NULL;
+
+    if (!r || !READ_ONCE(p->online) || atomic_read(&r->state) != GPGPU_PAGE_GPU)
+        return -ESTALE;
+    *offset = p->vram.start + (u64)r->index * PAGE_SIZE;
+    return 0;
+}
+
+/* GPU真实fault触发的单页尝试，与显式prefetch共用唯一的迁移提交实现。
+ * worker没有current->mm，身份必须取注册mm/vma。先备应急页，再mmap→gate；
+ * 不持lease锁，不等待原COMPUTE fence。只填空余配额，不在fault中反复淘汰
+ * 同一工作集；无法隔离或容量不足时保留SYSTEM，由后续HMM正常授权。
+ */
+int gpgpu_migrate_fault_page(struct gpgpu_accel *gpu, struct mm_struct *mm, unsigned long va, bool write)
+{
+    struct migration_batch *b;
+    struct gpgpu_migration *p;
+    struct vm_area_struct *vma;
+    unsigned i;
+    int ret = 0, idx;
+
+    b = kzalloc(sizeof(*b), GFP_KERNEL);
+    if (!b) return -ENOMEM;
+    if (!drm_dev_enter(&gpu->drm, &idx)) { kfree(b); return -ENODEV; }
+    p = gpu->migration;
+    if (!p || !p->policy) { ret = -EOPNOTSUPP; goto exit; }
+    replenish(p);
+    mmap_read_lock(mm);
+    mutex_lock(&p->gate);
+    vma = find_vma(mm, va);
+    if (p->stopping || !p->online) ret = -ENODEV;
+    else if (!vma || va < vma->vm_start || !supported_vma(vma) || !(vma->vm_flags & VM_READ)) ret = -EFAULT;
+    else if (write && !(vma->vm_flags & VM_WRITE)) ret = -EACCES;
+    else {
+        migrate_chunk(p, b, vma, va, 0, 1, GPGPU_MIGRATE_TO_VRAM, true);
+        ret = b->result[0].status;
+        if (ret == -EBUSY || ret == -ENOSPC) ret = 0;
+    }
+    mutex_unlock(&p->gate);
+    mmap_read_unlock(mm);
+exit:
+    drm_dev_exit(idx);
+    for (i = 0; i < GPGPU_MIGRATE_MAX_PAGES; i++) if (b->old_mm[i]) mmdrop(b->old_mm[i]);
+    kfree(b);
+    return ret;
 }
 
 /* stop按PRIVATE PFN而不是file枚举，能处理close、fork别名以及mm已退出的页。
@@ -826,7 +880,7 @@ int gpgpu_migrate_ioctl(struct drm_device *drm, void *data, struct drm_file *fil
         for (i = 0; i < a->count; ) {
             unsigned long va = a->cpu_va + (u64)i * PAGE_SIZE;
             struct vm_area_struct *vma = find_vma(current->mm, va);
-            struct migration_page *r = lookup(p, va);
+            struct migration_page *r = lookup_mm(p, current->mm, va);
             unsigned n;
             if (!vma || va < vma->vm_start) { b->result[i++].status = -EFAULT; continue; }
             if (!supported_vma(vma)) { b->result[i++].status = -EOPNOTSUPP; continue; }
@@ -942,6 +996,8 @@ void gpgpu_migrate_debug(struct seq_file *s, struct gpgpu_accel *gpu)
 }
 #else
 /* 缺DEVICE_PRIVATE时旧设备/旧内核仍可构建使用；显式开启迁移必须拒绝。 */
+int gpgpu_migrate_page_offset(struct gpgpu_accel *gpu, struct page *page, u64 *offset) { return -EOPNOTSUPP; }
+int gpgpu_migrate_fault_page(struct gpgpu_accel *gpu, struct mm_struct *mm, unsigned long va, bool write) { return -EOPNOTSUPP; }
 int gpgpu_migrate_init(struct gpgpu_accel *gpu) { return private_migrate ? -EOPNOTSUPP : 0; }
 void gpgpu_migrate_stop(struct gpgpu_accel *gpu) { }
 void gpgpu_migrate_fini(struct gpgpu_accel *gpu) { }

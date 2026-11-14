@@ -453,3 +453,10 @@ gpgpu_status gpgpuManagedUnregister(gpgpu_device *d)
 gpgpu_status gpgpuLaunchManaged(gpgpu_device *d, const gpgpu_launch_info *a,
         const uint64_t args[8], unsigned window, gpgpu_job *j)
 { (void)d; (void)a; (void)args; (void)window; (void)j; return GPGPU_STATUS_INVALID; }
+
+/* PRIVATE只属于显式accel/HMM实验路径；legacy不能悄悄复制来冒充迁移。 */
+gpgpu_status gpgpuManagedQuery(gpgpu_device *d, gpgpu_managed_stats *s) { (void)d; (void)s; return GPGPU_STATUS_INVALID; }
+gpgpu_status gpgpuManagedPrefetch(gpgpu_device *d, void *p, size_t n, gpgpu_managed_target t, unsigned w, gpgpu_managed_stats *s)
+{ (void)d; (void)p; (void)n; (void)t; (void)w; (void)s; return GPGPU_STATUS_INVALID; }
+gpgpu_status gpgpuLaunchManagedPrivate(gpgpu_device *d, const gpgpu_launch_info *a, const uint64_t args[8], unsigned w, gpgpu_job *j)
+{ (void)d; (void)a; (void)args; (void)w; (void)j; return GPGPU_STATUS_INVALID; }

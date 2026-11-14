@@ -993,3 +993,6 @@ guest RAM 中真实可 DMA 的地址，并且 descriptor 必须符合 ABI；否�
 - [QEMU 共享 ABI 头文件](../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi.h)
 - [GPGPU ABI v1 文档](gpgpu-abi-v1.md)
 - [Linux 与 PCIe 调试指令入门](../项目总结文档/Linux与PCIe调试指令入门.md)
+
+
+4B-5/6未新增硬件寄存器：复用VRAM GPU PTE、fault queue、INSTALL_ROOT/RESUME与维护DMA。新增的是Linux驱动capability bit10与SUBMIT flag bit3，不能与设备CAPS bit10（维护通道）混淆。看[4B-5/6记录](阶段4B5-4B6实现记录.md)理解CPU VA、PRIVATE元数据PFN和VRAM offset；lspci本身不能证明PRIVATE算子执行。

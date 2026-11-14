@@ -7,7 +7,8 @@
 /* 一个任务的短租期：同步DEMAND借用ioctl栈，异步managed由job持有heap对象。
  * fault_slot限制全设备一个名额，异步范围额外持kref；IRQ只排工作。detach先在ring_lock下
  * 摘指针，再cancel_work_sync，最后才释放数组和up，故无需在IRQ分配对象。
- * pages[i]!=NULL表示本任务真的pin/map过该页；DMA地址0也可能有效，不能用
+ * pages[i]!=NULL表示租期持有该页：SYSTEM为pin/map，PRIVATE为get_page引用；
+ * PRIVATE无DMA映射。DMA地址0也可能有效，不能用
  * dma[i]==0判空。所有页只保留到本任务终态，不留在planned或后续job中。
  */
 struct gpgpu_fault_lease {
@@ -21,6 +22,7 @@ struct gpgpu_fault_lease {
     unsigned n;
     bool started; /* run_job开始后才需要撤根；未发布回滚不能等待remove的SRCU。 */
     bool compute; /* COMPUTE由真实fault的R/W位验证授权，COPY保持原方向契约。 */
+    bool private; /* 显式请求按需迁入；已驻留PRIVATE即使未设置此位也按真实backing映射。 */
     unsigned prefetch; /* 1/4/16页：必需页先修，可选邻页失败不改变必需页结果。 */
     bool write, cancelled; /* lease_lock保护；cancel后绝不能再安装/恢复。 */
     u64 generation, start_generation; /* 物理快照/调度时观察的范围代次，不能替代设备epoch。 */

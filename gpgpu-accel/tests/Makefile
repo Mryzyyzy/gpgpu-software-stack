@@ -5,7 +5,7 @@ CC ?= cc
 CPPFLAGS += -I$(STACK)/include/uapi -I$(STACK)/include/hw -I$(QEMU)/hw/gpgpu
 CFLAGS += -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE
 .PHONY: all check clean
-all: gpgpu-policy-test
+all: gpgpu-private-compute-test gpgpu-policy-test
 all: gpgpu-migrate-test gpgpu-private-test gpgpu-managed-lifecycle-test gpgpu-userptr-race-test gpgpu-userptr-fault-test gpgpu-userptr-test gpgpu-uapi-layout gpgpu-device-abi-v2-layout gpgpu-query gpgpu-bo-test gpgpu-sched-test gpgpu-vm-test gpgpu-lifecycle-test
 gpgpu-uapi-layout: gpgpu-uapi-layout.c $(STACK)/include/uapi/drm/gpgpu_accel.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $<
@@ -32,7 +32,9 @@ check: all
 	python3 -B test_perf_report.py
 	python3 -B test_4a6_perf.py
 	python3 -B test_kernel_setup.py
+	python3 -B test_4b56_perf.py
 clean:
+	rm -f gpgpu-private-compute-test
 	rm -f gpgpu-policy-test
 	rm -f gpgpu-migrate-test
 	rm -f gpgpu-private-test
@@ -65,4 +67,8 @@ gpgpu-migrate-test: gpgpu-migrate-test.c gpgpu-test.h $(STACK)/include/uapi/drm/
 
 # 真实位图/压力/回调竞争需guest，host只编译；不能把编译当功能验收。
 gpgpu-policy-test: gpgpu-policy-test.c gpgpu-test.h $(STACK)/include/uapi/drm/gpgpu_accel.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -Werror -pthread -o $@ $<
+
+# 新PRIVATE页表/CPU MM竞争只能在guest跑；主机仅检查编译及日志门禁。
+gpgpu-private-compute-test: gpgpu-private-compute-test.c gpgpu-test.h $(STACK)/include/uapi/drm/gpgpu_accel.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Werror -pthread -o $@ $<

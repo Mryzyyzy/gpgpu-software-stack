@@ -80,3 +80,12 @@ if (status == GPGPU_STATUS_OK) {
 ```
 
 真实三算子与非幂等性能测试在[managed测试](tests/gpgpu-managed-test.c)，完整设计和原始证据入口在[4A-6/7记录](../docs/阶段4A6-4A7实现记录.md)。
+
+
+## 4B：显式PRIVATE预取与按需迁入
+
+`gpgpuManagedQuery/Prefetch`查询预算/实际复制量、按1/4/16页窗口迁入或回迁。`gpgpuLaunchManagedPrivate`与原managed共用SUBMIT/sync_file，只增加尝试PRIVATE的标志；已驻留PRIVATE通过真实VRAM PTE访问，容量不足保留SYSTEM。都需要实验能力/权限，旧legacy明确拒绝；CPU读取仍须Wait成功。
+
+预取先同步本device任务，输入必须属于已分配子块或Register范围。PRIVATE为尽力策略，返回成功不保证所有页最终驻留；结果中保留窗口部分成功。单范围1MiB、低于2GiB和单managed租期限制不变，16MiB明确拒绝；固定VRAM池另保留等量回迁RAM，不宣称净RAM节省。
+
+源码中`launch_managed`共用提交，`migration_snapshot`区分累计复制/当前驻留；测试`private/demand`复用三算子CPU reference，`migration-perf`执行972+270条普通内核样本。详细示例、源码顺序和真实失败见[4B-5/6记录](../docs/阶段4B5-4B6实现记录.md)。

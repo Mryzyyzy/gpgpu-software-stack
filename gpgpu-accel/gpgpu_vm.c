@@ -604,6 +604,17 @@ void gpgpu_vm_userptr_page(struct gpgpu_vm_image *image, u64 va,
                cpu_to_le64(pte));
 }
 
+/* PRIVATE叶与SYSTEM叶使用同一授权/暂停/ACK协议，唯一差别是地址域。
+ * offset来自驱动池内PFN账本，不能由应用输入；设备解码VRAM位后访问BAR2
+ * backing。绝不把PRIVATE元数据PFN交给PCI DMA，也不创建RAM shadow。 */
+void gpgpu_vm_userptr_private(struct gpgpu_vm_image *image, u64 va, u64 offset, bool write)
+{
+    u64 pte = offset | GPGPU_V2_PTE_VALID | GPGPU_V2_PTE_READ | GPGPU_V2_PTE_VRAM;
+
+    if (write) pte |= GPGPU_V2_PTE_WRITE;
+    WRITE_ONCE(image->l2[va >> 22].cpu[(va >> 12) & (GPGPU_V2_ENTRIES - 1)], cpu_to_le64(pte));
+}
+
 /* notifier撤销不分配页表：L2已在提交前备齐。caller已确认精确暂停，
  * 清空全部本租期叶，再INSTALL_ROOT/全TLB失效ACK之后才允许归还DMA页。
  * 只清userptr区间，普通BO映射与已提交COPY游标均保留。 */

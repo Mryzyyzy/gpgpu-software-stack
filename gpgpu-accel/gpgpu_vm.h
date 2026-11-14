@@ -45,6 +45,7 @@ struct gpgpu_vm_image *gpgpu_vm_userptr(struct gpgpu_file *, struct drm_file *,
                                       u64, u64, u32, const dma_addr_t *);
 void gpgpu_vm_revoke_userptr(struct gpgpu_file *, struct gpgpu_vm_image *, bool entered);
 void gpgpu_vm_userptr_page(struct gpgpu_vm_image *, u64, dma_addr_t, bool);
+void gpgpu_vm_userptr_private(struct gpgpu_vm_image *, u64, u64, bool);
 void gpgpu_vm_userptr_clear(struct gpgpu_vm_image *, u64, u64);
 int gpgpu_vm_range(struct gpgpu_vm_image *, u64, u64, unsigned);
 bool gpgpu_vm_copy_overlap(struct gpgpu_vm_image *, u64, u64, u64);

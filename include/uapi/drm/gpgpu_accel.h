@@ -129,6 +129,9 @@ struct drm_gpgpu_bo_access {
 #define GPGPU_SUBMIT_MANAGED (1U << 0)
 #define GPGPU_SUBMIT_PREFETCH_4 (1U << 1)
 #define GPGPU_SUBMIT_PREFETCH_16 (1U << 2)
+/* 实验性4B：CPU缺页数据可按需迁入PRIVATE；容量不足保留SYSTEM。
+ * 需PRIVATE_COMPUTE能力和CAP_SYS_ADMIN，不改变96B SUBMIT布局。 */
+#define GPGPU_SUBMIT_PRIVATE (1U << 3)
 
 /* SUBMIT的kernel/args是本context GPUVA，绝不是用户CPU指针或VRAM物理地址。
  * grid/block为三维工作规模，max_cycles为执行预算；零值使用驱动默认预算。
@@ -330,6 +333,7 @@ struct drm_gpgpu_migrate {
  * 已安全留在系统页，不计为migrated；flags=0仍保持原严格迁入/ENOSPC语义。 */
 #define GPGPU_MIGRATE_ALLOW_SYSTEM (1U << 0)
 #define GPGPU_ACCEL_CAP_PRIVATE_POLICY (1U << 9)
+#define GPGPU_ACCEL_CAP_PRIVATE_COMPUTE (1U << 10)
 #define GPGPU_POLICY_QUERY  0U
 #define GPGPU_POLICY_CONFIG 1U
 #define GPGPU_POLICY_INJECT 2U

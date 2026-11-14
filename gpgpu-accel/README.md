@@ -278,3 +278,18 @@ bash gpgpu-accel/scripts/运行阶段4B34全门禁.sh
 ```
 
 普通/诊断各18项与三次模块重载通过。真实全局RESET遗漏、隔离minor变化和小窗口槽复用结果污染见[4B-3/4实现记录](../docs/阶段4B3-4B4实现记录.md)；原始配置/hash/日志见[证据目录](../docs/实验记录/阶段4B3-4B4/README.md)。正式runtime/PRIVATE GPU PTE/完整性能矩阵仍待后续，不以迁移字节下降冒称物理GPU性能提升。
+
+
+## 4B-5/6：PRIVATE GPU页表与应用闭环
+
+此前各节中“PRIVATE GPU PTE/runtime待后续”是相应历史阶段的范围。本轮`private_migrate=1 migration_lru=1`提供PRIVATE_COMPUTE bit10，MANAGED可加PRIVATE bit3允许真实fault单页迁入。HMM识别自有PRIVATE PFN，驱动转换VRAM offset；不GUP该页、不DMA-map其元数据PFN。SYSTEM与PRIVATE在同一租期下分别持pin/map和普通页引用，撤根ACK后归还。
+
+```bash
+# host：运行新算子/生命周期、普通/诊断、129题QTest与旧accel/cdev。
+# 新RUN_DIR放本次日志/独立镜像；禁止覆盖已冻结证据目录。
+mkdir -p /tmp/gpgpu-4b56-run
+RUN_DIR=/tmp/gpgpu-4b56-run bash gpgpu-accel/scripts/运行阶段4B56全门禁.sh \
+  > /tmp/gpgpu-4b56-run/all.log 2>&1
+```
+
+详细中文实现注释覆盖PRIVATE引用/锁序/地址域、fault迁移的mm身份、runtime窗口/部分成功、CPU reference与失败收尾。正式数据/负结果、实际失败、手动lspci/sysfs/debugfs验证见[4B-5/6记录](../docs/阶段4B5-4B6实现记录.md)。

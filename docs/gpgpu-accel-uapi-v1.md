@@ -236,3 +236,12 @@ MIGRATE仅TO_VRAM新增可选flag `GPGPU_MIGRATE_ALLOW_SYSTEM`：软请求允许
 默认水位90%/75%、扫描128、窗口4、冷却100ms，可查询实际值。固定VRAM/应急RAM池的容量保留仍存在，LRU不代表向普通BO弹性归还整个池。后续分配失败不能透支已接纳页的回迁保底。full reset驻留时EBUSY，engine保数据；持续D2H失败最多三轮复制错误后隔离，旧CPU访问SIGBUS，到最后VMA消失才回收pgmap/模块关联。
 
 root诊断sysfs门闩migration_fault_gate/reached/stop_reached用于确定性竞争，等待有界，不是应用同步ABI。完整源码、真实全局RESET/DRM minor/窗口槽复用问题和双内核证据见[4B-3/4记录](阶段4B3-4B4实现记录.md)。PRIVATE GPU PTE、正式runtime与性能矩阵仍待后续。
+
+
+## 4B-5/6：PRIVATE算子与runtime策略
+
+新增accel capability `GPGPU_ACCEL_CAP_PRIVATE_COMPUTE=bit10`，仅多页迁移和LRU策略就绪时声明；单页spike不声明。`SUBMIT_PRIVATE=bit3`必须与MANAGED一起使用，要求CAP_SYS_ADMIN；缺策略能力EOPNOTSUPP，降权EPERM，跨mm仍EXDEV。SUBMIT仍96B/version1，未知位继续拒绝。
+
+原`LaunchManaged`也按HMM返回的真实backing建立叶：SYSTEM使用短pin/DMA map；自有PRIVATE使用普通页引用和VRAM offset。新标志额外允许fault worker尝试SYSTEM→PRIVATE，容量/隔离冲突可保留SYSTEM；真实复制错误不伪装成功。复用原INSTALL_ROOT ACK、精确RESUME和done-fence收尾。
+
+runtime新增ManagedQuery、ManagedPrefetch（整页/1、4、16窗口/PRIVATE尽力或SYSTEM同步回迁）、LaunchManagedPrivate。无新ioctl号，迁移和策略布局仍112/136B。预取结果描述分窗口状态及部分成功，不保证全部页最终驻留，不承诺失败回滚。旧legacy明确拒绝。边界、调用示例和实际失败见[4B-5/6实现记录](阶段4B5-4B6实现记录.md)。以上更新取代前节“PRIVATE GPU PTE/runtime尚待后续”的当时状态，前节保留作为阶段历史。

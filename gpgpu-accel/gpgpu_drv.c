@@ -191,7 +191,7 @@ static int gpgpu_query(struct drm_device *drm, void *data,
     if (migrate_ready)
         query->accel_caps |= GPGPU_ACCEL_CAP_PRIVATE_MIGRATE;
     if (policy_ready)
-        query->accel_caps |= GPGPU_ACCEL_CAP_PRIVATE_POLICY;
+        query->accel_caps |= GPGPU_ACCEL_CAP_PRIVATE_POLICY | GPGPU_ACCEL_CAP_PRIVATE_COMPUTE;
     query->gpuva_bits = gpu->gpuvm ? GPGPU_ACCEL_GPUVA_BITS : 0;
     query->page_size = GPGPU_ACCEL_PAGE_SIZE;
     query->max_contexts = gpu->gpuvm ? GPGPU_ACCEL_MAX_CONTEXTS : 1;
@@ -404,6 +404,7 @@ static void gpgpu_remove(struct pci_dev *pdev)
     gpgpu_private_fini(gpu);
     WARN_ON_ONCE(atomic64_read(&gpu->stats[GS_UP_PINS]));
     WARN_ON_ONCE(atomic64_read(&gpu->stats[GS_UP_DMA]));
+    WARN_ON_ONCE(atomic64_read(&gpu->stats[GS_UP_PRIVATE]));
     pci_clear_master(pdev);
 }
 
