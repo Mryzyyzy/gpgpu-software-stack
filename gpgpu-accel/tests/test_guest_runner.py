@@ -323,5 +323,40 @@ sys.exit(int(os.environ["GPGPU_TEST_EXIT"]))
         self.assertIn(b"--gpuvm", result.stdout)
 
 
+
+class Phase4A5Test(unittest.TestCase):
+    def log(self, diagnostic=False):
+        mode = "KASAN_LOCKDEP" if diagnostic else "normal"
+        return (f"4A5_CONFIG={mode} PASS\n" +
+                "".join(f"4A5 {n:02d} PASS 竞争用例\n" for n in range(1, 21)) +
+                "4A5_TOTAL=20 PASS\n阶段4A-5并发撤销验收通过\n" +
+                phase4a4_output() + "阶段 4A5 guest 自动验收通过\nGPGPU_4A5_RESULT=0\n")
+
+    def test_complete_normal_and_diagnostic_split_utf8(self):
+        # 新阶段复用旧门禁，逐字节输入也必须既不漏题也不重复计数。
+        for diagnostic in (False, True):
+            output = GuestOutput("4a5", diagnostic)
+            for byte in self.log(diagnostic).encode():
+                output.feed(bytes([byte]))
+            self.assertTrue(output.passed(0))
+            self.assertFalse(output.passed(1))
+
+    def test_missing_duplicate_wrong_config_are_rejected(self):
+        for text, diagnostic in ((self.log().replace("4A5 08 PASS 竞争用例\n", ""), False),
+                (self.log().replace("4A5 09", "4A5 08"), False),
+                (self.log(), True),
+                (self.log().replace("4A4 07 PASS 用例\r\n", ""), False)):
+            output = GuestOutput("4a5", diagnostic)
+            output.feed(text.encode())
+            self.assertFalse(output.passed(0))
+
+    def test_nested_error_or_kernel_bug_cannot_be_overwritten(self):
+        for prefix in ("GPGPU_4A4_RESULT=1\n", "BUG: KASAN: use-after-free\n"):
+            output = GuestOutput("4a5")
+            output.feed(prefix.encode())
+            output.feed(self.log().encode())
+            self.assertFalse(output.passed(0))
+
+
 if __name__ == "__main__":
     unittest.main()

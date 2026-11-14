@@ -168,7 +168,7 @@ struct drm_gpgpu_context_status {
  * DMA unmap 和 unpin。普通端为现有GPUVA；direction=TO_USERPTR 表示设备写CPU页。
  * flags=0主动准备；DEMAND在ABI1.2上先提交无效PTE，再由真实缺页补页续跑。
  * 不提供异步/外部依赖，忙的依赖返回EBUSY。调用期间CPU/GPU数据由应用同步。
- * 当前拒绝UFFD注册VMA；DEMAND遇已驻留页撤销将取消任务，不承诺并发MM继续执行。
+ * 拒绝UFFD；DEMAND合法MM变化经暂停/撤销/复查后继续，权限失效/注销/mm退出错误结束。
  */
 #define GPGPU_USERPTR_MAX_BYTES (1U << 20)
 #define GPGPU_USERPTR_MAX_RANGES 64U

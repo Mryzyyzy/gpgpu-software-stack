@@ -1,0 +1,713 @@
+
+### gpgpu-device-id.log
+TAP version 13
+# random seed: R02S394602eec19e1c21fcd528ad36900a20
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3746868.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3746868.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu tests
+# Start of gpgpu-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3746868.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3746868.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=04.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/device-id
+# End of gpgpu-tests tests
+# End of gpgpu tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-vram-size.log
+TAP version 13
+# random seed: R02S1117d3033f64df629210f991d39e33c0
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3746881.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3746881.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu tests
+# Start of gpgpu-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3746881.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3746881.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=04.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/vram-size
+# End of gpgpu-tests tests
+# End of gpgpu tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-global-ctrl.log
+TAP version 13
+# random seed: R02S63bc586e339ad3ff5ff11525336bbd73
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3746894.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3746894.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu tests
+# Start of gpgpu-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3746894.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3746894.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=04.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/global-ctrl
+# End of gpgpu-tests tests
+# End of gpgpu tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-dispatch-regs.log
+TAP version 13
+# random seed: R02S385e5f18d030440e204a6a7c44a21586
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3746913.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3746913.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu tests
+# Start of gpgpu-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3746913.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3746913.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=04.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/dispatch-regs
+# End of gpgpu-tests tests
+# End of gpgpu tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-vram-access.log
+TAP version 13
+# random seed: R02S91890914e85d444eadcf58bfc43b6771
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3746926.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3746926.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu tests
+# Start of gpgpu-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3746926.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3746926.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=04.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/vram-access
+# End of gpgpu-tests tests
+# End of gpgpu tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-dma-regs.log
+TAP version 13
+# random seed: R02S73cdbcf8a859641a665fdcf3b8e65ab2
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3746939.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3746939.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu tests
+# Start of gpgpu-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3746939.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3746939.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=04.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/dma-regs
+# End of gpgpu-tests tests
+# End of gpgpu tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-irq-regs.log
+TAP version 13
+# random seed: R02S5afb6a715cc89d1b9a076b6a66a1a527
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3746952.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3746952.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu tests
+# Start of gpgpu-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3746952.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3746952.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=04.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/irq-regs
+# End of gpgpu-tests tests
+# End of gpgpu tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-simt-thread-id.log
+TAP version 13
+# random seed: R02Sedc7a19a83c96079e3d3242a487f9c93
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3746971.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3746971.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu tests
+# Start of gpgpu-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3746971.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3746971.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=04.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/simt-thread-id
+# End of gpgpu-tests tests
+# End of gpgpu tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-simt-block-id.log
+TAP version 13
+# random seed: R02Sbf39b57f8846c0798cdc0327d5cd8bbe
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3746984.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3746984.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu tests
+# Start of gpgpu-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3746984.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3746984.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=04.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/simt-block-id
+# End of gpgpu-tests tests
+# End of gpgpu tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-simt-warp-lane.log
+TAP version 13
+# random seed: R02Sbeef9ac316ad259187ff5926b7e64b5b
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747003.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747003.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu tests
+# Start of gpgpu-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747003.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747003.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=04.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/simt-warp-lane
+# End of gpgpu-tests tests
+# End of gpgpu tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-simt-thread-mask.log
+TAP version 13
+# random seed: R02S5c013a3fa28120dc48bc8db4b8a1fc00
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747016.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747016.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu tests
+# Start of gpgpu-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747016.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747016.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=04.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/simt-thread-mask
+# End of gpgpu-tests tests
+# End of gpgpu tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-simt-reset.log
+TAP version 13
+# random seed: R02Scf3a04d51f14dbdcfe9222c99dabbff1
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747029.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747029.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu tests
+# Start of gpgpu-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747029.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747029.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=04.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/simt-reset
+# End of gpgpu-tests tests
+# End of gpgpu tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-kernel-exec.log
+TAP version 13
+# random seed: R02Sb8c1a759f8487249c74a2e3d8e3b1c12
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747042.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747042.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu tests
+# Start of gpgpu-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747042.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747042.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=04.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/kernel-exec
+# End of gpgpu-tests tests
+# End of gpgpu tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-fp-kernel-exec.log
+TAP version 13
+# random seed: R02Sb4bd0ff00c8b0cc58f1870c68e48958c
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747055.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747055.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu tests
+# Start of gpgpu-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747055.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747055.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=04.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/fp-kernel-exec
+# End of gpgpu-tests tests
+# End of gpgpu tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-lp-convert.log
+TAP version 13
+# random seed: R02Sc77de9cc502b6a0e9fdeef39e0ea1fe0
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747071.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747071.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu tests
+# Start of gpgpu-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747071.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747071.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=04.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/lp-convert
+# End of gpgpu-tests tests
+# End of gpgpu tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-lp-convert-e5m2-e2m1.log
+TAP version 13
+# random seed: R02S0fb3dbaaabcc2a3785f2a964b0df4693
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747090.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747090.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu tests
+# Start of gpgpu-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747090.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747090.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=04.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/lp-convert-e5m2-e2m1
+# End of gpgpu-tests tests
+# End of gpgpu tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-lp-convert-saturate.log
+TAP version 13
+# random seed: R02S5ac0d4280fd0b2c9eb9ecca12ab3395a
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747106.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747106.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu tests
+# Start of gpgpu-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747106.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747106.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=04.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/lp-convert-saturate
+# End of gpgpu-tests tests
+# End of gpgpu tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-stage1-abi-queue.log
+TAP version 13
+# random seed: R02S856b4da2f800cce612b83cbdb0796f23
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747120.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747120.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-stage1 tests
+# Start of gpgpu-stage1-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747120.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747120.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=05.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/abi-queue
+# End of gpgpu-stage1-tests tests
+# End of gpgpu-stage1 tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-stage1-ring-nop-fence.log
+TAP version 13
+# random seed: R02Seb6d9b316ec3068b5807dd298107b56b
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747133.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747133.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-stage1 tests
+# Start of gpgpu-stage1-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747133.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747133.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=05.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/ring-nop-fence
+# End of gpgpu-stage1-tests tests
+# End of gpgpu-stage1 tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-stage1-dma-paths.log
+TAP version 13
+# random seed: R02S2724a9274c526112713dbdce67ce61f5
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747146.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747146.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-stage1 tests
+# Start of gpgpu-stage1-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747146.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747146.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=05.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/dma-paths
+# End of gpgpu-stage1-tests tests
+# End of gpgpu-stage1 tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-stage1-compute.log
+TAP version 13
+# random seed: R02Se4b5d6fd1295aa0afa045852081c295c
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747159.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747159.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-stage1 tests
+# Start of gpgpu-stage1-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747159.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747159.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=05.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/compute
+# End of gpgpu-stage1-tests tests
+# End of gpgpu-stage1 tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-stage1-msix-events.log
+TAP version 13
+# random seed: R02S0f64b21e1e85d62e5bdf57cb2b01be78
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747172.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747172.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-stage1 tests
+# Start of gpgpu-stage1-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747172.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747172.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=05.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/msix-events
+# End of gpgpu-stage1-tests tests
+# End of gpgpu-stage1 tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-stage1-irq-mask-ack-poll.log
+TAP version 13
+# random seed: R02Sc698400d9d6247a98b94a20d7eb1467d
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747197.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747197.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-stage1 tests
+# Start of gpgpu-stage1-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747197.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747197.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=05.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/irq-mask-ack-poll
+# End of gpgpu-stage1-tests tests
+# End of gpgpu-stage1 tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-stage1-ring-edges.log
+TAP version 13
+# random seed: R02S8942bccb00d487effbec78f153c3c27a
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747210.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747210.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-stage1 tests
+# Start of gpgpu-stage1-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747210.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747210.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=05.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/ring-edges
+# End of gpgpu-stage1-tests tests
+# End of gpgpu-stage1 tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-stage1-lifecycle.log
+TAP version 13
+# random seed: R02S5872a7396fc559e387b552f41309d6bc
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747223.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747223.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-stage1 tests
+# Start of gpgpu-stage1-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747223.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747223.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=05.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/lifecycle
+# End of gpgpu-stage1-tests tests
+# End of gpgpu-stage1 tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-stage1-isa-integer-control.log
+TAP version 13
+# random seed: R02S78bc587f0623a6c9ca80eb53793ce533
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747236.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747236.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-stage1 tests
+# Start of gpgpu-stage1-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747236.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747236.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=05.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/isa-integer-control
+# End of gpgpu-stage1-tests tests
+# End of gpgpu-stage1 tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-stage1-softfloat-rv32f.log
+TAP version 13
+# random seed: R02Sc5ef1dd4818481ce73b8264f63fb0953
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747249.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747249.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-stage1 tests
+# Start of gpgpu-stage1-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747249.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747249.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=05.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/softfloat-rv32f
+# End of gpgpu-stage1-tests tests
+# End of gpgpu-stage1 tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-stage1-vector-add-multidim.log
+TAP version 13
+# random seed: R02S8a51c4598d3bdfeec4a99a3824ded54d
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747262.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747262.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-stage1 tests
+# Start of gpgpu-stage1-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747262.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747262.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=05.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/vector-add-multidim
+# End of gpgpu-stage1-tests tests
+# End of gpgpu-stage1 tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-stage1-relu.log
+TAP version 13
+# random seed: R02S0642ab9f7815d1d5c6a6d165a880b397
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747281.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747281.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-stage1 tests
+# Start of gpgpu-stage1-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747281.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747281.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=05.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/relu
+# End of gpgpu-stage1-tests tests
+# End of gpgpu-stage1 tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-stage1-gemm-8x8.log
+TAP version 13
+# random seed: R02S51661880bd98cee701b773bb948081b5
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747300.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747300.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-stage1 tests
+# Start of gpgpu-stage1-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747300.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747300.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=05.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/gemm-8x8
+# End of gpgpu-stage1-tests tests
+# End of gpgpu-stage1 tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1
+
+### gpgpu-stage1-compute-faults.log
+TAP version 13
+# random seed: R02S50f51978a1e627e7f34765247db1dfd8
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747313.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747313.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-stage1 tests
+# Start of gpgpu-stage1-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-3747313.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-3747313.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=05.0 -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/compute-faults
+# End of gpgpu-stage1-tests tests
+# End of gpgpu-stage1 tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..1

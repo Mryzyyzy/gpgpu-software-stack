@@ -70,7 +70,11 @@ USERPTR_QUERY仅输入size/version，其余字段为0，返回 `max_range_bytes=
 
 驱动提交空叶PTE，设备首访缺页；worker只对授权范围内的真实COPY fault做HMM/remote GUP/DMA map，然后INSTALL_ROOT/RESUME。只pin操作触及的页，下一次调用重新fault。全设备最多一个DEMAND租期，冲突EBUSY；未完成外部依赖仍EBUSY，不提供异步完成对象或用户指定token/页表。
 
-DEMAND的fence等待上限为 `GPGPU_USERPTR_DEMAND_TIMEOUT_MS=6000`；旧QUERY的2000ms继续只描述flags=0主动COPY。设备每次修复1秒/单任务5秒预算另行生效。同步返回前撤销根并归还pin/map；失败可有部分写入，不承诺数据事务回滚。已驻留页被MM撤销则停止并取消任务，不等待自身fence；并发撤销后的透明续跑与诊断压力留给4A-5。
+DEMAND的fence等待上限为 `GPGPU_USERPTR_DEMAND_TIMEOUT_MS=6000`；旧QUERY的2000ms继续只描述flags=0主动COPY。设备每次修复1秒/单任务5秒预算另行生效。同步返回前撤销根并归还pin/map；失败可有部分写入，不承诺数据事务回滚。
+
+4A-5更新：已驻留页发生MM变化时，回调先QUIESCE、清空本租期叶PTE并取得失效ACK、归还旧页，后台重新检查VMA及本次实际R/W权限后RESUME原COPY。合法madvise/COW/reader变只读可以继续；writer失去写权限、munmap、注销dying或mm退出则错误完成。回调不等待需要mmap锁的job fence。queued DEMAND根只含空叶、启动时重基于注册generation；planned始终不缓存userptr PFN。详见[4A-5记录](阶段4A5并发撤销实现记录.md)。
+
+flags=0主动路径使用内部start gate：准备、页表/job/resv分配都在lease锁外，放行硬件前才在notifier共用锁下复查HMM序号。并发MM变化导致快照失效可返回EAGAIN，不使用旧PFN继续传输；已开始的同步访问仍按原有界窗口收尾。DEMAND等待不持SRCU，driver unbind可主动取消，停止ACK之后才归还页。稳定结构/版本、地址与方向约定不变。
 
 ### 3.1 3B 对象、限额和 CPU 访问细则
 

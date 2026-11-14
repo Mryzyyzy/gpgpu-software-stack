@@ -10,6 +10,7 @@
 #include <drm/gpu_scheduler.h>
 #include <linux/kref.h>
 #include <linux/idr.h>
+#include <linux/completion.h>
 
 #define GPGPU_BO_MAX_BYTES (64ULL << 20)
 #define GPGPU_FILE_MAX_BYTES (128ULL << 20)
@@ -30,7 +31,9 @@ enum gpgpu_stat {
     GS_VM_REPLACE, GS_VM_SWITCH, GS_DESCRIPTORS, GS_DOORBELLS, GS_COPY_BYTES,
     GS_RUN_NS, GS_TOTAL_NS, GS_PT_ALLOCS, GS_CPU_SYNCS, GS_UP_RANGES, GS_UP_PINS, GS_UP_DMA,
     GS_UP_HMM, GS_UP_INVALIDATIONS, GS_UP_RETRIES,
-    GS_FAULT_RECEIVED, GS_FAULT_REPAIRED, GS_FAULT_STALE, GS_FAULT_FATAL, GS_COUNT
+    GS_FAULT_RECEIVED, GS_FAULT_REPAIRED, GS_FAULT_STALE, GS_FAULT_FATAL,
+    GS_UP_REVOKED, GS_UP_RESUMED, GS_UP_REBASED, GS_UP_NONBLOCK,
+    GS_UP_WORKERS, GS_UP_ACK_FAILURES, GS_UP_MM_RELEASE, GS_COUNT
 };
 
 /* 一块PCI设备的共享状态。内嵌drm_device让框架引用能保住整个gpu；
@@ -69,6 +72,8 @@ struct gpgpu_accel {
     struct work_struct fault_work;
     struct mutex fault_mutex; /* 全设备最多一个同步demand租期，trylock提供背压。 */
     struct gpgpu_fault_lease *fault_lease; /* ring_lock保护；detach后排空work再释放。 */
+    struct completion dma_stopped; /* unplug标记不等于DMA已停，停止ACK后才唤醒租期回收者。 */
+    atomic_t fault_gate, fault_gate_reached, fault_inject; /* root诊断，一次性有界竞态窗口。 */
     struct ida context_ids; /* 分配有限硬件槽ID；与逻辑context ID分开。 */
     atomic64_t pt_bytes; /* 所有仍存活快照的页表字节，包括等待ACK的旧版本。 */
     /* 单引擎只需一个驻留 context；切换时停空队列，销毁旧槽后安装新根。 */

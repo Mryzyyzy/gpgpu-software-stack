@@ -19,6 +19,7 @@
 | 想理解阶段4A设备暂停和手工缺页恢复 | [gpgpu-abi-v1.2.md](gpgpu-abi-v1.2.md) | fault queue、维护mailbox、精确执行与能力边界 |
 | 想看4A-1/2及userptr最小路径怎么实现 | [阶段4A1-4A3实现记录.md](阶段4A1-4A3实现记录.md) | 完成边界、真实错误、修复与115项设备/真实guest验收 |
 | 想看Linux如何自动处理GPU缺页 | [阶段4A4缺页闭环实现记录.md](阶段4A4缺页闭环实现记录.md) | FQ/vector3、HMM worker、短租期、换根恢复、真实guest与调试命令 |
+| 想看MM变化与GPU任务怎样安全竞争 | [阶段4A5并发撤销实现记录.md](阶段4A5并发撤销实现记录.md) | 暂停撤销继续、generation/kref/SRCU、真实lockdep/SRCU失败、双内核验收 |
 | 想知道 `pcim_enable_device()`、`pci_set_master()` 的效果 | [PCI配置空间与驱动反馈.md](PCI配置空间与驱动反馈.md) | 从 Linux PCI API 跟到 QEMU 配置空间变化 |
 | 想看加载驱动前后 `lspci` 为什么不同 | [加载驱动前后PCI状态对比.md](加载驱动前后PCI状态对比.md) | 理解 Bus Master、MSI-X、IRQ、driver binding |
 | 想深入 KMD 的 PCI、DMA、IRQ、锁和引用计数 | [KMD内核子系统与API详解.md](KMD内核子系统与API详解.md) | 把当前代码连接到 Linux 内核子系统原理 |

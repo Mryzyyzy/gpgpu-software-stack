@@ -94,6 +94,20 @@ struct gpgpu_done_fence {
     struct dma_fence base;
 };
 
+/* 主动镜像的两阶段发布门闩：先在lease锁外完成所有可回收分配/resv准备，
+ * 发布job后，ioctl在lease锁下复查HMM序号，再允许run_job访问硬件。
+ * 门闩由caller/job各持一份引用，依赖失败可先free_job，不能借用栈上completion。
+ */
+struct gpgpu_start_gate {
+    struct kref ref;
+    struct completion ready;
+    int error;
+};
+static void start_gate_free(struct kref *ref)
+{
+    kfree(container_of(ref, struct gpgpu_start_gate, ref));
+}
+
 /* 一个被内核接受的完整批次，不等于ring里的单条descriptor。
  * 发布前由ioctl所有，push成功后由scheduler所有；两条析构路径不得混用。 */
 struct gpgpu_job {
@@ -102,6 +116,7 @@ struct gpgpu_job {
     struct gpgpu_file *ctx;
     struct gpgpu_hw_fence *hw;
     struct gpgpu_done_fence *done; /* 对外独立终态，不能把scheduler内部指针交给用户fd。 */
+    struct gpgpu_start_gate *start_gate; /* 仅旧主动COPY使用；DEMAND由notifier维护独占租期。 */
     struct gpgpu_command_desc *descs; /* CPU预构建的线协议；真正运行时再写入ring。 */
     struct drm_gem_object *objects[GPGPU_JOB_OBJECTS]; /* 每项都持GEM引用直到free。 */
     u32 access[GPGPU_JOB_OBJECTS]; /* 对应对象的读写并集，用于resv依赖。 */
@@ -189,6 +204,49 @@ bool gpgpu_fault_matches(struct gpgpu_accel *gpu, struct gpgpu_fault_lease *leas
         !lease->image->userptr_revoked && gpu->pending->ctx == lease->ctx;
 }
 
+/* ring_lock内取得维护身份。它来自真正运行的hw fence，不从用户地址推导。
+ * token为0表示设备仍在运行；QUIESCE后再读设备新token填回这份记录。
+ * 即使页表generation更新，也沿用开始epoch，避免合法暂停被自己作废。 */
+bool gpgpu_fault_snapshot(struct gpgpu_accel *gpu, struct gpgpu_fault_lease *lease, u8 *r)
+{
+    struct gpgpu_hw_fence *hw = gpu->pending;
+
+    if (!hw || gpu->stopping || hw->epoch != gpu->reset_epoch ||
+        gpu->active_image != lease->image || hw->ctx != lease->ctx)
+        return false;
+    memset(r, 0, GPGPU_V3_FAULT_BYTES);
+    put_unaligned_le16(GPGPU_V3_FAULT_VERSION, r + GPGPU_V3_F_VERSION);
+    put_unaligned_le16(GPGPU_V3_FAULT_BYTES, r + GPGPU_V3_F_SIZE);
+    put_unaligned_le32(hw->ctx->context_id, r + GPGPU_V3_F_CONTEXT);
+    put_unaligned_le64(hw->context_epoch, r + GPGPU_V3_F_CONTEXT_EPOCH);
+    put_unaligned_le64(hw->device_epoch, r + GPGPU_V3_F_RESET_EPOCH);
+    put_unaligned_le64(hw->fault_seqno, r + GPGPU_V3_F_SEQNO);
+    put_unaligned_le64((u64)hw_read(gpu, GPGPU_V3_REG_TOKEN_HI) << 32 |
+                           hw_read(gpu, GPGPU_V3_REG_TOKEN_LO), r + GPGPU_V3_F_TOKEN);
+    return true;
+}
+
+/* 运行前只接纳仍由同步ioctl保活的同一租期。queued根没有userptr PFN，
+ * 失效后可重基于新代次启动；真正页表读取仍必须等HMM/序号复查。
+ * 已超时detach、注销或mm退出的job不能借旧image重新安装任何物理backing。 */
+int gpgpu_fault_job_start(struct gpgpu_accel *gpu, struct gpgpu_vm_image *image)
+{
+    struct gpgpu_fault_lease *lease = gpu->fault_lease;
+    u64 generation;
+
+    if (!image->userptr_demand)
+        return 0;
+    if (!lease || lease->image != image || READ_ONCE(lease->cancelled) ||
+        READ_ONCE(lease->up->dying))
+        return -ECANCELED;
+    generation = atomic64_read(&lease->up->generation);
+    if (lease->start_generation != generation) {
+        lease->start_generation = generation;
+        gpgpu_count(gpu, GS_UP_REBASED, 1);
+    }
+    return 0;
+}
+
 /*
  * IRQ 和 poll 只走这一条完成路径。先停止错误 DMA，再 signal，绝不能先让
  * 用户回收 BO 而设备还在访问；这里只放 fence 引用，不在硬中断释放 GEM。
@@ -272,7 +330,7 @@ out:
 
 /* notifier/worker复用唯一完成仲裁；只取消仍引用该根的任务。先撤销排队安装
  * 权限，再在完整停止ACK之后signal。绝不持lease锁等待job fence或mmap锁。 */
-void gpgpu_fault_abort(struct gpgpu_accel *gpu, struct gpgpu_vm_image *image, int error)
+static void fault_abort_entered(struct gpgpu_accel *gpu, struct gpgpu_vm_image *image, int error)
 {
     struct gpgpu_hw_fence *hw = NULL;
     unsigned long flags;
@@ -291,12 +349,32 @@ void gpgpu_fault_abort(struct gpgpu_accel *gpu, struct gpgpu_vm_image *image, in
     }
 }
 
+void gpgpu_fault_abort(struct gpgpu_accel *gpu, struct gpgpu_vm_image *image, int error)
+{
+    unsigned long flags;
+    int idx;
+
+    if (!drm_dev_enter(&gpu->drm, &idx)) {
+        spin_lock_irqsave(&gpu->ring_lock, flags);
+        if (image) image->userptr_revoked = true;
+        spin_unlock_irqrestore(&gpu->ring_lock, flags);
+        wait_for_completion(&gpu->dma_stopped);
+        return;
+    }
+    fault_abort_entered(gpu, image, error);
+    drm_dev_exit(idx);
+}
+
 /* 只按仍活跃的完整record身份捕获hw引用；之后即使换了context，expected
  * 参数也保证统一complete不会取消新任务。普通BO没有可借用的userptr根。 */
 void gpgpu_fault_abort_record(struct gpgpu_accel *gpu, const u8 *record, int error)
 {
     struct gpgpu_hw_fence *hw = NULL;
     unsigned long flags;
+    int idx;
+
+    if (!drm_dev_enter(&gpu->drm, &idx))
+        return; /* remove会停止旧任务，过期worker不能再读BAR。 */
 
     spin_lock_irqsave(&gpu->ring_lock, flags);
     if (gpgpu_fault_live(gpu, record)) {
@@ -308,6 +386,7 @@ void gpgpu_fault_abort_record(struct gpgpu_accel *gpu, const u8 *record, int err
         gpgpu_complete(gpu, error, hw);
         dma_fence_put(&hw->base);
     }
+    drm_dev_exit(idx);
 }
 
 /* FQ损坏时没有可信record，观察错误与选中取消对象必须在同一ring_lock内。
@@ -417,6 +496,15 @@ static struct dma_fence *gpgpu_run_job(struct drm_sched_job *base)
     u32 caps;
     int ret = 0, idx;
 
+    if (job->start_gate) {
+        /* 不能持SRCU/ring锁等待准备者，否则remove或notifier可能需要它们。
+         * 门闩有界；未就绪/快照已失效的任务从不安装旧PFN。 */
+        if (!wait_for_completion_timeout(&job->start_gate->ready, GPGPU_JOB_TIMEOUT * 2))
+            return ERR_PTR(-ETIMEDOUT);
+        if (job->start_gate->error)
+            return ERR_PTR(job->start_gate->error);
+    }
+
     /* 标准 scheduler 等待依赖，但不替驱动传播依赖的设备错误。 */
     xa_for_each(&base->dependencies, index, dep) {
         dma_fence_unwrap_for_each(leaf, &iter, dep) {
@@ -449,6 +537,8 @@ static struct dma_fence *gpgpu_run_job(struct drm_sched_job *base)
         ret = -ECANCELED;
         goto out;
     }
+    if (job->formal && (ret = gpgpu_fault_job_start(gpu, job->image)))
+        goto out;
     if (job->formal) {
         ret = gpgpu_vm_install(job->ctx, job->image, job->descs[0].payload,
                                &job->descs[0].opcode, &job->retired_active);
@@ -573,6 +663,7 @@ static void gpgpu_job_free(struct drm_sched_job *base)
     kfree(job->descs);
     atomic_dec(&job->ctx->pending_jobs);
     dma_fence_put(&job->done->base);
+    if (job->start_gate) kref_put(&job->start_gate->ref, start_gate_free);
     gpgpu_file_put(job->ctx);
     INIT_WORK(&job->release_work, gpgpu_job_release);
     queue_work(gpgpu_release_wq, &job->release_work);
@@ -611,6 +702,10 @@ void gpgpu_sched_unplug(struct gpgpu_accel *gpu)
     spin_lock_irqsave(&gpu->ring_lock, flags);
     image = gpgpu_vm_hw_clear(gpu);
     spin_unlock_irqrestore(&gpu->ring_lock, flags);
+    /* 先停止并确认旧访问不可达，再通知notifier/ioctl可以归还pin。
+     * 必须早于cancel_work_sync：worker可能正等lease锁，而notifier持lease
+     * 等这个停止事实。完成通知解开该等待链，之后再排空worker和租期。 */
+    complete_all(&gpu->dma_stopped);
     gpgpu_vm_put(image);
     for (i = 0; i < gpu->irq_count; i++)
         free_irq(pci_irq_vector(gpu->pdev, i), gpu);
@@ -1097,6 +1192,7 @@ static void formal_abort(struct gpgpu_job *job)
         kfree(job->hw);
     kfree(job->done);
     kfree(job->descs);
+    if (job->start_gate) kref_put(&job->start_gate->ref, start_gate_free);
     atomic_dec(&job->ctx->pending_jobs);
     gpgpu_file_put(job->ctx);
     drm_dev_put(&job->gpu->drm);
@@ -1418,33 +1514,40 @@ int gpgpu_context_status(struct drm_device *drm, void *data, struct drm_file *fi
     return 0;
 }
 
-/* userptr调用方持submit_lock和lease_lock；CPU VA已由HMM/DMA建立临时PTE。
+/* userptr调用方只持submit_lock，所有分配/发布均在lease锁外。
  * 只校验普通BO端，另一端由注册范围和direction校验，不能让用户自报访问集。
  * 在调度前取image引用，在publish后从ctx取得done引用，避免job已free的竞争。
- * 接收submit_lock的持有权，所有返回路径均已解锁，避免notifier清理再等发布锁。
- * 等待按本次操作选择主动2秒/DEMAND6秒，信号不能提前归还设备仍可访问的pin。
+ * 接收submit_lock；主动路径最终取得lease交还caller，DEMAND释放发布SRCU。
+ * 等待按主动2秒/DEMAND6秒选择；超时先停止DMA，信号不能提前归还仍可达的pin。
  */
 int gpgpu_userptr_copy_job(struct gpgpu_file *ctx, struct drm_file *file,
                            struct gpgpu_vm_image *image, u64 src, u64 dst, u64 bytes,
-                           unsigned timeout_ms)
+                           unsigned timeout_ms, int enter_idx,
+                           struct gpgpu_userptr *active_up, unsigned long notifier_seq)
 {
     struct gpgpu_job *job = formal_alloc(ctx);
+    struct gpgpu_start_gate *gate = NULL;
     struct gpgpu_command_desc *desc;
     struct dma_fence *done;
     int ret;
 
     if (IS_ERR(job)) {
-        mutex_unlock(&ctx->gpu->submit_lock);
-        return PTR_ERR(job);
+        ret = PTR_ERR(job);
+        goto early;
+    }
+    if (active_up) {
+        gate = kzalloc(sizeof(*gate), GFP_KERNEL);
+        if (!gate) { ret = -ENOMEM; goto abort; }
+        kref_init(&gate->ref); /* caller引用 */
+        kref_get(&gate->ref); /* job引用，publish失败也由formal_abort归还 */
+        init_completion(&gate->ready);
+        job->start_gate = gate;
     }
     job->short_lease = true;
     job->image = gpgpu_vm_get(image);
-    /* 临时PTE没有假GEM节点：恰有一端必须是可信普通映射。 */
     ret = gpgpu_vm_range(image, src, bytes, GPGPU_ACCEL_PERM_READ);
-    if (ret)
-        ret = gpgpu_vm_range(image, dst, bytes, GPGPU_ACCEL_PERM_WRITE);
-    if (!ret)
-        ret = formal_accesses(job, false, src, dst, bytes);
+    if (ret) ret = gpgpu_vm_range(image, dst, bytes, GPGPU_ACCEL_PERM_WRITE);
+    if (!ret) ret = formal_accesses(job, false, src, dst, bytes);
     if (!ret) {
         desc = gpgpu_job_desc(job, GPGPU_V2_CMD_COPY);
         put_unaligned_le64(src, desc->payload + GPGPU_V2_COPY_SRC_OFF);
@@ -1452,41 +1555,49 @@ int gpgpu_userptr_copy_job(struct gpgpu_file *ctx, struct drm_file *file,
         put_unaligned_le32(bytes, desc->payload + GPGPU_V2_COPY_LENGTH_OFF);
         ret = formal_publish(job, file, 0, 0, 0, 0);
     }
-    if (ret) {
-        formal_abort(job);
-        mutex_unlock(&ctx->gpu->submit_lock);
-        return ret;
-    }
+    if (ret) goto abort;
     done = dma_fence_get(ctx->last_vm_fence);
-    /* 发布后让reset/unbind控制线程能获取submit_lock；run_job/free_job不需要
-     * lease_lock/mmap_lock。超时不等待scheduler free_job，而是先隔离旧image。
-     * 取消位与run_job安装都持ring_lock：排队与正在运行两种状态不会漏掉。
-     */
     mutex_unlock(&ctx->gpu->submit_lock);
-    ret = dma_fence_wait_timeout(done, false,
-                    msecs_to_jiffies(timeout_ms));
-    if (!ret) {
-        struct gpgpu_hw_fence *hw = NULL;
+    if (active_up) {
+        /* 所有GFP_KERNEL/resv扩容已经完成。现在才取得notifier共用锁，
+         * 复查HMM快照并放行硬件，避免lease -> reclaim -> notifier -> lease。
+         * caller负责在返回后撤根/unmap/unpin，最后放这把锁。 */
         unsigned long flags;
 
-        spin_lock_irqsave(&ctx->gpu->ring_lock, flags);
-        image->userptr_revoked = true;
-        if (ctx->gpu->pending && ctx->gpu->active_image == image) {
-            hw = ctx->gpu->pending;
-            dma_fence_get(&hw->base);
+        mutex_lock(&active_up->lease_lock);
+        gate->error = READ_ONCE(active_up->dying) ||
+            mmu_interval_read_retry(&active_up->notifier, notifier_seq) ? -EAGAIN : 0;
+        if (gate->error) {
+            spin_lock_irqsave(&ctx->gpu->ring_lock, flags);
+            image->userptr_revoked = true;
+            spin_unlock_irqrestore(&ctx->gpu->ring_lock, flags);
         }
-        spin_unlock_irqrestore(&ctx->gpu->ring_lock, flags);
-        if (hw) {
-            /* expected身份避免错误地中止在此期间已经切换的其他context。
-             * complete先engine reset/停止ACK再signal，旧DMA不再进行。
-             */
-            gpgpu_complete(ctx->gpu, -ETIMEDOUT, hw);
-            dma_fence_put(&hw->base);
-        }
+        complete_all(&gate->ready);
+        kref_put(&gate->ref, start_gate_free);
+    }
+    if (enter_idx >= 0) drm_dev_exit(enter_idx);
+    ret = dma_fence_wait_timeout(done, false, msecs_to_jiffies(timeout_ms));
+    if (!ret) {
+        /* 主动路径已持外层SRCU。remove封入口后，嵌套enter会失败；若再
+         * 等dma_stopped，会与remove等待外层SRCU形成真实死锁。沿用原保护
+         * 完成停止；DEMAND没有外层保护，必须另取enter或等待停止事实。 */
+        if (active_up)
+            fault_abort_entered(ctx->gpu, image, -ETIMEDOUT);
+        else
+            gpgpu_fault_abort(ctx->gpu, image, -ETIMEDOUT);
         ret = -ETIMEDOUT;
     } else {
         ret = dma_fence_get_status(done);
     }
     dma_fence_put(done);
     return ret < 0 ? ret : 0;
+abort:
+    formal_abort(job);
+    if (gate) kref_put(&gate->ref, start_gate_free);
+early:
+    mutex_unlock(&ctx->gpu->submit_lock);
+    if (enter_idx >= 0) drm_dev_exit(enter_idx);
+    /* 主动caller的统一清理标签需要持lease锁，即使从未发布也遵守契约。 */
+    if (active_up) mutex_lock(&active_up->lease_lock);
+    return ret;
 }

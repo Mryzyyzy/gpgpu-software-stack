@@ -14,6 +14,7 @@
 - [3F 恢复与压力验收](#3f-恢复与压力验收)
 - [4A-3 最小主动镜像](#4a-3-最小主动镜像)
 - [4A-4 自动缺页COPY](#4a-4-自动缺页copy)
+- [4A-5 并发撤销与诊断验收](#4a-5-并发撤销与诊断验收)
 - [源码阅读顺序](#源码阅读顺序)
 - [阶段边界](#阶段边界)
 
@@ -184,6 +185,25 @@ bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/部署阶段4
 bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段4A4验收.sh
 ```
 
+## 4A-5 并发撤销与诊断验收
+
+合法invalidation现在精确暂停、清空临时PTE并取得失效ACK、归还旧页，后台验证新VMA后继续原COPY游标。注销/mm退出/权限失效走错误终态；DEMAND等待不持SRCU，unbind能够主动取消补页。旧主动COPY增加start gate，将可回收分配移到lease锁外。真实抓到的lockdep回收锁循环、SRCU收尾等待环及修复见[实现记录](../docs/阶段4A5并发撤销实现记录.md)。
+
+```bash
+# host：首次准备独立HMM+KASAN/lockdep内核，不覆盖正常内核或历史3F配置。
+bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/准备阶段4A5调试内核.sh
+# host：正常/诊断模块分别匹配各自KDIR，产物仅写驱动build目录。
+make -C /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel \
+  KDIR=/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3 BUILD_DIR=build/4a5-module W=1 -j4
+make -C /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel \
+  KDIR=/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a5-debug BUILD_DIR=build/4a5-debug-module W=1 -j4
+# host：各自部署独立镜像，普通/诊断运行完全相同的20+21+11项及生命周期/算子门禁。
+bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/部署阶段4A5镜像.sh
+DIAGNOSTIC=1 bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/部署阶段4A5镜像.sh
+bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段4A5验收.sh
+DIAGNOSTIC=1 bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段4A5验收.sh
+```
+
 ## 源码阅读顺序
 
 1. `../include/uapi/drm/gpgpu_accel.h`：看用户拿到的是 handle/fake mmap offset，而非 VRAM 或 DMA 物理地址。
@@ -197,6 +217,7 @@ bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段4
 9. `gpgpu_sched.c`的三个正式ioctl，以及`tests/gpgpu-vm-test.c`：验证事务回滚和设备权限隔离。
 10. `../gpgpu-runtime/gpgpu_runtime.c`：GPUVA分配、SYSTEM staging、独立args和CPU收尾。
 11. `gpgpu_debugfs.c`、`gpgpu_trace.h`、`tests/gpgpu-lifecycle-test.c`：统计、观测、故障注入和最后引用回收。
+12. `gpgpu_userptr.c`、`gpgpu_fault.c`、`tests/gpgpu-userptr-race-test.c`：从注册generation、HMM快照、暂停撤销到worker继续，按20项确定性竞争反查锁和引用。
 
 完整阅读问题清单和面试复盘见 [阶段3总结](../项目总结文档/阶段3任务总结报告.md)。
 
@@ -205,4 +226,4 @@ bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段4
 - `../include/uapi/drm/gpgpu_accel.h` 是native ioctl正本；当前含正式VM_BIND/SUBMIT/COPY与默认关闭的特权TEST_JOB。
 - VRAM PRIME export 明确拒绝；SYSTEM 使用标准 PRIME handle/fd 接口和共享 reservation。
 - GPUVM/SCHED能力在研究线ABI1.1/1.2开启；旧ABI1.0拒绝正式GPUVA ioctl，不能静默当成VRAM offset解释。
-- 普通bind采用不可变快照，计算保守同步全部映射；DEMAND的独占临时根允许暂停时补叶并推进代次。4A-4只交付自动COPY缺页闭环；新路径诊断压力、范围COW和managed runtime仍待后续，不拿3F历史KASAN证据替代本轮验收。
+- 普通bind采用不可变快照，计算保守同步全部映射；DEMAND的独占临时根允许暂停时补叶/撤销并推进代次。4A-5已有自身HMM+KASAN/lockdep竞争验收；通用userptr kernel、范围COW、managed runtime和4B迁移仍待后续。

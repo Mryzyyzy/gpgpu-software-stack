@@ -7,6 +7,7 @@
 #include <drm/drm_drv.h>
 #include <drm/drm_file.h>
 #include "gpgpu_vm.h"
+#include "gpgpu_fault.h"
 
 /* 顺序必须和enum gpgpu_stat一致；前GS_DMA_MAPS+1项是存活量，后面是累计量。
  * debugfs格式仅供诊断，不是可以让普通应用依赖的稳定UAPI。 */
@@ -18,7 +19,9 @@ static const char * const names[GS_COUNT] = {
     "run_ns", "total_ns", "pt_allocs", "cpu_syncs",
     "userptr_ranges", "userptr_pins", "userptr_dma_maps", "userptr_hmm",
     "userptr_invalidations", "userptr_retries",
-    "fault_received", "fault_repaired", "fault_stale", "fault_fatal"
+    "fault_received", "fault_repaired", "fault_stale", "fault_fatal",
+    "userptr_revoked", "userptr_resumed", "userptr_rebased", "userptr_nonblock_retry",
+    "fault_workers", "userptr_ack_failures", "userptr_mm_released"
 };
 
 /* 设备64位计数拆成两次32位MMIO，高-低-高重读避免进位时拼接错误。 */
@@ -63,6 +66,9 @@ static int stats_show(struct seq_file *s, void *unused)
         gpu->last_fault_context, gpu->last_fault_gpuva, gpu->last_fault_seqno,
         gpu->last_fault_reason, gpu->last_error);
     spin_unlock_irqrestore(&gpu->ring_lock, flags);
+    seq_printf(s, "fault_gate %d\nfault_gate_reached %d\nfault_inject %d\n",
+        atomic_read(&gpu->fault_gate), atomic_read(&gpu->fault_gate_reached),
+        atomic_read(&gpu->fault_inject));
     /* 可选研究寄存器只有进入设备存活临界区后才能读取；拔除后软件统计仍可读。 */
     if (gpu->gpuvm && drm_dev_enter(&gpu->drm, &idx)) {
         spin_lock_irqsave(&gpu->ring_lock, flags);
@@ -71,6 +77,10 @@ static int stats_show(struct seq_file *s, void *unused)
             counter_read(gpu, GPGPU_V2_REG_TLB_MISSES_LO),
             counter_read(gpu, GPGPU_V2_REG_PTE_READS_LO),
             counter_read(gpu, GPGPU_V2_REG_TLB_EVICT_LO));
+        if (gpu->replay)
+            seq_printf(s, "fault_records_pending %u\nreplay_status %u\n",
+                (u32)(readl(gpu->bar0 + GPGPU_V3_REG_FQ_PRODUCER) - gpu->fault_consumer),
+                readl(gpu->bar0 + GPGPU_V3_REG_EXEC_STATUS));
         spin_unlock_irqrestore(&gpu->ring_lock, flags);
         drm_dev_exit(idx);
     }
@@ -188,6 +198,14 @@ static ssize_t control_write(struct file *file, const char __user *user, size_t 
             drm_sched_wqueue_start(&gpu->sched);
         }
         mutex_unlock(&gpu->submit_lock);
+    } else if (!strncmp(buf, "fault_gate ", 11) && !kstrtoint(buf+11, 0, &val) &&
+               val >= 0 && val <= 5) {
+        /* 有界单次门闩只停work，用户不能凭它安装PTE或指定DMA地址。 */
+        if (val) atomic_set(&gpu->fault_gate_reached, 0);
+        atomic_set(&gpu->fault_gate, val);
+    } else if (!strncmp(buf, "fault_inject ", 13) && !kstrtoint(buf+13, 0, &val) &&
+               val >= 0 && val <= 4) {
+        atomic_set(&gpu->fault_inject, val);
     } else if (!strncmp(buf, "inject ", 7) && !kstrtoint(buf+7, 0, &val) &&
         val >= 0 && !(val & ~15) && (val & 12) != 12)
         atomic_set(&gpu->inject_next, val);

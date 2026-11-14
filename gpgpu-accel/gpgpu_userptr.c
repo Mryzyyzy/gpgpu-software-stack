@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-only
-/* 同一个注册范围提供两条有意区分的路径：flags=0主动准备；DEMAND真实缺页。
- * 范围不是GEM，不缓存可复活的PFN。主动路径持lease_lock等待COPY；DEMAND
- * 等待时放开lease_lock，HMM worker先离开mmap_lock再取lease_lock提交PTE。
- * notifier持MM锁进入，仅取lease_lock；DEMAND撤销不等待fence，而是同步
- * 取消/停止ACK和归还页。这样不会等待正在申请mmap_lock的补页worker。
+/* flags=0主动准备，DEMAND真实缺页。两者不把PFN缓存进planned。
+ * 主动路径先在lease锁外完成分配/发布，再借start gate在锁下复查HMM，
+ * 保持旧同步访问窗口；DEMAND等待不持lease，worker先离开mmap锁再提交PTE。
+ * notifier持MM锁进入，只做暂停/空根失效ACK与回收；后台复查新VMA后恢复。
+ * 禁止lease锁内GFP_KERNEL分配、HMM或等待需mmap锁的job，否则可与回收自锁。
  */
 #include <linux/dma-mapping.h>
 #include <linux/dma-map-ops.h>
@@ -60,50 +60,94 @@ bool gpgpu_userptr_supported(struct gpgpu_accel *gpu)
            dev_is_dma_coherent(&gpu->pdev->dev);
 }
 
+/* MM进入回调时可能已经持mmap/folio锁。这里只做有界硬件维护与回收，
+ * 不HMM、不申请mmap锁、不等原job fence。与read_retry共用lease_lock：
+ * 成功返回之前，旧PTE/TLB不可达且旧DMA pin已经归还。
+ */
 static bool invalidate(struct mmu_interval_notifier *ni,
                        const struct mmu_notifier_range *range, unsigned long seq)
 {
     struct gpgpu_userptr *up = container_of(ni, struct gpgpu_userptr, notifier);
+    struct gpgpu_fault_lease *lease;
+    bool resident = false, wake = false;
+    unsigned i;
+    int ret;
 
-    /* 非阻塞通知不允许等待睡眠锁：返回false由MM重试，不能先ACK再异步清理。
-     * 每次成功回调都在与read_retry相同的锁下set_seq，包括没有活跃租期时。
-     * COPY释放锁前已经停止旧根访问并unmap/unpin；回调返回即满足撤销契约。
-     */
     if (!mmu_notifier_range_blockable(range)) {
-        if (!mutex_trylock(&up->lease_lock))
+        if (!mutex_trylock(&up->lease_lock)) {
+            gpgpu_count(up->gpu, GS_UP_NONBLOCK, 1);
             return false;
-        /* 有活跃异步补页租期时停止/dirty清理可能睡眠，必须让MM阻塞重试。
-         * 不能已set_seq/部分释放后才返回false，保持重试前状态完整。 */
+        }
         if (up->active) {
             mutex_unlock(&up->lease_lock);
+            gpgpu_count(up->gpu, GS_UP_NONBLOCK, 1);
             return false;
         }
     } else {
         mutex_lock(&up->lease_lock);
     }
     mmu_interval_set_seq(ni, seq);
+    atomic64_inc(&up->generation);
     gpgpu_count(up->gpu, GS_UP_INVALIDATIONS, 1);
-    if (up->active) {
-        struct gpgpu_fault_lease *lease = up->active;
-        unsigned i;
-
+    if (range->event == MMU_NOTIFY_RELEASE) {
+        WRITE_ONCE(up->dying, true);
+        gpgpu_count(up->gpu, GS_UP_MM_RELEASE, 1);
+    }
+    lease = up->active;
+    if (lease) {
         for (i = 0; i < lease->n; i++) {
             u64 va = lease->first + (u64)i * PAGE_SIZE;
 
-            if (!lease->pages[i] || va >= range->end || va + PAGE_SIZE <= range->start)
-                continue;
-            /* 4A-4最小策略：撤销已驻留页就取消本任务，不伪造迁移/并发恢复。
-             * 不能等待它的fence：worker可能正等本次MM操作释放mmap_lock。
-             * abort同步reset/ACK旧访问，再释放全部租期页；未驻留页只使HMM
-             * read_retry重试，不会误杀HMM自己首次准备另一个页面的过程。 */
-            lease->cancelled = true;
-            gpgpu_fault_abort(up->gpu, lease->image, -EFAULT);
+            if (lease->pages[i] && va < range->end && va + PAGE_SIZE > range->start) {
+                resident = true;
+                break;
+            }
+        }
+        if (up->dying) {
+            WRITE_ONCE(lease->cancelled, true);
+            lease->resume_pending = false;
+            gpgpu_fault_abort(up->gpu, lease->image, -ESRCH);
             gpgpu_userptr_release_pages(lease);
-            break;
+        } else if (resident) {
+            ret = gpgpu_fault_quiesce(lease);
+            if (ret < 0) {
+                /* 无ACK不释放仍可达页；reset统一路径确认停止后才能回收。 */
+                WRITE_ONCE(lease->cancelled, true);
+                lease->resume_pending = false;
+                gpgpu_count(up->gpu, GS_UP_ACK_FAILURES, 1);
+                gpgpu_fault_abort(up->gpu, lease->image, ret);
+            } else if (ret > 0) {
+                /* 已换context/停止，旧根不再驻留；不得借此恢复别人的任务。 */
+                WRITE_ONCE(lease->cancelled, true);
+                lease->resume_pending = false;
+            } else {
+                lease->generation = atomic64_read(&up->generation);
+                lease->resume_pending = wake = true;
+            }
+            gpgpu_userptr_release_pages(lease);
+            gpgpu_count(up->gpu, GS_UP_REVOKED, 1);
         }
     }
     mutex_unlock(&up->lease_lock);
+    if (wake)
+        gpgpu_fault_kick(up->gpu);
     return true;
+}
+
+/* root验收探针：调用同一个真实callback，并故意持lease制造trylock失败。
+ * 不调用MM core、不修改PTE/seq，不冒称一次真实rmap迁移；真实MM竞争另由
+ * mprotect/munmap/madvise/fork用例触发。此处验证非阻塞契约没有偷偷睡眠。
+ */
+bool gpgpu_userptr_probe_nonblock(struct gpgpu_fault_lease *lease)
+{
+    struct mmu_notifier_range range = { .start = lease->first,
+        .end = lease->first + lease->bytes, .mm = lease->up->mm };
+    bool accepted;
+
+    mutex_lock(&lease->up->lease_lock);
+    accepted = invalidate(&lease->up->notifier, &range, 0);
+    mutex_unlock(&lease->up->lease_lock);
+    return !accepted;
 }
 
 static const struct mmu_interval_notifier_ops notifier_ops = {
@@ -114,7 +158,7 @@ static const struct mmu_interval_notifier_ops notifier_ops = {
  * THP不能只看VMA建议：真正快照后还检查compound，明确拒绝而非错映射。
  * 注册与每次准备均检查当前VMA，注销后在同VA重建文件映射不会绕过限制。
  */
-static int validate_vmas(struct gpgpu_userptr *up)
+static int validate_vmas(struct gpgpu_userptr *up, bool write)
 {
     unsigned long addr = up->start, end = addr + up->bytes;
 
@@ -129,7 +173,7 @@ static int validate_vmas(struct gpgpu_userptr *up)
                               VM_HUGETLB | VM_HUGEPAGE)))
             return -EOPNOTSUPP;
         if (!(vma->vm_flags & VM_READ) ||
-            ((up->perms & GPGPU_ACCEL_PERM_WRITE) && !(vma->vm_flags & VM_WRITE)))
+            (write && !(vma->vm_flags & VM_WRITE)))
             return -EACCES;
         addr = min(end, vma->vm_end);
     }
@@ -147,8 +191,8 @@ bool gpgpu_userptr_overlap(struct gpgpu_file *ctx, u64 start, u64 bytes)
     return false;
 }
 
-/* 调用方持userptr_lock。返回借用指针，不增加引用；该锁覆盖整个COPY，
- * 所以UNREGISTER不能在HMM/短pin/设备等待中途释放这个范围。 */
+/* 调用方持userptr_lock或submit_lock，范围表写入需同时持两锁。
+ * COPY借用由userptr锁稳定；注销预取消需先kref_get，再放submit锁去停止硬件。 */
 static struct gpgpu_userptr *lookup(struct gpgpu_file *ctx, u32 id)
 {
     struct gpgpu_userptr *up;
@@ -159,13 +203,21 @@ static struct gpgpu_userptr *lookup(struct gpgpu_file *ctx, u32 id)
     return NULL;
 }
 
+static void range_free(struct kref *ref)
+{
+    struct gpgpu_userptr *up = container_of(ref, struct gpgpu_userptr, ref);
+
+    mmdrop(up->mm);
+    kfree(up);
+}
+
 static void release_range(struct gpgpu_userptr *up)
 {
+    WRITE_ONCE(up->dying, true);
     /* 不持lease_lock移除：remove等待在途callback，不能让回调等待自己的锁。 */
     mmu_interval_notifier_remove(&up->notifier);
-    mmdrop(up->mm);
     gpgpu_count(up->gpu, GS_UP_RANGES, -1);
-    kfree(up);
+    kref_put(&up->ref, range_free);
 }
 
 /* 先验证CPU VMA，再注册notifier，最后在submit_lock下保留GPUVA并发布ID。
@@ -198,13 +250,15 @@ int gpgpu_userptr_register(struct drm_device *drm, void *data, struct drm_file *
     if (!up)
         return -ENOMEM;
     up->gpu = ctx->gpu;
+    kref_init(&up->ref);
     up->mm = current->mm;
     up->start = a->cpu_va;
     up->bytes = a->bytes;
     up->perms = a->perms;
     mutex_init(&up->lease_lock);
+    atomic64_set(&up->generation, 1);
     mmap_read_lock(up->mm);
-    ret = validate_vmas(up);
+    ret = validate_vmas(up, up->perms & GPGPU_ACCEL_PERM_WRITE);
     mmap_read_unlock(up->mm);
     if (ret)
         goto free;
@@ -242,8 +296,8 @@ free:
     return ret;
 }
 
-/* 同步注销名字和范围保留。userptr_lock使在途COPY先完成，移除notifier时
- * 不持lease_lock，允许MM的已开始回调先取得锁并结束，避免互相等待。 */
+/* 先标dying主动取消DEMAND，再等userptr锁回收名字。移除notifier不持lease，
+ * 让已开始的MM回调先结束；临时kref保证等待期间没有UAF或重复释放。 */
 int gpgpu_userptr_unregister(struct drm_device *drm, void *data, struct drm_file *file)
 {
     struct drm_gpgpu_userptr_unregister *a = data;
@@ -256,6 +310,32 @@ int gpgpu_userptr_unregister(struct drm_device *drm, void *data, struct drm_file
     if (a->size != sizeof(*a) || a->version != GPGPU_ACCEL_UAPI_VERSION ||
         a->flags || a->reserved || a->reserved2 || !a->handle)
         return -EINVAL;
+    /* 范围表的写入同时持userptr_lock/submit_lock。先在submit_lock下取引用，
+     * 放锁后标dying和取消，再等userptr_lock回收；
+     * 否则同步COPY正持userptr_lock等GPU，注销只能等超时，无法主动撤销。
+     * 停止可能等待remove的DMA ACK，绝不能持submit_lock等待，否则会与
+     * 已进入SRCU、正等submit锁的reset读者相互等待。第二次lookup处理重复注销。
+     */
+    mutex_lock(&ctx->gpu->submit_lock);
+    up = lookup(ctx, a->handle);
+    if (up && current->mm == up->mm)
+        kref_get(&up->ref);
+    else
+        up = NULL;
+    mutex_unlock(&ctx->gpu->submit_lock);
+    if (up) {
+        mutex_lock(&up->lease_lock);
+        WRITE_ONCE(up->dying, true);
+        atomic64_inc(&up->generation);
+        if (up->active) {
+            WRITE_ONCE(up->active->cancelled, true);
+            up->active->resume_pending = false;
+            gpgpu_fault_abort(ctx->gpu, up->active->image, -ECANCELED);
+            gpgpu_userptr_release_pages(up->active);
+        }
+        mutex_unlock(&up->lease_lock);
+        kref_put(&up->ref, range_free);
+    }
     mutex_lock(&ctx->userptr_lock);
     up = lookup(ctx, a->handle);
     if (!up) {
@@ -297,7 +377,7 @@ int gpgpu_userptr_copy(struct drm_device *drm, void *data, struct drm_file *file
     struct drm_gpgpu_userptr_copy *a = data;
     struct gpgpu_file *ctx = file->driver_priv;
     struct gpgpu_userptr *up;
-    struct gpgpu_vm_image *image;
+    struct gpgpu_vm_image *image = NULL;
     struct page **pages = NULL;
     unsigned long *pfns = NULL;
     dma_addr_t *dma = NULL;
@@ -314,15 +394,22 @@ int gpgpu_userptr_copy(struct drm_device *drm, void *data, struct drm_file *file
         (a->flags & ~GPGPU_USERPTR_COPY_DEMAND) || a->reserved ||
         a->direction > GPGPU_USERPTR_TO_USERPTR || !a->bytes)
         return -EINVAL;
-    if (!drm_dev_enter(drm, &idx))
-        return -ENODEV;
     mutex_lock(&ctx->userptr_lock);
+    /* 排队等范围锁时不能钉住SRCU，否则remove会等待一个尚未执行的COPY，
+     * 而该COPY又等待正在被remove取消的租期，形成用户锁/SRCU等待环。 */
+    if (!drm_dev_enter(drm, &idx)) {
+        mutex_unlock(&ctx->userptr_lock);
+        return -ENODEV;
+    }
     up = lookup(ctx, a->handle);
     ret = -ENOENT;
     if (!up)
         goto out;
     ret = -EXDEV;
     if (up->mm != current->mm)
+        goto out;
+    ret = -ESRCH;
+    if (READ_ONCE(up->dying))
         goto out;
     ret = -EINVAL;
     if (a->offset > up->bytes || a->bytes > up->bytes - a->offset)
@@ -331,8 +418,10 @@ int gpgpu_userptr_copy(struct drm_device *drm, void *data, struct drm_file *file
     if (write && !(up->perms & GPGPU_ACCEL_PERM_WRITE))
         goto out;
     if (a->flags & GPGPU_USERPTR_COPY_DEMAND) {
+        drm_dev_exit(idx);
         ret = gpgpu_userptr_demand(ctx, file, up, a);
-        goto out;
+        mutex_unlock(&ctx->userptr_lock);
+        return ret;
     }
     first = round_down(up->start + a->offset, PAGE_SIZE);
     span = round_up(up->start + a->offset + a->bytes, PAGE_SIZE) - first;
@@ -354,7 +443,7 @@ retry:
     memset(pfns, 0, n * sizeof(*pfns));
     range.notifier_seq = mmu_interval_read_begin(&up->notifier);
     mmap_read_lock(up->mm);
-    ret = validate_vmas(up);
+    ret = validate_vmas(up, write);
 #if IS_ENABLED(CONFIG_HMM_MIRROR)
     if (!ret)
         ret = hmm_range_fault(&range);
@@ -390,45 +479,52 @@ retry:
         ret = -EAGAIN;
         goto out;
     }
+    mutex_unlock(&up->lease_lock);
+    /* 未发布阶段，pin保活页，HMM序号最终在start gate放行前再检查。
+     * DMA/页表/job/resv分配均不持lease锁，避免回收重入同一notifier。 */
     ret = -EAGAIN;
     for (i = 0; i < n; i++) {
         if (!(pfns[i] & HMM_PFN_VALID) ||
             (pfns[i] & (HMM_PFN_ERROR | HMM_PFN_P2PDMA)) ||
             (write && !(pfns[i] & HMM_PFN_WRITE)) ||
             hmm_pfn_to_page(pfns[i]) != pages[i])
-            goto unlock;
+            goto lock_cleanup;
         if (PageCompound(pages[i]) || (write && !PageAnon(pages[i]))) {
             ret = -EOPNOTSUPP;
-            goto unlock;
+            goto lock_cleanup;
         }
         dma[i] = dma_map_page(&ctx->gpu->pdev->dev, pages[i], 0, PAGE_SIZE,
                               DMA_BIDIRECTIONAL);
         if (dma_mapping_error(&ctx->gpu->pdev->dev, dma[i])) {
             ret = -EIO;
-            goto unlock;
+            goto lock_cleanup;
         }
         mapped++;
         gpgpu_count(ctx->gpu, GS_UP_DMA, 1);
     }
-    /* 已持lease时不等待其他发布者，避免其锁链间接依赖mmap造成死锁。 */
+    /* 保持旧短租期的背压语义；此时尚未持lease，所有可回收分配都在锁外。 */
     if (!mutex_trylock(&ctx->gpu->submit_lock)) {
         ret = -EBUSY;
-        goto unlock;
+        goto lock_cleanup;
     }
     image = gpgpu_vm_userptr(ctx, file, first, span,
                 GPGPU_ACCEL_PERM_READ | (write ? GPGPU_ACCEL_PERM_WRITE : 0), dma);
     if (IS_ERR(image)) {
         ret = PTR_ERR(image);
+        image = NULL;
         mutex_unlock(&ctx->gpu->submit_lock);
+        goto lock_cleanup;
     } else {
         ret = gpgpu_userptr_copy_job(ctx, file, image,
             write ? a->gpuva : up->start + a->offset,
             write ? up->start + a->offset : a->gpuva, a->bytes,
-            GPGPU_USERPTR_COPY_TIMEOUT_MS);
+            GPGPU_USERPTR_COPY_TIMEOUT_MS, -1, up, range.notifier_seq);
         /* 任务失败/reset与成功都必须先确认临时根不可达，不能只等fence就unpin。 */
-        gpgpu_vm_revoke_userptr(ctx, image);
-        gpgpu_vm_put(image);
+        gpgpu_vm_revoke_userptr(ctx, image, true);
     }
+    goto unlock;
+lock_cleanup:
+    mutex_lock(&up->lease_lock);
 unlock:
     while (mapped) {
         --mapped;
@@ -442,6 +538,7 @@ unlock:
     gpgpu_count(ctx->gpu, GS_UP_PINS, -pinned);
     pinned = 0;
     mutex_unlock(&up->lease_lock);
+    gpgpu_vm_put(image);
 unpin:
     if (pinned) {
         unpin_user_pages(pages, pinned);
@@ -484,6 +581,134 @@ static void control64(struct gpgpu_accel *gpu, unsigned reg, u64 value)
     writel(upper_32_bits(value), gpu->bar0 + reg + sizeof(u32));
 }
 
+/* 维护身份只来源于驱动保存的真实hw fence/设备token。caller持ring_lock，
+ * 参数成组写入，最后CONTROL_CMD才提交，不能让两个暂停事务交叉半写。 */
+static void control_identity(struct gpgpu_accel *gpu, const u8 *r)
+{
+    writel(get_unaligned_le32(r + GPGPU_V3_F_CONTEXT),
+           gpu->bar0 + GPGPU_V3_REG_CONTROL_CONTEXT);
+    control64(gpu, GPGPU_V3_REG_CONTROL_EPOCH_LO,
+              get_unaligned_le64(r + GPGPU_V3_F_CONTEXT_EPOCH));
+    control64(gpu, GPGPU_V3_REG_CONTROL_SEQ_LO,
+              get_unaligned_le64(r + GPGPU_V3_F_SEQNO));
+    control64(gpu, GPGPU_V3_REG_CONTROL_TOKEN_LO,
+              get_unaligned_le64(r + GPGPU_V3_F_TOKEN));
+}
+
+static int control_command(struct gpgpu_accel *gpu, unsigned command)
+{
+    writel(command, gpu->bar0 + GPGPU_V3_REG_CONTROL_CMD);
+    return readl(gpu->bar0 + GPGPU_V3_REG_CONTROL_STATUS) ==
+           GPGPU_V3_CONTROL_DONE ? 0 : -EIO;
+}
+
+/* MM回调持lease_lock，不能申请mmap锁或等job fence。QUIESCE保留精确COPY
+ * 游标；清本租期全部PTE并INSTALL_ROOT取得全TLB失效ACK，再允许回调unmap。
+ * 返回0：已暂停并换成空根，需后台续跑；1：已换槽/结束，不再访问旧根。
+ */
+int gpgpu_fault_quiesce(struct gpgpu_fault_lease *lease)
+{
+    struct gpgpu_accel *gpu = lease->ctx->gpu;
+    unsigned long flags;
+    int ret, idx;
+
+    if (!drm_dev_enter(&gpu->drm, &idx)) {
+        wait_for_completion(&gpu->dma_stopped);
+        return 1;
+    }
+    spin_lock_irqsave(&gpu->ring_lock, flags);
+    if (!gpgpu_fault_snapshot(gpu, lease, lease->resume_record) ||
+        !(readl(gpu->bar0 + GPGPU_V3_REG_EXEC_STATUS) & GPGPU_V3_EXEC_ACTIVE)) {
+        lease->image->userptr_revoked = true;
+        ret = 1;
+        goto out;
+    }
+    control_identity(gpu, lease->resume_record);
+    ret = control_command(gpu, GPGPU_V3_CONTROL_QUIESCE);
+    /* root一次性模拟“没有可信ACK”，真实设备其实仍保持暂停；driver必须
+     * 走reset确认停止后才能unmap，不能凭这次注入直接归还仍可达的页。 */
+    if (gpgpu_fault_take_injection(gpu, 4)) ret = -EIO;
+    if (ret) goto out;
+    control64(gpu, GPGPU_V3_REG_CONTROL_TOKEN_LO,
+        (u64)readl(gpu->bar0 + GPGPU_V3_REG_TOKEN_HI) << 32 |
+             readl(gpu->bar0 + GPGPU_V3_REG_TOKEN_LO));
+    put_unaligned_le64((u64)readl(gpu->bar0 + GPGPU_V3_REG_TOKEN_HI) << 32 |
+                           readl(gpu->bar0 + GPGPU_V3_REG_TOKEN_LO),
+                      lease->resume_record + GPGPU_V3_F_TOKEN);
+    gpgpu_vm_userptr_clear(lease->image, lease->first, lease->bytes);
+    control64(gpu, GPGPU_V3_REG_CONTROL_ROOT_LO, lease->image->root.dma);
+    control64(gpu, GPGPU_V3_REG_CONTROL_GEN_LO, ++gpu->hw_generation);
+    dma_wmb();
+    ret = control_command(gpu, GPGPU_V3_CONTROL_INSTALL_ROOT);
+out:
+    spin_unlock_irqrestore(&gpu->ring_lock, flags);
+    drm_dev_exit(idx);
+    return ret;
+}
+
+/* 回调返回后的后台续跑。read_begin必须放在lease之外，它可能等MM结束
+ * invalidation；mmap锁下确认新VMA/实际访问权限，放锁后再复查seq和代次。
+ * 空根已在回调中取得撤销ACK；恢复后只会访问普通BO，或再次真实fault并HMM，
+ * 不会把旧PFN重新装回。旧token/reset失败只丢弃，不能唤醒别的任务。
+ */
+int gpgpu_fault_resume(struct gpgpu_fault_lease *lease)
+{
+    struct gpgpu_userptr *up = lease->up;
+    struct gpgpu_accel *gpu = lease->ctx->gpu;
+    unsigned long seq, flags;
+    u64 generation;
+    int ret, idx;
+
+    mutex_lock(&up->lease_lock);
+    if (!lease->resume_pending || lease->cancelled) {
+        mutex_unlock(&up->lease_lock);
+        return 0;
+    }
+    mutex_unlock(&up->lease_lock);
+    seq = mmu_interval_read_begin(&up->notifier);
+    generation = atomic64_read(&up->generation);
+    if (!mmget_not_zero(up->mm)) return -ESRCH;
+    mmap_read_lock(up->mm);
+    ret = validate_vmas(up, lease->write);
+    mmap_read_unlock(up->mm);
+    mmput(up->mm);
+    if (ret) return ret;
+    mutex_lock(&up->lease_lock);
+    if (lease->cancelled || READ_ONCE(up->dying) || !lease->resume_pending) {
+        ret = -ESTALE;
+        goto unlock;
+    }
+    if (mmu_interval_read_retry(&up->notifier, seq) ||
+        generation != atomic64_read(&up->generation)) {
+        gpgpu_count(gpu, GS_UP_RETRIES, 1);
+        ret = -EAGAIN;
+        goto unlock;
+    }
+    /* 先lease后enter，不能让SRCU读者等一个正在等remove停止ACK的notifier。 */
+    if (!drm_dev_enter(&gpu->drm, &idx)) {
+        ret = -ESTALE;
+        goto unlock;
+    }
+    spin_lock_irqsave(&gpu->ring_lock, flags);
+    if (!gpgpu_fault_matches(gpu, lease, lease->resume_record)) {
+        ret = -ESTALE;
+        lease->resume_pending = false;
+    } else {
+        control_identity(gpu, lease->resume_record);
+        ret = control_command(gpu, GPGPU_V3_CONTROL_RESUME);
+        if (!ret) {
+            lease->resume_pending = false;
+            lease->generation = generation;
+            gpgpu_count(gpu, GS_UP_RESUMED, 1);
+        }
+    }
+    spin_unlock_irqrestore(&gpu->ring_lock, flags);
+    drm_dev_exit(idx);
+unlock:
+    mutex_unlock(&up->lease_lock);
+    return ret;
+}
+
 /* 真正的后台补页：不能用pin_user_pages_fast借用worker的current->mm。
  * mmgrab只稳定mm结构；mmget_not_zero临时保活页表，remote GUP可能解开mmap锁，
  * locked必须参与收尾。HMM/remote GUP均在lease_lock之外，避免notifier死锁。
@@ -497,54 +722,60 @@ int gpgpu_userptr_repair(struct gpgpu_fault_lease *lease, const u8 *record)
     u64 token = get_unaligned_le64(record + GPGPU_V3_F_TOKEN);
     u32 info = get_unaligned_le32(record + GPGPU_V3_F_INFO);
     unsigned slot, retries;
-    int ret = -EAGAIN;
+    unsigned long flags;
+    int ret = -ESTALE, idx;
 
+    /* 在碰CPU页表前丢弃旧token/reset身份。先lease后SRCU，整段只做短MMIO，
+     * 不把HMM/GUP或诊断窗口放进SRCU，从而允许remove真正取消正在补页的任务。 */
+    mutex_lock(&up->lease_lock);
+    if (!lease->cancelled && !READ_ONCE(up->dying) && drm_dev_enter(&gpu->drm, &idx)) {
+        spin_lock_irqsave(&gpu->ring_lock, flags);
+        if (gpgpu_fault_matches(gpu, lease, record)) ret = 0;
+        spin_unlock_irqrestore(&gpu->ring_lock, flags);
+        drm_dev_exit(idx);
+    }
+    mutex_unlock(&up->lease_lock);
+    if (ret) return ret;
     if (get_unaligned_le16(record + GPGPU_V3_F_VERSION) != GPGPU_V3_FAULT_VERSION ||
         get_unaligned_le16(record + GPGPU_V3_F_SIZE) != GPGPU_V3_FAULT_BYTES || record[63] ||
-        (info >> GPGPU_V2_FAULT_ENGINE_SHIFT) != GPGPU_V2_FAULT_ENGINE_COPY ||
-        /* 精确匹配已定义的info字段，保留位也必须为0。 */
         info != ((GPGPU_V2_FAULT_ENGINE_COPY << GPGPU_V2_FAULT_ENGINE_SHIFT) |
                  (GPGPU_V2_FAULT_UNMAPPED << GPGPU_V2_FAULT_REASON_SHIFT) |
                  (lease->write ? GPGPU_V2_FAULT_ACCESS_W : GPGPU_V2_FAULT_ACCESS_R)) ||
         va < lease->first || va - lease->first >= lease->bytes)
         return -EFAULT;
     slot = (va - lease->first) / PAGE_SIZE;
-    if (!mmget_not_zero(up->mm))
-        return -ESRCH;
+    if (!mmget_not_zero(up->mm)) return -ESRCH;
     for (retries = 0; retries < 16; retries++) {
-        unsigned long pfn = 0, flags;
+        unsigned long pfn = 0;
         struct page *page = NULL;
         dma_addr_t dma;
+        u64 generation;
         struct hmm_range range = {
             .notifier = &up->notifier, .start = va, .end = va + PAGE_SIZE,
             .hmm_pfns = &pfn, .default_flags = HMM_PFN_REQ_FAULT |
                 (lease->write ? HMM_PFN_REQ_WRITE : 0),
         };
-        int locked = 1;
+        int locked = 1, commit_idx = -1;
         long pinned = 0;
 
         range.notifier_seq = mmu_interval_read_begin(&up->notifier);
+        generation = atomic64_read(&up->generation);
         mmap_read_lock(up->mm);
-        ret = validate_vmas(up);
+        ret = validate_vmas(up, lease->write);
 #if IS_ENABLED(CONFIG_HMM_MIRROR)
-        if (!ret)
-            ret = hmm_range_fault(&range);
+        if (!ret) ret = hmm_range_fault(&range);
 #endif
+        /* HMM已fault-in；remote GUP只短pin，NOWAIT避免用户可控制的缺页等待。 */
         if (!ret)
-            /* HMM已负责fault-in。GUP只确认/取得pin，不再进入用户可控制的
-             * UFFD缺页等待；否则设备虽超时，detach仍可能永久卡在worker。
-             * VMA检查已排除UFFD，NOWAIT进一步封住检查后的并发变化窗口。 */
             pinned = pin_user_pages_remote(up->mm, va, 1, FOLL_NOWAIT |
                         (lease->write ? FOLL_WRITE : 0), &page, &locked);
-        if (locked)
-            mmap_read_unlock(up->mm);
+        if (locked) mmap_read_unlock(up->mm);
         gpgpu_count(gpu, GS_UP_HMM, 1);
         if (ret == -EBUSY) {
             gpgpu_count(gpu, GS_UP_RETRIES, 1);
             continue;
         }
-        if (ret)
-            break;
+        if (ret) break;
         if (pinned != 1) {
             if (!pinned || pinned == -EAGAIN) {
                 ret = -EAGAIN;
@@ -555,13 +786,14 @@ int gpgpu_userptr_repair(struct gpgpu_fault_lease *lease, const u8 *record)
             break;
         }
         gpgpu_count(gpu, GS_UP_PINS, 1);
+        gpgpu_fault_gate(gpu, 2); /* 已pin但尚未安装：MM可改变PFN，必须read_retry。 */
         mutex_lock(&up->lease_lock);
-        if (lease->cancelled) {
+        if (lease->cancelled || READ_ONCE(up->dying) || lease->resume_pending) {
             ret = -ESTALE;
             goto unpin;
         }
         if (mmu_interval_read_retry(&up->notifier, range.notifier_seq) ||
-            !(pfn & HMM_PFN_VALID) ||
+            generation != atomic64_read(&up->generation) || !(pfn & HMM_PFN_VALID) ||
             (pfn & (HMM_PFN_ERROR | HMM_PFN_P2PDMA)) ||
             (lease->write && !(pfn & HMM_PFN_WRITE)) || hmm_pfn_to_page(pfn) != page) {
             ret = -EAGAIN;
@@ -571,64 +803,74 @@ int gpgpu_userptr_repair(struct gpgpu_fault_lease *lease, const u8 *record)
             ret = -EOPNOTSUPP;
             goto unpin;
         }
-        if (lease->pages[slot]) { /* 已映射页再次缺页不是“继续重试”的理由。 */
-            ret = -EIO;
+        if (lease->pages[slot]) { ret = -EIO; goto unpin; }
+        if (!drm_dev_enter(&gpu->drm, &commit_idx)) {
+            commit_idx = -1;
+            ret = -ESTALE;
             goto unpin;
         }
+        if (gpgpu_fault_take_injection(gpu, 2)) { ret = -EIO; goto unpin; }
         dma = dma_map_page(&gpu->pdev->dev, page, 0, PAGE_SIZE, DMA_BIDIRECTIONAL);
-        if (dma_mapping_error(&gpu->pdev->dev, dma)) {
-            ret = -EIO;
-            goto unpin;
-        }
+        if (dma_mapping_error(&gpu->pdev->dev, dma)) { ret = -EIO; goto unpin; }
         spin_lock_irqsave(&gpu->ring_lock, flags);
         if (!gpgpu_fault_matches(gpu, lease, record) || token <= lease->last_token) {
             ret = -ESTALE;
-            goto unmap;
+            spin_unlock_irqrestore(&gpu->ring_lock, flags);
+            dma_unmap_page(&gpu->pdev->dev, dma, PAGE_SIZE, DMA_BIDIRECTIONAL);
+            goto unpin;
         }
         gpgpu_vm_userptr_page(lease->image, va, dma, lease->write);
-        writel(lease->ctx->context_id, gpu->bar0 + GPGPU_V3_REG_CONTROL_CONTEXT);
-        control64(gpu, GPGPU_V3_REG_CONTROL_EPOCH_LO,
-                  get_unaligned_le64(record + GPGPU_V3_F_CONTEXT_EPOCH));
-        control64(gpu, GPGPU_V3_REG_CONTROL_SEQ_LO,
-                  get_unaligned_le64(record + GPGPU_V3_F_SEQNO));
-        control64(gpu, GPGPU_V3_REG_CONTROL_TOKEN_LO, token);
+        control_identity(gpu, record);
         control64(gpu, GPGPU_V3_REG_CONTROL_ROOT_LO, lease->image->root.dma);
         control64(gpu, GPGPU_V3_REG_CONTROL_GEN_LO, ++gpu->hw_generation);
-        dma_wmb(); /* SYSTEM PTE完全可见，之后才允许设备换根/TLB失效。 */
-        writel(GPGPU_V3_CONTROL_INSTALL_ROOT, gpu->bar0 + GPGPU_V3_REG_CONTROL_CMD);
-        ret = readl(gpu->bar0 + GPGPU_V3_REG_CONTROL_STATUS) == GPGPU_V3_CONTROL_DONE ? 0 : -EIO;
-        if (ret) {
-            /* 即使设备拒绝ACK，也不能立即unmap一个可能已发布的PTE。
-             * 转移页所有权给lease，由统一abort确认停DMA后再释放。 */
-            goto own_page;
-        }
-        writel(GPGPU_V3_CONTROL_RESUME, gpu->bar0 + GPGPU_V3_REG_CONTROL_CMD);
-        ret = readl(gpu->bar0 + GPGPU_V3_REG_CONTROL_STATUS) == GPGPU_V3_CONTROL_DONE ? 0 : -EIO;
-own_page:
+        dma_wmb();
+        ret = control_command(gpu, GPGPU_V3_CONTROL_INSTALL_ROOT);
+        /* 从写PTE起就把页所有权转给租期；即使ACK失败也由abort确认停止后归还，
+         * 不能在不知道设备是否已读取PTE时立即unmap一个仍可能可达的页。 */
         lease->last_token = token;
+        lease->generation = generation;
         lease->pages[slot] = page;
         lease->dma[slot] = dma;
         gpgpu_count(gpu, GS_UP_DMA, 1);
         spin_unlock_irqrestore(&gpu->ring_lock, flags);
+        drm_dev_exit(commit_idx);
         mutex_unlock(&up->lease_lock);
+        if (ret) break;
+        gpgpu_fault_gate(gpu, 3); /* PTE已安装、原任务仍暂停，允许notifier抢先撤销。 */
+        mutex_lock(&up->lease_lock);
+        if (lease->cancelled || READ_ONCE(up->dying) || lease->resume_pending ||
+            generation != atomic64_read(&up->generation)) {
+            ret = -ESTALE;
+        } else if (!drm_dev_enter(&gpu->drm, &commit_idx)) {
+            ret = -ESTALE;
+        } else {
+            spin_lock_irqsave(&gpu->ring_lock, flags);
+            if (!gpgpu_fault_matches(gpu, lease, record)) {
+                ret = -ESTALE;
+            } else {
+                control_identity(gpu, record);
+                ret = control_command(gpu, GPGPU_V3_CONTROL_RESUME);
+            }
+            spin_unlock_irqrestore(&gpu->ring_lock, flags);
+            drm_dev_exit(commit_idx);
+        }
+        mutex_unlock(&up->lease_lock);
+        if (!ret) gpgpu_fault_gate(gpu, 4); /* 已运行前缀；下一页fault不会被当前work消费。 */
         break;
-unmap:
-        spin_unlock_irqrestore(&gpu->ring_lock, flags);
-        dma_unmap_page(&gpu->pdev->dev, dma, PAGE_SIZE, DMA_BIDIRECTIONAL);
 unpin:
+        if (commit_idx >= 0) drm_dev_exit(commit_idx);
         mutex_unlock(&up->lease_lock);
         unpin_user_pages(&page, 1);
         gpgpu_count(gpu, GS_UP_PINS, -1);
-        if (ret != -EAGAIN)
-            break;
+        if (ret != -EAGAIN) break;
         gpgpu_count(gpu, GS_UP_RETRIES, 1);
     }
     mmput(up->mm);
     return ret;
 }
 
-/* 调用方持userptr_lock和drm_dev_enter，保活范围/硬件直至清理结束。
- * 与主动路径不同，等待期间不持lease_lock：worker与notifier都必须能推进。
+/* 调用方只持userptr_lock，file/ctx引用保活软件对象；发布与MMIO各自短取enter，
+ * fence等待不持SRCU或lease锁，允许remove/notifier在补页中途主动停止访问。
  * 新任务根只有普通BO映射和空userptr叶，没有CPU PFN在提交前被偷填进PTE。
  */
 int gpgpu_userptr_demand(struct gpgpu_file *ctx, struct drm_file *file,
@@ -638,7 +880,7 @@ int gpgpu_userptr_demand(struct gpgpu_file *ctx, struct drm_file *file,
     struct gpgpu_fault_lease lease = { .up = up, .ctx = ctx,
         .write = a->direction == GPGPU_USERPTR_TO_USERPTR };
     unsigned long flags;
-    int ret;
+    int ret, idx;
 
     if (!gpu->replay)
         return -EOPNOTSUPP;
@@ -652,14 +894,21 @@ int gpgpu_userptr_demand(struct gpgpu_file *ctx, struct drm_file *file,
     ret = -ENOMEM;
     if (!lease.pages || !lease.dma)
         goto free;
+    if (!drm_dev_enter(&gpu->drm, &idx)) {
+        ret = -ENODEV;
+        goto free;
+    }
     mutex_lock(&gpu->submit_lock);
     lease.image = gpgpu_vm_userptr(ctx, file, lease.first, lease.bytes,
         GPGPU_ACCEL_PERM_READ | (lease.write ? GPGPU_ACCEL_PERM_WRITE : 0), NULL);
     if (IS_ERR(lease.image)) {
         ret = PTR_ERR(lease.image);
         mutex_unlock(&gpu->submit_lock);
+        drm_dev_exit(idx);
         goto free;
     }
+    lease.image->userptr_demand = true;
+    lease.start_generation = atomic64_read(&up->generation);
     mutex_lock(&up->lease_lock);
     up->active = &lease;
     spin_lock_irqsave(&gpu->ring_lock, flags);
@@ -670,11 +919,11 @@ int gpgpu_userptr_demand(struct gpgpu_file *ctx, struct drm_file *file,
     ret = gpgpu_userptr_copy_job(ctx, file, lease.image,
         lease.write ? a->gpuva : up->start + a->offset,
         lease.write ? up->start + a->offset : a->gpuva, a->bytes,
-        GPGPU_USERPTR_DEMAND_TIMEOUT_MS);
+        GPGPU_USERPTR_DEMAND_TIMEOUT_MS, idx, NULL, 0);
     gpgpu_fault_detach(&lease); /* 清指针、排空HMM，再允许释放页/栈上lease。 */
     mutex_lock(&up->lease_lock);
     lease.cancelled = true;
-    gpgpu_vm_revoke_userptr(ctx, lease.image);
+    gpgpu_vm_revoke_userptr(ctx, lease.image, false);
     up->active = NULL;
     gpgpu_userptr_release_pages(&lease);
     mutex_unlock(&up->lease_lock);

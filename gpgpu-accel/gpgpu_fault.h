@@ -19,6 +19,9 @@ struct gpgpu_fault_lease {
     u64 first, bytes, last_token;
     unsigned n;
     bool write, cancelled; /* lease_lock保护；cancel后绝不能再安装/恢复。 */
+    u64 generation, start_generation; /* 物理快照/调度时观察的范围代次，不能替代设备epoch。 */
+    u8 resume_record[GPGPU_V3_FAULT_BYTES]; /* notifier暂停的完整身份；不含可由用户伪造的DMA地址。 */
+    bool resume_pending; /* lease_lock保护，空根撤销已ACK、待后台复查VMA并恢复原游标。 */
 };
 
 #define GPGPU_FAULT_RING_BYTES (GPGPU_V3_FAULT_MAX_ENTRIES * GPGPU_V3_FAULT_BYTES)
@@ -37,4 +40,12 @@ int gpgpu_userptr_repair(struct gpgpu_fault_lease *, const u8 *);
 int gpgpu_userptr_demand(struct gpgpu_file *, struct drm_file *,
                          struct gpgpu_userptr *, struct drm_gpgpu_userptr_copy *);
 extern bool gpgpu_fault_poll_only;
+/* 以下均为驱动内部维护/诊断，不扩展稳定UAPI。 */
+int gpgpu_fault_quiesce(struct gpgpu_fault_lease *);
+int gpgpu_fault_resume(struct gpgpu_fault_lease *);
+int gpgpu_fault_job_start(struct gpgpu_accel *, struct gpgpu_vm_image *);
+bool gpgpu_fault_snapshot(struct gpgpu_accel *, struct gpgpu_fault_lease *, u8 *);
+void gpgpu_fault_gate(struct gpgpu_accel *, unsigned stage);
+bool gpgpu_fault_take_injection(struct gpgpu_accel *, int code);
+bool gpgpu_userptr_probe_nonblock(struct gpgpu_fault_lease *);
 #endif

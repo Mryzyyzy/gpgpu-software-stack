@@ -560,17 +560,34 @@ void gpgpu_vm_userptr_page(struct gpgpu_vm_image *image, u64 va,
                cpu_to_le64(pte));
 }
 
+/* notifier撤销不分配页表：L2已在提交前备齐。caller已确认精确暂停，
+ * 清空全部本租期叶，再INSTALL_ROOT/全TLB失效ACK之后才允许归还DMA页。
+ * 只清userptr区间，普通BO映射与已提交COPY游标均保留。 */
+void gpgpu_vm_userptr_clear(struct gpgpu_vm_image *image, u64 start, u64 bytes)
+{
+    u64 va;
+
+    for (va = start; va < start + bytes; va += PAGE_SIZE)
+        WRITE_ONCE(image->l2[va >> 22].cpu[(va >> 12) & (GPGPU_V2_ENTRIES - 1)], 0);
+}
+
 /* 已等待当前COPY终态或设置临时根撤销位；不再等待scheduler的回收路径。
  * 不持submit_lock等待硬件；其他context可以运行，ring_lock下仅active仍为临时根
  * 时销毁该槽。排队临时job在超时后由userptr_revoked禁止安装。
  * DESTROY是已有ABI1.1的同步失效ACK；完成寄存器读回后才准许DMA unmap。
  * 若已经切换，之前的换槽ACK已消除旧可达性；reset/unplug同样先停DMA。
  */
-void gpgpu_vm_revoke_userptr(struct gpgpu_file *ctx, struct gpgpu_vm_image *image)
+void gpgpu_vm_revoke_userptr(struct gpgpu_file *ctx, struct gpgpu_vm_image *image, bool entered)
 {
     struct gpgpu_accel *gpu = ctx->gpu;
     struct gpgpu_vm_image *old = NULL;
     unsigned long flags;
+    int idx;
+
+    if (!entered && !drm_dev_enter(&gpu->drm, &idx)) {
+        wait_for_completion(&gpu->dma_stopped);
+        return;
+    }
 
     spin_lock_irqsave(&gpu->ring_lock, flags);
     if (gpu->active_image == image) {
@@ -583,4 +600,5 @@ void gpgpu_vm_revoke_userptr(struct gpgpu_file *ctx, struct gpgpu_vm_image *imag
     }
     spin_unlock_irqrestore(&gpu->ring_lock, flags);
     gpgpu_vm_put(old);
+    if (!entered) drm_dev_exit(idx);
 }

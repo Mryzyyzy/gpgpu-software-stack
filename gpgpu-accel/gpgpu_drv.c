@@ -360,14 +360,12 @@ static void gpgpu_remove(struct pci_dev *pdev)
 
     /* unplug 阻止新的 ioctl，并等待 drm_dev_enter() 保护的 MMIO 完成。 */
     drm_dev_unplug(&gpu->drm);
-    /* USERPTR_COPY从准备到unmap/unpin均持drm_dev_enter。unplug已经排空
-     * 这些租期，才允许移除DMA资源；范围元数据可由仍打开的file延后回收。
-     * 此处真实状态断言也覆盖debugfs随remove消失、无法事后读取统计的边界。
-     */
-    WARN_ON_ONCE(atomic64_read(&gpu->stats[GS_UP_PINS]));
-    WARN_ON_ONCE(atomic64_read(&gpu->stats[GS_UP_DMA]));
     /* 停旧DMA、给任务错误终态、注销IRQ/ring；保留软件对象到最后引用消失。 */
     gpgpu_sched_unplug(gpu);
+    /* DEMAND等待不再钉住SRCU。sched_unplug先完成dma_stopped，再排空worker
+     * 与fault_mutex保护的租期；到这里才断言全部pin/map确实已经归还。 */
+    WARN_ON_ONCE(atomic64_read(&gpu->stats[GS_UP_PINS]));
+    WARN_ON_ONCE(atomic64_read(&gpu->stats[GS_UP_DMA]));
     pci_clear_master(pdev);
 }
 

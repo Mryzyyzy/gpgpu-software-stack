@@ -25,7 +25,7 @@
 
 QEMU 设备源码、Linux 内核、Buildroot 和阶段实现计划位于同级的 GPU-guide 仓库或工作区目录。
 
-阶段4当前入口：[设备协议](docs/gpgpu-abi-v1.2.md)、[4A-3主动镜像](docs/阶段4A3最小镜像实现记录.md)、[4A-4自动缺页闭环](docs/阶段4A4缺页闭环实现记录.md)。Linux已接通ABI1.2的FQ/vector3/HMM worker与原DEMAND COPY恢复；并发诊断压力、通用managed kernel与device-private迁移仍待后续，运行步骤见[accel驱动说明](gpgpu-accel/README.md#4a-4-自动缺页copy)。
+阶段4当前入口：[设备协议](docs/gpgpu-abi-v1.2.md)、[4A-4自动缺页闭环](docs/阶段4A4缺页闭环实现记录.md)、[4A-5并发撤销与诊断](docs/阶段4A5并发撤销实现记录.md)。同步DEMAND COPY支持合法MM变化后的暂停/撤销/继续，普通与真实KASAN/lockdep各20项及旧路径回归通过；通用managed kernel、4A-6/7与device-private迁移仍待后续。运行步骤见[accel驱动说明](gpgpu-accel/README.md#4a-5-并发撤销与诊断验收)。
 
 ## 快速构建
 

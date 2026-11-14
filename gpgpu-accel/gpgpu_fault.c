@@ -6,6 +6,7 @@
  */
 #include <linux/dma-mapping.h>
 #include <linux/module.h>
+#include <linux/delay.h>
 #include <linux/unaligned.h>
 #include <drm/drm_drv.h>
 #include "gpgpu_fault.h"
@@ -29,29 +30,67 @@ void gpgpu_fault_reset(struct gpgpu_accel *gpu)
     writel(GPGPU_V3_FQ_ENABLE, gpu->bar0 + GPGPU_V3_REG_FQ_CTRL);
 }
 
+/* root诊断窗口只停后台work，不持lease/ring/SRCU。普通阶段上限500ms，
+ * stage5故意等待1500ms触发设备修复超时；解绑每5ms观察一次unplug标记，
+ * 不因测试窗口把remove变成等待自身SRCU的死锁。一次命中后stage取负，
+ * 用户写fault_gate 0放行；超时也会自动放行，不能留下永久挂起的设备。
+ */
+void gpgpu_fault_gate(struct gpgpu_accel *gpu, unsigned stage)
+{
+    unsigned elapsed = 0, limit = stage == 5 ? 1500 : 500;
+
+    if (atomic_cmpxchg(&gpu->fault_gate, stage, -(int)stage) != stage)
+        return;
+    atomic_set(&gpu->fault_gate_reached, stage);
+    while (atomic_read(&gpu->fault_gate) == -(int)stage && elapsed < limit &&
+           !READ_ONCE(gpu->stopping) && !drm_dev_is_unplugged(&gpu->drm)) {
+        msleep(5);
+        elapsed += 5;
+    }
+    atomic_cmpxchg(&gpu->fault_gate, -(int)stage, 0);
+}
+
+bool gpgpu_fault_take_injection(struct gpgpu_accel *gpu, int code)
+{
+    return atomic_cmpxchg(&gpu->fault_inject, code, 0) == code;
+}
+
 static void fault_work(struct work_struct *work)
 {
     struct gpgpu_accel *gpu = container_of(work, struct gpgpu_accel, fault_work);
     unsigned budget = GPGPU_V3_FAULT_MAX_ENTRIES;
     unsigned long flags;
-    int idx;
 
-    if (!drm_dev_enter(&gpu->drm, &idx))
-        return;
+    gpgpu_count(gpu, GS_UP_WORKERS, 1);
     while (budget--) {
         struct gpgpu_fault_lease *lease;
         u8 record[GPGPU_V3_FAULT_BYTES];
         u32 producer;
         bool valid, fatal;
-        int ret;
+        int ret, idx;
 
+        /* maintenance与FQ共用唯一work，不能另排一个等待自身的单线程修复队列。
+         * lease指针由detach+cancel_work_sync保活，这里不跨HMM持ring/SRCU。
+         */
+        spin_lock_irqsave(&gpu->ring_lock, flags);
+        lease = gpu->fault_lease;
+        spin_unlock_irqrestore(&gpu->ring_lock, flags);
+        if (lease) {
+            ret = gpgpu_fault_resume(lease);
+            if (ret && ret != -ESTALE && ret != -EAGAIN) {
+                gpgpu_count(gpu, GS_FAULT_FATAL, 1);
+                gpgpu_fault_abort(gpu, lease->image, ret);
+            }
+        }
+        if (!drm_dev_enter(&gpu->drm, &idx))
+            break;
         spin_lock_irqsave(&gpu->ring_lock, flags);
         producer = readl(gpu->bar0 + GPGPU_V3_REG_FQ_PRODUCER);
         if (gpu->stopping || producer == gpu->fault_consumer) {
             spin_unlock_irqrestore(&gpu->ring_lock, flags);
+            drm_dev_exit(idx);
             break;
         }
-        /* unsigned差值同时覆盖计数回绕；不信任超出实际ring容量的producer。 */
         if ((u32)(producer - gpu->fault_consumer) > GPGPU_V3_FAULT_MAX_ENTRIES ||
             readl(gpu->bar0 + GPGPU_V3_REG_FQ_STATUS)) {
             struct dma_fence *expected = gpgpu_fault_capture(gpu);
@@ -59,9 +98,10 @@ static void fault_work(struct work_struct *work)
             spin_unlock_irqrestore(&gpu->ring_lock, flags);
             gpgpu_count(gpu, GS_FAULT_FATAL, 1);
             gpgpu_fault_cancel(gpu, expected, -EIO);
+            drm_dev_exit(idx);
             break;
         }
-        dma_rmb(); /* 先观察producer，之后才能信任设备先写入的64字节。 */
+        dma_rmb();
         memcpy(record, gpu->fault_ring +
             (gpu->fault_consumer & (GPGPU_V3_FAULT_MAX_ENTRIES - 1)) *
             GPGPU_V3_FAULT_BYTES, sizeof(record));
@@ -71,19 +111,34 @@ static void fault_work(struct work_struct *work)
         gpu->fault_consumer++;
         writel(gpu->fault_consumer, gpu->bar0 + GPGPU_V3_REG_FQ_CONSUMER);
         spin_unlock_irqrestore(&gpu->ring_lock, flags);
+        drm_dev_exit(idx);
         gpgpu_count(gpu, GS_FAULT_RECEIVED, 1);
         if (!valid) {
-            /* 普通BO故障没有userptr授权，立即错误结束；过期身份则只消费。
-             * 不能用任意GPUVA给普通BO访问自动HMM，绕开file范围注册权限。 */
             if (fatal) {
                 gpgpu_count(gpu, GS_FAULT_FATAL, 1);
-                /* 这里要重新核对record身份，不能错误中止已切换的新任务。 */
                 gpgpu_fault_abort_record(gpu, record, -EFAULT);
-                continue;
+            } else {
+                gpgpu_count(gpu, GS_FAULT_STALE, 1);
             }
-            gpgpu_count(gpu, GS_FAULT_STALE, 1);
             continue;
         }
+        gpgpu_fault_gate(gpu, 1);
+        gpgpu_fault_gate(gpu, 5);
+        /* 这两个注入调用真实校验函数：重复投递旧记录/非阻塞callback契约。
+         * 不改设备producer、不绕过权限、不替代实际MM操作与数据断言。
+         */
+        if (gpgpu_fault_take_injection(gpu, 1)) {
+            u8 stale[GPGPU_V3_FAULT_BYTES];
+
+            memcpy(stale, record, sizeof(stale));
+            stale[GPGPU_V3_F_TOKEN] ^= 0x80;
+            if (gpgpu_userptr_repair(lease, stale) == -ESTALE)
+                gpgpu_count(gpu, GS_FAULT_STALE, 1);
+            else
+                gpgpu_fault_abort(gpu, lease->image, -EIO);
+        }
+        if (gpgpu_fault_take_injection(gpu, 3) && !gpgpu_userptr_probe_nonblock(lease))
+            gpgpu_fault_abort(gpu, lease->image, -EIO);
         ret = gpgpu_userptr_repair(lease, record);
         if (ret == -ESTALE) {
             gpgpu_count(gpu, GS_FAULT_STALE, 1);
@@ -94,7 +149,7 @@ static void fault_work(struct work_struct *work)
             gpgpu_count(gpu, GS_FAULT_REPAIRED, 1);
         }
     }
-    drm_dev_exit(idx);
+    gpgpu_count(gpu, GS_UP_WORKERS, -1);
 }
 
 void gpgpu_fault_kick(struct gpgpu_accel *gpu)
@@ -106,6 +161,10 @@ void gpgpu_fault_kick(struct gpgpu_accel *gpu)
 int gpgpu_fault_init(struct gpgpu_accel *gpu)
 {
     mutex_init(&gpu->fault_mutex);
+    init_completion(&gpu->dma_stopped);
+    atomic_set(&gpu->fault_gate, 0);
+    atomic_set(&gpu->fault_gate_reached, 0);
+    atomic_set(&gpu->fault_inject, 0);
     INIT_WORK(&gpu->fault_work, fault_work);
     if (!gpu->replay)
         return 0;
@@ -118,6 +177,9 @@ void gpgpu_fault_fini(struct gpgpu_accel *gpu)
 {
     /* stopping已经置位，IRQ/poll不会再提交；先排空使用FQ的worker再free。 */
     cancel_work_sync(&gpu->fault_work);
+    /* 停止ACK已发布，租期清理不再访问BAR；等待它归还映射后再释放绑定资源。 */
+    mutex_lock(&gpu->fault_mutex);
+    mutex_unlock(&gpu->fault_mutex);
     if (gpu->fault_ring)
         dma_free_coherent(&gpu->pdev->dev, GPGPU_FAULT_RING_BYTES,
                             gpu->fault_ring, gpu->fault_dma);
