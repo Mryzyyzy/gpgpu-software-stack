@@ -262,4 +262,23 @@ struct drm_gpgpu_test_job {
 #define DRM_GPGPU_TEST_JOB 0x0a
 #define DRM_IOCTL_GPGPU_TEST_JOB DRM_IOWR(DRM_COMMAND_BASE + DRM_GPGPU_TEST_JOB, struct drm_gpgpu_test_job)
 
+/* 4B-0特权可行性入口，非通用DEVICE_PRIVATE managed ABI；只在显式spike开关时声明。
+ * QUERY输出驻留页数/真实CPU回迁次数/元数据资源字节；MIGRATE仅接受一个低地址页。
+ * XOR32通过设备维护通道改VRAM，用于验证CPU回迁读到最新内容，非SIMT算子证明。
+ */
+#define GPGPU_ACCEL_CAP_PRIVATE_SPIKE (1U << 7)
+#define GPGPU_PRIVATE_QUERY   0U
+#define GPGPU_PRIVATE_MIGRATE 1U
+#define GPGPU_PRIVATE_XOR32   2U
+#define GPGPU_PRIVATE_RETURN  3U
+#define GPGPU_PRIVATE_INJECT  4U
+struct drm_gpgpu_private_spike {
+    __u32 size, version, flags, reserved;
+    __u32 op, word_offset;
+    __aligned_u64 cpu_va, value;
+    __aligned_u64 resident, cpu_faults, metadata_bytes;
+};
+#define DRM_GPGPU_PRIVATE_SPIKE 0x0f
+#define DRM_IOCTL_GPGPU_PRIVATE_SPIKE DRM_IOWR(DRM_COMMAND_BASE + DRM_GPGPU_PRIVATE_SPIKE, struct drm_gpgpu_private_spike)
+
 #endif

@@ -1,0 +1,31 @@
+make -C /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build -j4
+make[1]: Entering directory '/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build'
+ninja: no work to do.
+/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/meson introspect --targets --tests --benchmarks | /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/python3 -B scripts/mtest2make.py > Makefile.mtest
+[1/93] Generating tests/include/QAPI test (include) with a custom command
+[2/61] Generating rust_riscv64_softmmu.rs with a custom command (wrapped by meson to capture output)
+[3/60] Generating rust_x86_64_softmmu.rs with a custom command (wrapped by meson to capture output)
+[4/59] Generating qemu-version.h with a custom command (wrapped by meson to capture output)
+[5/12] Generating tests/qapi-schema/QAPI rST doc newline-sanitized with a custom command (wrapped by meson to capture output, to feed input)
+[6/12] Generating qemu.syms with a custom command (wrapped by meson to capture output)
+[7/12] Generating block.syms with a custom command (wrapped by meson to capture output)
+make[1]: Leaving directory '/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build'
+--- Build done ---
+TAP version 13
+# random seed: R02S935390375ea3446c961a35191e9e2256
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-4041749.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-4041749.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-maint tests
+# End of gpgpu-maint tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..0
+make: *** [Makefile.camp:264: test-gpgpu-maint] Error 1

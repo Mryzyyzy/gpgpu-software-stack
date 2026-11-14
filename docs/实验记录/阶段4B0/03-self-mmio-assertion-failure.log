@@ -1,0 +1,31 @@
+make -C /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build -j4
+make[1]: Entering directory '/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build'
+[1/57] Generating rust_x86_64_softmmu.rs with a custom command (wrapped by meson to capture output)
+[2/56] Generating rust_riscv64_softmmu.rs with a custom command (wrapped by meson to capture output)
+[3/55] Generating qemu-version.h with a custom command (wrapped by meson to capture output)
+make[1]: Leaving directory '/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build'
+--- Build done ---
+TAP version 13
+# random seed: R02S48e78b64ab4e436762f02e527f030f94
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-4049109.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-4049109.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-maint tests
+# Start of gpgpu-maint-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-4049109.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-4049109.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=07.0,experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-maint/gpgpu-maint-tests/cap-and-page-dma
+ok 2 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-maint/gpgpu-maint-tests/device-vram-xor
+ok 3 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-maint/gpgpu-maint-tests/bounds-and-no-partial-write
+ok 4 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-maint/gpgpu-maint-tests/bus-master-gate
+qemu-system-riscv64: warning: Blocked re-entrant IO on MemoryRegion: gpgpu-ctrl at addr: 0x818
+**
+ERROR:../tests/qtest/gpgpu-replay-test.c:1240:maint_test: assertion failed (rd(&t, GPGPU_V4_REG_MAINT_STATUS) == GPGPU_V4_MAINT_DONE): (0x00000004 == 0x00000001)
+not ok /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-maint/gpgpu-maint-tests/self-mmio-reentrancy - ERROR:../tests/qtest/gpgpu-replay-test.c:1240:maint_test: assertion failed (rd(&t, GPGPU_V4_REG_MAINT_STATUS) == GPGPU_V4_MAINT_DONE): (0x00000004 == 0x00000001)
+Bail out!
+bash: line 4: 4049109 Aborted                 (core dumped) QTEST_QEMU_BINARY=/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/tests/qtest/qos-test --tap -p /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-maint/gpgpu-maint-tests 2>&1
+     4049110 Done                    | tee /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/gpgpu-maint.log
+make: *** [Makefile.camp:263: test-gpgpu-maint] Error 134

@@ -15,6 +15,8 @@ _Static_assert(sizeof(struct drm_gpgpu_cpu_access) == 32, "cpu layout");
 _Static_assert(sizeof(struct drm_gpgpu_bind_op) == 32, "bind operation layout");
 _Static_assert(sizeof(struct drm_gpgpu_vm_bind) == 56, "bind request layout");
 _Static_assert(sizeof(struct drm_gpgpu_bo_access) == 8, "access entry layout");
+_Static_assert(sizeof(struct drm_gpgpu_private_spike) == 64, "private spike layout");
+_Static_assert(offsetof(struct drm_gpgpu_private_spike, cpu_va) == 24, "private VA alignment");
 _Static_assert(sizeof(struct drm_gpgpu_submit) == 96, "submit layout");
 _Static_assert(offsetof(struct drm_gpgpu_submit, userptr_handle) == 92, "managed reserved alias");
 _Static_assert(GPGPU_SUBMIT_MANAGED == 1 && GPGPU_SUBMIT_PREFETCH_16 == 4, "managed flags");

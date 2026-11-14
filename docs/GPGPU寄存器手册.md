@@ -336,6 +336,28 @@ IRQ bit3对应MSI-X vector3；IRQ ACK、消费fault记录和RESUME互相独立�
 控制参数先写完整再写CMD，64位根地址不能写一半就使用。恢复从原指令/lane/COPY游标
 继续；暂停不推进普通ring完成序号。不要用devmem改写已由驱动管理的mailbox或页表。
 
+### 0.2.3 阶段4B-0可选维护DMA寄存器
+
+必须显式启用 `experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on`。
+设备ABI仍1.2，DEV_CAPS增加bit10；默认设备不开放。下面全部是BAR0内偏移，均为32位小端。
+数据地址只接受SYSTEM PCI DMA地址或VRAM内部offset，PRIVATE PFN不是其中任何一种。
+
+| BAR0偏移 | 寄存器 | 访问 | 功能 |
+| --- | --- | --- | --- |
+| `0x0800/0x0804` | MAINT_DMA_LO/HI | RW | 系统RAM端DMA地址，不能传CPU VA/PRIVATE PFN |
+| `0x0808/0x080c` | MAINT_VRAM_LO/HI | RW | 显存内部offset，不是BAR2物理基址 |
+| `0x0810` | MAINT_LENGTH | RW | 1–4096字节；迁移使用完整4096 |
+| `0x0814` | MAINT_VALUE | RW | 设备VRAM XOR32的mask |
+| `0x0818` | MAINT_COMMAND | WO | 1=H2D、2=D2H、3=VRAM XOR32 |
+| `0x081c` | MAINT_STATUS | RO | 0初始，1成功，2参数错误，4DMA错误 |
+| `0x0820/0x0824` | MAINT_BYTES_LO/HI | RO | 成功H2D/D2H字节累计，64位 |
+| `0x0828` | MAINT_XORS | RO | 设备维护RMW执行次数 |
+
+独立同步命令最多一页，返回时已经结束，不排在暂停的普通command ring后面；不会修改
+原PC/token/completed。先写参数、dma_wmb、写COMMAND，再读STATUS；失败不允许提交CPU页表。
+XOR32仅用于单页可行性验证，不能称为SIMT kernel支持PRIVATE页。详细协议与测试见
+[4B-0报告](阶段4B0真实迁移可行性报告.md)。驱动使用时不要用devmem并发改维护寄存器。
+
 ### 0.3 其他 BAR 地址总表
 
 | BAR | BAR 内偏移 | 名称 | 功能 |

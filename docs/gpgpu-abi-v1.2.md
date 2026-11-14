@@ -2,6 +2,8 @@
 
 更新日期：2026-11-13。数值正本：[公共设备头](../include/hw/gpgpu_abi_v3.h)，与 QEMU `hw/gpgpu/gpgpu_abi_v3.h` 逐字节相同。
 
+2026-11-14补充：4B-0增加可选单页维护DMA，数值正本为[gpgpu_abi_v4.h](../include/hw/gpgpu_abi_v4.h)，设备版本仍为1.2。显式开启`experimental-maintenance=on`且已有gpuvm/replay时，新增MAINT bit10（合计caps0x7ff）及BAR0的0x0800–0x0828；未开启时仍保持本文原caps0x3ff。它独立于下文用于暂停任务控制的维护mailbox，执行同步H2D/D2H或诊断XOR32，不修改任务PC/token。寄存器、复制提交语义和驱动单页门禁见[4B-0报告](阶段4B0真实迁移可行性报告.md)。
+
 ## 目录
 
 - [1. 协商与本轮边界](#1-协商与本轮边界)

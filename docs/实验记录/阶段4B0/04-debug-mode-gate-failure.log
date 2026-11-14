@@ -1,0 +1,944 @@
+c[?7l[2J[0mSeaBIOS (version rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org)
+
+
+iPXE (http://ipxe.org) 00:02.0 CA00 PCI2.10 PnP PMM+7EFD1980+7EF31980 CA00
+Press Ctrl-B to configure iPXE (PCI 00:02.0)...                                                                               
+
+
+Booting from ROM...
+c[?7l[2J[    0.000000] Linux version 7.2.0-gpgpu-4b0-debug (yzy@DESKTOP-EO73S8O) (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #1 SMP PREEMPT_DYNAMIC Sat Nov 14 10:58:01 CST 2026
+[    0.000000] Command line: console=ttyS0 root=/dev/vda rw nokaslr
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000000a0000-0x00000000000effff]
+[    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff]  device reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000007ffdbfff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000007ffdc000-0x000000007fffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x0000000080000000-0x00000000afffffff]
+[    0.000000] BIOS-e820: [mem 0x00000000b0000000-0x00000000bfffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000c0000000-0x00000000fed1bfff]
+[    0.000000] BIOS-e820: [mem 0x00000000fed1c000-0x00000000fed1ffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000fed20000-0x00000000fffbffff]
+[    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x0000000100000000-0x000000fcffffffff]
+[    0.000000] BIOS-e820: [mem 0x000000fd00000000-0x000000ffffffffff]  device reserved
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] APIC: Static calls initialized
+[    0.000000] DMI: SMBIOS 2.8 present.
+[    0.000000] DMI: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+[    0.000000] DMI: Memory slots populated: 1/1
+[    0.000000] last_pfn = 0x7ffdc max_arch_pfn = 0x400000000
+[    0.000000] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
+[    0.000000] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+[    0.000000] found SMP MP-table at [mem 0x000f54b0-0x000f54bf]
+[    0.000000] ACPI: Early table checksum verification disabled
+[    0.000000] ACPI: RSDP 0x00000000000F52D0 000014 (v00 BOCHS )
+[    0.000000] ACPI: RSDT 0x000000007FFE22FB 000034 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: FACP 0x000000007FFE2123 0000F4 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: DSDT 0x000000007FFE0040 0020E3 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: FACS 0x000000007FFE0000 000040
+[    0.000000] ACPI: APIC 0x000000007FFE2217 000080 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: MCFG 0x000000007FFE2297 00003C (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: WAET 0x000000007FFE22D3 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: Reserving FACP table memory at [mem 0x7ffe2123-0x7ffe2216]
+[    0.000000] ACPI: Reserving DSDT table memory at [mem 0x7ffe0040-0x7ffe2122]
+[    0.000000] ACPI: Reserving FACS table memory at [mem 0x7ffe0000-0x7ffe003f]
+[    0.000000] ACPI: Reserving APIC table memory at [mem 0x7ffe2217-0x7ffe2296]
+[    0.000000] ACPI: Reserving MCFG table memory at [mem 0x7ffe2297-0x7ffe22d2]
+[    0.000000] ACPI: Reserving WAET table memory at [mem 0x7ffe22d3-0x7ffe22fa]
+[    0.000000] No NUMA configuration found
+[    0.000000] Faking a node at [mem 0x0000000000000000-0x000000007ffdbfff]
+[    0.000000] NODE_DATA(0) allocated [mem 0x7ffd6e00-0x7ffdbfff]
+[    0.000000] KernelAddressSanitizer initialized (generic)
+[    0.000000] ACPI: PM-Timer IO Port: 0x608
+[    0.000000] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.000000] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[    0.000000] ACPI: Using ACPI (MADT) for SMP configuration information
+[    0.000000] CPU topo: Max. logical packages:   1
+[    0.000000] CPU topo: Max. logical nodes:      1
+[    0.000000] CPU topo: Num. nodes per package:  1
+[    0.000000] CPU topo: Max. logical dies:       1
+[    0.000000] CPU topo: Max. dies per package:   1
+[    0.000000] CPU topo: Max. threads per core:   1
+[    0.000000] CPU topo: Num. cores per package:     2
+[    0.000000] CPU topo: Num. threads per package:   2
+[    0.000000] CPU topo: Allowing 2 present CPUs plus 0 hotplug CPUs
+[    0.000000] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+[    0.000000] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+[    0.000000] [gap 0xc0000000-0xfed1bfff] available for PCI devices
+[    0.000000] Booting paravirtualized kernel on bare hardware
+[    0.000000] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+[    0.000000]   DMA32    [mem 0x0000000001000000-0x000000007ffdbfff]
+[    0.000000]   Normal   empty
+[    0.000000]   Device   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.000000]   node   0: [mem 0x0000000000100000-0x000000007ffdbfff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000000001000-0x000000007ffdbfff]
+[    0.000000] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.000000] On node 0, zone DMA: 97 pages in unavailable ranges
+[    0.000000] On node 0, zone DMA32: 36 pages in unavailable ranges
+[    0.000000] setup_percpu: NR_CPUS:64 nr_cpumask_bits:2 nr_cpu_ids:2 nr_node_ids:1
+[    0.000000] percpu: Embedded 67 pages/cpu s237392 r8192 d28848 u1048576
+[    0.000000] Kernel command line: console=ttyS0 root=/dev/vda rw nokaslr
+[    0.000000] Unknown kernel command line parameters "nokaslr", will be passed to user space.
+[    0.000000] printk: log buffer data + meta data: 262144 + 917504 = 1179648 bytes
+[    0.000000] Dentry cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.000000] Fallback order for Node 0: 0 
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 524154
+[    0.000000] Policy zone: DMA32
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] stackdepot: allocating hash table via alloc_large_system_hash
+[    0.000000] stackdepot hash table entries: 1048576 (order: 12, 16777216 bytes, linear)
+[    0.000000] stackdepot: allocating space for 8192 stack pools via memblock
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+[    0.000000] Dynamic Preempt: lazy
+[    0.000000] Running RCU self tests
+[    0.000000] Running RCU synchronous self tests
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU event tracing is enabled.
+[    0.000000] rcu: 	RCU lockdep checking is enabled.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=64 to nr_cpu_ids=2.
+[    0.000000] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+[    0.000000] Running RCU synchronous self tests
+[    0.000000] RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.000000] NR_IRQS: 4352, nr_irqs: 440, preallocated irqs: 16
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.000000] Console: colour VGA+ 80x25
+[    0.000000] printk: legacy console [ttyS0] enabled
+[    0.000000] Lock dependency validator: Copyright (c) 2006 Red Hat, Inc., Ingo Molnar
+[    0.000000] ... MAX_LOCKDEP_SUBCLASSES:  8
+[    0.000000] ... MAX_LOCK_DEPTH:          48
+[    0.000000] ... MAX_LOCKDEP_KEYS:        8192
+[    0.000000] ... CLASSHASH_SIZE:          4096
+[    0.000000] ... MAX_LOCKDEP_ENTRIES:     32768
+[    0.000000] ... MAX_LOCKDEP_CHAINS:      65536
+[    0.000000] ... CHAINHASH_SIZE:          32768
+[    0.000000]  memory used by lock dependency info: 6429 kB
+[    0.000000]  memory used for stack traces: 16896 kB
+[    0.000000]  per task-struct memory footprint: 1920 bytes
+[    0.000000] ACPI: Core revision 20260408
+[    0.011000] APIC: Switch to symmetric I/O mode setup
+[    0.034000] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    0.044000] tsc: Unable to calibrate against PIT
+[    0.045000] tsc: using PMTIMER reference calibration
+[    0.045000] tsc: Detected 3686.441 MHz processor
+[    0.003061] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x6a469ae0a85, max_idle_ns: 881590639553 ns
+[    0.006333] Calibrating delay loop (skipped), value calculated using timer frequency.. 7372.88 BogoMIPS (lpj=3686441)
+[    0.024089] Last level iTLB entries: 4KB 512, 2MB 255, 4MB 127
+[    0.024581] Last level dTLB entries: 4KB 512, 2MB 255, 4MB 127, 1GB 0
+[    0.025927] mitigations: Enabled attack vectors: user_kernel, user_user, SMT mitigations: auto
+[    0.028452] Spectre V2 : Mitigation: Retpolines
+[    0.029612] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+[    0.030307] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+[    0.037004] x86/fpu: x87 FPU will use FXSAVE
+[    0.783042] pid_max: default: 32768 minimum: 301
+[    0.842339] SELinux:  Initializing.
+[    0.887309] Mount-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.887935] Mountpoint-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.972885] VFS: Finished mounting rootfs on nullfs
+[    1.051551] Running RCU synchronous self tests
+[    1.052772] Running RCU synchronous self tests
+[    1.261357] smpboot: CPU0: AMD QEMU Virtual CPU version 2.5+ (family: 0xf, model: 0x6b, stepping: 0x1)
+[    1.346706] Performance Events: PMU not available due to virtualization, using software events only.
+[    1.351879] signal: max sigframe size: 1440
+[    1.363369] rcu: Hierarchical SRCU implementation.
+[    1.363682] rcu: 	Max phase no-delay instances is 400.
+[    1.375049] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    1.433707] smp: Bringing up secondary CPUs ...
+[    1.487632] smpboot: x86: Booting SMP configuration:
+[    1.488159] .... node  #0, CPUs:      #1
+[    1.653089] smp: Brought up 1 node, 2 CPUs
+[    1.654431] smpboot: Total of 2 processors activated (14763.49 BogoMIPS)
+[    1.716875] Memory: 1637344K/2096616K available (57037K kernel code, 10275K rwdata, 13408K rodata, 6716K init, 24440K bss, 453748K reserved, 0K cma-reserved)
+[    1.801448] devtmpfs: initialized
+[    1.850438] x86/mm: Memory block size: 128MB
+[    2.188110] Running RCU synchronous self tests
+[    2.189481] Running RCU synchronous self tests
+[    2.199316] Running RCU Tasks wait API self tests
+[    2.320468] Running RCU Tasks Trace wait API self tests
+[    2.342881] posixtimers hash table entries: 1024 (order: 5, 73728 bytes, linear)
+[    2.346317] Callback from call_rcu_tasks_trace() invoked.
+[    2.346449] futex hash table entries: 512 (65536 bytes on 1 NUMA nodes, total 64 KiB, linear).
+[    2.394410] PM: RTC time: 03:00:36, date: 2026-11-14
+[    2.428454] Callback from call_rcu_tasks() invoked.
+[    2.462594] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    2.543898] audit: initializing netlink subsys (disabled)
+[    2.561473] audit: type=2000 audit(1794625235.602:1): state=initialized audit_enabled=0 res=1
+[    2.612385] thermal_sys: Registered thermal governor 'step_wise'
+[    2.615504] cpuidle: using governor menu
+[    2.628346] Freeing SMP alternatives memory: 52K
+[    2.659119] PCI: ECAM [mem 0xb0000000-0xbfffffff] (base 0xb0000000) for domain 0000 [bus 00-ff]
+[    2.662589] PCI: ECAM [mem 0xb0000000-0xbfffffff] reserved as E820 entry
+[    2.745052] PCI: Using configuration type 1 for base access
+[    2.748700] mtrr: your CPUs had inconsistent fixed MTRR settings
+[    2.749031] mtrr: your CPUs had inconsistent variable MTRR settings
+[    2.749367] mtrr: your CPUs had inconsistent MTRRdefType settings
+[    2.749588] mtrr: probably your BIOS does not setup all CPUs.
+[    2.749788] mtrr: corrected configuration.
+[    2.765629] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[    2.802115] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    2.802686] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+[    2.919934] ACPI: Added _OSI(Module Device)
+[    2.920368] ACPI: Added _OSI(Processor Device)
+[    2.920556] ACPI: Added _OSI(Processor Aggregator Device)
+[    4.031723] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    4.192527] ACPI: \_SB_: platform _OSC: OS support mask [002a7eee]
+[    4.302488] ACPI: Interpreter enabled
+[    4.314115] ACPI: PM: (supports S0 S3 S4 S5)
+[    4.314709] ACPI: Using IOAPIC for interrupt routing
+[    4.339694] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    4.340152] PCI: Using E820 reservations for host bridge windows
+[    4.383855] ACPI: Enabled 2 GPEs in block 00 to 3F
+[    5.609109] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    5.612859] acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI HPX-Type3]
+[    5.658668] acpi PNP0A08:00: _OSC: platform does not support [LTR]
+[    5.731582] acpi PNP0A08:00: _OSC: OS now controls [PME PCIeCapability]
+[    5.773843] PCI host bridge to bus 0000:00
+[    5.777880] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    5.778738] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    5.779059] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    5.780113] pci_bus 0000:00: root bus resource [mem 0x80000000-0xafffffff window]
+[    5.780412] pci_bus 0000:00: root bus resource [mem 0xc0000000-0xfebfffff window]
+[    5.780713] pci_bus 0000:00: root bus resource [mem 0x100000000-0x8ffffffff window]
+[    5.782631] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    5.795836] pci 0000:00:00.0: [8086:29c0] type 00 class 0x060000 conventional PCI endpoint
+[    5.858021] pci 0000:00:01.0: [1234:1111] type 00 class 0x030000 conventional PCI endpoint
+[    5.862872] pci 0000:00:01.0: BAR 0 [mem 0xfc000000-0xfcffffff pref]
+[    5.863729] pci 0000:00:01.0: BAR 2 [mem 0xfeba4000-0xfeba4fff]
+[    5.863934] pci 0000:00:01.0: ROM [mem 0xfeb80000-0xfeb8ffff pref]
+[    5.866827] pci 0000:00:01.0: Video device with shadowed ROM at [mem 0x000c0000-0x000dffff]
+[    5.901443] pci 0000:00:02.0: [8086:10d3] type 00 class 0x020000 PCIe Root Complex Integrated Endpoint
+[    5.903377] pci 0000:00:02.0: BAR 0 [mem 0xfeb40000-0xfeb5ffff]
+[    5.904372] pci 0000:00:02.0: BAR 1 [mem 0xfeb60000-0xfeb7ffff]
+[    5.904643] pci 0000:00:02.0: BAR 2 [io  0xc0c0-0xc0df]
+[    5.904818] pci 0000:00:02.0: BAR 3 [mem 0xfeba0000-0xfeba3fff]
+[    5.904996] pci 0000:00:02.0: ROM [mem 0xfeb00000-0xfeb3ffff pref]
+[    5.906728] pci 0000:00:02.0: enabling Extended Tags
+[    5.945159] pci 0000:00:03.0: [1af4:1001] type 00 class 0x010000 conventional PCI endpoint
+[    5.948387] pci 0000:00:03.0: BAR 0 [io  0xc000-0xc07f]
+[    5.949559] pci 0000:00:03.0: BAR 1 [mem 0xfeba5000-0xfeba5fff]
+[    5.949973] pci 0000:00:03.0: BAR 4 [mem 0xfd000000-0xfd003fff 64bit pref]
+[    5.981742] pci 0000:00:04.0: [1234:1337] type 00 class 0x030200 conventional PCI endpoint
+[    5.984442] pci 0000:00:04.0: BAR 0 [mem 0xfea00000-0xfeafffff 64bit]
+[    5.984796] pci 0000:00:04.0: BAR 2 [mem 0xf8000000-0xfbffffff 64bit pref]
+[    5.985043] pci 0000:00:04.0: BAR 4 [mem 0xfeb90000-0xfeb9ffff]
+[    6.019165] pci 0000:00:1f.0: [8086:2918] type 00 class 0x060100 conventional PCI endpoint
+[    6.022758] pci 0000:00:1f.0: quirk: [io  0x0600-0x067f] claimed by ICH6 ACPI/GPIO/TCO
+[    6.051869] pci 0000:00:1f.2: [8086:2922] type 00 class 0x010601 conventional PCI endpoint
+[    6.054402] pci 0000:00:1f.2: BAR 4 [io  0xc0e0-0xc0ff]
+[    6.054688] pci 0000:00:1f.2: BAR 5 [mem 0xfeba6000-0xfeba6fff]
+[    6.086105] pci 0000:00:1f.3: [8086:2930] type 00 class 0x0c0500 conventional PCI endpoint
+[    6.088363] pci 0000:00:1f.3: BAR 4 [io  0x0700-0x073f]
+[    6.237397] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    6.274927] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    6.311778] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    6.348887] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    6.385583] ACPI: PCI: Interrupt link LNKE configured for IRQ 10
+[    6.421183] ACPI: PCI: Interrupt link LNKF configured for IRQ 10
+[    6.457015] ACPI: PCI: Interrupt link LNKG configured for IRQ 11
+[    6.493833] ACPI: PCI: Interrupt link LNKH configured for IRQ 11
+[    6.502562] ACPI: PCI: Interrupt link GSIA configured for IRQ 16
+[    6.507630] ACPI: PCI: Interrupt link GSIB configured for IRQ 17
+[    6.513010] ACPI: PCI: Interrupt link GSIC configured for IRQ 18
+[    6.521710] ACPI: PCI: Interrupt link GSID configured for IRQ 19
+[    6.527468] ACPI: PCI: Interrupt link GSIE configured for IRQ 20
+[    6.532584] ACPI: PCI: Interrupt link GSIF configured for IRQ 21
+[    6.537760] ACPI: PCI: Interrupt link GSIG configured for IRQ 22
+[    6.543467] ACPI: PCI: Interrupt link GSIH configured for IRQ 23
+[    6.627886] iommu: Default domain type: Translated
+[    6.628316] iommu: DMA domain TLB invalidation policy: lazy mode
+[    6.676391] SCSI subsystem initialized
+[    6.698420] ACPI: bus type USB registered
+[    6.707915] usbcore: registered new interface driver usbfs
+[    6.713586] usbcore: registered new interface driver hub
+[    6.716653] usbcore: registered new device driver usb
+[    6.724009] pps_core: LinuxPPS API ver. 1 registered
+[    6.724368] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    6.725739] PTP clock support registered
+[    6.749447] Advanced Linux Sound Architecture Driver Initialized.
+[    6.847313] NetLabel: Initializing
+[    6.847582] NetLabel:  domain hash size = 128
+[    6.847742] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    6.855010] NetLabel:  unlabeled traffic allowed by default
+[    6.898542] PCI: Using ACPI for IRQ routing
+[    6.937450] e820: register RAM buffer resource [mem 0x0009fc00-0x0009ffff]
+[    6.939033] e820: register RAM buffer resource [mem 0x7ffdc000-0x7fffffff]
+[    6.954251] pci 0000:00:01.0: vgaarb: setting as boot VGA device
+[    6.954251] pci 0000:00:01.0: vgaarb: bridge control possible
+[    6.954251] pci 0000:00:01.0: vgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none
+[    6.955459] vgaarb: loaded
+[    6.971754] clocksource: Switched to clocksource tsc-early
+[    7.021407] VFS: Disk quotas dquot_6.6.0
+[    7.022901] VFS: Dquot-cache hash table entries: 512 (4096 bytes)
+[    7.082515] acpi PNP0C01:00: Reserved [mem 0xb0000000-0xbfffffff]
+[    7.086607] pnp: PnP ACPI init
+[    7.208638] pnp: PnP ACPI: found 4 devices
+[    7.705489] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[    7.715381] NET: Registered PF_INET protocol family
+[    7.726005] IP idents hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    7.795196] tcp_listen_portaddr_hash hash table entries: 1024 (order: 5, 73728 bytes, linear)
+[    7.796612] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    7.798373] TCP established hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    7.803242] TCP bind hash table entries: 16384 (order: 10, 2359296 bytes, linear)
+[    7.816955] TCP: Hash tables configured (established 16384 bind 16384)
+[    7.826271] UDP hash table entries: 1024 (order: 6, 262144 bytes, linear)
+[    7.856495] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    7.891103] RPC: Registered named UNIX socket transport module.
+[    7.891834] RPC: Registered udp transport module.
+[    7.892163] RPC: Registered tcp transport module.
+[    7.892335] RPC: Registered tcp-with-tls transport module.
+[    7.892511] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    7.927832] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    7.928167] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    7.928361] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    7.928563] pci_bus 0000:00: resource 7 [mem 0x80000000-0xafffffff window]
+[    7.929150] pci_bus 0000:00: resource 8 [mem 0xc0000000-0xfebfffff window]
+[    7.929581] pci_bus 0000:00: resource 9 [mem 0x100000000-0x8ffffffff window]
+[    7.935905] PCI: CLS 0 bytes, default 64
+[    8.065048] Initialise system trusted keyrings
+[    8.077413] workingset: timestamp_bits=56 (anon: 51) max_order=19 bucket_order=0 (anon: 0)
+[    8.141234] NFS: Registering the id_resolver key type
+[    8.144727] Key type id_resolver registered
+[    8.145642] Key type id_legacy registered
+[    8.146580] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    8.149798] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    8.160762] 9p: Installing v9fs 9p2000 file system support
+[    8.235301] Key type asymmetric registered
+[    8.236236] Asymmetric key parser 'x509' registered
+[    8.241046] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 251)
+[    8.247179] io scheduler mq-deadline registered
+[    8.247690] io scheduler kyber registered
+[    8.290826] input: Power Button as /devices/platform/LNXPWRBN:00/input/input0
+[    8.307499] ACPI: button: Power Button [PWRF]
+[    8.720992] ACPI: \_SB_.GSIH: Enabled at IRQ 23
+[    8.783801] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    8.845152] 00:03: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    8.950194] tsc: Refined TSC clocksource calibration: 3686.401 MHz
+[    8.952883] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x6a464dab6be, max_idle_ns: 881590443469 ns
+[    8.965123] clocksource: Switched to clocksource tsc
+[    8.983992] Non-volatile memory driver v1.3
+[    9.014700] ACPI: bus type drm_connector registered
+[    9.497903] loop: module loaded
+[    9.506108] virtio_blk virtio0: 2/0/0 default/read/poll queues
+[    9.597903] virtio_blk virtio0: [vda] 196608 512-byte logical blocks (101 MB/96.0 MiB)
+[   10.084786] ACPI: \_SB_.GSIA: Enabled at IRQ 16
+[   10.122841] ahci 0000:00:1f.2: AHCI vers 0001.0000, 32 command slots, 1.5 Gbps, SATA mode
+[   10.123261] ahci 0000:00:1f.2: 6/6 ports implemented (port mask 0x3f)
+[   10.123833] ahci 0000:00:1f.2: flags: 64bit ncq only 
+[   10.312702] scsi host0: ahci
+[   10.360666] scsi host1: ahci
+[   10.392887] scsi host2: ahci
+[   10.425660] scsi host3: ahci
+[   10.457713] scsi host4: ahci
+[   10.489510] scsi host5: ahci
+[   10.510431] ata1: SATA max UDMA/133 abar m4096@0xfeba6000 port 0xfeba6100 irq 27 lpm-pol 1
+[   10.511015] ata2: SATA max UDMA/133 abar m4096@0xfeba6000 port 0xfeba6180 irq 27 lpm-pol 1
+[   10.511254] ata3: SATA max UDMA/133 abar m4096@0xfeba6000 port 0xfeba6200 irq 27 lpm-pol 1
+[   10.511874] ata4: SATA max UDMA/133 abar m4096@0xfeba6000 port 0xfeba6280 irq 27 lpm-pol 1
+[   10.512148] ata5: SATA max UDMA/133 abar m4096@0xfeba6000 port 0xfeba6300 irq 27 lpm-pol 1
+[   10.512673] ata6: SATA max UDMA/133 abar m4096@0xfeba6000 port 0xfeba6380 irq 27 lpm-pol 1
+[   10.601898] e100: Intel(R) PRO/100 Network Driver
+[   10.602179] e100: Copyright(c) 1999-2006 Intel Corporation
+[   10.606113] e1000: Intel(R) PRO/1000 Network Driver
+[   10.606564] e1000: Copyright (c) 1999-2006 Intel Corporation.
+[   10.610174] e1000e: Intel(R) PRO/1000 Network Driver
+[   10.610618] e1000e: Copyright(c) 1999 - 2015 Intel Corporation.
+[   10.876523] ata5: SATA link down (SStatus 0 SControl 300)
+[   10.890138] ata3: SATA link up 1.5 Gbps (SStatus 113 SControl 300)
+[   10.906202] ata4: SATA link down (SStatus 0 SControl 300)
+[   10.907122] ata6: SATA link down (SStatus 0 SControl 300)
+[   10.908556] ata2: SATA link down (SStatus 0 SControl 300)
+[   10.909098] ata1: SATA link down (SStatus 0 SControl 300)
+[   10.917547] ata3.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+[   10.919178] ata3.00: applying bridge limits
+[   10.928628] ata3.00: configured for UDMA/100
+[   10.938858] ACPI: \_SB_.GSIG: Enabled at IRQ 22
+[   10.951133] e1000e 0000:00:02.0: Interrupt Throttling Rate (ints/sec) set to dynamic conservative mode
+[   11.006160] scsi 2:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+[   11.074893] e1000e 0000:00:02.0 0000:00:02.0 (uninitialized): registered PHC clock
+[   11.104823] sr 2:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+[   11.125679] cdrom: Uniform CD-ROM driver Revision: 3.20
+[   11.196216] e1000e 0000:00:02.0 eth0: (PCI Express:2.5GT/s:Width x1) 52:54:00:12:34:56
+[   11.196984] e1000e 0000:00:02.0 eth0: Intel(R) PRO/1000 Network Connection
+[   11.198525] e1000e 0000:00:02.0 eth0: MAC: 3, PHY: 8, PBA No: 000000-000
+[   11.206017] sky2: driver version 1.30
+[   11.257492] usbcore: registered new interface driver usblp
+[   11.262109] usbcore: registered new interface driver usb-storage
+[   11.271988] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[   11.274217] sr 2:0:0:0: Attached scsi generic sg0 type 5
+[   11.298944] serio: i8042 KBD port at 0x60,0x64 irq 1
+[   11.303653] serio: i8042 AUX port at 0x60,0x64 irq 12
+[   11.347517] rtc_cmos PNP0B00:00: RTC can wake from S4
+[   11.403237] rtc_cmos PNP0B00:00: registered as rtc0
+[   11.415924] rtc_cmos PNP0B00:00: alarms up to one day, y3k, 242 bytes nvram
+[   11.446701] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[   11.453119] hid: raw HID events driver (C) Jiri Kosina
+[   11.489840] usbcore: registered new interface driver usbhid
+[   11.490281] usbhid: USB HID core driver
+[   11.578648] nf_conntrack_irc: The irc conntrack helper is scheduled for removal.
+[   11.578648] Please contact the netfilter-devel mailing list if you still need this.
+[   11.592043] Initializing XFRM netlink socket
+[   11.600486] NET: Registered PF_INET6 protocol family
+[   11.686958] Segment Routing with IPv6
+[   11.689857] In-situ OAM (IOAM) with IPv6
+[   11.701954] NET: Registered PF_PACKET protocol family
+[   11.713021] 9pnet: Installing 9P2000 support
+[   11.716182] Key type dns_resolver registered
+[   11.756457] IPI shorthand broadcast: enabled
+[   11.774700] i801_smbus 0000:00:1f.3: SMBus using PCI interrupt
+[   11.805090] i2c i2c-0: Memory type 0x07 not supported yet, not instantiating SPD
+[   11.840862] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input2
+[   11.884677] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input3
+[   13.602095] sched_clock: Marking stable (13647079264, -45748968)->(13774609042, -173278746)
+[   13.633694] registered taskstats version 1
+[   13.634858] Loading compiled-in X.509 certificates
+[   14.795647] Demotion targets for Node 0: null
+[   14.822898] PM:   Magic number: 2:360:7
+[   14.827541] netconsole: network logging started
+[   14.844556] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[   14.914837] kworker/u8:2 (72) used greatest stack depth: 28840 bytes left
+[   14.993049] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[   15.000665] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[   15.016854] ALSA device list:
+[   15.019124]   No soundcards found.
+[   15.026907] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[   15.031308] cfg80211: failed to load regulatory.db
+[   15.080639] md: Waiting for all devices to be available before autodetect
+[   15.082014] md: If you don't use raid, use raid=noautodetect
+[   15.082724] md: Autodetecting RAID arrays.
+[   15.083240] md: autorun ...
+[   15.083917] md: ... autorun DONE.
+[   15.179633] EXT4-fs (vda): mounting ext2 file system using the ext4 subsystem
+[   15.254771] EXT4-fs (vda): warning: mounting unchecked fs, running e2fsck is recommended
+[   15.327286] EXT4-fs (vda): mounted filesystem 1d64ee6d-978c-48ad-81b6-9d070da163a4 r/w without journal. Quota mode: none.
+[   15.355568] VFS: Mounted root (ext2 filesystem) on device 253:0.
+[   15.379946] devtmpfs: mounted
+[   15.396514] VFS: Pivoted into new rootfs
+[   15.764541] Freeing unused kernel image (initmem) memory: 6716K
+[   15.765883] Write protecting the kernel read-only data: 71680k
+[   15.776166] Freeing unused kernel image (text/rodata gap) memory: 304K
+[   15.782725] Freeing unused kernel image (rodata/data gap) memory: 928K
+[   15.938929] ext4lazyinit (76) used greatest stack depth: 28216 bytes left
+[   16.194843] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[   16.196670] Run /sbin/init as init process
+[   17.201292] mount (77) used greatest stack depth: 26808 bytes left
+[   17.398762] EXT4-fs (vda): re-mounted 1d64ee6d-978c-48ad-81b6-9d070da163a4.
+[   17.729638] mount (81) used greatest stack depth: 26744 bytes left
+[   18.147006] ln (85) used greatest stack depth: 26280 bytes left
+[   18.232807] ln (86) used greatest stack depth: 25896 bytes left
+Seeding 256 bits without crediting
+Saving 256 bits of non-creditable seed for next boot
+Starting syslogd: OK
+Starting klogd: OK
+Running sysctl: [   20.512188] find (102) used greatest stack depth: 25240 bytes left
+OK
+Starting network: OK
+Starting crond: OK
+
+Welcome to Buildroot
+buildroot login: root
+# sh /usr/bin/gpgpu-stage4b0-guest; rc=$?; echo GPGPU_4B0_RESULT=$rc; poweroff -
+f
+[   24.430536] gpgpu_accel: loading out-of-tree module taints kernel.
+[   24.886007] ACPI: \_SB_.GSIE: Enabled at IRQ 20
+[   25.062716] gpgpu_accel 0000:00:04.0: 4B0: PRIVATE元数据=131072 KiB，struct page估算=2048 KiB，VRAM/应急RAM各4KiB
+[   25.079844] [drm] Initialized gpgpu_accel 0.1.0 for 0000:00:04.0 on minor 0
+[   25.083983] gpgpu_accel 0000:00:04.0: DRM/accel BO/PRIME/scheduler 可用，设备 ABI 1.2
+[   25.126971] modprobe (125) used greatest stack depth: 23464 bytes left
+4B0_METADATA_BYTES=134217728
+4B0 01 PASS explicit capability, pgmap metadata resource and empty resident ledger
+4B0 02 PASS real H2D/private-PTE/device-VRAM-write/CPU-fault-D2H and guards
+4B0 03 PASS PFN-based explicit return without pretending a CPU fault
+4B0 04 PASS private CPU VMA survives final device-file close
+4B0 05 PASS munmap releases private folio and returns residency/module reference
+4B0 06 PASS DMA-map/copy/emergency-reserve injection rolls back CPU authority
+4B0 07 PASS 32 roundtrips replenish emergency capacity and recycle one private slot
+4B0 08 PASS full reset refuses to destroy live private VRAM contents
+4B0 09 PASS process exit drops private PTE after device file closes
+[   26.635608] gpgpu_accel 0000:00:04.0: 4B0: PRIVATE元数据=131072 KiB，struct page估算=2048 KiB，VRAM/应急RAM各4KiB
+[   26.649067] [drm] Initialized gpgpu_accel 0.1.0 for 0000:00:04.0 on minor 0
+[   26.652203] gpgpu_accel 0000:00:04.0: DRM/accel BO/PRIME/scheduler 可用，设备 ABI 1.2
+4B0 10 PASS unbind drains private VMA without live fd, pgmap teardown and reprobe
+4B0 11 PASS reserved/high-VA/single-slot backpressure, no overcommit without reserve
+4B0 12 PASS CPU-fault D2H failure reports SIGBUS and process exit frees private page
+[   27.531698] gpgpu_accel 0000:00:04.0: 4B0: PRIVATE元数据=131072 KiB，struct page估算=2048 KiB，VRAM/应急RAM各4KiB
+[   27.544108] [drm] Initialized gpgpu_accel 0.1.0 for 0000:00:04.0 on minor 0
+[   27.548712] gpgpu_accel 0000:00:04.0: DRM/accel BO/PRIME/scheduler 可用，设备 ABI 1.2
+4B0 13 PASS unbind retries transient D2H error using reserved RAM without discarding data
+4B0_TOTAL=13 PASS
+4B0_PGMAP_UNLOAD=PASS
+[   28.468164] added new 256 MB chunk (total 1 chunks, 256 MB) PFNs [0xfcf0000 0xfd00000)
+[   28.512724] added new 256 MB chunk (total 1 chunks, 256 MB) PFNs [0xfce0000 0xfcf0000)
+[   28.518550] HMM test module loaded. This is only for testing HMM.
+# [INFO] detected hugetlb page size: 2048 KiB
+TAP version 13
+1..3
+# Starting 3 tests from 1 test cases.
+#  RUN           hmm.hmm_device_private.migrate ...
+#            OK  hmm.hmm_device_private.migrate
+ok 1 hmm.hmm_device_private.migrate
+#  RUN           hmm.hmm_device_private.migrate_fault ...
+#            OK  hmm.hmm_device_private.migrate_fault
+ok 2 hmm.hmm_device_private.migrate_fault
+#  RUN           hmm.hmm_device_private.migrate_release ...
+#            OK  hmm.hmm_device_private.migrate_release
+ok 3 hmm.hmm_device_private.migrate_release
+# PASSED: 3 / 3 tests passed.
+# Totals: pass:3 fail:0 xfail:0 xpass:0 skip:0 error:0
+4B0_HMM_SELFTEST=3 PASS
+[   32.370760] [drm] Initialized gpgpu_accel 0.1.0 for 0000:00:04.0 on minor 0
+[   32.374955] gpgpu_accel 0000:00:04.0: DRM/accel BO/PRIME/scheduler 可用，设备 ABI 1.2
+4A6 01 PASS managed vector-add 1057 tail/warp/block
+4A6 02 PASS managed ReLU 67 signed-zero guard
+4A6 03 PASS managed GEMM 8x8 fmadd CPU-reference
+4A6 05 PASS external low-VA register/unregister ownership
+4A6_RUNTIME=PASS
+4A6_COW_BEGIN=0
+4A6_PERF pattern=0 pages=1 window=1 round=0 warm=0 init_ns=22289043 wall_ns=31770501 cpu_ns=24364722 faults=1 hmm=1 pt_allocs=7 copied_bytes=0 tlb_hits=36 pte_reads=10 peak_pins=16 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=1 round=0 warm=1 init_ns=22289043 wall_ns=24290019 cpu_ns=22801623 faults=1 hmm=1 pt_allocs=7 copied_bytes=0 tlb_hits=36 pte_reads=10 peak_pins=16 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=1 round=1 warm=0 init_ns=49611 wall_ns=27213162 cpu_ns=24158379 faults=1 hmm=1 pt_allocs=7 copied_bytes=0 tlb_hits=36 pte_reads=10 peak_pins=16 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=1 round=1 warm=1 init_ns=49611 wall_ns=25427692 cpu_ns=22310829 faults=1 hmm=1 pt_allocs=7 copied_bytes=0 tlb_hits=36 pte_reads=10 peak_pins=16 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=1 round=2 warm=0 init_ns=21631 wall_ns=21656886 cpu_ns=18426681 faults=1 hmm=1 pt_allocs=7 copied_bytes=0 tlb_hits=36 pte_reads=10 peak_pins=16 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=1 round=2 warm=1 init_ns=21631 wall_ns=30843183 cpu_ns=27372025 faults=1 hmm=1 pt_allocs=7 copied_bytes=0 tlb_hits=36 pte_reads=10 peak_pins=16 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=1 round=0 warm=0 init_ns=19361 wall_ns=27622810 cpu_ns=20219100 faults=16 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=336 pte_reads=130 peak_pins=16 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=1 round=0 warm=1 init_ns=19361 wall_ns=30195393 cpu_ns=21520789 faults=16 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=336 pte_reads=130 peak_pins=16 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=1 round=1 warm=0 init_ns=18551 wall_ns=28737733 cpu_ns=20146597 faults=16 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=336 pte_reads=130 peak_pins=16 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=1 round=1 warm=1 init_ns=18551 wall_ns=29517192 cpu_ns=21504404 faults=16 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=336 pte_reads=130 peak_pins=16 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=1 round=2 warm=0 init_ns=19031 wall_ns=28822034 cpu_ns=21374992 faults=16 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=336 pte_reads=130 peak_pins=16 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=1 round=2 warm=1 init_ns=19031 wall_ns=29787780 cpu_ns=21873994 faults=16 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=336 pte_reads=130 peak_pins=16 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=1 round=0 warm=0 init_ns=19150 wall_ns=117798576 cpu_ns=21470019 faults=256 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=5130 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=1 round=0 warm=1 init_ns=19150 wall_ns=119303450 cpu_ns=20849621 faults=256 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=5130 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=1 round=1 warm=0 init_ns=19111 wall_ns=114336926 cpu_ns=21135825 faults=256 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=5130 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=1 round=1 warm=1 init_ns=19111 wall_ns=113557652 cpu_ns=21903208 faults=256 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=5130 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=1 round=2 warm=0 init_ns=124398 wall_ns=119887152 cpu_ns=21936625 faults=256 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=5130 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=1 round=2 warm=1 init_ns=124398 wall_ns=120743162 cpu_ns=21244505 faults=256 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=5130 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=1 round=0 warm=0 init_ns=19929 wall_ns=23267856 cpu_ns=19892603 faults=3 hmm=3 pt_allocs=7 copied_bytes=0 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=1 round=0 warm=1 init_ns=19929 wall_ns=30242851 cpu_ns=26973017 faults=3 hmm=3 pt_allocs=7 copied_bytes=0 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=1 round=1 warm=0 init_ns=20233 wall_ns=25459493 cpu_ns=21479202 faults=3 hmm=3 pt_allocs=7 copied_bytes=0 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=1 round=1 warm=1 init_ns=20233 wall_ns=22185780 cpu_ns=18316067 faults=3 hmm=3 pt_allocs=7 copied_bytes=0 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=1 round=2 warm=0 init_ns=18688 wall_ns=23798732 cpu_ns=20484810 faults=3 hmm=3 pt_allocs=7 copied_bytes=0 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=1 round=2 warm=1 init_ns=18688 wall_ns=23287358 cpu_ns=20808284 faults=3 hmm=3 pt_allocs=7 copied_bytes=0 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=1 round=0 warm=0 init_ns=20313 wall_ns=34893460 cpu_ns=21945900 faults=26 hmm=26 pt_allocs=7 copied_bytes=0 tlb_hits=744 pte_reads=210 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=1 round=0 warm=1 init_ns=20313 wall_ns=29979081 cpu_ns=19413684 faults=26 hmm=26 pt_allocs=7 copied_bytes=0 tlb_hits=744 pte_reads=210 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=1 round=1 warm=0 init_ns=18567 wall_ns=31450074 cpu_ns=19038558 faults=26 hmm=26 pt_allocs=7 copied_bytes=0 tlb_hits=744 pte_reads=210 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=1 round=1 warm=1 init_ns=18567 wall_ns=32594480 cpu_ns=20509063 faults=26 hmm=26 pt_allocs=7 copied_bytes=0 tlb_hits=744 pte_reads=210 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=1 round=2 warm=0 init_ns=19792 wall_ns=31825950 cpu_ns=19433296 faults=26 hmm=26 pt_allocs=7 copied_bytes=0 tlb_hits=744 pte_reads=210 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=1 round=2 warm=1 init_ns=19792 wall_ns=32151412 cpu_ns=19521621 faults=26 hmm=26 pt_allocs=7 copied_bytes=0 tlb_hits=744 pte_reads=210 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=1 round=0 warm=0 init_ns=18597 wall_ns=119619055 cpu_ns=19472619 faults=256 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=7178 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=1 round=0 warm=1 init_ns=18597 wall_ns=127887536 cpu_ns=21453412 faults=256 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=7178 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=1 round=1 warm=0 init_ns=18869 wall_ns=119029424 cpu_ns=20919952 faults=256 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=7178 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=1 round=1 warm=1 init_ns=18869 wall_ns=116264278 cpu_ns=20178708 faults=256 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=7178 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=1 round=2 warm=0 init_ns=20091 wall_ns=116975317 cpu_ns=21039664 faults=256 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=7178 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=1 round=2 warm=1 init_ns=20091 wall_ns=116906585 cpu_ns=21710338 faults=256 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=7178 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=4 round=0 warm=0 init_ns=20347 wall_ns=25287891 cpu_ns=20036830 faults=1 hmm=4 pt_allocs=7 copied_bytes=0 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=4 round=0 warm=1 init_ns=20347 wall_ns=25061475 cpu_ns=21239361 faults=1 hmm=4 pt_allocs=7 copied_bytes=0 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=4 round=1 warm=0 init_ns=19007 wall_ns=23063262 cpu_ns=19838570 faults=1 hmm=4 pt_allocs=7 copied_bytes=0 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=4 round=1 warm=1 init_ns=19007 wall_ns=24414972 cpu_ns=22124599 faults=1 hmm=4 pt_allocs=7 copied_bytes=0 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=4 round=2 warm=0 init_ns=25157 wall_ns=25092029 cpu_ns=20401611 faults=1 hmm=4 pt_allocs=7 copied_bytes=0 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=4 round=2 warm=1 init_ns=25157 wall_ns=24481434 cpu_ns=21526112 faults=1 hmm=4 pt_allocs=7 copied_bytes=0 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=4 round=0 warm=0 init_ns=126404 wall_ns=30477220 cpu_ns=24141749 faults=4 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=339 pte_reads=76 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=4 round=0 warm=1 init_ns=126404 wall_ns=26856169 cpu_ns=22305115 faults=4 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=339 pte_reads=76 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=4 round=1 warm=0 init_ns=18482 wall_ns=28277874 cpu_ns=22843901 faults=4 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=339 pte_reads=76 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=4 round=1 warm=1 init_ns=18482 wall_ns=31973858 cpu_ns=20138789 faults=4 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=339 pte_reads=76 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=4 round=2 warm=0 init_ns=18827 wall_ns=27543291 cpu_ns=21017611 faults=4 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=339 pte_reads=76 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=4 round=2 warm=1 init_ns=18827 wall_ns=26235560 cpu_ns=20122053 faults=4 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=339 pte_reads=76 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=4 round=0 warm=0 init_ns=18034 wall_ns=76969380 cpu_ns=21438341 faults=64 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=5133 pte_reads=1288 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=4 round=0 warm=1 init_ns=18034 wall_ns=73570472 cpu_ns=18385840 faults=64 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=5133 pte_reads=1288 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=4 round=1 warm=0 init_ns=19563 wall_ns=75828277 cpu_ns=19241073 faults=64 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=5133 pte_reads=1288 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=4 round=1 warm=1 init_ns=19563 wall_ns=80076992 cpu_ns=25183286 faults=64 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=5133 pte_reads=1288 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=4 round=2 warm=0 init_ns=18990 wall_ns=74426291 cpu_ns=19711136 faults=64 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=5133 pte_reads=1288 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=4 round=2 warm=1 init_ns=18990 wall_ns=73368265 cpu_ns=20195372 faults=64 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=5133 pte_reads=1288 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=4 round=0 warm=0 init_ns=17616 wall_ns=24539317 cpu_ns=19571259 faults=3 hmm=12 pt_allocs=7 copied_bytes=0 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=4 round=0 warm=1 init_ns=17616 wall_ns=23903823 cpu_ns=19097435 faults=3 hmm=12 pt_allocs=7 copied_bytes=0 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=4 round=1 warm=0 init_ns=20068 wall_ns=33158822 cpu_ns=23954994 faults=3 hmm=12 pt_allocs=7 copied_bytes=0 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=4 round=1 warm=1 init_ns=20068 wall_ns=27820747 cpu_ns=20285536 faults=3 hmm=12 pt_allocs=7 copied_bytes=0 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=4 round=2 warm=0 init_ns=19230 wall_ns=26416651 cpu_ns=20763188 faults=3 hmm=12 pt_allocs=7 copied_bytes=0 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=4 round=2 warm=1 init_ns=19230 wall_ns=24621413 cpu_ns=19340133 faults=3 hmm=12 pt_allocs=7 copied_bytes=0 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=4 round=0 warm=0 init_ns=18088 wall_ns=36702023 cpu_ns=20609224 faults=26 hmm=47 pt_allocs=7 copied_bytes=0 tlb_hits=744 pte_reads=210 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=4 round=0 warm=1 init_ns=18088 wall_ns=38498931 cpu_ns=25255213 faults=26 hmm=47 pt_allocs=7 copied_bytes=0 tlb_hits=744 pte_reads=210 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=4 round=1 warm=0 init_ns=20515 wall_ns=37450727 cpu_ns=20573094 faults=26 hmm=47 pt_allocs=7 copied_bytes=0 tlb_hits=744 pte_reads=210 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=4 round=1 warm=1 init_ns=20515 wall_ns=38501126 cpu_ns=21358784 faults=26 hmm=47 pt_allocs=7 copied_bytes=0 tlb_hits=744 pte_reads=210 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=4 round=2 warm=0 init_ns=19286 wall_ns=39025682 cpu_ns=21788172 faults=26 hmm=47 pt_allocs=7 copied_bytes=0 tlb_hits=744 pte_reads=210 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=4 round=2 warm=1 init_ns=19286 wall_ns=37691109 cpu_ns=22894534 faults=26 hmm=47 pt_allocs=7 copied_bytes=0 tlb_hits=744 pte_reads=210 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=4 round=0 warm=0 init_ns=19251 wall_ns=127752880 cpu_ns=24186839 faults=235 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=7199 pte_reads=1936 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=4 round=0 warm=1 init_ns=19251 wall_ns=126492421 cpu_ns=21078315 faults=235 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=7199 pte_reads=1936 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=4 round=1 warm=0 init_ns=18486 wall_ns=134193935 cpu_ns=26517424 faults=235 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=7199 pte_reads=1936 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=4 round=1 warm=1 init_ns=18486 wall_ns=126632991 cpu_ns=20982921 faults=235 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=7199 pte_reads=1936 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=4 round=2 warm=0 init_ns=19945 wall_ns=124809964 cpu_ns=20961430 faults=235 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=7199 pte_reads=1936 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=4 round=2 warm=1 init_ns=19945 wall_ns=125238890 cpu_ns=19911373 faults=235 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=7199 pte_reads=1936 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=16 round=0 warm=0 init_ns=19525 wall_ns=28599173 cpu_ns=22344056 faults=1 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=16 round=0 warm=1 init_ns=19525 wall_ns=27235843 cpu_ns=20893752 faults=1 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=16 round=1 warm=0 init_ns=21394 wall_ns=32082908 cpu_ns=27080050 faults=1 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=16 round=1 warm=1 init_ns=21394 wall_ns=25817900 cpu_ns=20057539 faults=1 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=16 round=2 warm=0 init_ns=19179 wall_ns=26890536 cpu_ns=19499311 faults=1 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=16 round=2 warm=1 init_ns=19179 wall_ns=27033392 cpu_ns=21942338 faults=1 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=16 round=0 warm=0 init_ns=17589 wall_ns=24563395 cpu_ns=19615233 faults=1 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=351 pte_reads=40 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=16 round=0 warm=1 init_ns=17589 wall_ns=24760084 cpu_ns=20343710 faults=1 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=351 pte_reads=40 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=16 round=1 warm=0 init_ns=302360 wall_ns=33286603 cpu_ns=22295554 faults=1 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=351 pte_reads=40 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=16 round=1 warm=1 init_ns=302360 wall_ns=26255053 cpu_ns=21573036 faults=1 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=351 pte_reads=40 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=16 round=2 warm=0 init_ns=20217 wall_ns=24959592 cpu_ns=19106869 faults=1 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=351 pte_reads=40 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=16 round=2 warm=1 init_ns=20217 wall_ns=27821420 cpu_ns=19831698 faults=1 hmm=16 pt_allocs=7 copied_bytes=0 tlb_hits=351 pte_reads=40 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=16 round=0 warm=0 init_ns=18224 wall_ns=67036250 cpu_ns=21190412 faults=16 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=5144 pte_reads=1074 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=16 round=0 warm=1 init_ns=18224 wall_ns=64166031 cpu_ns=19993800 faults=16 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=5144 pte_reads=1074 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=16 round=1 warm=0 init_ns=17953 wall_ns=67939474 cpu_ns=22010382 faults=16 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=5144 pte_reads=1074 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=16 round=1 warm=1 init_ns=17953 wall_ns=67443187 cpu_ns=20773020 faults=16 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=5144 pte_reads=1074 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=16 round=2 warm=0 init_ns=20889 wall_ns=67152707 cpu_ns=20287650 faults=16 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=5144 pte_reads=1074 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=16 round=2 warm=1 init_ns=20889 wall_ns=61795101 cpu_ns=19645756 faults=16 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=5144 pte_reads=1074 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=16 round=0 warm=0 init_ns=19237 wall_ns=33995514 cpu_ns=26406538 faults=3 hmm=48 pt_allocs=7 copied_bytes=0 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=16 round=0 warm=1 init_ns=19237 wall_ns=30446245 cpu_ns=20617837 faults=3 hmm=48 pt_allocs=7 copied_bytes=0 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=16 round=1 warm=0 init_ns=21218 wall_ns=30678762 cpu_ns=20311654 faults=3 hmm=48 pt_allocs=7 copied_bytes=0 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=16 round=1 warm=1 init_ns=21218 wall_ns=29993425 cpu_ns=20427252 faults=3 hmm=48 pt_allocs=7 copied_bytes=0 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=16 round=2 warm=0 init_ns=20973 wall_ns=30061249 cpu_ns=20554767 faults=3 hmm=48 pt_allocs=7 copied_bytes=0 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=16 round=2 warm=1 init_ns=20973 wall_ns=32653982 cpu_ns=22019091 faults=3 hmm=48 pt_allocs=7 copied_bytes=0 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=16 round=0 warm=0 init_ns=18805 wall_ns=57536049 cpu_ns=22108190 faults=26 hmm=131 pt_allocs=7 copied_bytes=0 tlb_hits=744 pte_reads=210 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=16 round=0 warm=1 init_ns=18805 wall_ns=56394925 cpu_ns=21615950 faults=26 hmm=131 pt_allocs=7 copied_bytes=0 tlb_hits=744 pte_reads=210 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=16 round=1 warm=0 init_ns=20535 wall_ns=59044837 cpu_ns=22413368 faults=26 hmm=131 pt_allocs=7 copied_bytes=0 tlb_hits=744 pte_reads=210 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=16 round=1 warm=1 init_ns=20535 wall_ns=53017340 cpu_ns=22244847 faults=26 hmm=131 pt_allocs=7 copied_bytes=0 tlb_hits=744 pte_reads=210 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=16 round=2 warm=0 init_ns=18777 wall_ns=51945228 cpu_ns=20095443 faults=26 hmm=131 pt_allocs=7 copied_bytes=0 tlb_hits=744 pte_reads=210 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=16 round=2 warm=1 init_ns=18777 wall_ns=52064317 cpu_ns=19202901 faults=26 hmm=131 pt_allocs=7 copied_bytes=0 tlb_hits=744 pte_reads=210 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=16 round=0 warm=0 init_ns=18113 wall_ns=140377945 cpu_ns=20562647 faults=151 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=7282 pte_reads=1434 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=16 round=0 warm=1 init_ns=18113 wall_ns=149860164 cpu_ns=20679157 faults=151 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=7282 pte_reads=1434 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=16 round=1 warm=0 init_ns=18999 wall_ns=156278394 cpu_ns=24716203 faults=151 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=7282 pte_reads=1434 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=16 round=1 warm=1 init_ns=18999 wall_ns=148377167 cpu_ns=24229342 faults=151 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=7282 pte_reads=1434 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=16 round=2 warm=0 init_ns=19477 wall_ns=140483961 cpu_ns=22068125 faults=151 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=7282 pte_reads=1434 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=16 round=2 warm=1 init_ns=19477 wall_ns=150350569 cpu_ns=24274096 faults=151 hmm=256 pt_allocs=7 copied_bytes=0 tlb_hits=7282 pte_reads=1434 peak_pins=256 migration_bytes=0
+4A6 04 PASS non-idempotent cold/cross-job-warm random 1/4/16-page CPU-reference
+4A6_RUNTIME=PASS
+4A6_COW_END=0
+4A6_COW_BEGIN=1
+4A6_PERF pattern=0 pages=1 window=1 round=0 warm=0 init_ns=19191170 wall_ns=26015294 cpu_ns=23607615 faults=1 hmm=1 pt_allocs=6 copied_bytes=8192 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=1 round=0 warm=1 init_ns=19191170 wall_ns=24005070 cpu_ns=22647663 faults=1 hmm=1 pt_allocs=6 copied_bytes=8192 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=1 round=1 warm=0 init_ns=43049 wall_ns=22222877 cpu_ns=20596847 faults=1 hmm=1 pt_allocs=6 copied_bytes=8192 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=1 round=1 warm=1 init_ns=43049 wall_ns=26771169 cpu_ns=22213919 faults=1 hmm=1 pt_allocs=6 copied_bytes=8192 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=1 round=2 warm=0 init_ns=40842 wall_ns=26461883 cpu_ns=23959501 faults=1 hmm=1 pt_allocs=6 copied_bytes=8192 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=1 round=2 warm=1 init_ns=40842 wall_ns=25316000 cpu_ns=19587949 faults=1 hmm=1 pt_allocs=6 copied_bytes=8192 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=1 round=0 warm=0 init_ns=19531 wall_ns=35195057 cpu_ns=23948717 faults=16 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=336 pte_reads=130 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=1 round=0 warm=1 init_ns=19531 wall_ns=27548313 cpu_ns=20004908 faults=16 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=336 pte_reads=130 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=1 round=1 warm=0 init_ns=20020 wall_ns=31202945 cpu_ns=22172254 faults=16 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=336 pte_reads=130 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=1 round=1 warm=1 init_ns=20020 wall_ns=31809472 cpu_ns=22164858 faults=16 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=336 pte_reads=130 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=1 round=2 warm=0 init_ns=18991 wall_ns=34747334 cpu_ns=29429653 faults=16 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=336 pte_reads=130 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=1 round=2 warm=1 init_ns=18991 wall_ns=27774693 cpu_ns=20149268 faults=16 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=336 pte_reads=130 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=1 round=0 warm=0 init_ns=20193 wall_ns=120233995 cpu_ns=21740583 faults=256 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=5130 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=1 round=0 warm=1 init_ns=20193 wall_ns=128388788 cpu_ns=21652313 faults=256 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=5130 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=1 round=1 warm=0 init_ns=19175 wall_ns=119270923 cpu_ns=21245339 faults=256 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=5130 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=1 round=1 warm=1 init_ns=19175 wall_ns=131966011 cpu_ns=22966744 faults=256 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=5130 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=1 round=2 warm=0 init_ns=34117 wall_ns=119458101 cpu_ns=26958548 faults=256 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=5130 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=1 round=2 warm=1 init_ns=34117 wall_ns=116980885 cpu_ns=21850312 faults=256 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=5130 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=1 round=0 warm=0 init_ns=19095 wall_ns=26513393 cpu_ns=22911813 faults=3 hmm=3 pt_allocs=6 copied_bytes=8192 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=1 round=0 warm=1 init_ns=19095 wall_ns=24018562 cpu_ns=19887255 faults=3 hmm=3 pt_allocs=6 copied_bytes=8192 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=1 round=1 warm=0 init_ns=19755 wall_ns=23995246 cpu_ns=19556992 faults=3 hmm=3 pt_allocs=6 copied_bytes=8192 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=1 round=1 warm=1 init_ns=19755 wall_ns=31210198 cpu_ns=27185235 faults=3 hmm=3 pt_allocs=6 copied_bytes=8192 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=1 round=2 warm=0 init_ns=18657 wall_ns=24155628 cpu_ns=20850135 faults=3 hmm=3 pt_allocs=6 copied_bytes=8192 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=1 round=2 warm=1 init_ns=18657 wall_ns=27008929 cpu_ns=20892266 faults=3 hmm=3 pt_allocs=6 copied_bytes=8192 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=1 round=0 warm=0 init_ns=19514 wall_ns=33661091 cpu_ns=21645971 faults=26 hmm=26 pt_allocs=6 copied_bytes=8192 tlb_hits=738 pte_reads=222 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=1 round=0 warm=1 init_ns=19514 wall_ns=34342069 cpu_ns=22468552 faults=26 hmm=26 pt_allocs=6 copied_bytes=8192 tlb_hits=738 pte_reads=222 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=1 round=1 warm=0 init_ns=18645 wall_ns=31372613 cpu_ns=20737622 faults=26 hmm=26 pt_allocs=6 copied_bytes=8192 tlb_hits=738 pte_reads=222 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=1 round=1 warm=1 init_ns=18645 wall_ns=33178830 cpu_ns=20024920 faults=26 hmm=26 pt_allocs=6 copied_bytes=8192 tlb_hits=738 pte_reads=222 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=1 round=2 warm=0 init_ns=19659 wall_ns=33626203 cpu_ns=22879574 faults=26 hmm=26 pt_allocs=6 copied_bytes=8192 tlb_hits=738 pte_reads=222 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=1 round=2 warm=1 init_ns=19659 wall_ns=33936128 cpu_ns=21837294 faults=26 hmm=26 pt_allocs=6 copied_bytes=8192 tlb_hits=738 pte_reads=222 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=1 round=0 warm=0 init_ns=19568 wall_ns=124348132 cpu_ns=20774951 faults=256 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=7178 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=1 round=0 warm=1 init_ns=19568 wall_ns=129465395 cpu_ns=19962120 faults=256 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=7178 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=1 round=1 warm=0 init_ns=19667 wall_ns=132126617 cpu_ns=22469389 faults=256 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=7178 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=1 round=1 warm=1 init_ns=19667 wall_ns=122650192 cpu_ns=22486317 faults=256 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=7178 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=1 round=2 warm=0 init_ns=20072 wall_ns=123188480 cpu_ns=21042770 faults=256 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=7178 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=1 round=2 warm=1 init_ns=20072 wall_ns=129851503 cpu_ns=27864195 faults=256 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=7178 pte_reads=2062 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=4 round=0 warm=0 init_ns=130228 wall_ns=26944785 cpu_ns=23223106 faults=1 hmm=4 pt_allocs=6 copied_bytes=8192 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=4 round=0 warm=1 init_ns=130228 wall_ns=25400442 cpu_ns=21947369 faults=1 hmm=4 pt_allocs=6 copied_bytes=8192 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=4 round=1 warm=0 init_ns=19507 wall_ns=24854330 cpu_ns=22043404 faults=1 hmm=4 pt_allocs=6 copied_bytes=8192 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=4 round=1 warm=1 init_ns=19507 wall_ns=26376275 cpu_ns=23349799 faults=1 hmm=4 pt_allocs=6 copied_bytes=8192 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=4 round=2 warm=0 init_ns=129902 wall_ns=25152251 cpu_ns=21676177 faults=1 hmm=4 pt_allocs=6 copied_bytes=8192 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=4 round=2 warm=1 init_ns=129902 wall_ns=26819039 cpu_ns=20109279 faults=1 hmm=4 pt_allocs=6 copied_bytes=8192 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=4 round=0 warm=0 init_ns=19059 wall_ns=25409393 cpu_ns=20361554 faults=4 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=339 pte_reads=76 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=4 round=0 warm=1 init_ns=19059 wall_ns=27846411 cpu_ns=22478481 faults=4 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=339 pte_reads=76 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=4 round=1 warm=0 init_ns=19216 wall_ns=27418963 cpu_ns=21309525 faults=4 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=339 pte_reads=76 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=4 round=1 warm=1 init_ns=19216 wall_ns=30383980 cpu_ns=23858468 faults=4 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=339 pte_reads=76 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=4 round=2 warm=0 init_ns=20206 wall_ns=25921342 cpu_ns=20692255 faults=4 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=339 pte_reads=76 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=4 round=2 warm=1 init_ns=20206 wall_ns=30116566 cpu_ns=21991098 faults=4 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=339 pte_reads=76 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=4 round=0 warm=0 init_ns=19576 wall_ns=87813938 cpu_ns=23632113 faults=64 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=5133 pte_reads=1288 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=4 round=0 warm=1 init_ns=19576 wall_ns=77559920 cpu_ns=21682102 faults=64 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=5133 pte_reads=1288 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=4 round=1 warm=0 init_ns=18754 wall_ns=76516301 cpu_ns=21214726 faults=64 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=5133 pte_reads=1288 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=4 round=1 warm=1 init_ns=18754 wall_ns=74903100 cpu_ns=20479311 faults=64 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=5133 pte_reads=1288 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=4 round=2 warm=0 init_ns=19743 wall_ns=71248876 cpu_ns=22079149 faults=64 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=5133 pte_reads=1288 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=4 round=2 warm=1 init_ns=19743 wall_ns=80864936 cpu_ns=21930753 faults=64 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=5133 pte_reads=1288 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=4 round=0 warm=0 init_ns=24118 wall_ns=25809572 cpu_ns=22508722 faults=3 hmm=12 pt_allocs=6 copied_bytes=8192 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=4 round=0 warm=1 init_ns=24118 wall_ns=25075863 cpu_ns=20990585 faults=3 hmm=12 pt_allocs=6 copied_bytes=8192 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=4 round=1 warm=0 init_ns=51008 wall_ns=36553979 cpu_ns=30763641 faults=3 hmm=12 pt_allocs=6 copied_bytes=8192 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=4 round=1 warm=1 init_ns=51008 wall_ns=26292976 cpu_ns=20667201 faults=3 hmm=12 pt_allocs=6 copied_bytes=8192 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=4 round=2 warm=0 init_ns=565936 wall_ns=28562822 cpu_ns=22965426 faults=3 hmm=12 pt_allocs=6 copied_bytes=8192 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=4 round=2 warm=1 init_ns=565936 wall_ns=29910060 cpu_ns=24480608 faults=3 hmm=12 pt_allocs=6 copied_bytes=8192 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=4 round=0 warm=0 init_ns=22411 wall_ns=38991296 cpu_ns=23054563 faults=26 hmm=47 pt_allocs=6 copied_bytes=8192 tlb_hits=738 pte_reads=222 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=4 round=0 warm=1 init_ns=22411 wall_ns=39203874 cpu_ns=24222032 faults=26 hmm=47 pt_allocs=6 copied_bytes=8192 tlb_hits=738 pte_reads=222 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=4 round=1 warm=0 init_ns=18813 wall_ns=37093440 cpu_ns=20203133 faults=26 hmm=47 pt_allocs=6 copied_bytes=8192 tlb_hits=738 pte_reads=222 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=4 round=1 warm=1 init_ns=18813 wall_ns=36889516 cpu_ns=20881889 faults=26 hmm=47 pt_allocs=6 copied_bytes=8192 tlb_hits=738 pte_reads=222 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=4 round=2 warm=0 init_ns=18611 wall_ns=34111301 cpu_ns=20026541 faults=26 hmm=47 pt_allocs=6 copied_bytes=8192 tlb_hits=738 pte_reads=222 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=4 round=2 warm=1 init_ns=18611 wall_ns=36072003 cpu_ns=19678944 faults=26 hmm=47 pt_allocs=6 copied_bytes=8192 tlb_hits=738 pte_reads=222 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=4 round=0 warm=0 init_ns=19386 wall_ns=130430865 cpu_ns=20316901 faults=235 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=7199 pte_reads=1936 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=4 round=0 warm=1 init_ns=19386 wall_ns=124301848 cpu_ns=21187885 faults=235 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=7199 pte_reads=1936 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=4 round=1 warm=0 init_ns=41949 wall_ns=127919698 cpu_ns=19548710 faults=235 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=7199 pte_reads=1936 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=4 round=1 warm=1 init_ns=41949 wall_ns=126205574 cpu_ns=18664285 faults=235 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=7199 pte_reads=1936 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=4 round=2 warm=0 init_ns=19006 wall_ns=129206425 cpu_ns=22068546 faults=235 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=7199 pte_reads=1936 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=4 round=2 warm=1 init_ns=19006 wall_ns=122067316 cpu_ns=19735691 faults=235 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=7199 pte_reads=1936 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=16 round=0 warm=0 init_ns=18799 wall_ns=42920092 cpu_ns=31323026 faults=1 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=16 round=0 warm=1 init_ns=18799 wall_ns=27964856 cpu_ns=23084755 faults=1 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=16 round=1 warm=0 init_ns=20506 wall_ns=30193964 cpu_ns=26051554 faults=1 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=16 round=1 warm=1 init_ns=20506 wall_ns=27211787 cpu_ns=21459814 faults=1 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=16 round=2 warm=0 init_ns=19836 wall_ns=27141114 cpu_ns=21373649 faults=1 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=0 pages=1 window=16 round=2 warm=1 init_ns=19836 wall_ns=27941479 cpu_ns=22273568 faults=1 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=36 pte_reads=10 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=16 round=0 warm=0 init_ns=129278 wall_ns=26830465 cpu_ns=21878944 faults=1 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=351 pte_reads=40 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=16 round=0 warm=1 init_ns=129278 wall_ns=28294278 cpu_ns=22579745 faults=1 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=351 pte_reads=40 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=16 round=1 warm=0 init_ns=428304 wall_ns=27161018 cpu_ns=21504703 faults=1 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=351 pte_reads=40 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=16 round=1 warm=1 init_ns=428304 wall_ns=27075879 cpu_ns=21771065 faults=1 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=351 pte_reads=40 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=16 round=2 warm=0 init_ns=368854 wall_ns=28125077 cpu_ns=23796932 faults=1 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=351 pte_reads=40 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=1 pages=16 window=16 round=2 warm=1 init_ns=368854 wall_ns=29498312 cpu_ns=24530019 faults=1 hmm=16 pt_allocs=6 copied_bytes=8192 tlb_hits=351 pte_reads=40 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=16 round=0 warm=0 init_ns=20257 wall_ns=69793732 cpu_ns=19907071 faults=16 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=5145 pte_reads=1072 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=16 round=0 warm=1 init_ns=20257 wall_ns=72846290 cpu_ns=24218047 faults=16 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=5145 pte_reads=1072 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=16 round=1 warm=0 init_ns=18423 wall_ns=68106117 cpu_ns=22629621 faults=16 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=5145 pte_reads=1072 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=16 round=1 warm=1 init_ns=18423 wall_ns=62913289 cpu_ns=18715804 faults=16 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=5145 pte_reads=1072 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=16 round=2 warm=0 init_ns=18926 wall_ns=66015526 cpu_ns=19383031 faults=16 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=5145 pte_reads=1072 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=2 pages=256 window=16 round=2 warm=1 init_ns=18926 wall_ns=62604074 cpu_ns=20556643 faults=16 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=5145 pte_reads=1072 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=16 round=0 warm=0 init_ns=19186 wall_ns=29667286 cpu_ns=21192135 faults=3 hmm=48 pt_allocs=6 copied_bytes=8192 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=16 round=0 warm=1 init_ns=19186 wall_ns=38450615 cpu_ns=22742305 faults=3 hmm=48 pt_allocs=6 copied_bytes=8192 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=16 round=1 warm=0 init_ns=19717 wall_ns=30206013 cpu_ns=22459839 faults=3 hmm=48 pt_allocs=6 copied_bytes=8192 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=16 round=1 warm=1 init_ns=19717 wall_ns=32423249 cpu_ns=22542238 faults=3 hmm=48 pt_allocs=6 copied_bytes=8192 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=16 round=2 warm=0 init_ns=19728 wall_ns=31581739 cpu_ns=21407836 faults=3 hmm=48 pt_allocs=6 copied_bytes=8192 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=3 pages=3 window=16 round=2 warm=1 init_ns=19728 wall_ns=31188979 cpu_ns=22161347 faults=3 hmm=48 pt_allocs=6 copied_bytes=8192 tlb_hits=100 pte_reads=26 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=16 round=0 warm=0 init_ns=19226 wall_ns=53288034 cpu_ns=20100143 faults=26 hmm=131 pt_allocs=6 copied_bytes=8192 tlb_hits=738 pte_reads=222 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=16 round=0 warm=1 init_ns=19226 wall_ns=53654111 cpu_ns=22015649 faults=26 hmm=131 pt_allocs=6 copied_bytes=8192 tlb_hits=738 pte_reads=222 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=16 round=1 warm=0 init_ns=22364 wall_ns=54124439 cpu_ns=24180437 faults=26 hmm=131 pt_allocs=6 copied_bytes=8192 tlb_hits=738 pte_reads=222 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=16 round=1 warm=1 init_ns=22364 wall_ns=59466441 cpu_ns=22129032 faults=26 hmm=131 pt_allocs=6 copied_bytes=8192 tlb_hits=738 pte_reads=222 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=16 round=2 warm=0 init_ns=20171 wall_ns=56758828 cpu_ns=22212278 faults=26 hmm=131 pt_allocs=6 copied_bytes=8192 tlb_hits=738 pte_reads=222 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=4 pages=26 window=16 round=2 warm=1 init_ns=20171 wall_ns=51463265 cpu_ns=18591593 faults=26 hmm=131 pt_allocs=6 copied_bytes=8192 tlb_hits=738 pte_reads=222 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=16 round=0 warm=0 init_ns=18872 wall_ns=142081193 cpu_ns=19108043 faults=151 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=7283 pte_reads=1432 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=16 round=0 warm=1 init_ns=18872 wall_ns=143936244 cpu_ns=26475227 faults=151 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=7283 pte_reads=1432 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=16 round=1 warm=0 init_ns=203573 wall_ns=144638002 cpu_ns=22841637 faults=151 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=7283 pte_reads=1432 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=16 round=1 warm=1 init_ns=203573 wall_ns=146410089 cpu_ns=22081027 faults=151 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=7283 pte_reads=1432 peak_pins=256 migration_bytes=0
+4A6_PERF pattern=5 pages=256 window=16 round=2 warm=0 init_ns=959234 wall_ns=137085228 cpu_ns=20944480 faults=151 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=7283 pte_reads=1432 peak_pins=256 migration_bytes=0
+[   55.707162] random: crng init done
+4A6_PERF pattern=5 pages=256 window=16 round=2 warm=1 init_ns=959234 wall_ns=146947083 cpu_ns=22197731 faults=151 hmm=256 pt_allocs=6 copied_bytes=8192 tlb_hits=7283 pte_reads=1432 peak_pins=256 migration_bytes=0
+4A6 04 PASS non-idempotent cold/cross-job-warm random 1/4/16-page CPU-reference
+4A6_RUNTIME=PASS
+4A6_COW_END=1
+4A6_PERF_MODE=normal
+4A6_LIFE 01 PASS async return, unsignalled fence, managed/active-COPY backpressure
+4A6_LIFE 02 PASS unregister cancels paused kernel before dropping notifier
+4A6_LIFE 03 PASS file close, standalone sync_file lifetime
+4A6_LIFE 04 PASS mprotect after pin forbids stale PTE installation
+4A6_LIFE 05 PASS madvise revokes mapped PFN and resumes on new backing
+4A6_LIFE 06 PASS kernel cannot reach valid CPU VA outside authorized range
+4A6_LIFE 07 PASS read-only registration rejects GPU store
+4A6_LIFE 08 PASS fork inherited fd cannot submit using foreign mm
+4A6_LIFE 09 PASS mm exit with retained DRM file and sync_file
+[   58.655746] [drm] Initialized gpgpu_accel 0.1.0 for 0000:00:04.0 on minor 0
+[   58.658683] gpgpu_accel 0000:00:04.0: DRM/accel BO/PRIME/scheduler 可用，设备 ABI 1.2
+4A6_LIFE 10 PASS unbind stops DMA, drains worker and returns async lease slot
+[   59.511263] [drm] Initialized gpgpu_accel 0.1.0 for 0000:00:04.0 on minor 0
+[   59.514260] gpgpu_accel 0000:00:04.0: DRM/accel BO/PRIME/scheduler 可用，设备 ABI 1.2
+4A6_LIFE 11 PASS queued empty-root managed job cannot hold unbind hostage
+4A6_LIFE 12 PASS flag/reserved/handle validation, failed publish returns lease slot
+4A6_LIFE 13 PASS optional neighbor DMA-map failure preserves required-page execution
+4A6_LIFE 14 PASS optional neighbor INSTALL_ROOT ACK failure stops before resume
+4A6_LIFE 15 PASS bounded prefetch stops at VMA permission boundary
+4A6_LIFE 16 PASS L2 COW partial-allocation failure preserves shared baseline and returns slot
+4A6_LIFE 17 PASS RW registration on read-only VMA allows actual reader, tracks per-page write ownership
+4A6_LIFE_TOTAL=17 PASS
+4A5_CONFIG=KASAN_LOCKDEP PASS
+4A5 01 PASS queued-generation-empty-root-rebased
+4A5 02 PASS pinned-old-PFN-retried-before-install
+4A5 03 PASS installed-PTE-revoked-before-resume
+4A5 04 PASS invalidation-keeps-completed-prefix-no-replay
+4A5 05 PASS mprotect-read-only-valid-reader-resumes
+4A5 06 PASS mprotect-rejects-GPU-writer-error-terminal
+4A5 07 PASS munmap-no-legal-VMA-error-terminal
+4A5 08 PASS fork-COW-parent-GPU-write-child-isolated
+4A5 09 PASS unregister-cancels-worker-before-release
+4A5 10 PASS nonblock-callback-refuses-busy-lease
+4A5 11 PASS stale-token-does-not-install-or-complete
+4A5 12 PASS DMA-map-failure-error-and-zero-resources
+4A5 13 PASS quiesce-ACK-failure-reset-before-unpin
+4A5 14 PASS engine-reset-stale-worker-new-context-works
+4A5 15 PASS full-reset-stale-worker-new-context-works
+4A5 16 PASS repair-timeout-terminates-without-extension
+4A5 17 PASS mm-exit-retained-file-no-resurrection
+4A5 18 PASS SIGKILL-pending-task-stops-before-mm-release
+4A5 19 PASS four-process-bounded-fault-storm-data-correct
+[   67.122758] [drm] Initialized gpgpu_accel 0.1.0 for 0000:00:04.0 on minor 0
+[   67.125640] gpgpu_accel 0000:00:04.0: DRM/accel BO/PRIME/scheduler 可用，设备 ABI 1.2
+4A5 20 PASS unbind-pinned-worker-bounded-rebind-actual-COPY
+4A5_TOTAL=20 PASS
+阶段4A-5并发撤销验收通过
+GPGPU UAPI 布局检查通过
+节点=/dev/accel/accel0 ABI=1.2 caps=0x7ff accel_caps=0x7f VRAM=64 MiB context=2
+阶段 3A QUERY/负向验收通过
+4A4_ABI=1.2 PASS
+4A4_MSIX=4 PASS
+4A4 ABI=1.2 max_bytes=1048576 active_timeout_ms=2000 demand_timeout_ms=6000 original_fault_poll_only=N
+4A4 01 PASS query-replay-contract
+4A4 02 PASS register-no-prefault-no-pin
+4A4 COPY direction=1 pages=1 received=+1 repaired=+1 stale=+0 fatal=+0 elapsed_ms=9.940 thread=0
+4A4 03 PASS virgin-anonymous-one-page-GPU-write-CPU-fault-in
+4A4 COPY direction=0 pages=4 received=+4 repaired=+4 stale=+0 fatal=+0 elapsed_ms=10.617 thread=0
+4A4 04 PASS multi-page-user-to-BO
+4A4 COPY direction=1 pages=4 received=+4 repaired=+4 stale=+0 fatal=+0 elapsed_ms=9.846 thread=0
+4A4 05 PASS BO-to-untouched-user-real-write-faults
+4A4 COPY direction=0 pages=4 received=+4 repaired=+4 stale=+0 fatal=+0 elapsed_ms=10.893 thread=0
+4A4 06 PASS unaligned-user-to-BO-cross-page-guards
+4A4 COPY direction=1 pages=4 received=+4 repaired=+4 stale=+0 fatal=+0 elapsed_ms=10.570 thread=0
+4A4 07 PASS unaligned-BO-to-user-cross-page-guards
+4A4 COPY direction=0 pages=4 received=+4 repaired=+4 stale=+0 fatal=+0 elapsed_ms=10.010 thread=0
+4A4 COPY direction=0 pages=4 received=+4 repaired=+4 stale=+0 fatal=+0 elapsed_ms=9.934 thread=0
+4A4 COPY direction=0 pages=4 received=+4 repaired=+4 stale=+0 fatal=+0 elapsed_ms=10.411 thread=0
+4A4 COPY direction=0 pages=4 received=+4 repaired=+4 stale=+0 fatal=+0 elapsed_ms=9.147 thread=0
+4A4 08 PASS alternating-ranges-consecutive-page-faults
+4A4 COPY direction=0 pages=4 received=+4 repaired=+4 stale=+0 fatal=+0 elapsed_ms=8.786 thread=0
+4A4 COPY direction=0 pages=4 received=+4 repaired=+4 stale=+0 fatal=+0 elapsed_ms=11.907 thread=1
+4A4 09 PASS same-range-next-task-refaults
+4A4 COPY direction=0 pages=2 received=+2 repaired=+2 stale=+0 fatal=+0 elapsed_ms=7.975 thread=0
+4A4 10 PASS readonly-range-reads-but-rejects-write
+4A4 11 PASS illegal-flags-rejected-both-directions
+4A4 COPY direction=1 pages=2 received=+2 repaired=+2 stale=+0 fatal=+0 elapsed_ms=10.775 thread=0
+4A4 12 PASS one-MiB-range-only-touched-pages-repaired
+4A4 COPY direction=0 pages=256 received=+256 repaired=+256 stale=+0 fatal=+0 elapsed_ms=267.954 thread=0
+4A4 13 PASS one-MiB-user-to-BO
+4A4 COPY direction=1 pages=256 received=+256 repaired=+256 stale=+0 fatal=+0 elapsed_ms=281.511 thread=0
+4A4 14 PASS one-MiB-BO-to-untouched-user
+4A4 COMPOSITE bytes=1048576 copies=2 elapsed_ms=648.792 wall_limit_ms=14000
+4A4 15 PASS one-MiB-sequential-composite-time-bounded
+4A4 16 PASS over-one-MiB-rejected-without-transfer
+4A4 COPY direction=0 pages=4 received=+4 repaired=+4 stale=+0 fatal=+0 elapsed_ms=18.110 thread=0
+4A4 17 PASS fault-poll-only-user-to-BO-recovers
+4A4 COPY direction=1 pages=4 received=+4 repaired=+4 stale=+0 fatal=+0 elapsed_ms=17.254 thread=0
+4A4 POLL_IRQ gpgpu-accel-fault before=561 after=561 delta=0
+4A4 18 PASS fault-poll-only-real-write-recovers
+4A4 COPY direction=1 pages=4 received=+4 repaired=+4 stale=+0 fatal=+0 elapsed_ms=10.401 thread=0
+4A4 19 PASS fault-IRQ-mode-restored-and-recovers
+4A4 20 PASS ABI1.2-original-active-COPY-compatible
+4A4 21 PASS context-ready-final-zero-pins-maps-ranges-and-parameter-restored
+4A4 STATS received=+569 repaired=+569 stale=+0 fatal=+0 userptr_pins=0 userptr_dma_maps=0
+4A4_TOTAL=21 PASS
+阶段4A-4缺页验收通过
+阶段 3E accel smoke 通过：乱序 wait、vector-add 97、ReLU 67、8x8 GEMM
+4A3 01 PASS register-no-pin
+4A3 02 PASS untouched-zero-page-read
+4A3 03 PASS write-COW-and-wrong-mm
+4A3 04 PASS cross-page-unaligned-and-bounds
+4A3 05 PASS overlap-high-VA-exec-rejected
+4A3 06 PASS mprotect-madvise-reprepare
+4A3 07 PASS partial-page-pin-invalidation-waits-revocation
+4A3 08 PASS external-blocked-dependency-EBUSY-mprotect
+4A3 09 PASS unregister-stale-id-readonly-reclaim
+4A3 10 PASS munmap-no-stale-backing
+4A3 11 PASS queued-timeout-bounded-no-stale-reinstall
+4A3_TOTAL=11 PASS
+阶段 3E accel smoke 通过：乱序 wait、vector-add 97、ReLU 67、8x8 GEMM
+4A3_LIFETIME_reset=PASS
+4A3_LIFETIME_unbind=PASS
+[   78.009229] [drm] Initialized gpgpu_accel 0.1.0 for 0000:00:04.0 on minor 0
+[   78.012644] gpgpu_accel 0000:00:04.0: DRM/accel BO/PRIME/scheduler 可用，设备 ABI 1.2
+阶段 3E accel smoke 通过：乱序 wait、vector-add 97、ReLU 67、8x8 GEMM
+contexts 0
+jobs 0
+images 0
+mappings 0
+system_bos 0
+vram_bos 0
+vram_bytes 0
+attachments 0
+dma_maps 0
+submitted 130
+run 130
+finished 130
+errors 0
+irq 130
+poll 129
+resets 0
+full_resets 0
+vm_reuse 34
+vm_replace 95
+vm_switch 1
+descriptors 294
+doorbells 130
+copy_bytes 4008
+run_ns 53711444
+total_ns 137445026
+pt_allocs 188
+cpu_syncs 29
+userptr_ranges 0
+userptr_pins 0
+userptr_dma_maps 0
+userptr_hmm 0
+userptr_invalidations 0
+userptr_retries 0
+fault_received 0
+fault_repaired 0
+fault_stale 0
+fault_fatal 0
+userptr_revoked 0
+userptr_resumed 0
+userptr_rebased 0
+userptr_nonblock_retry 0
+fault_workers 0
+userptr_ack_failures 0
+userptr_mm_released 0
+pt_copied_bytes 0
+pt_l2_shared 0
+peak_userptr_pins 0
+pt_bytes 0
+system_bytes 0
+peak_contexts 1
+peak_jobs 1
+peak_images 2
+peak_mappings 18
+peak_system_bos 5
+peak_vram_bos 5
+peak_vram_bytes 20480
+peak_attachments 0
+peak_dma_maps 0
+peak_pt_bytes 32768
+peak_system_bytes 20480
+epoch 0
+content_epoch 0
+stopping 0
+pending 0
+last_context 0
+last_gpuva 0
+last_seqno 0
+last_reason 0
+last_error 0
+fault_gate 0
+fault_gate_reached 0
+fault_inject 0
+tlb_hits 49105
+tlb_misses 2653
+pte_reads 5306
+tlb_evictions 1944
+fault_records_pending 0
+replay_status 0
+[   82.015753] [drm] Initialized gpgpu_accel 0.1.0 for 0000:00:04.0 on minor 0
+[   82.020894] gpgpu_accel 0000:00:04.0: DRM/accel BO/PRIME/scheduler 可用，设备 ABI 1.2
+阶段 3E accel smoke 通过：乱序 wait、vector-add 97、ReLU 67、8x8 GEMM
+阶段 4A4 guest 自动验收通过
+GPGPU_4A4_RESULT=0
+阶段 4A5 guest 自动验收通过
+GPGPU_4A5_RESULT=0
+阶段 4A6 guest 自动验收通过
+GPGPU_4A6_RESULT=0
+阶段 4B0 guest 自动验收通过
+GPGPU_4B0_RESULT=0
+[   83.415756] e1000e: EEE TX LPI TIMER: 00000000
+[   83.446811] ACPI: PM: Preparing to enter system sleep state S5
+[   83.459249] reboot: Power down

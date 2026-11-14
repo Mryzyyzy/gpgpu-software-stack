@@ -25,7 +25,7 @@
 
 QEMU 设备源码、Linux 内核、Buildroot 和阶段实现计划位于同级的 GPU-guide 仓库或工作区目录。
 
-阶段4A已完成限定低地址路径：managed异步kernel复用SUBMIT/fence，1/4/16页补页、L2 COW A/B及完整新旧门禁已交付。设计、真实问题、运行命令和证据见[4A-6/7实现记录](docs/阶段4A6-4A7实现记录.md)。单范围最多1MiB、一个提交一个范围、全设备一个managed租期，COW默认关闭；4B device-private迁移尚未开始。
+阶段4A已完成限定低地址路径：managed异步kernel复用SUBMIT/fence，1/4/16页补页、L2 COW A/B及完整新旧门禁已交付。设计、真实问题、运行命令和证据见[4A-6/7实现记录](docs/阶段4A6-4A7实现记录.md)。单范围最多1MiB、一个提交一个范围、全设备一个managed租期，COW默认关闭；4B-0单页真实迁移可行性门禁已通过，实验默认关闭；4B-1至4B-6未开始。详见[4B-0报告](docs/阶段4B0真实迁移可行性报告.md)。
 
 ## 快速构建
 

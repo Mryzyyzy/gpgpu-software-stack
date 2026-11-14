@@ -6,7 +6,7 @@ mount -t debugfs none /sys/kernel/debug 2>/dev/null || true
 modprobe gpu-sched sched_policy=0
 modprobe gpgpu_accel
 case "$(uname -r)" in
-    *-gpgpu-4a5-debug*)
+    *-gpgpu-4a5-debug*|*-gpgpu-4b0-debug*)
         grep -q ' kasan_report$' /proc/kallsyms
         grep -q ' lock_acquire$' /proc/kallsyms
         echo '4A5_CONFIG=KASAN_LOCKDEP PASS' ;;

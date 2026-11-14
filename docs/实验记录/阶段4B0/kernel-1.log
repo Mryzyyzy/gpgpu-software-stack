@@ -1,0 +1,37 @@
+Using /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug/.config as base
+Merging /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/configs/stage3a.config
+#
+# merged configuration written to /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug/.config (needs make)
+#
+make: Entering directory '/home/yzy/work/gpgpu/linux-7.2'
+make[1]: Entering directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug'
+#
+# configuration written to .config
+#
+make[1]: Leaving directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug'
+make: Leaving directory '/home/yzy/work/gpgpu/linux-7.2'
+阶段3A内核配置已合并，原配置备份在 /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug/.config.before-stage3a
+Using /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug/.config as base
+Merging /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/configs/stage4b0.config
+#
+# merged configuration written to /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug/.config (needs make)
+#
+make: Entering directory '/home/yzy/work/gpgpu/linux-7.2'
+make[1]: Entering directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug'
+#
+# configuration written to .config
+#
+make[1]: Leaving directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug'
+make: Leaving directory '/home/yzy/work/gpgpu/linux-7.2'
+make: Entering directory '/home/yzy/work/gpgpu/linux-7.2'
+make[1]: Entering directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug'
+  SYNC    include/config/auto.conf.cmd
+  DESCEND objtool
+  CC [M]  drivers/accel/gpgpu/gpgpu_gem.o
+  CC [M]  drivers/accel/gpgpu/gpgpu_private.o
+  LD [M]  drivers/accel/gpgpu/gpgpu_accel.o
+  MODPOST Module.symvers
+  LD [M]  drivers/accel/gpgpu/gpgpu_accel.ko
+Kernel: arch/x86/boot/bzImage is ready  (#1)
+make[1]: Leaving directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug'
+make: Leaving directory '/home/yzy/work/gpgpu/linux-7.2'

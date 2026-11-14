@@ -227,7 +227,7 @@ DIAGNOSTIC=1 bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/
 - `../include/uapi/drm/gpgpu_accel.h` 是native ioctl正本；当前含正式VM_BIND/SUBMIT/COPY与默认关闭的特权TEST_JOB。
 - VRAM PRIME export 明确拒绝；SYSTEM 使用标准 PRIME handle/fd 接口和共享 reservation。
 - GPUVM/SCHED能力在研究线ABI1.1/1.2开启；旧ABI1.0拒绝正式GPUVA ioctl，不能静默当成VRAM offset解释。
-- 普通bind采用不可变快照，计算保守同步全部映射；DEMAND的独占临时根允许暂停时补叶/撤销并推进代次。4A-5已有自身HMM+KASAN/lockdep竞争验收；4A-6/7现已增加单范围managed异步kernel及L2 COW实验；4B迁移仍待后续。
+- 普通bind采用不可变快照，计算保守同步全部映射；DEMAND的独占临时根允许暂停时补叶/撤销并推进代次。4A-5已有自身HMM+KASAN/lockdep竞争验收；4A-6/7现已增加单范围managed异步kernel及L2 COW实验；4B-0已通过默认关闭的单页真迁移门禁，完整迁移仍待后续。
 
 ## 4A-6/7 managed与全阶段门禁
 
@@ -243,3 +243,16 @@ bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段4
 ```
 
 只在设备ABI1.2/replay与驱动HMM/coherent门禁就绪时声明USERPTR_COMPUTE bit6。每任务一个注册范围、每设备一个managed租期，满时EBUSY；不是任意64位SVA或VRAM迁移。COW默认关闭，不能把减少表分配直接说成端到端稳定提速。
+
+## 4B-0 单页真实迁移可行性
+
+默认关闭。仅在显式 `experimental-maintenance=on` 的ABI1.2设备、DEVICE_PRIVATE内核和 `private_spike=1` 模块参数共同满足时开放64B特权实验入口。PRIVATE PFN仅存身份，数据真正存于共用drm_mm的4KiB VRAM槽；CPU普通访问经migrate_to_ram和独立维护D2H回迁，不保留有效RAM shadow。
+
+本地申请2MiB元数据区间被资源分配器扩为128MiB，struct page估算约2MiB；数据配额仍只有一页。普通与独立KASAN/lockdep各14项单页测试、3项内核HMM selftest及完整旧4A通过，设备121项QTest通过。完整锁/引用、失败复盘、实际成本及运行命令见[4B-0可行性报告](../docs/阶段4B0真实迁移可行性报告.md)。
+
+```bash
+# host：独立普通/诊断内核、镜像、121项设备回归与旧内核兼容构建。
+bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段4B0全门禁.sh
+```
+
+本轮设备最新数据由维护RMW验证，不能当作SIMT kernel已支持PRIVATE GPU PTE；managed runtime依旧是4A SYSTEM镜像。4B-1至4B-6、批量/超售/LRU/完整故障压力未完成。

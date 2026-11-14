@@ -61,7 +61,7 @@ class GuestOutput:
             self.userptr_cases.update(re.findall(r"4A3 ([0-9]{2}) PASS ", text))
             self.userptr_total |= "4A3_TOTAL=11 PASS" in text
             self.userptr_lifetimes.update(re.findall(r"4A3_LIFETIME_(reset|unbind)=PASS", text))
-        if self.phase in ("4a4", "4a5", "4a6"):
+        if self.phase in ("4a4", "4a5", "4a6", "4b0"):
             self.feed_phase4a4(decoded)
         if self.phase != "4a4":
             self.success |= f"阶段 {self.phase.upper()} guest 自动验收通过" in text
@@ -137,7 +137,7 @@ class GuestOutput:
         if self.phase == "4a3":
             complete = (self.userptr_cases == {f"{n:02d}" for n in range(1, 12)} and
                         self.userptr_total and self.userptr_lifetimes == {"reset", "unbind"})
-        if self.phase in ("4a4", "4a5", "4a6"):
+        if self.phase in ("4a4", "4a5", "4a6", "4b0"):
             complete = (self.fault_cases == Counter({f"{n:02d}": 1 for n in range(1, 22)}) and
                         self.active_cases == Counter({f"{n:02d}": 1 for n in range(1, 12)}) and
                         self.smoke_count == 4 and
@@ -189,6 +189,50 @@ class GuestOutput:
         return errors
 
 
+class PrivateOutput(GuestOutput):
+    """新单页门禁必须先完成，再检查完整4A；单个总PASS不能掩盖缺题/skip。"""
+    def __init__(self, diagnostic=False):
+        super().__init__("4a6", diagnostic)
+        self.private_cases = Counter()
+        self.private_marks = Counter()
+        self.hmm_cases = Counter()
+        self.private_tail = ""
+        self.private_success = False
+        self.private_result = False
+
+    def feed(self, chunk):
+        # 基类自己维护UTF-8状态；新增解析器使用独立增量解码以处理中文分块。
+        super().feed(chunk)
+        if not hasattr(self, "private_decoder"):
+            self.private_decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+        lines = (self.private_tail + self.private_decoder.decode(chunk)).split("\n")
+        self.private_tail = lines.pop()
+        if len(self.private_tail) > 131072:
+            self.failed = True
+            self.private_tail = ""
+        for raw in lines:
+            line = raw.rstrip("\r")
+            case = re.fullmatch(r"4B0 ([0-9]{2}) PASS .+", line)
+            if case: self.private_cases[case[1]] += 1
+            hmm = re.fullmatch(r"ok [0-9]+ hmm\.hmm_device_private\.(migrate|migrate_fault|migrate_release)", line)
+            if hmm: self.hmm_cases[hmm[1]] += 1
+            if line in ("4B0_TOTAL=14 PASS", "4B0_PGMAP_UNLOAD=PASS", "4B0_HMM_SELFTEST=3 PASS"):
+                self.private_marks[line] += 1
+            if line == "阶段 4B0 guest 自动验收通过": self.private_success = True
+            result = re.fullmatch(r"GPGPU_4B0_RESULT=(-?[0-9]+)", line)
+            if result:
+                self.private_result |= int(result[1]) == 0
+                self.failed |= int(result[1]) != 0
+            if re.match(r"(?:not ok|Bail out!|ok .+# SKIP)", line): self.failed = True
+
+    def passed(self, code):
+        return (super().passed(code) and self.private_success and self.private_result and
+                self.hmm_cases == Counter({"migrate": 1, "migrate_fault": 1, "migrate_release": 1}) and
+                self.private_cases == Counter({f"{i:02d}": 1 for i in range(1,15)}) and
+                self.private_marks == Counter({"4B0_TOTAL=14 PASS": 1,
+                    "4B0_PGMAP_UNLOAD=PASS": 1, "4B0_HMM_SELFTEST=3 PASS": 1}))
+
+
 def qemu_command(args):
     """集中选择设备属性；4A4 独立开启 replay，旧阶段保持原有设备数量和属性。"""
     command = [str(args.qemu), "-M", "q35,hpet=off", "-m", "2G", "-smp", "2",
@@ -202,10 +246,12 @@ def qemu_command(args):
     if args.gpuvm:
         command = [arg + ",experimental-gpuvm=on" if arg.startswith("gpgpu,addr=")
                    else arg for arg in command]
-    if args.phase in ("4a4", "4a5", "4a6"):
+    if args.phase in ("4a4", "4a5", "4a6", "4b0"):
         command = [arg + ",experimental-replay=on" if arg.startswith("gpgpu,addr=")
                    else arg for arg in command]
-    if args.phase in ("2", "3p", "4a3", "4a4", "4a5", "4a6"):
+    if args.phase == "4b0":
+        command = [arg + ",experimental-maintenance=on" if arg.startswith("gpgpu,addr=") else arg for arg in command]
+    if args.phase in ("2", "3p", "4a3", "4a4", "4a5", "4a6", "4b0"):
         # 单设备阶段保持固定 BDF，不让额外设备改变计数或缺页测试基线。
         command = command[:-4]
     return command
@@ -215,7 +261,7 @@ def main():
     accel = pathlib.Path(__file__).resolve().parents[1]
     workspace = accel.parent.parent
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--phase", choices=("2", "3b", "3c", "3e", "3f", "3p", "4a3", "4a4", "4a5", "4a6"), default="3b")
+    parser.add_argument("--phase", choices=("2", "3b", "3c", "3e", "3f", "3p", "4a3", "4a4", "4a5", "4a6", "4b0"), default="3b")
     parser.add_argument("--gpuvm", action="store_true",
                         help="显式启用研究线 GPUVM；4A4 同时启用 ABI 1.2 replay")
     parser.add_argument("--diagnostic", action="store_true", help="4A5要求真实KASAN/lockdep内核标记")
@@ -228,10 +274,12 @@ def main():
                         default=None)
     parser.add_argument("--timeout", type=int, default=240)
     args = parser.parse_args()
-    if args.phase in ("3e", "3f", "3p", "4a3", "4a4", "4a5", "4a6") and not args.gpuvm:
+    if args.phase in ("3e", "3f", "3p", "4a3", "4a4", "4a5", "4a6", "4b0") and not args.gpuvm:
         parser.error("3E 正式 GPUVA 必须显式 --gpuvm，不自动降级到 legacy")
     # 直接使用共享入口的 4A4 调用也默认复用已有 HMM 内核。
-    kernel_build = "build-gpgpu-4a3" if args.phase in ("4a4", "4a5", "4a6") else "build"
+    kernel_build = "build-gpgpu-4a3" if args.phase in ("4a4", "4a5", "4a6", "4b0") else "build"
+    if args.phase == "4b0":
+        kernel_build = "build-gpgpu-4b0" + ("-debug" if args.diagnostic else "")
     args.kernel = args.kernel or workspace / f"linux-7.2/{kernel_build}/arch/x86/boot/bzImage"
     args.image = args.image or accel / f"build/rootfs-stage{args.phase}.ext2"
     args.log = args.log or accel / f"build/stage{args.phase}-guest.log"
@@ -246,7 +294,7 @@ def main():
                                # 此 QEMU 对字面 /tmp 强制改用 /var/tmp；尾斜线保留同一目录，
                                # 让 snapshot 仍写入 /tmp，不绕过镜像锁或关闭 snapshot。
                                env={**os.environ, "TMPDIR": "/tmp/"})
-    output = GuestOutput(args.phase, args.diagnostic)
+    output = PrivateOutput(args.diagnostic) if args.phase == "4b0" else GuestOutput(args.phase, args.diagnostic)
     login_sent = test_sent = False
     deadline = time.monotonic() + args.timeout
     try:
@@ -294,7 +342,7 @@ def main():
         process.stdout.close()
     passed = output.passed(code)
     print(f"\nguest={'通过' if passed else '失败'}，QEMU退出码={code}，原始日志={args.log}")
-    if not passed and args.phase in ("4a4", "4a5", "4a6"):
+    if not passed and args.phase in ("4a4", "4a5", "4a6", "4b0"):
         if args.phase == "4a6":
             print(f"4A6用例={dict(output.managed_cases)}, 生命周期={dict(output.managed_life)}, 标记={dict(output.managed_markers)}, 性能样本={output.perf_rows}", file=sys.stderr)
         if args.phase in ("4a5", "4a6"):

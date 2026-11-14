@@ -392,5 +392,39 @@ class Phase4A6Test(unittest.TestCase):
         self.assertFalse(result.passed(0))
 
 
+class Phase4B0Test(unittest.TestCase):
+    def log(self, debug=False):
+        base = Phase4A6Test().log(debug)
+        cases = "".join(f"4B0 {i:02d} PASS PRIVATE\n" for i in range(1,15))
+        hmm = "".join(f"ok {i} hmm.hmm_device_private.{name}\n" for i,name in enumerate(("migrate","migrate_fault","migrate_release"),1))
+        return (cases + "4B0_TOTAL=14 PASS\n4B0_PGMAP_UNLOAD=PASS\n" + hmm +
+                "4B0_HMM_SELFTEST=3 PASS\n" + base +
+                "阶段 4B0 guest 自动验收通过\nGPGPU_4B0_RESULT=0\n")
+
+    def test_complete_split(self):
+        for debug in (False, True):
+            out = RUNNER_MODULE["PrivateOutput"](debug)
+            raw = self.log(debug).encode()
+            for start in range(0,len(raw),97): out.feed(raw[start:start+97])
+            self.assertTrue(out.passed(0))
+
+    def test_missing_duplicate_and_selftest_skip(self):
+        good = self.log(True)
+        for bad in (good.replace("4B0 14 PASS PRIVATE\n", ""),
+                    good.replace("4B0 14", "4B0 12"),
+                    good.replace("ok 2 hmm.hmm_device_private.migrate_fault", "ok 2 # SKIP private unavailable"),
+                    good.replace("hmm.hmm_device_private.migrate_fault", "hmmXhmm_device_privateXmigrate_fault"),
+                    good.replace("4A6_LIFE 17 PASS 生命周期\n", ""),
+                    "GPGPU_4B0_RESULT=1\n" + good):
+            out = RUNNER_MODULE["PrivateOutput"](True); out.feed(bad.encode())
+            self.assertFalse(out.passed(0))
+
+    def test_explicit_maintenance_device(self):
+        args = SimpleNamespace(qemu="qemu",kernel="bzImage",image="rootfs.ext2",gpuvm=True,phase="4b0")
+        devices = [item for item in qemu_command(args) if item.startswith("gpgpu,addr=")]
+        self.assertEqual(len(devices),1)
+        self.assertIn("experimental-maintenance=on",devices[0])
+
+
 if __name__ == "__main__":
     unittest.main()

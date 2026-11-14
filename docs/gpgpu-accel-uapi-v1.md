@@ -2,7 +2,7 @@
 
 > **状态**：已接通 3E 的 VM_BIND、GPUVA SUBMIT/COPY 和 runtime accel transport。研究线设备 ABI1.1 提供正式用户 GPUVA；默认设备 ABI1.0 仍只提供 BO/PRIME，正式 GPUVA ioctl 返回 EOPNOTSUPP。特权 TEST_JOB 仍默认关闭，不用于正式计算。实现与真实问题见 [3E 实现记录](阶段3E实现记录.md)。
 
-4A-3主动userptr接口继续支持。2026-11-13的4A-4新增ABI1.2自动补页路径：USERPTR_COPY设置DEMAND flag后，真实缺页经FQ/vector3/HMM worker修复并恢复原COPY；QUERY以bit5单独声明。4A-6现已通过原SUBMIT开放单注册范围的异步managed kernel（bit6），DEVICE_PRIVATE及迁移仍未实现。详见[实现记录](阶段4A4缺页闭环实现记录.md)及[设备协议](gpgpu-abi-v1.2.md)。
+4A-3主动userptr接口继续支持。2026-11-13的4A-4新增ABI1.2自动补页路径：USERPTR_COPY设置DEMAND flag后，真实缺页经FQ/vector3/HMM worker修复并恢复原COPY；QUERY以bit5单独声明。4A-6现已通过原SUBMIT开放单注册范围的异步managed kernel（bit6），通用DEVICE_PRIVATE managed迁移接口仍未提供；4B-0仅开放下文独立root单页实验接口。详见[实现记录](阶段4A4缺页闭环实现记录.md)及[设备协议](gpgpu-abi-v1.2.md)。
 
 ## 1. 边界与四种地址
 
@@ -37,6 +37,7 @@
 | `0x0c` | USERPTR_UNREGISTER | 24 | 注销私有handle与notifier | 4A-3最小路径 |
 | `0x0d` | USERPTR_COPY | 48 | HMM/短pin/DMA/同址PTE，返回前撤销 | 4A-3最小路径 |
 | `0x0e` | USERPTR_QUERY | 32 | 查询注册上限、范围数、同步COPY时限 | 4A-1/3 |
+| `0x0f` | PRIVATE_SPIKE | 64 | 默认关闭的CAP_SYS_ADMIN单页真实迁移实验 | 4B-0 |
 
 标准 `GEM_CLOSE`、PRIME、SYNCOBJ 继续用 DRM 自带 ioctl；声明 `DRIVER_GEM/SYNCOBJ` 只是接入框架，不代表 3A 已能创建 BO 或执行 GPU 作业。
 
@@ -169,3 +170,26 @@ CPU_PREP 的 timeout 约束 reservation fence 等待；外部 dma-buf exporter �
 临时根仅固定普通BO元数据并预分配userptr私有L2，初始叶无效；每次真实fault校验R/W、注册边界、任务epoch/seq/token及HMM backing代次。设备COMPUTE访问范围由每次访存检查，用户访问列表不是授权依据。只保留任务期间的短pin，独立对外done fence signal之前detach worker、撤根ACK并归还页。MM变化沿用4A-5的暂停撤销继续，权限失效/注销/mm退出错误终止。
 
 Unregister/close先取消并停止活跃访问，排空worker后才移除notifier；异步job额外kref保持范围元数据。unbind停止DMA后直接剥离异步硬件租期，不等待一个可能阻塞于外部依赖的job最终free。具体锁序、所有权、17项生命周期、COW与性能边界见[4A-6/7实现记录](阶段4A6-4A7实现记录.md)。
+
+## 4B-0：PRIVATE_SPIKE可行性实验接口
+
+这是默认关闭的实验入口，不是通用managed迁移ABI。结构64B，原有QUERY72B/SUBMIT96B不变；驱动QUERY仅在实验就绪时声明 `GPGPU_ACCEL_CAP_PRIVATE_SPIKE=bit7`。需要DEVICE_PRIVATE实际内核、ABI1.2/replay/设备MAINT bit10与 `private_spike=1`。
+
+| 偏移 | 字段 | 规则 |
+| ---: | --- | --- |
+| 0–15 | size/version/flags/reserved | size64、version1；flags/reserved为0 |
+| 16 | op:u32 | QUERY0、MIGRATE1、XOR32 2、RETURN3、INJECT4 |
+| 20 | word_offset:u32 | XOR32使用的页内字节偏移，4字节对齐且<4096；其他op为0 |
+| 24 | cpu_va:u64 | MIGRATE/XOR32为当前mm低地址页；其他op为0 |
+| 32 | value:u64 | XOR32 mask≤u32；INJECT 0–3；其他op为0 |
+| 40 | resident:u64 | 输入0，输出设备当前private页数（0或1） |
+| 48 | cpu_faults:u64 | 输入0，输出成功CPU缺页回迁累计，不包含显式RETURN |
+| 56 | metadata_bytes:u64 | 输入0，输出实际元数据resource跨度，本地128MiB |
+
+所有op要求CAP_SYS_ADMIN，否则EPERM。MIGRATE/XOR32要求当前mm与打开file的owner_mm一致，跨mm EXDEV；XOR还必须匹配仍驻留页的owner/VA。QUERY、RETURN、INJECT是root设备级诊断，故不伪装每file独立private池。
+
+MIGRATE仅接受 `[0x10000,0x80000000)` 内4KiB对齐匿名私有RW普通页；忙的单槽EBUSY，非法字段/高VA EINVAL，缺能力EOPNOTSUPP，拒绝类型EOPNOTSUPP，权限不足EACCES。它不把CPU VA或PRIVATE PFN当作DMA地址。返回成功时CPU PTE已经迁成PRIVATE，数据在VRAM，后续CPU普通load/store自动回迁。
+
+XOR32使用设备维护通道更新真实VRAM，是用于验证“回迁读取最新设备内容”的诊断，不是SIMT计算能力。RETURN按PRIVATE PFN回迁，成功不增加cpu_faults。INJECT 1模拟下一次DMA-map失败、2模拟下一次复制失败、3拒绝下一次迁入的应急容量保证；0清除。它们是一次性软件诊断，不能称为真实IOMMU故障。CPU fault D2H失败返回SIGBUS，不能给应用旧shadow或零页冒充原数据。
+
+驱动控制的full reset在private驻留时EBUSY；正常unbind先按PFN回迁，再拆pgmap。未经驱动协调的强制reset、物理surprise removal、完整managed/SIMT PRIVATE映射不在本轮保证内。设计、14项双内核门禁、3项HMM selftest和真实问题见[4B-0报告](阶段4B0真实迁移可行性报告.md)。

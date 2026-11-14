@@ -8,7 +8,7 @@ modprobe gpu-sched sched_policy=0
 modprobe gpgpu_accel
 /usr/bin/gpgpu-managed-test
 case "$(uname -r)" in
-    *-gpgpu-4a5-debug*) echo '4A6_PERF_MODE=diagnostic-skip' ;;
+    *-gpgpu-4a5-debug*|*-gpgpu-4b0-debug*) echo '4A6_PERF_MODE=diagnostic-skip' ;;
     *)
         for cow in 0 1; do
             echo "$cow" > /sys/module/gpgpu_accel/parameters/userptr_l2_cow

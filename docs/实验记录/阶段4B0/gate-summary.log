@@ -1,0 +1,3 @@
+4B0_GATE normal/debug=0 PASS
+4B0_GATE normal/debug=1 PASS
+4B0_ALL=PASS，原始日志: /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4b0-final
