@@ -160,7 +160,8 @@ void gpgpu_fault_kick(struct gpgpu_accel *gpu)
 
 int gpgpu_fault_init(struct gpgpu_accel *gpu)
 {
-    mutex_init(&gpu->fault_mutex);
+    mutex_init(&gpu->fault_lifetime_lock);
+    sema_init(&gpu->fault_slot, 1);
     init_completion(&gpu->dma_stopped);
     atomic_set(&gpu->fault_gate, 0);
     atomic_set(&gpu->fault_gate_reached, 0);
@@ -178,8 +179,17 @@ void gpgpu_fault_fini(struct gpgpu_accel *gpu)
     /* stopping已经置位，IRQ/poll不会再提交；先排空使用FQ的worker再free。 */
     cancel_work_sync(&gpu->fault_work);
     /* 停止ACK已发布，租期清理不再访问BAR；等待它归还映射后再释放绑定资源。 */
-    mutex_lock(&gpu->fault_mutex);
-    mutex_unlock(&gpu->fault_mutex);
+    mutex_lock(&gpu->fault_lifetime_lock);
+    /* 异步job可能无限等待外部依赖，remove只收回其DMA租期，不等job最终释放。
+     * 未run的根没有PFN；已run的访问在调用本函数前已有DMA_STOP ACK。
+     * 同步ioctl有自己的有界等待，仍需join栈上lease，才能安全释放绑定资源。 */
+    if (!gpgpu_userptr_stop_async(gpu)) {
+        mutex_unlock(&gpu->fault_lifetime_lock);
+        down(&gpu->fault_slot);
+        up(&gpu->fault_slot);
+    } else {
+        mutex_unlock(&gpu->fault_lifetime_lock);
+    }
     if (gpu->fault_ring)
         dma_free_coherent(&gpu->pdev->dev, GPGPU_FAULT_RING_BYTES,
                             gpu->fault_ring, gpu->fault_dma);
@@ -191,7 +201,7 @@ void gpgpu_fault_detach(struct gpgpu_fault_lease *lease)
     struct gpgpu_accel *gpu = lease->ctx->gpu;
     unsigned long flags;
 
-    /* fault_mutex仍由ioctl持有，摘指针到排空work之间不能插入下一租期。
+    /* fault_slot仍由租期持有，摘指针到排空work之间不能插入下一租期。
      * IRQ稍后再排一个work也只会看到NULL，不会取得已释放的lease。 */
     spin_lock_irqsave(&gpu->ring_lock, flags);
     if (gpu->fault_lease == lease)

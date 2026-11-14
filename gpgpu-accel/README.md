@@ -15,6 +15,7 @@
 - [4A-3 最小主动镜像](#4a-3-最小主动镜像)
 - [4A-4 自动缺页COPY](#4a-4-自动缺页copy)
 - [4A-5 并发撤销与诊断验收](#4a-5-并发撤销与诊断验收)
+- [4A-6/7 managed与全阶段门禁](#4a-67-managed与全阶段门禁)
 - [源码阅读顺序](#源码阅读顺序)
 - [阶段边界](#阶段边界)
 
@@ -226,4 +227,19 @@ DIAGNOSTIC=1 bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/
 - `../include/uapi/drm/gpgpu_accel.h` 是native ioctl正本；当前含正式VM_BIND/SUBMIT/COPY与默认关闭的特权TEST_JOB。
 - VRAM PRIME export 明确拒绝；SYSTEM 使用标准 PRIME handle/fd 接口和共享 reservation。
 - GPUVM/SCHED能力在研究线ABI1.1/1.2开启；旧ABI1.0拒绝正式GPUVA ioctl，不能静默当成VRAM offset解释。
-- 普通bind采用不可变快照，计算保守同步全部映射；DEMAND的独占临时根允许暂停时补叶/撤销并推进代次。4A-5已有自身HMM+KASAN/lockdep竞争验收；通用userptr kernel、范围COW、managed runtime和4B迁移仍待后续。
+- 普通bind采用不可变快照，计算保守同步全部映射；DEMAND的独占临时根允许暂停时补叶/撤销并推进代次。4A-5已有自身HMM+KASAN/lockdep竞争验收；4A-6/7现已增加单范围managed异步kernel及L2 COW实验；4B迁移仍待后续。
+
+## 4A-6/7 managed与全阶段门禁
+
+复用原SUBMIT与独立sync_file，新增heap短租期、跨线程可归还的单名额semaphore、注销/关闭/MM退出/解绑收尾。fault可选择1/4/16页窗口，L2 COW先共享普通BO表、修改前独占化；完整原理、失败复盘、中文注释阅读路线及216样本见[实现记录](../docs/阶段4A6-4A7实现记录.md)。
+
+```bash
+# host：先增量构建再部署新镜像，不覆盖已验收的4A5或基础rootfs。
+bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/部署阶段4A6镜像.sh
+# host：managed算子、17项生命周期、普通内核性能及完整4A5/4A4/4A3。
+bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段4A6验收.sh
+# host：全阶段门禁还包括诊断内核、115项QTest、旧accel和legacy cdev。
+bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段4A7回归.sh
+```
+
+只在设备ABI1.2/replay与驱动HMM/coherent门禁就绪时声明USERPTR_COMPUTE bit6。每任务一个注册范围、每设备一个managed租期，满时EBUSY；不是任意64位SVA或VRAM迁移。COW默认关闭，不能把减少表分配直接说成端到端稳定提速。

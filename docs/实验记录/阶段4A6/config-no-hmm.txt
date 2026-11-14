@@ -1,0 +1,8 @@
+/home/yzy/work/gpgpu/linux-7.2/build/.config
+CONFIG_MMU_NOTIFIER=y
+# CONFIG_TRANSPARENT_HUGEPAGE is not set
+CONFIG_DRM_ACCEL_GPGPU=m
+# CONFIG_SW_SYNC is not set
+# CONFIG_KASAN is not set
+# CONFIG_PROVE_LOCKING is not set
+# CONFIG_DEBUG_ATOMIC_SLEEP is not set

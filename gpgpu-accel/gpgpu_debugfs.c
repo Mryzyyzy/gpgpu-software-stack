@@ -21,7 +21,7 @@ static const char * const names[GS_COUNT] = {
     "userptr_invalidations", "userptr_retries",
     "fault_received", "fault_repaired", "fault_stale", "fault_fatal",
     "userptr_revoked", "userptr_resumed", "userptr_rebased", "userptr_nonblock_retry",
-    "fault_workers", "userptr_ack_failures", "userptr_mm_released"
+    "fault_workers", "userptr_ack_failures", "userptr_mm_released", "pt_copied_bytes", "pt_l2_shared"
 };
 
 /* 设备64位计数拆成两次32位MMIO，高-低-高重读避免进位时拼接错误。 */
@@ -53,6 +53,7 @@ static int stats_show(struct seq_file *s, void *unused)
      * 真正要求同代一致的epoch/fault元组在后面ring_lock内读取。 */
     for (i = 0; i < GS_COUNT; i++)
         seq_printf(s, "%s %lld\n", names[i], atomic64_read(&gpu->stats[i]));
+    seq_printf(s, "peak_userptr_pins %lld\n", atomic64_read(&gpu->peak_up_pins));
     seq_printf(s, "pt_bytes %lld\nsystem_bytes %llu\n", atomic64_read(&gpu->pt_bytes), system);
     for (i = 0; i <= GS_DMA_MAPS; i++)
         seq_printf(s, "peak_%s %lld\n", names[i], atomic64_read(&gpu->peaks[i]));
@@ -204,7 +205,7 @@ static ssize_t control_write(struct file *file, const char __user *user, size_t 
         if (val) atomic_set(&gpu->fault_gate_reached, 0);
         atomic_set(&gpu->fault_gate, val);
     } else if (!strncmp(buf, "fault_inject ", 13) && !kstrtoint(buf+13, 0, &val) &&
-               val >= 0 && val <= 4) {
+               val >= 0 && val <= 6) {
         atomic_set(&gpu->fault_inject, val);
     } else if (!strncmp(buf, "inject ", 7) && !kstrtoint(buf+7, 0, &val) &&
         val >= 0 && !(val & ~15) && (val & 12) != 12)

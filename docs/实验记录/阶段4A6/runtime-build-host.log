@@ -1,0 +1,7 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-runtime'
+cc -O2 -g -Wall -Wextra -Werror -Iinclude -I../gpgpu-kmd/include/uapi -I../include/uapi -D_GNU_SOURCE -c gpgpu_runtime.c -o gpgpu_runtime_accel.o
+cc -O2 -g -Wall -Wextra -Werror -Iinclude -I../gpgpu-kmd/include/uapi -I../include/uapi -D_GNU_SOURCE gpgpu_runtime_accel.o tests/gpgpu-smoke.c -pthread -o gpgpu-smoke
+cc -O2 -g -Wall -Wextra -Werror -Iinclude -I../gpgpu-kmd/include/uapi -I../include/uapi -D_GNU_SOURCE gpgpu_runtime_accel.o tests/gpgpu-managed-test.c -pthread -o gpgpu-managed-test
+./gpgpu-completion-test
+runtime完成单测通过：超时/EINTR/缓存、单叶快路径/多叶错误、长等待与导出失败
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-runtime'

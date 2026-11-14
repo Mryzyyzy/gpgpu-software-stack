@@ -17,7 +17,7 @@
 `gpgpu_arg_binding` 使用 `buffer + offset`，accel runtime 重定位为本file的GPUVA。
 每次launch先COPY最新参数到独立SYSTEM BO，再写入地址槽，原始args不被修改。此参数快照
 步骤同步，实际计算仍异步。KMD页表只映射授权BO，设备R/W/X校验才是访存安全边界。
-Malloc/Free等待MAP/UNMAP ACK后才复用VA；首版不做参数池、局部页表COW或无阻塞分配。
+Malloc/Free等待MAP/UNMAP ACK后才复用VA；普通路径不做参数池或无阻塞分配；4A-6仅对managed临时根提供可选L2 COW。
 
 同一 `gpgpu_device` 可供多个提交线程使用；但 `gpgpuClose()` 是所有持有该 device 或其 buffer
 的线程都结束后的最终操作，不能与其他 runtime API 并发调用。
@@ -53,3 +53,30 @@ modprobe gpgpu_accel
 # 选择另一块设备；每次open都有独立GPUVA。
 GPGPU_DEVICE=/dev/accel/accel1 /usr/bin/gpgpu-stage3e-smoke
 ```
+
+## 4A managed API
+
+`gpgpuManagedAlloc/Free`在1MiB低地址匿名arena内按页分配/回收；`gpgpuManagedRegister/Unregister`登记已有低地址范围，原mmap仍归应用。两种模式互斥。数据不上传到VRAM，不永久pin；CPU VA就是kernel使用的GPUVA，普通BO分配在高半GPUVA避免冲突。
+
+`gpgpuLaunchManaged(dev, &info, args, prefetch_pages, &job)`只使用info的kernel、offset、grid/block/max_cycles；info.args与address_arg_mask必须清零。args是8个主机u64值，数据地址槽填managed CPU指针，runtime生成独占小端快照。prefetch_pages只允许1/4/16，下一次真实fault时尝试邻页，不表示提前完成迁移。提交成功后用原`gpgpuWait`等待，再读取CPU数据；任务执行期间应用不得并发改写相关CPU数据。
+
+每设备最多一个managed任务，满时BUSY；一个任务授权一个范围，arena内可容纳多个数组。范围最多1MiB，RV32只接受低于2GiB的匿名私有普通页。legacy/缺capability时明确拒绝；本接口不声称cudaMallocManaged全功能。
+
+```c
+/* CPU初始化managed数组，p数值可直接放入kernel的指针参数槽。 */
+void *p;
+gpgpu_status status = gpgpuManagedAlloc(dev, 4096, &p);
+if (status == GPGPU_STATUS_OK) {
+    ((unsigned *)p)[0] = 41;
+    /* code是已经上传的RV32 kernel BO；此例约定它对args[0]指向的数加1。 */
+    uint64_t args[8] = {(uintptr_t)p};
+    gpgpu_launch_info info = {.kernel = code, .grid = {1,1,1}, .block = {1,1,1}};
+    gpgpu_job job;
+    status = gpgpuLaunchManaged(dev, &info, args, 1, &job);
+    if (status == GPGPU_STATUS_OK) status = gpgpuWait(dev, job, UINT64_MAX);
+    /* 只有status为OK才读取GPU结果；Free先同步并注销授权，再归还自有CPU映射。 */
+    gpgpuManagedFree(dev, p);
+}
+```
+
+真实三算子与非幂等性能测试在[managed测试](tests/gpgpu-managed-test.c)，完整设计和原始证据入口在[4A-6/7记录](../docs/阶段4A6-4A7实现记录.md)。

@@ -16,6 +16,8 @@ _Static_assert(sizeof(struct drm_gpgpu_bind_op) == 32, "bind operation layout");
 _Static_assert(sizeof(struct drm_gpgpu_vm_bind) == 56, "bind request layout");
 _Static_assert(sizeof(struct drm_gpgpu_bo_access) == 8, "access entry layout");
 _Static_assert(sizeof(struct drm_gpgpu_submit) == 96, "submit layout");
+_Static_assert(offsetof(struct drm_gpgpu_submit, userptr_handle) == 92, "managed reserved alias");
+_Static_assert(GPGPU_SUBMIT_MANAGED == 1 && GPGPU_SUBMIT_PREFETCH_16 == 4, "managed flags");
 _Static_assert(sizeof(struct drm_gpgpu_copy) == 64, "copy layout");
 _Static_assert(sizeof(struct drm_gpgpu_context_status) == 40, "status layout");
 

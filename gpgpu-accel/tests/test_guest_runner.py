@@ -358,5 +358,39 @@ class Phase4A5Test(unittest.TestCase):
             self.assertFalse(output.passed(0))
 
 
+class Phase4A6Test(unittest.TestCase):
+    def log(self, diagnostic=False):
+        base = Phase4A5Test().log(diagnostic)
+        managed = "".join(f"4A6 {n:02d} PASS 算子\n" for n in (1,2,3,5))
+        life = "".join(f"4A6_LIFE {n:02d} PASS 生命周期\n" for n in range(1,18)) + "4A6_LIFE_TOTAL=17 PASS\n"
+        if diagnostic:
+            performance = "4A6_PERF_MODE=diagnostic-skip\n"
+        else:
+            perf_fixture = runpy.run_path(str(pathlib.Path(__file__).with_name("test_4a6_perf.py")))["fixture"]
+            performance = perf_fixture() + "\n4A6_PERF_MODE=normal\n" + ("4A6 04 PASS 性能\n4A6_RUNTIME=PASS\n" * 2)
+        return (base + managed + life + "4A6_RUNTIME=PASS\n" + performance +
+                "阶段 4A6 guest 自动验收通过\nGPGPU_4A6_RESULT=0\n")
+
+    def test_complete_and_split(self):
+        for debug in (False, True):
+            result = GuestOutput("4a6", debug)
+            raw = self.log(debug).encode()
+            # 性能串口很长，73字节切块同时覆盖UTF-8/字段跨read，避免O(N²)逐字节重扫。
+            for offset in range(0, len(raw), 73): result.feed(raw[offset:offset+73])
+            self.assertTrue(result.passed(0))
+
+    def test_missing_duplicate_and_wrong_kernel(self):
+        text = self.log(True)
+        for bad, debug in ((text.replace("4A6_LIFE 17 PASS 生命周期\n", ""), True),
+                           (text.replace("4A6 05", "4A6 03"), True), (text, False)):
+            result = GuestOutput("4a6", debug); result.feed(bad.encode())
+            self.assertFalse(result.passed(0))
+
+    def test_nested_error(self):
+        result = GuestOutput("4a6", True)
+        result.feed(("GPGPU_4A5_RESULT=1\n" + self.log(True)).encode())
+        self.assertFalse(result.passed(0))
+
+
 if __name__ == "__main__":
     unittest.main()

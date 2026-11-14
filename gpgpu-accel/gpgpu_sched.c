@@ -116,6 +116,7 @@ struct gpgpu_job {
     struct gpgpu_file *ctx;
     struct gpgpu_hw_fence *hw;
     struct gpgpu_done_fence *done; /* 对外独立终态，不能把scheduler内部指针交给用户fd。 */
+    struct gpgpu_fault_lease *lease; /* 异步managed job独占；在done signal前停止并归还短pin。 */
     struct gpgpu_start_gate *start_gate; /* 仅旧主动COPY使用；DEMAND由notifier维护独占租期。 */
     struct gpgpu_command_desc *descs; /* CPU预构建的线协议；真正运行时再写入ring。 */
     struct drm_gem_object *objects[GPGPU_JOB_OBJECTS]; /* 每项都持GEM引用直到free。 */
@@ -226,7 +227,7 @@ bool gpgpu_fault_snapshot(struct gpgpu_accel *gpu, struct gpgpu_fault_lease *lea
     return true;
 }
 
-/* 运行前只接纳仍由同步ioctl保活的同一租期。queued根没有userptr PFN，
+/* 运行前只接纳仍由同步ioctl或异步job保活的同一租期。queued根没有userptr PFN，
  * 失效后可重基于新代次启动；真正页表读取仍必须等HMM/序号复查。
  * 已超时detach、注销或mm退出的job不能借旧image重新安装任何物理backing。 */
 int gpgpu_fault_job_start(struct gpgpu_accel *gpu, struct gpgpu_vm_image *image)
@@ -239,6 +240,7 @@ int gpgpu_fault_job_start(struct gpgpu_accel *gpu, struct gpgpu_vm_image *image)
     if (!lease || lease->image != image || READ_ONCE(lease->cancelled) ||
         READ_ONCE(lease->up->dying))
         return -ECANCELED;
+    lease->started = true;
     generation = atomic64_read(&lease->up->generation);
     if (lease->start_generation != generation) {
         lease->start_generation = generation;
@@ -643,6 +645,7 @@ static void gpgpu_job_free(struct drm_sched_job *base)
                  GPGPU_ACCEL_FAULT_ERRNO | -base->s_fence->finished.error);
     gpgpu_count(job->gpu, GS_FINISHED, 1);
     gpgpu_count(job->gpu, GS_ERRORS, !!base->s_fence->finished.error);
+    gpgpu_userptr_finish(job->lease);
     /* 覆盖未run即取消的job：先固定context错误，再发布独立完成事实。
      * 必须先signal再put BO，外部exporter的最终unmap可能等待resv中的本fence；
      * 此时scheduler已确认硬件停止，提前通知不会让用户复用仍被DMA访问的内存。 */
@@ -1183,6 +1186,8 @@ static void formal_abort(struct gpgpu_job *job)
 {
     unsigned i;
 
+    gpgpu_userptr_finish(job->lease);
+
     for (i = 0; i < job->nobjects; i++)
         drm_gem_object_put(job->objects[i]);
     gpgpu_vm_put(job->image);
@@ -1366,7 +1371,12 @@ int gpgpu_submit_ioctl(struct drm_device *drm, void *data, struct drm_file *file
     if (!ctx->gpu->gpuvm)
         return -EOPNOTSUPP;
     if (a->size != sizeof(*a) || a->version != GPGPU_ACCEL_UAPI_VERSION ||
-        a->flags || a->reserved || a->reserved2 || a->kernel_gpuva & 3 ||
+        (a->flags & ~(GPGPU_SUBMIT_MANAGED | GPGPU_SUBMIT_PREFETCH_4 | GPGPU_SUBMIT_PREFETCH_16)) ||
+        ((a->flags & (GPGPU_SUBMIT_PREFETCH_4 | GPGPU_SUBMIT_PREFETCH_16)) ==
+            (GPGPU_SUBMIT_PREFETCH_4 | GPGPU_SUBMIT_PREFETCH_16)) ||
+        (!(a->flags & GPGPU_SUBMIT_MANAGED) && (a->flags || a->reserved2)) ||
+        ((a->flags & GPGPU_SUBMIT_MANAGED) && !a->userptr_handle) ||
+        a->reserved || a->kernel_gpuva & 3 ||
         (a->args_bytes != 0 && a->args_bytes != GPGPU_KERNEL_ARGS_BYTES) ||
         (!a->args_bytes && a->args_gpuva) || (a->args_gpuva & 7) ||
         a->max_cycles > GPGPU_COMPUTE_LIMIT_CYCLES || a->access_count > GPGPU_ACCEL_MAX_ACCESS_BOS ||
@@ -1389,7 +1399,9 @@ int gpgpu_submit_ioctl(struct drm_device *drm, void *data, struct drm_file *file
         if (IS_ERR(access))
             return PTR_ERR(access);
     }
+    mutex_lock(&ctx->userptr_lock);
     if (!drm_dev_enter(drm, &idx)) {
+        mutex_unlock(&ctx->userptr_lock);
         kfree(access);
         return -ENODEV;
     }
@@ -1399,7 +1411,18 @@ int gpgpu_submit_ioctl(struct drm_device *drm, void *data, struct drm_file *file
         ret = PTR_ERR(job);
         goto out;
     }
-    job->image = gpgpu_vm_get(ctx->planned);
+    if (a->flags & GPGPU_SUBMIT_MANAGED) {
+        job->lease = gpgpu_userptr_prepare(ctx, file, a->userptr_handle, a->flags);
+        if (IS_ERR(job->lease)) {
+            ret = PTR_ERR(job->lease);
+            job->lease = NULL;
+            formal_abort(job);
+            goto out;
+        }
+        job->image = gpgpu_vm_get(job->lease->image);
+    } else {
+        job->image = gpgpu_vm_get(ctx->planned);
+    }
     ret = gpgpu_vm_range(job->image, a->kernel_gpuva, 4, GPGPU_ACCEL_PERM_EXEC);
     if (!ret && a->args_bytes)
         ret = gpgpu_vm_range(job->image, a->args_gpuva, a->args_bytes, GPGPU_ACCEL_PERM_READ);
@@ -1432,6 +1455,7 @@ int gpgpu_submit_ioctl(struct drm_device *drm, void *data, struct drm_file *file
 out:
     mutex_unlock(&ctx->gpu->submit_lock);
     drm_dev_exit(idx);
+    mutex_unlock(&ctx->userptr_lock);
     kfree(access);
     return ret;
 }

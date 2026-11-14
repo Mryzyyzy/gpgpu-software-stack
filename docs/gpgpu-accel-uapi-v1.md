@@ -2,7 +2,7 @@
 
 > **状态**：已接通 3E 的 VM_BIND、GPUVA SUBMIT/COPY 和 runtime accel transport。研究线设备 ABI1.1 提供正式用户 GPUVA；默认设备 ABI1.0 仍只提供 BO/PRIME，正式 GPUVA ioctl 返回 EOPNOTSUPP。特权 TEST_JOB 仍默认关闭，不用于正式计算。实现与真实问题见 [3E 实现记录](阶段3E实现记录.md)。
 
-4A-3主动userptr接口继续支持。2026-11-13的4A-4新增ABI1.2自动补页路径：USERPTR_COPY设置DEMAND flag后，真实缺页经FQ/vector3/HMM worker修复并恢复原COPY；QUERY以bit5单独声明。仍不支持通用异步userptr kernel、DEVICE_PRIVATE或迁移。详见[实现记录](阶段4A4缺页闭环实现记录.md)及[设备协议](gpgpu-abi-v1.2.md)。
+4A-3主动userptr接口继续支持。2026-11-13的4A-4新增ABI1.2自动补页路径：USERPTR_COPY设置DEMAND flag后，真实缺页经FQ/vector3/HMM worker修复并恢复原COPY；QUERY以bit5单独声明。4A-6现已通过原SUBMIT开放单注册范围的异步managed kernel（bit6），DEVICE_PRIVATE及迁移仍未实现。详见[实现记录](阶段4A4缺页闭环实现记录.md)及[设备协议](gpgpu-abi-v1.2.md)。
 
 ## 1. 边界与四种地址
 
@@ -48,7 +48,7 @@
 
 HMM配置开启时，ABI1.1再增加 `GPGPU_ACCEL_CAP_USERPTR_COPY=bit4`，当前 `accel_caps=0x1f`。不支持时保持0xf，新接口返回EOPNOTSUPP。原QUERY仍72字节，新增限额通过32字节USERPTR_QUERY返回，不能把新增能力写成旧程序必须接受的固定caps等式。
 
-ABI1.2同时具备设备REPLAY及驱动HMM门禁时增加 `GPGPU_ACCEL_CAP_USERPTR_REPLAY=bit5`，当前accel_caps=0x3f。HMM不满足时不声明bit4/5，但普通GPUVM/BO仍可用。
+ABI1.2同时具备设备REPLAY及驱动HMM门禁时增加 `GPGPU_ACCEL_CAP_USERPTR_REPLAY=bit5`，4A-6增加 `GPGPU_ACCEL_CAP_USERPTR_COMPUTE=bit6`，当前accel_caps=0x7f。HMM不满足时不声明bit4/5/6，但普通GPUVM/BO仍可用。
 
 ### 3.0 userptr主动镜像接口
 
@@ -150,3 +150,22 @@ CPU_PREP 的 timeout 约束 reservation fence 等待；外部 dma-buf exporter �
 ## 5. 负向测试门禁
 
 `gpgpu-query.c` 验证能力与坏请求；`gpgpu-bo-test.c` 验证对象/CPU/PRIME边界；`gpgpu-sched-test.c` 验证同步和恢复；`gpgpu-vm-test.c` 验证VM_BIND坏指针/count/溢出/对齐/重叠/权限、失败batch/输出syncobj回滚、拆分、重映射、关闭handle、跨context GPUVA隔离及权限降级。runtime smoke覆盖三个算子、尾部哨兵、并发launch与全部D2H收尾。32位compat真实guest调用、完整热拔并发、页表预算压力与KASAN/lockdep属于3F，不能把结构布局检查当作这些门禁已经完成。
+
+## 4A-6：异步managed SUBMIT扩展
+
+原SUBMIT编号0x07和96B布局不变；offset92的reserved2使用同位置union别名userptr_handle。
+
+| flags/字段 | 契约 |
+| --- | --- |
+| flags=0 | 旧BO语义不变，reserved2必须0 |
+| MANAGED bit0 | userptr_handle必须为同一mm/file内仍有效的注册ID |
+| PREFETCH_4 bit1 | 仅MANAGED时允许；与bit2互斥 |
+| PREFETCH_16 bit2 | 仅MANAGED时允许；不设bit1/2表示单页 |
+| kernel/args | 仍为普通BO的X/R GPUVA，不能将userptr授权升级为执行权限 |
+| in/out syncobj/point | 复用原依赖和完成发布；不另加WAIT ioctl |
+
+未知flags、两种窗口同时设置、缺ID、旧模式reserved2非零都返回EINVAL；不存在ID为ENOENT，跨mm为EXDEV，缺capability为EOPNOTSUPP。全设备一个managed租期名额，含排队时间；名额满返回EBUSY，同范围的主动COPY也背压，避免持lease锁等后序job。多个数组放在同一已登记范围，暂不支持一次提交多个独立注册ID。
+
+临时根仅固定普通BO元数据并预分配userptr私有L2，初始叶无效；每次真实fault校验R/W、注册边界、任务epoch/seq/token及HMM backing代次。设备COMPUTE访问范围由每次访存检查，用户访问列表不是授权依据。只保留任务期间的短pin，独立对外done fence signal之前detach worker、撤根ACK并归还页。MM变化沿用4A-5的暂停撤销继续，权限失效/注销/mm退出错误终止。
+
+Unregister/close先取消并停止活跃访问，排空worker后才移除notifier；异步job额外kref保持范围元数据。unbind停止DMA后直接剥离异步硬件租期，不等待一个可能阻塞于外部依赖的job最终free。具体锁序、所有权、17项生命周期、COW与性能边界见[4A-6/7实现记录](阶段4A6-4A7实现记录.md)。

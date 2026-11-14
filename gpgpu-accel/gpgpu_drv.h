@@ -11,6 +11,7 @@
 #include <linux/kref.h>
 #include <linux/idr.h>
 #include <linux/completion.h>
+#include <linux/semaphore.h>
 
 #define GPGPU_BO_MAX_BYTES (64ULL << 20)
 #define GPGPU_FILE_MAX_BYTES (128ULL << 20)
@@ -33,7 +34,7 @@ enum gpgpu_stat {
     GS_UP_HMM, GS_UP_INVALIDATIONS, GS_UP_RETRIES,
     GS_FAULT_RECEIVED, GS_FAULT_REPAIRED, GS_FAULT_STALE, GS_FAULT_FATAL,
     GS_UP_REVOKED, GS_UP_RESUMED, GS_UP_REBASED, GS_UP_NONBLOCK,
-    GS_UP_WORKERS, GS_UP_ACK_FAILURES, GS_UP_MM_RELEASE, GS_COUNT
+    GS_UP_WORKERS, GS_UP_ACK_FAILURES, GS_UP_MM_RELEASE, GS_PT_COPIED_BYTES, GS_PT_SHARED, GS_COUNT
 };
 
 /* 一块PCI设备的共享状态。内嵌drm_device让框架引用能保住整个gpu；
@@ -70,7 +71,9 @@ struct gpgpu_accel {
     dma_addr_t fault_dma;
     u32 fault_consumer; /* ring_lock保护的单调消费计数；IRQ不直接解析记录。 */
     struct work_struct fault_work;
-    struct mutex fault_mutex; /* 全设备最多一个同步demand租期，trylock提供背压。 */
+    struct mutex fault_lifetime_lock; /* detach/free与remove检查lease指针串行；worker不取此锁。 */
+    struct semaphore fault_slot; /* 单个有界租期名额：提交线程取得，job回收线程归还。
+     * semaphore允许跨线程up；不能用要求同一owner解锁的mutex实现异步所有权。 */
     struct gpgpu_fault_lease *fault_lease; /* ring_lock保护；detach后排空work再释放。 */
     struct completion dma_stopped; /* unplug标记不等于DMA已停，停止ACK后才唤醒租期回收者。 */
     atomic_t fault_gate, fault_gate_reached, fault_inject; /* root诊断，一次性有界竞态窗口。 */
@@ -81,7 +84,7 @@ struct gpgpu_accel {
     u64 hw_generation;
     struct gpgpu_vm_image *active_image;
     atomic64_t stats[GS_COUNT];
-    atomic64_t peaks[GS_DMA_MAPS + 1], peak_pt_bytes;
+    atomic64_t peaks[GS_DMA_MAPS + 1], peak_pt_bytes, peak_up_pins;
     u64 peak_system_bytes; /* memory_lock保护，统计自probe以来的成功分配峰值。 */
     struct list_head contexts; /* submit_lock 保护，只记录仍持有ctx引用的对象。 */
     atomic_t inject_next, fail_pt_after;
@@ -154,6 +157,8 @@ static inline void gpgpu_count(struct gpgpu_accel *gpu, enum gpgpu_stat stat, s6
 {
     s64 now = atomic64_add_return(delta, &gpu->stats[stat]);
 
+    if (delta > 0 && stat == GS_UP_PINS)
+        gpgpu_peak(&gpu->peak_up_pins, now);
     /* 只给当前存活量记峰值，submitted等累计计数不再重复记录。 */
     if (delta > 0 && stat <= GS_DMA_MAPS)
         gpgpu_peak(&gpu->peaks[stat], now);

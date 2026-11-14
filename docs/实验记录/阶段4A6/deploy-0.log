@@ -1,0 +1,28 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'
+make -C "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3" M="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel" MO="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4a6-module" modules
+make[1]: Entering directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3'
+make[2]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4a6-module'
+  CC [M]  gpgpu_drv.o
+  CC [M]  gpgpu_sched.o
+  CC [M]  gpgpu_debugfs.o
+  CC [M]  gpgpu_userptr.o
+  CC [M]  gpgpu_fault.o
+  LD [M]  gpgpu_accel.o
+  MODPOST Module.symvers
+  LD [M]  gpgpu_accel.ko
+make[2]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4a6-module'
+make[1]: Leaving directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3'
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'
+resize2fs 1.47.0 (5-Feb-2023)
+guest 镜像: /tmp/gpgpu-stage4a4.cHCIdW/rootfs-stage4a4.ext2
+内核镜像: /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/arch/x86/boot/bzImage
+模块版本: 7.2.0 SMP preempt mod_unload 
+7f6259e8e9d56562ed602ebe329a132ba6d37ae7a9fc7f14329d9a8bcd33dd17  /tmp/gpgpu-stage4a4.cHCIdW/rootfs-stage4a4.ext2
+4A4 guest 镜像: /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/rootfs-stage4a6.ext2
+7206afef4fb4566b6b14ea15190b95babec6fd4ae3c18f20f495217b955b8004  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/rootfs-stage4a6.ext2
+57addd400721692098c02a6c0f444299916988fb8c9e999c4452206f428094df  /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/arch/x86/boot/bzImage
+4ef35d446858c9e115ee99673ec1fb94feda950490631a58a8032a830297d4a3  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4a6-module/gpgpu_accel.ko
+aab58e426f249411631822b9865aede12e43a553e8c9b98253ec361c8249f6a2  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/rootfs-stage4a6.ext2
+57addd400721692098c02a6c0f444299916988fb8c9e999c4452206f428094df  /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/arch/x86/boot/bzImage
+099739a5e0f1ce2e82b8fbc6b6484923728a8a03a91e5a2b48063f1af0a0830a  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/rootfs-stage4a6.ext2
+57addd400721692098c02a6c0f444299916988fb8c9e999c4452206f428094df  /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/arch/x86/boot/bzImage

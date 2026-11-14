@@ -1,0 +1,273 @@
+{
+  "created_utc": "2026-11-14T02:18:04.237714+00:00",
+  "repositories": {
+    "software": {
+      "path": "/home/yzy/work/gpgpu/gpgpu-software-stack",
+      "head": "b9eb85a97f95960415e0153b39a89a75c8815310",
+      "dirty": "M README.md\n M docs/README.md\n M docs/gpgpu-accel-uapi-v1.md\n M gpgpu-accel/README.md\n M gpgpu-accel/gpgpu_debugfs.c\n M gpgpu-accel/gpgpu_drv.c\n M gpgpu-accel/gpgpu_drv.h\n M gpgpu-accel/gpgpu_fault.c\n M gpgpu-accel/gpgpu_fault.h\n M gpgpu-accel/gpgpu_sched.c\n M gpgpu-accel/gpgpu_userptr.c\n M gpgpu-accel/gpgpu_vm.c\n M gpgpu-accel/gpgpu_vm.h\n M \"gpgpu-accel/scripts/\\350\\277\\220\\350\\241\\214\\351\\230\\266\\346\\256\\2653B\\351\\252\\214\\346\\224\\266.py\"\n M gpgpu-accel/tests/.gitignore\n M gpgpu-accel/tests/Makefile\n M gpgpu-accel/tests/gpgpu-query.c\n M gpgpu-accel/tests/gpgpu-uapi-layout.c\n M gpgpu-accel/tests/test_guest_runner.py\n M gpgpu-runtime/.gitignore\n M gpgpu-runtime/Makefile\n M gpgpu-runtime/README.md\n M gpgpu-runtime/gpgpu_runtime.c\n M gpgpu-runtime/gpgpu_runtime_legacy.c\n M gpgpu-runtime/include/gpgpu.h\n M include/uapi/drm/gpgpu_accel.h\n?? \"docs/\\345\\256\\236\\351\\252\\214\\350\\256\\260\\345\\275\\225/\\351\\230\\266\\346\\256\\2654A6/\"\n?? \"docs/\\351\\230\\266\\346\\256\\2654A6-4A7\\345\\256\\236\\347\\216\\260\\350\\256\\260\\345\\275\\225.md\"\n?? \"gpgpu-accel/scripts/guest\\351\\230\\266\\346\\256\\2654A6\\351\\252\\214\\346\\224\\266.sh\"\n?? \"gpgpu-accel/scripts/\\344\\277\\235\\345\\255\\230\\351\\230\\266\\346\\256\\2654A6\\350\\257\\201\\346\\215\\256.py\"\n?? \"gpgpu-accel/scripts/\\346\\261\\207\\346\\200\\273\\351\\230\\266\\346\\256\\2654A6\\346\\200\\247\\350\\203\\275.py\"\n?? \"gpgpu-accel/scripts/\\350\\277\\220\\350\\241\\214\\351\\230\\266\\346\\256\\2654A6\\351\\252\\214\\346\\224\\266.sh\"\n?? \"gpgpu-accel/scripts/\\350\\277\\220\\350\\241\\214\\351\\230\\266\\346\\256\\2654A7\\345\\233\\236\\345\\275\\222.sh\"\n?? \"gpgpu-accel/scripts/\\351\\203\\250\\347\\275\\262\\351\\230\\266\\346\\256\\2654A6\\351\\225\\234\\345\\203\\217.sh\"\n?? gpgpu-accel/tests/gpgpu-managed-lifecycle-test.c\n?? gpgpu-accel/tests/test_4a6_perf.py\n?? gpgpu-runtime/tests/gpgpu-managed-test.c"
+    },
+    "guide": {
+      "path": "/home/yzy/work/gpgpu/GPU-guide",
+      "head": "cf6bd190926e01393396e3095ecf6ea0a1ec14be",
+      "dirty": "M README.md\n M docs/decisions.md\n M docs/project-memory.md\n M docs/roadmap.md\n M docs/session-log.md\n M \"docs/\\351\\230\\266\\346\\256\\2654A-4B\\345\\256\\236\\347\\216\\260\\350\\256\\241\\345\\210\\222.md\"\n M \"\\351\\241\\271\\347\\233\\256\\350\\256\\241\\345\\210\\222\\344\\271\\246.md\""
+    },
+    "qemu": {
+      "path": "/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy",
+      "head": "6372678ba7ab4a7a198e16839cca024ea756c327",
+      "dirty": ""
+    }
+  },
+  "sources": {
+    "software/gpgpu-accel/gpgpu_drv.h": "c73bf2dabc9097ae2f7c23dd547d10c1b045db9e2ed72d53b42fcc5f195ece07",
+    "software/gpgpu-runtime/tests/gpgpu-completion-test.c": "f47fc835eec801bc4c5f6ecde3348c529e89d3973d2535c5176ced3c3a088c83",
+    "software/gpgpu-accel/scripts/guest阶段4A6验收.sh": "711b6bc9aff11a30d2001b8892fb06e41d4c757a79f594ecd87009123a5f7857",
+    "software/gpgpu-accel/tests/test_perf_report.py": "906e4dcab4b12d8624e17b7a4223d31e715925fdc105ae528031a6879ca391be",
+    "software/gpgpu-runtime/tests/gpgpu-fd-pressure-test.c": "fba120526055146af9f1e3db955b2f0703177e36e2fff7bf9e72acf5ded19d85",
+    "software/docs/阶段4A6-4A7实现记录.md": "300c2c3a0e9154c324553f4413401d91af852e3b3a7638b2be43bde43487dbdc",
+    "software/include/hw/gpgpu_abi_v2.h": "4aadda2cab703a65d8b79667356ef24048c0f2bbc6b01db86d907c0743f7ae6e",
+    "software/gpgpu-accel/README.md": "dbd0529cc9325e61d97c428f63f31ac582d9bff46953b6deadb283df745d29c1",
+    "software/gpgpu-accel/tests/gpgpu-userptr-fault-test.c": "3d29af4c55f5318582e1f6c6549f0c2310dc62f7023871cbef598d00998600d1",
+    "software/gpgpu-accel/tests/gpgpu-query.c": "f14d538c0364dc66cd087b38816b85247c7e3205012c2682c007e41cb0dc075a",
+    "software/gpgpu-accel/tests/test_kernel_setup.py": "55f53083d681bd43ae9b46ec5da939fb5708efcab918b656ca84315b9a7cf00d",
+    "software/include/hw/gpgpu_abi_v3.h": "503d7978a1c402bca0b547c2d83980d973c3bbceb42e2092b226ce988104cbb0",
+    "software/gpgpu-accel/scripts/部署阶段3B镜像.sh": "c178fecbc9456a903b124fd52cd8672edfa8e0c6acc9e390df971245d9e99e6f",
+    "software/gpgpu-runtime/.gitignore": "a8aeafe4e60a8541b51d0e18c4433bed3a6351e3f9e7dc0e717e56a94bcc1a47",
+    "software/gpgpu-accel/tests/test_guest_runner.py": "3a7149be7e74c420026089ac96e88d9a9ad0a94b31c06a96a0149b5c01f982ee",
+    "software/gpgpu-accel/scripts/运行阶段3B验收.py": "60d65013a73696b029e588deda9b6d7dcd9c216084b4cae2e9eee60a7867596f",
+    "software/gpgpu-accel/configs/stage3a.config": "881da752767bc9f0a59d8f30f33e405ed1aae16a0bdf416f6436f8fed3d29eab",
+    "software/gpgpu-accel/tests/gpgpu-lifecycle-test.c": "e5a312b9f4dcf85291260f8f67a334ddf8afcbb3073271ae859c5582efc42417",
+    "software/gpgpu-accel/.gitignore": "020c2606e8ed484089c2083e0be438b9d0736bee1558a6b76af0d58bd23f69cf",
+    "software/gpgpu-accel/gpgpu_trace.h": "5930356f2a431f2fbd75ab206fe7292f0c08a4ed2305da49aa86ad251084626f",
+    "software/gpgpu-accel/scripts/guest阶段4A4验收.sh": "157e1d3b6325d5ac4f20d2b7ecaa9f4033308ff4dbbe13d5d0f0a5bed076efca",
+    "software/gpgpu-runtime/tests/gpgpu-smoke.c": "e00195c3fbd6700cc90768cbbb6d830466881efa754308fbc55e266f9da71eb5",
+    "software/gpgpu-accel/tests/.gitignore": "72a94603a1768718a9596ab70a9eec768a27802b2536492c4d5382a4705d2c22",
+    "software/gpgpu-runtime/gpgpu_runtime_legacy.c": "03878be3533b5f7a36fe7960729db1857e001c4426af68e2d24d1608f65b452a",
+    "software/gpgpu-accel/tests/gpgpu-managed-lifecycle-test.c": "19355a4dab256fdf07d08e8013fe779f943e66cba33c5af872d2ada240761fbf",
+    "software/gpgpu-accel/gpgpu_drv.c": "bf93348c00010ec378a25287deb7fbb73433bf47cd64b715f263e17e0726b3d1",
+    "software/gpgpu-accel/scripts/部署阶段4A5镜像.sh": "3b31a73d74ee32a4077fba41ec7df9352a63d9752a9a4f5f40a0331dff6633c4",
+    "software/gpgpu-accel/scripts/guest阶段3F验收.sh": "4b643a3a3563ed98a1f1320660026af9d7c131aee7933202e87f26c34f76e3b7",
+    "software/gpgpu-accel/gpgpu_gem.c": "ed36ddee67c71c6121297d92bc065c1146c418cc9fc9dd476deafb72920ffed8",
+    "software/gpgpu-accel/tests/gpgpu-sched-test.c": "0fd6908bbf06d98cc3953e3c5710cd2a5b38dcdc51679fff10258fe4e7805018",
+    "software/docs/README.md": "9062ec4e4ff1881664ee25f9ec3323b2ebc0bc061ec7516127a387b9fc65cdb1",
+    "software/gpgpu-accel/configs/stage3f-debug.config": "597494836e3320d6aa5ef576bf537814ac448a0c58a90848b9b3a28bb229da11",
+    "software/gpgpu-accel/.clangd": "197d0886f4f3a37dbf6d543c42d173d63acc7fbb343f23d42b2d77b74292613a",
+    "software/gpgpu-accel/scripts/guest阶段4A5验收.sh": "80a0533c2409c95da187ca97ee51722ec23faefeeadb2a2be635e862e7bdf739",
+    "software/gpgpu-accel/scripts/guest阶段3B验收.sh": "136de88e27158011e672bbc214c2ffb116dced55e2f71880e102e3b06edcb40a",
+    "software/gpgpu-accel/gpgpu_userptr.h": "d3c2c236c285f46e3446bc3566391b2590889c7ab0792960cc54c88b97955b9f",
+    "software/gpgpu-accel/scripts/准备阶段4A5调试内核.sh": "0c2226917b3c47b8d2be32b542015727c7fe12c53991cbbb6922a6bcab69bde4",
+    "software/gpgpu-accel/configs/stage4a3.config": "a46b91ec7a6ffb7c8b01c21ed955737bb4247a5f32536f2810c104ad755fab76",
+    "software/docs/gpgpu-accel-uapi-v1.md": "4131656859fbc0ad54a4b8839ba7da1e38c32cdb68b6f98c6e3381e4f00df100",
+    "software/gpgpu-accel/tests/gpgpu-device-abi-v2-layout.c": "e401e59ef4e9108129633a35807abffb28d473d1416ced1ba5a717fe00a3c11e",
+    "software/gpgpu-accel/scripts/运行阶段4A6验收.sh": "5360916bdaf09dd5d8423c9c218d1cf16daff9853981c3d838d487d25aa21013",
+    "software/include/uapi/drm/gpgpu_accel.h": "92e36d23af31073f26386db6177c86a0373e3d2f602e656d5aa1331fa286f645",
+    "software/gpgpu-accel/tests/gpgpu-vm-test.c": "ac017baf5b12bc87ae8fec77cdcd8c6b78653001f90e7f9035b09076ecdb37cc",
+    "software/gpgpu-accel/scripts/运行阶段4A3验收.sh": "02a5445e88aac93666cf5d42fa4886f5e09019bd4f6b77a25c65e2751b30a472",
+    "software/gpgpu-accel/scripts/保存阶段4A6证据.py": "e0469d8d153e550036caeb5f7338f31a1ff73b88193b30a8b3c2ec92edcfc776",
+    "software/gpgpu-runtime/tests/gpgpu-managed-test.c": "69ec6bed464a0e7f2bf57ea773a2d264c9f049873225de67815b941715913251",
+    "software/gpgpu-accel/scripts/准备阶段3F调试内核.sh": "12c4c679df999292b82382c47d1fc2875de01b8d4081e9901f8011780dcd39e4",
+    "software/gpgpu-accel/scripts/部署阶段4A6镜像.sh": "a7dbc14872bc921fd84e7b9484bf26646abbdcdfc58b816dd41c8541b17dfec5",
+    "software/gpgpu-accel/configs/gpgpu-scheduler.conf": "c82af12b9b84913add2f0efcb8c20c061fce4e14a1d6dc16f56049102c82edaa",
+    "software/gpgpu-accel/gpgpu_prime.c": "8492066d670f080ca796cb8100f4f060d157f47c5cb83e85fe93fe84a17b35f8",
+    "software/gpgpu-accel/tests/gpgpu-perf-test.c": "2dc8ef20c76344b7499a9f7f830244ec070fee8cfe4ae503563fbec82acc2f60",
+    "software/gpgpu-accel/scripts/guest阶段3C验收.sh": "825e09e0e8bd5c8e3df8c5b47a4d3cedeb1db2a8752681b558f212bb6a4d618f",
+    "software/gpgpu-accel/tests/gpgpu-bo-test.c": "cf9e4f03f1b34011484735d9ae434003472d5c42f2f1bc82c4c1729c01e126bc",
+    "software/gpgpu-accel/scripts/运行阶段4A4验收.sh": "d2effc4cde6f95dc3a0551eba654a8865a223ea8ec86eec383bb3cb38803d77d",
+    "software/gpgpu-accel/scripts/guest阶段3A验收.sh": "0953b75d0dc2c562db877b5723ffdc33b7469dce4c1f82d79fa9b0e544b763e4",
+    "software/gpgpu-accel/tests/gpgpu-test.h": "85876ea3d3bc7af952233ff42dc9c9d01e269c919aa399f904811cf3b4b7c348",
+    "software/README.md": "7fb2f3b0747a43a87a6b9ef4fd2060dfcccf520c5bf0a2f0034725aa72074edb",
+    "software/gpgpu-accel/scripts/部署阶段4A4镜像.sh": "2822b269c0b4ec845f390272b9ec0953bc7cbc95d7da8b3fea476ef7453efaba",
+    "software/gpgpu-accel/Makefile": "c91c0f8e73b5417e332476cf0fcbcc2c27bd717bf8629c3c6641934618031dcf",
+    "software/gpgpu-accel/gpgpu_fault.c": "8d1891c17803b71ea546c59cb4a430ff42c66ae5e70445e2dd50baeb7b349c0a",
+    "software/gpgpu-accel/scripts/运行阶段4A7回归.sh": "8c4787b5b1392aa35e3282ff089cfbca05a9c239873cec2405e988eec3a93fbe",
+    "software/gpgpu-accel/kernel-integration/0001-gpgpu-accel-kbuild.patch": "1fa0fdc3b551e01ea8d00d61252570785d7bdc2837dbfd037326191e4e9ce10b",
+    "software/gpgpu-runtime/README.md": "5b50740337e723c23e2ae5fbce62ec320b55a33f204a44854e808d603621468a",
+    "software/gpgpu-accel/gpgpu_sched.c": "87f87313b355103d2f00ce31889cbaeccd4ccaa80c8ccaff9345d98bc9421dbd",
+    "software/gpgpu-accel/tests/gpgpu-uapi-layout.c": "7449fc2fdde404b648636aed0104b6af57b6eac768b245f1c4e8ec59c6e8c20b",
+    "software/gpgpu-runtime/gpgpu_runtime.c": "69493cb01a1f95ba55c4303c7c817e8a5bde7501fd6cd2018ded8bf8791d334d",
+    "software/gpgpu-accel/gpgpu_vm.h": "baaf9b3f012bd99fbf2ada3c9c1fba65e3b59694947283ab440dc4be30cd504d",
+    "software/gpgpu-accel/tests/test_4a6_perf.py": "ae5b5e86a7267452c27060dfd9fb24acb8d124fccb3fda2bade7195ea1f983c3",
+    "software/gpgpu-accel/tests/Makefile": "a821e6040498a122e2afb64502ac88bc6d4994d7393ce2649699a5edb946d570",
+    "software/gpgpu-accel/scripts/运行阶段4A5验收.sh": "f9ea0f1b424a888d372ce87226395223c33e0e9c492980e4cd782220dae2d44b",
+    "software/gpgpu-accel/tests/gpgpu-userptr-test.c": "f8164eaf77be42c9c97cfd0e1cfc5d6b66acb538816a9ca1fc30d679ff856e06",
+    "software/gpgpu-accel/scripts/guest阶段3E验收.sh": "09160b244e899a245749d285dae046052e56a7f19dc1f14fc001da79838aa571",
+    "software/gpgpu-accel/scripts/部署阶段3C镜像.sh": "c8e50753e1105c1e661989137c62239c66895665b929e35de15dddf78d55a8ce",
+    "software/gpgpu-accel/scripts/部署阶段3A镜像.sh": "0c01392149355919dc11f9111a1cc442d192a6740ca821c0f1abc6acd699d3ca",
+    "software/gpgpu-accel/configs/stage4a5-debug.config": "92efb51b779d79573367293e2b46406b57a04de67e29fbf84d6dbef147190479",
+    "software/gpgpu-accel/scripts/准备阶段4A3内核.sh": "1b31e53be91d02321f8d94f72321ef7c822028fd4496821783d609459b2e8a42",
+    "software/gpgpu-accel/scripts/运行阶段3F完整验收.sh": "a51dd099fc446bef64a9e9871aaf902361139021b979be77759065352d36ddd0",
+    "software/gpgpu-runtime/Makefile": "dbd0e956509d27845411f002450383fe2f28ba492d2323ec58c7926b710d6f87",
+    "software/gpgpu-accel/gpgpu_fault.h": "b712246c7be0b517313fa35bffeadd42d1be277115d1215a77a1a023aade41b8",
+    "software/gpgpu-accel/scripts/汇总阶段3F性能.py": "6a46aec697da4be963ad2cd18a149a4604e4bcfec051d67f1620b40e0fc336d4",
+    "software/gpgpu-accel/scripts/部署阶段4A3镜像.sh": "f84d189ad409247d2907205c975a7dcb4cf7254b0261d38b39e971b6a9521dd1",
+    "software/gpgpu-accel/scripts/运行阶段3C验收.sh": "99c44985dbddd4fc1b07e502f425a3e456454aabac30b722de3a4c3e58f9f88b",
+    "software/gpgpu-accel/gpgpu_vm.c": "23d6bbcd94f1ffb91581ab5fb7370eaab311d2f045a93f3b841cf69f4bc125ba",
+    "software/gpgpu-accel/scripts/保存阶段3F证据.py": "24f8f478c131a6a13a7840482076e25774266ed1072aa99d463e9b6ad9edc84e",
+    "software/gpgpu-accel/gpgpu_debugfs.c": "a8b00454f8542710cd19d8687b87ab30ea1e544330109f1e6b3885ac132a1e2d",
+    "software/gpgpu-accel/gpgpu_gem.h": "bfbbb92c8e638e627b382a70ae8bb74b797652a13806ff52f173db5348877bf5",
+    "software/gpgpu-runtime/include/gpgpu.h": "26de2f039fa0aacfdabff25d54f0b7fd6fe431a543c842642f045d5e6cc12981",
+    "software/gpgpu-accel/scripts/汇总阶段4A6性能.py": "add9e10739b4f79df026f3959732eee34fab3541a2ed58ac38a36a977bd666d5",
+    "software/gpgpu-accel/scripts/guest阶段4A3验收.sh": "b4f53e19ea8be957ad821c9c4ab5bc0f9a232563179de66e82d804baa44fe523",
+    "software/gpgpu-accel/scripts/guest阶段3F性能.sh": "0f56690ae64e9ece2900bf2808b1be44262478199d49a40b66c574f49f0e0fcb",
+    "software/gpgpu-accel/tests/gpgpu-userptr-race-test.c": "24b4a06c37c8cff5e5a71ac5ebb61f1bfd78bfc4e5ad0f76d27632f0c15def1d",
+    "software/gpgpu-accel/scripts/准备阶段3A内核.sh": "a62ef7334fb6e232afd291885e926aa15b32c3b79f75a2b2a05587c1c29479b3",
+    "software/gpgpu-accel/gpgpu_userptr.c": "a6023d292741d33a08e3f31cad00963b2d87e7134442e6fc89d858b6e84ed9ea",
+    "software/gpgpu-accel/Kconfig": "1a2b3d4f1c0cac616f7ec7f0ac4bc93d0ede417561ebb8abcc728d642c8008fe",
+    "guide/docs/阶段4A-4B实现计划.md": "5df530a04fa12fc487b0fb1b9f5e1d3bd2ce3ce43dcaa9379dd6d835afbdb315",
+    "guide/AGENTS.md": "b9e9fdcdf1e2b5504f1cfc1be7b5491b625bf639027ad5195c2d23bc9fee8157",
+    "guide/docs/session-log.md": "eed26a4fe974c04135d08332c80398d8c06de0d929aef0432effccfea6c2341c",
+    "guide/GPU实验手册": "e6110495f980778397b4ae6350b8d1a18e0295d91e541371c40408403927a145",
+    "guide/README.md": "7ce01bc2ad57c150ea3419bce1f5c2dfa1718cf47ad673871ff5c339dea34033",
+    "guide/docs/阶段3实现计划.md": "41622d28b89ec3d41f950631a68ab2c3edfa5c52f008cb59e154bf44a6bda187",
+    "guide/docs/BAR2-RAM-backed评估.md": "478f64d60012017aa6058efa15e384d80ab555bfec1c3b8d99ec5613f18211fb",
+    "guide/GPU硬件手册": "a19a1a48eb15310668eb011816a8f9ebf720863d1db6590f3b2fd2ef24d6671b",
+    "guide/docs/project-memory.md": "39d327d5a8367fd23ac0b2ad5777656ce9909a63bbf7de5f5f137b5d837f416b",
+    "guide/docs/roadmap.md": "826933f2d997896a0823e08d9eaee97899fe1fe143f99292b06eead27b0c9c23",
+    "guide/docs/decisions.md": "d688638200d05fbe32e73a513ab5565e5eddc48655bb93e928c894cfea7d4ab4",
+    "guide/docs/阶段2实现计划.md": "c1be2ef83d5640a3e57ace73ba716614463df3bc648e7a14155641f5cf4fd624",
+    "guide/index": "bd2ece71f456453ce888bb76dd80465463d518ec86718754bb1ea8ba1b26c7f5",
+    "guide/gpgpu参考项目.md": "e4878a1260b6223f357a14e596447dc8c4a0694e93174003cf895634c84098f5",
+    "guide/docs/阶段1实现计划.md": "85d73f45e72212dfc3e0137703d77c2728c9891f31e762053e26d967985863e5",
+    "guide/docs/阶段0实现计划.md": "e9feb0c47bba740ca214d139356687b991202086cc20103078a6c9c6327e24e9",
+    "guide/项目计划书.md": "6d878fb9a2ac755ea45f3a45cb8fd9865f104766e76b93fb35dc9f188fae12bb",
+    "qemu/hw/gpgpu/gpgpu_replay.h": "a1e994f873cf91402b9a8fabc8b489df93401e8aa86b5dc9968a3b15cf60b18e",
+    "qemu/hw/gpgpu/gpgpu_core.c": "ba12fd41a8826517b5b2b97c88c37b902447ac1413be93f805f8eef59820851d",
+    "qemu/tests/qtest/gpgpu-test.c": "9bf0d9d3d12af5caee257386a319eacc05fcf8ed1767ab732aa6b6092915cfc2",
+    "qemu/hw/gpgpu/gpgpu_abi_v3.h": "503d7978a1c402bca0b547c2d83980d973c3bbceb42e2092b226ce988104cbb0",
+    "qemu/hw/gpgpu/meson.build": "e7ea7bdcf9d3ad7a27bedef15099c5660bdef78ce1b5064f5128e05e7a16bac0",
+    "qemu/hw/gpgpu/gpgpu.c": "049dd3824be455044e480ad76b01f3d9b852ebf77550ab9b9572c7a8fc2ad1e7",
+    "qemu/hw/gpgpu/gpgpu_backend.h": "fa6002410f04a44147b6ef2c822061ffb5c5b7debd667a4a3e6b6508f8609efc",
+    "qemu/hw/gpgpu/gpgpu_core.h": "c92a0b775a1ccc1e147bc0b01af80207b731607bc9b227ddd06bd73b7bc9118c",
+    "qemu/hw/gpgpu/gpgpu_abi_v2.h": "4aadda2cab703a65d8b79667356ef24048c0f2bbc6b01db86d907c0743f7ae6e",
+    "qemu/tests/qtest/gpgpu-gpuvm-test.c": "d387d4d07392d690ea17d21a08353eaead5e06b990face171d446cb61b1cc3b3",
+    "qemu/hw/gpgpu/gpgpu_replay.c": "69c478dee13a5911e76f5cfc9a7dae2519f29cb236ee72b01f90490c527be562",
+    "qemu/hw/gpgpu/gpgpu.h": "6a10bc209263b25c9d88d74b699870848339408caa9e86889f8673e00a43b2f9",
+    "qemu/Makefile.camp": "9879d1e7582d9381ceb24c76b3f1058571a31b3a0a75894e9fb40acad32fde34",
+    "qemu/hw/gpgpu/gpgpu_vm.c": "a190fef298a4861508c04fd23399cb0c83c0f08f170442023cf85077939ab371",
+    "qemu/hw/gpgpu/Kconfig": "b455300cafdf6ab88a0ea6e1dcc92dc764b9ee2803c0dc61ae26c5aa254f3e2a",
+    "qemu/hw/gpgpu/gpgpu_abi.h": "edf57ffbaf2354d483255fec2af2ade19c3106b0a488f7df22abe561d69ce07e",
+    "qemu/tests/qtest/gpgpu-stage1-test.c": "cc4ccabbfc84f91eef02bf309170ca3b9d932148465a5683f5788ba2b9593145",
+    "qemu/hw/gpgpu/gpgpu_vm.h": "37723d5754cf57f24a51d253227edcb9067f6e8be2c624f159551a5704eb9962",
+    "qemu/tests/qtest/gpgpu-replay-test.c": "06165503ed2c3131b63afa4459fe230d0bde3e8edc4dc3b4d9a9fcf3ecf34987"
+  },
+  "artifacts": [
+    {
+      "path": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4a6-module/gpgpu_accel.ko",
+      "bytes": 250936,
+      "sha256": "4ef35d446858c9e115ee99673ec1fb94feda950490631a58a8032a830297d4a3"
+    },
+    {
+      "path": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4a6-debug-module/gpgpu_accel.ko",
+      "bytes": 586488,
+      "sha256": "ccb17194aa15ab3feb8d45b7334ca721438d8326f848b4101d0e4bfe0b1348bb"
+    },
+    {
+      "path": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4a7-nohmm-module/gpgpu_accel.ko",
+      "bytes": 233216,
+      "sha256": "e94756a9b674dd4e29542bac5cd14b79e4a8b15f2eb73d7afba186f6379b8cd1"
+    },
+    {
+      "path": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/rootfs-stage4a6.ext2",
+      "bytes": 100663296,
+      "sha256": "099739a5e0f1ce2e82b8fbc6b6484923728a8a03a91e5a2b48063f1af0a0830a"
+    },
+    {
+      "path": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/rootfs-stage4a6-debug.ext2",
+      "bytes": 100663296,
+      "sha256": "3e20de0a3722eb861683bf6d94e10f241135a1b9799b489ee8f264febc729e49"
+    },
+    {
+      "path": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/gpgpu-managed-test",
+      "bytes": 34920,
+      "sha256": "9b2064de6f176602e1d943d5310c753ce63cb30281c723a463d0b8aa214099a6"
+    },
+    {
+      "path": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/gpgpu-managed-lifecycle-test",
+      "bytes": 30096,
+      "sha256": "ce79787e0ba39bed758fa633b41e6e29a63255202906329c157a6bd1a7fd9651"
+    },
+    {
+      "path": "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/.config",
+      "bytes": 147169,
+      "sha256": "279615369d158e2c8566bb12b718312089339aaf24532b3d86292505de2b64ed"
+    },
+    {
+      "path": "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/arch/x86/boot/bzImage",
+      "bytes": 14844928,
+      "sha256": "57addd400721692098c02a6c0f444299916988fb8c9e999c4452206f428094df"
+    },
+    {
+      "path": "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a5-debug/.config",
+      "bytes": 147760,
+      "sha256": "54ba4dab5134da2d895c3bade088efeb50c6d0da224f0c8ee2ebf9171570eb02"
+    },
+    {
+      "path": "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a5-debug/arch/x86/boot/bzImage",
+      "bytes": 32728064,
+      "sha256": "729ea142b94d1fada742a3341c85ebcd66513323554f26ddb881778f05e1b830"
+    },
+    {
+      "path": "/home/yzy/work/gpgpu/linux-7.2/build/.config",
+      "bytes": 147149,
+      "sha256": "906aa12f4c9471d4cc3a2ff352e79bea99184e7ee50566da11d61f9ff52031f5"
+    },
+    {
+      "path": "/home/yzy/work/gpgpu/linux-7.2/build/arch/x86/boot/bzImage",
+      "bytes": 14840832,
+      "sha256": "20490e32ef6f63052fd4f35e9f4a47e7070b3e90a427a5472552d726629e8cfa"
+    },
+    {
+      "path": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4a7-accepted/rootfs-accel.ext2",
+      "bytes": 100663296,
+      "sha256": "47ae03422f1df3f45a62b4d3a2cb3ad9b002cef1e3fce3f0e9316ed3d3b30129"
+    },
+    {
+      "path": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4a7-accepted/rootfs-legacy.ext2",
+      "bytes": 62914560,
+      "sha256": "9c20226804d53dec811b2e2fbf9aa4304e250563d21e6e79b6727e4723da2634"
+    },
+    {
+      "path": "/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64",
+      "bytes": 72450232,
+      "sha256": "3f467c70cd23f748a305b3cc2278462d2fd78a1218a08e4f8cfe98eca892ddb6"
+    },
+    {
+      "path": "/home/yzy/work/gpgpu/linux-7.2/include/uapi/drm/gpgpu_accel.h",
+      "bytes": 12144,
+      "sha256": "92e36d23af31073f26386db6177c86a0373e3d2f602e656d5aa1331fa286f645"
+    }
+  ],
+  "evidence": {
+    "run-legacy.log": "38f7eb9fa3d8e3e5b29feda012bca9d1e32a30af093ca59bd24c0ae264806990",
+    "runtime-build-host.log": "33ef6fbe651fc7036ef9c55c15d0d8e9d5d5c3f4a19eee2cb5d2e2d87c2da8af",
+    "legacy.log": "7503cf4ad846c3f77615e2ae420fb1ba692ae28b681169cd1cc0eeb0a8f8042a",
+    "config-debug.txt": "d22041090e27eb715c6af8310a2bdba08ca717ef855073ec2fd1d483f7798d78",
+    "config-no-hmm.txt": "24de8893444af1a6bdbd23cc14fff679482d208ae76d1ebbaa6bd8eb9bb77dda",
+    "guest-0.log": "6722aead143046e3044e64362ebc80b89e923c229d7bba2366b20d6a08260592",
+    "host.log": "488dff44140232c97afaff8d04ebae62854cb5645f66366d16a64ebd76b89f24",
+    "full-gate.log": "8dae1635eb973907f0f8a57f71159015e2383b55a0f37af47dba61b29fce110a",
+    "01-first-alloc-failure.log": "5e21f7bbcb2c1a8c689d6bf3a0d01e628b892b0c0d4d213ebb03742bd3fbbf50",
+    "deploy-accel.log": "5b6db55dc585f33fc5a3f100b5ff30c1417e593e71da9fddf27f2b6ae24306ce",
+    "deploy-0.log": "dae9baf8f7bc2bdf98e200938830d6dd3b98d464590acc2fb1be23a8d5abe0bc",
+    "guest-1.log": "8d8f807de578403b7edd00e7a7def752cdd36a432d50981af563c934af99c4d8",
+    "deploy-1.log": "b95cfc778f7685cba50e689401934787e71d6261d074732522671b3b54daee99",
+    "host-end.log": "b0546d9b648b6f9ccc896c048c3d49f29457b76edbdf626f0277064d9d29bf6f",
+    "config-normal.txt": "9760ed7fe28ed57b4acd35f60612c9cd8fdf53a0a82de85d3f55fe09ba5412d9",
+    "build-nohmm.log": "85c09ac0909f91c495d581861059bdb155bacd5089b04f7df20a9ff098232be4",
+    "qtest.log": "9e980903bc9fbf10b22a0e3985ff63bf150236a619aa7571e449add368b04802",
+    "performance.json": "65de00a20de8543a8ad6836f131975d678de456c1f2f3992b7153303d4a2d5a9",
+    "run-accel.log": "46931e681a2d8d8edc3dd32ee756da496301348e632fc83e7214a9d368bb6971",
+    "deploy-legacy.log": "8495b70f333ad1f3351e6276dd3431cab942b649b7c9ce2a75ce11266d655d21",
+    "run-abi1.0.log": "8793a39c8f62bdcd76f2a89e7415f120e4897a2279c7e62a09c3b84e72ab00e0",
+    "accel-abi1.0.log": "274ff14e4576da7cfac4e2ac01b89aa9769992c73b807cfbc4baf9ef8690ca6d",
+    "02-initial-managed-pass.log": "5da80f55c5a63f579555d569695cd5be7eed7693815fdf7e36c62980f2ddf03a",
+    "accel-abi1.1.log": "35d972e449a741011c87159467f131cad5e13851fbc41d160b92b5435dce18c2",
+    "README.md": "1e405e4370febfc03a9e2b28baf1f09c91e4e78075e9b98343e89de54db5f0e7",
+    "runtime-host.log": "4912f5b2e7bb03a338e7796e0cf66f6baa166da8b91bff2d329dd9d2aab85756"
+  },
+  "limits": [
+    "HEAD为验收时基线，dirty源码由hash固定；本轮未commit/push",
+    "4B迁移未实现",
+    "低地址1MiB/单范围单租期",
+    "不重新计算或覆盖历史manifest"
+  ]
+}

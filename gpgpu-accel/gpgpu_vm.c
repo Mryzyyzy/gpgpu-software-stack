@@ -5,11 +5,19 @@
  */
 #include <linux/dma-mapping.h>
 #include <linux/unaligned.h>
+#include <linux/module.h>
 #include <drm/drm_drv.h>
 #include <drm/drm_file.h>
 #include "gpgpu_vm.h"
 #include "gpgpu_userptr.h"
 #include "../gpgpu-kmd/gpgpu_hw.h"
+
+/* 只优化无逻辑改动的userptr克隆；普通VM_BIND继续用易审计的全根重建。
+ * 默认关闭，保留可复现A/B基线。共享L2绝不原地修改，userptr覆盖目录先COW。
+ */
+static bool userptr_l2_cow;
+module_param(userptr_l2_cow, bool, 0600);
+MODULE_PARM_DESC(userptr_l2_cow, "userptr根复用普通BO的L2，修改前独占复制；默认保留全根基线");
 
 /* 预扣全设备页表预算，再申请coherent表。cpu用于写PTE，dma交给设备；
  * 二者不是同一个数。设备要求8KiB表对齐，数据页仍然是4KiB。 */
@@ -27,12 +35,20 @@ static int pt_alloc(struct gpgpu_accel *gpu, struct gpgpu_pt_page *page)
         atomic64_sub(GPGPU_V2_TABLE_BYTES, &gpu->pt_bytes);
         return -ENOSPC;
     }
+    page->refs = kmalloc(sizeof(*page->refs), GFP_KERNEL);
+    if (!page->refs) {
+        atomic64_sub(GPGPU_V2_TABLE_BYTES, &gpu->pt_bytes);
+        return -ENOMEM;
+    }
+    refcount_set(page->refs, 1);
     page->cpu = dma_alloc_coherent(&gpu->pdev->dev, GPGPU_V2_TABLE_BYTES,
                                     &page->dma, GFP_KERNEL);
     if (!page->cpu || !IS_ALIGNED(page->dma, GPGPU_V2_TABLE_BYTES)) {
         if (page->cpu)
             dma_free_coherent(&gpu->pdev->dev, GPGPU_V2_TABLE_BYTES, page->cpu, page->dma);
         page->cpu = NULL;
+        kfree(page->refs);
+        page->refs = NULL;
         atomic64_sub(GPGPU_V2_TABLE_BYTES, &gpu->pt_bytes);
         return -ENOMEM;
     }
@@ -48,7 +64,9 @@ static void pt_free(struct gpgpu_accel *gpu, struct gpgpu_pt_page *page)
 {
     if (!page->cpu)
         return;
+    if (!refcount_dec_and_test(page->refs)) return;
     dma_free_coherent(&gpu->pdev->dev, GPGPU_V2_TABLE_BYTES, page->cpu, page->dma);
+    kfree(page->refs);
     atomic64_sub(GPGPU_V2_TABLE_BYTES, &gpu->pt_bytes);
 }
 
@@ -304,6 +322,19 @@ static int emit_pte(void *data, u64 offset, u64 addr, bool vram)
         image->root.cpu[dir] = cpu_to_le64(image->l2[dir].dma |
                                       GPGPU_V2_PTE_VALID | GPGPU_V2_PTE_TABLE);
     }
+    /* 在发布/暂停维护之外预先独占化，notifier和fault补页不再申请表内存。
+     * 先分配复制成功才put旧共享引用，失败不会破坏原image。 */
+    if (refcount_read(image->l2[dir].refs) > 1) {
+        struct gpgpu_pt_page fresh = { 0 };
+
+        ret = pt_alloc(image->gpu, &fresh);
+        if (ret) return ret;
+        memcpy(fresh.cpu, image->l2[dir].cpu, GPGPU_V2_TABLE_BYTES);
+        gpgpu_count(image->gpu, GS_PT_COPIED_BYTES, GPGPU_V2_TABLE_BYTES);
+        pt_free(image->gpu, &image->l2[dir]);
+        image->l2[dir] = fresh;
+        image->root.cpu[dir] = cpu_to_le64(fresh.dma | GPGPU_V2_PTE_VALID | GPGPU_V2_PTE_TABLE);
+    }
     if (state->map->perms & GPGPU_ACCEL_PERM_READ) flags |= GPGPU_V2_PTE_READ;
     if (state->map->perms & GPGPU_ACCEL_PERM_WRITE) flags |= GPGPU_V2_PTE_WRITE;
     if (state->map->perms & GPGPU_ACCEL_PERM_EXEC) flags |= GPGPU_V2_PTE_EXEC;
@@ -405,6 +436,19 @@ struct gpgpu_vm_image *gpgpu_vm_batch(struct gpgpu_file *ctx, struct drm_file *f
         ret = mapping_insert(image, map);
         if (ret)
             goto fail;
+    }
+    if (!count && READ_ONCE(userptr_l2_cow)) {
+        /* 只有无bind操作时才能共享原计划的物理表。根始终独占；有userptr
+         * 叶的目录会在emit_pte中先复制，未改动普通BO目录可一直共享。 */
+        memcpy(image->root.cpu, ctx->planned->root.cpu, GPGPU_V2_TABLE_BYTES);
+        gpgpu_count(image->gpu, GS_PT_COPIED_BYTES, GPGPU_V2_TABLE_BYTES);
+        for (i = 0; i < GPGPU_V2_ENTRIES; i++) {
+            if (!ctx->planned->l2[i].cpu) continue;
+            image->l2[i] = ctx->planned->l2[i];
+            refcount_inc(image->l2[i].refs);
+            gpgpu_count(image->gpu, GS_PT_SHARED, 1);
+        }
+        return image;
     }
     /* 所有元数据已定稿才填表；SG展开/表分配中途失败同样走整批回滚。 */
     drm_gpuvm_for_each_va(va, &image->vm) {

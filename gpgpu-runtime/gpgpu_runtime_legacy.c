@@ -440,3 +440,16 @@ const char *gpgpuStatusString(gpgpu_status status)
 	default: return "IO";
 	}
 }
+
+/* legacy cdev没有HMM/同址GPUVA契约，新增managed API明确拒绝，避免静默搬运冒充共享。 */
+gpgpu_status gpgpuManagedAlloc(gpgpu_device *d, size_t n, void **p)
+{ (void)d; (void)n; if (p) *p = NULL; return GPGPU_STATUS_INVALID; }
+gpgpu_status gpgpuManagedFree(gpgpu_device *d, void *p)
+{ (void)d; (void)p; return GPGPU_STATUS_INVALID; }
+gpgpu_status gpgpuManagedRegister(gpgpu_device *d, void *p, size_t n)
+{ (void)d; (void)p; (void)n; return GPGPU_STATUS_INVALID; }
+gpgpu_status gpgpuManagedUnregister(gpgpu_device *d)
+{ (void)d; return GPGPU_STATUS_INVALID; }
+gpgpu_status gpgpuLaunchManaged(gpgpu_device *d, const gpgpu_launch_info *a,
+        const uint64_t args[8], unsigned window, gpgpu_job *j)
+{ (void)d; (void)a; (void)args; (void)window; (void)j; return GPGPU_STATUS_INVALID; }

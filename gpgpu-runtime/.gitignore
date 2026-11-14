@@ -2,3 +2,5 @@
 *.o
 gpgpu-smoke
 gpgpu-completion-test
+
+/gpgpu-managed-test

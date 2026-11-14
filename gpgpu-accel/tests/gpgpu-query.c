@@ -58,7 +58,14 @@ int main(int argc, char **argv)
     ok &= (query.accel_caps & required) == required;
     if (query.device_abi == 0x00010000)
         ok &= !(query.accel_caps & (GPGPU_ACCEL_CAP_GPUVM | GPGPU_ACCEL_CAP_SCHED |
-                                   GPGPU_ACCEL_CAP_USERPTR_COPY));
+                                   GPGPU_ACCEL_CAP_USERPTR_COPY | GPGPU_ACCEL_CAP_USERPTR_REPLAY |
+                                   GPGPU_ACCEL_CAP_USERPTR_COMPUTE));
+    if (query.device_abi != 0x00010002)
+        ok &= !(query.accel_caps & (GPGPU_ACCEL_CAP_USERPTR_REPLAY | GPGPU_ACCEL_CAP_USERPTR_COMPUTE));
+    if (query.accel_caps & GPGPU_ACCEL_CAP_USERPTR_COMPUTE)
+        ok &= query.device_abi == 0x00010002 &&
+              (query.accel_caps & (GPGPU_ACCEL_CAP_USERPTR_COPY | GPGPU_ACCEL_CAP_USERPTR_REPLAY)) ==
+                (GPGPU_ACCEL_CAP_USERPTR_COPY | GPGPU_ACCEL_CAP_USERPTR_REPLAY);
     if (query.accel_caps & GPGPU_ACCEL_CAP_USERPTR_COPY) {
         struct drm_gpgpu_userptr_query up = {
             .size = sizeof(up), .version = GPGPU_ACCEL_UAPI_VERSION,

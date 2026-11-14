@@ -5,7 +5,7 @@ CC ?= cc
 CPPFLAGS += -I$(STACK)/include/uapi -I$(STACK)/include/hw -I$(QEMU)/hw/gpgpu
 CFLAGS += -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE
 .PHONY: all check clean
-all: gpgpu-userptr-race-test gpgpu-userptr-fault-test gpgpu-userptr-test gpgpu-uapi-layout gpgpu-device-abi-v2-layout gpgpu-query gpgpu-bo-test gpgpu-sched-test gpgpu-vm-test gpgpu-lifecycle-test
+all: gpgpu-managed-lifecycle-test gpgpu-userptr-race-test gpgpu-userptr-fault-test gpgpu-userptr-test gpgpu-uapi-layout gpgpu-device-abi-v2-layout gpgpu-query gpgpu-bo-test gpgpu-sched-test gpgpu-vm-test gpgpu-lifecycle-test
 gpgpu-uapi-layout: gpgpu-uapi-layout.c $(STACK)/include/uapi/drm/gpgpu_accel.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $<
 gpgpu-device-abi-v2-layout: gpgpu-device-abi-v2-layout.c $(STACK)/include/hw/gpgpu_abi_v3.h $(STACK)/include/hw/gpgpu_abi_v2.h $(QEMU)/hw/gpgpu/gpgpu_abi.h
@@ -27,8 +27,10 @@ check: all
 	cmp $(STACK)/include/hw/gpgpu_abi_v2.h $(QEMU)/hw/gpgpu/gpgpu_abi_v2.h
 	python3 -B test_guest_runner.py
 	python3 -B test_perf_report.py
+	python3 -B test_4a6_perf.py
 	python3 -B test_kernel_setup.py
 clean:
+	rm -f gpgpu-managed-lifecycle-test
 	rm -f gpgpu-userptr-race-test
 	rm -f gpgpu-userptr-fault-test gpgpu-userptr-test gpgpu-uapi-layout gpgpu-device-abi-v2-layout gpgpu-query gpgpu-bo-test gpgpu-sched-test gpgpu-vm-test gpgpu-lifecycle-test
 
@@ -42,3 +44,7 @@ gpgpu-userptr-fault-test: gpgpu-userptr-fault-test.c gpgpu-test.h $(STACK)/inclu
 # 真实MM/进程/解绑竞争只能在guest运行；host check只编译，不能假报功能通过。
 gpgpu-userptr-race-test: gpgpu-userptr-race-test.c gpgpu-test.h $(STACK)/include/uapi/drm/gpgpu_accel.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Werror -pthread -o $@ $<
+
+# managed异步生命周期需真实guest；host check只编译，不能当作运行通过。
+gpgpu-managed-lifecycle-test: gpgpu-managed-lifecycle-test.c gpgpu-test.h $(STACK)/include/uapi/drm/gpgpu_accel.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -Werror -o $@ $<

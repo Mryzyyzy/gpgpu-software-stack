@@ -82,6 +82,23 @@ gpgpu_status gpgpuWait(gpgpu_device *dev, gpgpu_job job, uint64_t timeout_ns);
 gpgpu_status gpgpuDeviceSynchronize(gpgpu_device *dev);
 /* legacy 请求 queue reset；accel 未提供用户 RESET，返回 DEVICE_LOST，需 Close/Open。 */
 gpgpu_status gpgpuReset(gpgpu_device *dev);
+/* 4A managed SYSTEM镜像：CPU指针数值就是GPUVA；不迁入VRAM，不永久pin。
+ * Alloc在一个1MiB低地址匿名arena中按页首适配，多个数组可属于同一提交范围。
+ * Register用于已有的页对齐低地址匿名私有范围，与arena互斥；不接管CPU内存。
+ * Free/Unregister先同步所有任务；提交成功至Wait之间应用不得并发改写相关CPU数据。
+ * legacy或缺USERPTR_COMPUTE能力时明确INVALID，不静默退化为CPU计算/复制。
+ */
+gpgpu_status gpgpuManagedAlloc(gpgpu_device *, size_t, void **);
+gpgpu_status gpgpuManagedFree(gpgpu_device *, void *);
+gpgpu_status gpgpuManagedRegister(gpgpu_device *, void *, size_t);
+gpgpu_status gpgpuManagedUnregister(gpgpu_device *);
+/* args是8个主机u64值，runtime逐槽转为小端快照。指针槽直接填managed CPU VA；
+ * info只使用kernel/offset、grid/block/max_cycles，args BO及重定位字段必须为空。
+ * prefetch_pages=1/4/16；邻页在真实fault时准备，任务终态全部unpin，跨任务重新证明。
+ * 返回job沿用gpgpuWait；内核单租期满返回BUSY，可等待前一job后重试。
+ */
+gpgpu_status gpgpuLaunchManaged(gpgpu_device *, const gpgpu_launch_info *,
+                               const uint64_t args[8], unsigned prefetch_pages, gpgpu_job *);
 const char *gpgpuStatusString(gpgpu_status status);
 
 /*

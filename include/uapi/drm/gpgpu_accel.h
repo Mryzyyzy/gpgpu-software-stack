@@ -25,6 +25,8 @@
 #define GPGPU_ACCEL_CAP_USERPTR_COPY (1U << 4)
 /* 设备ABI1.2 + HMM就绪时，COPY可先提交空PTE，由真实GPU缺页驱动补页。 */
 #define GPGPU_ACCEL_CAP_USERPTR_REPLAY (1U << 5)
+/* 原SUBMIT可异步执行一个授权userptr范围，任务终态撤销短pin。 */
+#define GPGPU_ACCEL_CAP_USERPTR_COMPUTE (1U << 6)
 
 /* QUERY输入仅填size/version，其余为0。device_caps是硬件协议能力，
  * accel_caps是此驱动实际开放给用户的接口能力；资源限额以返回值为准。 */
@@ -121,6 +123,13 @@ struct drm_gpgpu_bo_access {
     __u32 access;
 };
 
+/* MANAGED使用同一SUBMIT/syncobj/fence；reserved2仅在MANAGED时解释为注册ID。
+ * 一次提交只授权一个范围，可在范围内放多个数组；全设备最多一个在途managed
+ * 租期，满时EBUSY，普通BO任务仍可排队。预取窗口1/4/16页，失败不扩大授权。 */
+#define GPGPU_SUBMIT_MANAGED (1U << 0)
+#define GPGPU_SUBMIT_PREFETCH_4 (1U << 1)
+#define GPGPU_SUBMIT_PREFETCH_16 (1U << 2)
+
 /* SUBMIT的kernel/args是本context GPUVA，绝不是用户CPU指针或VRAM物理地址。
  * grid/block为三维工作规模，max_cycles为执行预算；零值使用驱动默认预算。
  * args_bytes为0或固定64B，执行期间args内容需由应用/runtime保证不被改写。 */
@@ -137,7 +146,8 @@ struct drm_gpgpu_submit {
     __aligned_u64 in_point;
     __aligned_u64 out_point;
     __aligned_u64 accesses_ptr;
-    __u32 access_count, reserved2;
+    __u32 access_count;
+    union { __u32 reserved2; __u32 userptr_handle; }; /* 总布局保持96B。 */
 };
 
 /* 双端GPUVA COPY，经设备页表检查源R/目标W；同backing重叠明确拒绝。

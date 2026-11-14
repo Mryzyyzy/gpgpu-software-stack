@@ -1,0 +1,4 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-runtime'
+./gpgpu-completion-test
+runtime完成单测通过：超时/EINTR/缓存、单叶快路径/多叶错误、长等待与导出失败
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-runtime'

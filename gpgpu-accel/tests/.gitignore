@@ -5,3 +5,5 @@
 /gpgpu-sched-test
 /gpgpu-vm-test
 /gpgpu-lifecycle-test
+
+/gpgpu-managed-lifecycle-test

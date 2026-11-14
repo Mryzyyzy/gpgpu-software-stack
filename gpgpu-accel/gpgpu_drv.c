@@ -179,7 +179,7 @@ static int gpgpu_query(struct drm_device *drm, void *data,
     if (gpgpu_userptr_supported(gpu))
         query->accel_caps |= GPGPU_ACCEL_CAP_USERPTR_COPY;
     if (gpu->replay && gpgpu_userptr_supported(gpu))
-        query->accel_caps |= GPGPU_ACCEL_CAP_USERPTR_REPLAY;
+        query->accel_caps |= GPGPU_ACCEL_CAP_USERPTR_REPLAY | GPGPU_ACCEL_CAP_USERPTR_COMPUTE;
     query->gpuva_bits = gpu->gpuvm ? GPGPU_ACCEL_GPUVA_BITS : 0;
     query->page_size = GPGPU_ACCEL_PAGE_SIZE;
     query->max_contexts = gpu->gpuvm ? GPGPU_ACCEL_MAX_CONTEXTS : 1;
@@ -363,7 +363,7 @@ static void gpgpu_remove(struct pci_dev *pdev)
     /* 停旧DMA、给任务错误终态、注销IRQ/ring；保留软件对象到最后引用消失。 */
     gpgpu_sched_unplug(gpu);
     /* DEMAND等待不再钉住SRCU。sched_unplug先完成dma_stopped，再排空worker
-     * 与fault_mutex保护的租期；到这里才断言全部pin/map确实已经归还。 */
+     * 与fault_slot保护的租期；到这里才断言全部pin/map确实已经归还。 */
     WARN_ON_ONCE(atomic64_read(&gpu->stats[GS_UP_PINS]));
     WARN_ON_ONCE(atomic64_read(&gpu->stats[GS_UP_DMA]));
     pci_clear_master(pdev);

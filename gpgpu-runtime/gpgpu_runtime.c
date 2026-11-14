@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 /* 正式accel transport；旧字符设备只有显式TRANSPORT=legacy才会编入。
  * 设备mutex串行化VA/BO/job链表及同步收尾；同一device的Wait会阻塞并发API，
- * 不承诺主机端无锁并行。普通用户指针经staging复制，不是HMM/直接GPU访问。 */
+ * 不承诺主机端无锁并行。普通Memcpy指针经staging复制；Managed API才使用HMM同址SYSTEM镜像。 */
 #include <endian.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -21,7 +21,7 @@
 #include "gpgpu.h"
 
 #define PAGE_BYTES 4096ULL
-#define VA_BEGIN 0x10000ULL
+#define VA_BEGIN 0x80000000ULL /* 普通BO使用高半GPUVA，低半完整留给同址managed CPU VA。 */
 #define VA_END 0x100000000ULL
 #define JOB_LIMIT 1024U
 #define REQUIRED_CAPS (GPGPU_ACCEL_CAP_BO | GPGPU_ACCEL_CAP_GPUVM | \
@@ -50,6 +50,8 @@ struct pending {
     void *destination; /* D2H应用目标指针，借用而不拥有；应用负责保活。 */
     size_t bytes;
 };
+/* arena只记录范围，不缓存内核pin；空洞来自有序块链，删除自然合并。 */
+struct managed_block { struct managed_block *next; size_t offset, bytes; };
 struct gpgpu_device {
     int fd;
     pthread_mutex_t lock;
@@ -60,6 +62,12 @@ struct gpgpu_device {
     unsigned njobs;
     bool lost;
     gpgpu_device_info info;
+    uint64_t accel_caps; /* 驱动能力与设备caps不同，不能拿replay设备位冒充runtime支持。 */
+    void *managed;
+    size_t managed_bytes;
+    uint32_t managed_handle;
+    bool managed_owned;
+    struct managed_block *managed_blocks;
 };
 
 /* 内核errno压缩成公开runtime状态；TIMEOUT本身不说明是否已经终态，
@@ -334,6 +342,7 @@ gpgpu_status gpgpuOpen(gpgpu_device **out)
     }
     int e = pthread_mutex_init(&d->lock, NULL);
     if (e) { close(d->fd); free(d); return status_errno(e); }
+    d->accel_caps = a.accel_caps;
     d->tail = &d->jobs;
     d->info = (gpgpu_device_info) { .uapi_version = a.version, .device_abi = a.device_abi,
         .caps = a.device_caps, .kernel_args_bytes = 64, .vram_bytes = a.vram_bytes };
@@ -490,12 +499,14 @@ gpgpu_status gpgpuDeviceSynchronize(gpgpu_device *d)
 }
 /* 关闭前完成所有CPU收尾，再解除buffer映射，最后关闭设备file。
  * 调用者必须已结束其他使用device/buffer的线程；内部锁不赋予悬空指针安全性。 */
+static gpgpu_status managed_unregister_locked(gpgpu_device *d);
 void gpgpuClose(gpgpu_device *d)
 {
     if (!d) return;
     pthread_mutex_lock(&d->lock);
     (void)synchronize_locked(d);
     while (d->jobs) { struct pending *j = d->jobs; d->jobs = j->next; free(j); }
+    (void)managed_unregister_locked(d);
     while (d->buffers) buffer_delete(d->buffers);
     close(d->fd);
     pthread_mutex_unlock(&d->lock);
@@ -510,4 +521,155 @@ const char *gpgpuStatusString(gpgpu_status s)
 {
     static const char *names[] = {"OK", "INVALID", "NO_MEMORY", "TIMEOUT", "DEVICE_LOST", "BUSY", "IO"};
     return (unsigned)s < sizeof(names) / sizeof(names[0]) ? names[s] : "IO";
+}
+
+/* device锁内登记。内核再次验证CPU VMA、mm、GPUVA冲突及权限；runtime的检查
+ * 只是早报错，不是安全边界。外部Register不申请新地址、不替用户munmap。 */
+static gpgpu_status managed_register_locked(gpgpu_device *d, void *p, size_t n, bool owned)
+{
+    if (d->lost) return GPGPU_STATUS_DEVICE_LOST;
+    if (!(d->accel_caps & GPGPU_ACCEL_CAP_USERPTR_COMPUTE) || !p || !n ||
+        n > GPGPU_USERPTR_MAX_BYTES || ((uintptr_t)p & (PAGE_BYTES - 1)) ||
+        (n & (PAGE_BYTES - 1)) || (uintptr_t)p >= VA_BEGIN || n > VA_BEGIN - (uintptr_t)p)
+        return GPGPU_STATUS_INVALID;
+    if (d->managed) return GPGPU_STATUS_BUSY;
+    struct drm_gpgpu_userptr_register a = { INIT(a), .cpu_va = (uintptr_t)p,
+        .bytes = n, .perms = GPGPU_ACCEL_PERM_READ | GPGPU_ACCEL_PERM_WRITE };
+    if (ioctl(d->fd, DRM_IOCTL_GPGPU_USERPTR_REGISTER, &a)) return status_errno(errno);
+    d->managed = p; d->managed_bytes = n; d->managed_handle = a.handle; d->managed_owned = owned;
+    return GPGPU_STATUS_OK;
+}
+
+/* 即使任务出错也必须注销授权后才munmap；CPU地址的归还不能等于忘掉内核句柄。
+ * 先Synchronize使本runtime的临时args与CPU收尾完成，再撤销内核登记。 */
+static gpgpu_status managed_unregister_locked(gpgpu_device *d)
+{
+    if (!d->managed) return GPGPU_STATUS_OK;
+    gpgpu_status s = synchronize_locked(d);
+    struct drm_gpgpu_userptr_unregister a = { INIT(a), .handle = d->managed_handle };
+    if (ioctl(d->fd, DRM_IOCTL_GPGPU_USERPTR_UNREGISTER, &a)) return status_errno(errno);
+    if (d->managed_owned) munmap(d->managed, d->managed_bytes);
+    while (d->managed_blocks) {
+        struct managed_block *b = d->managed_blocks;
+        d->managed_blocks = b->next; free(b);
+    }
+    d->managed = NULL; d->managed_bytes = 0; d->managed_handle = 0; d->managed_owned = false;
+    return s;
+}
+
+gpgpu_status gpgpuManagedRegister(gpgpu_device *d, void *p, size_t n)
+{
+    if (!d) return GPGPU_STATUS_INVALID;
+    pthread_mutex_lock(&d->lock);
+    gpgpu_status s = managed_register_locked(d, p, n, false);
+    pthread_mutex_unlock(&d->lock); return s;
+}
+gpgpu_status gpgpuManagedUnregister(gpgpu_device *d)
+{
+    if (!d) return GPGPU_STATUS_INVALID;
+    pthread_mutex_lock(&d->lock);
+    gpgpu_status s = managed_unregister_locked(d);
+    pthread_mutex_unlock(&d->lock); return s;
+}
+
+/* 首次分配只建立最多1MiB的CPU VA/notifier；页由CPU访问或GPU真实fault触达。
+ * MAP_32BIT只在x86_64有意义，本实现不伪装可移植的全64位SVA/PASID。
+ * 每个子块页对齐，首适配O(N)，无需另建伙伴分配器或常驻pin页缓存。 */
+gpgpu_status gpgpuManagedAlloc(gpgpu_device *d, size_t n, void **out)
+{
+    if (!d || !out || !n || n > GPGPU_USERPTR_MAX_BYTES) return GPGPU_STATUS_INVALID;
+    *out = NULL;
+    pthread_mutex_lock(&d->lock);
+    gpgpu_status s = GPGPU_STATUS_OK;
+    if (!d->managed) {
+        void *p = mmap(NULL, GPGPU_USERPTR_MAX_BYTES, PROT_READ | PROT_WRITE,
+                       MAP_PRIVATE | MAP_ANONYMOUS | MAP_32BIT, -1, 0);
+        if (p == MAP_FAILED) { s = status_errno(errno); goto done; }
+        /* 未启用THP的内核对NOHUGEPAGE返回EINVAL，此时本来就没有THP。
+         * 其他错误必须回滚；KMD仍逐页拒绝compound，建议不能替代最终检查。 */
+        if (madvise(p, GPGPU_USERPTR_MAX_BYTES, MADV_NOHUGEPAGE) && errno != EINVAL) {
+            int saved = errno; munmap(p, GPGPU_USERPTR_MAX_BYTES); s = status_errno(saved); goto done;
+        }
+        s = managed_register_locked(d, p, GPGPU_USERPTR_MAX_BYTES, true);
+        if (s != GPGPU_STATUS_OK) { munmap(p, GPGPU_USERPTR_MAX_BYTES); goto done; }
+    }
+    if (!d->managed_owned) { s = GPGPU_STATUS_BUSY; goto done; }
+    size_t bytes = (n + PAGE_BYTES - 1) & ~(PAGE_BYTES - 1), off = 0;
+    struct managed_block **link = &d->managed_blocks;
+    while (*link) {
+        if ((*link)->offset - off >= bytes) break;
+        off = (*link)->offset + (*link)->bytes; link = &(*link)->next;
+    }
+    if (bytes > d->managed_bytes - off) { s = GPGPU_STATUS_NO_MEMORY; goto done; }
+    struct managed_block *b = calloc(1, sizeof(*b));
+    if (!b) { s = GPGPU_STATUS_NO_MEMORY; goto done; }
+    b->offset = off; b->bytes = bytes; b->next = *link; *link = b;
+    *out = (char *)d->managed + off;
+done:
+    pthread_mutex_unlock(&d->lock); return s;
+}
+
+gpgpu_status gpgpuManagedFree(gpgpu_device *d, void *p)
+{
+    if (!d || !p) return GPGPU_STATUS_INVALID;
+    pthread_mutex_lock(&d->lock);
+    gpgpu_status s = GPGPU_STATUS_INVALID;
+    struct managed_block **link = &d->managed_blocks;
+    while (*link && (char *)d->managed + (*link)->offset != p) link = &(*link)->next;
+    if (!*link) goto done;
+    s = synchronize_locked(d);
+    if (s != GPGPU_STATUS_OK) goto done;
+    struct managed_block *b = *link;
+    *link = b->next; free(b);
+    if (!d->managed_blocks) s = managed_unregister_locked(d);
+done:
+    pthread_mutex_unlock(&d->lock); return s;
+}
+
+/* 与普通Launch共用pending/sync_file/Wait，只改变数据地址的授权来源。
+ * 参数使用独占SYSTEM BO，返回之前已拍快照，调用者栈上的args可以立即复用。
+ * 设备仍逐次GPUVM检查任意计算得到的地址；不信任应用声称“只访问某个数组”。 */
+gpgpu_status gpgpuLaunchManaged(gpgpu_device *d, const gpgpu_launch_info *a,
+        const uint64_t args[8], unsigned prefetch_pages, gpgpu_job *out)
+{
+    if (!d || !a || !args || !out || !a->kernel || a->kernel->dev != d ||
+        a->args || a->address_arg_mask || (a->kernel_offset & 3) ||
+        !range(a->kernel, a->kernel_offset, 4) ||
+        (prefetch_pages != 1 && prefetch_pages != 4 && prefetch_pages != 16))
+        return GPGPU_STATUS_INVALID;
+    pthread_mutex_lock(&d->lock);
+    struct pending *j = NULL;
+    gpgpu_status s = GPGPU_STATUS_INVALID;
+    uint32_t sync = 0;
+    if (!d->managed) goto done;
+    j = job_new(d);
+    if (!j) { s = GPGPU_STATUS_BUSY; goto done; }
+    s = buffer_new(d, 64, GPGPU_ACCEL_DOMAIN_SYSTEM, &j->temporary);
+    if (s != GPGPU_STATUS_OK) goto done;
+    s = cpu_access(j->temporary, GPGPU_ACCEL_CPU_WRITE, false);
+    if (s != GPGPU_STATUS_OK) goto done;
+    for (unsigned i = 0; i < 8; i++) ((uint64_t *)j->temporary->map)[i] = htole64(args[i]);
+    s = cpu_access(j->temporary, GPGPU_ACCEL_CPU_WRITE, true);
+    if (s != GPGPU_STATUS_OK) goto done;
+    struct drm_gpgpu_submit submit = { INIT(submit), .flags = GPGPU_SUBMIT_MANAGED |
+        (prefetch_pages == 4 ? GPGPU_SUBMIT_PREFETCH_4 : prefetch_pages == 16 ? GPGPU_SUBMIT_PREFETCH_16 : 0),
+        .userptr_handle = d->managed_handle, .kernel_gpuva = a->kernel->va + a->kernel_offset,
+        .args_gpuva = j->temporary->va, .args_bytes = 64, .max_cycles = a->max_cycles,
+        .grid = {a->grid[0], a->grid[1], a->grid[2]}, .block = {a->block[0], a->block[1], a->block[2]} };
+    if (sync_create(d, &sync)) { s = status_errno(errno); goto done; }
+    submit.out_syncobj = sync;
+    if (ioctl(d->fd, DRM_IOCTL_GPGPU_SUBMIT, &submit)) s = status_errno(errno);
+    else {
+        j->fence = sync_export(d, sync);
+        s = j->fence < 0 ? status_errno(errno) : GPGPU_STATUS_OK;
+    }
+    sync_destroy(d, sync);
+    if (s == GPGPU_STATUS_OK) { job_publish(d, j, out); j = NULL; }
+done:
+    if (j) {
+        if (s == GPGPU_STATUS_DEVICE_LOST) d->lost = true;
+        if (j->temporary) buffer_delete(j->temporary);
+        free(j);
+    }
+    pthread_mutex_unlock(&d->lock); return s;
 }

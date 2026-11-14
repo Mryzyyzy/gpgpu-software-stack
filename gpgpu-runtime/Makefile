@@ -14,6 +14,13 @@ $(error TRANSPORT 只能为 accel 或 legacy，不自动降级)
 endif
 
 all: gpgpu-smoke
+ifeq ($(TRANSPORT),accel)
+# managed只属于正式accel路径；host构建不自动运行，功能验收必须在replay/HMM guest。
+all: gpgpu-managed-test
+.PHONY: gpgpu-managed-test
+gpgpu-managed-test: gpgpu_runtime_accel.o tests/gpgpu-managed-test.c include/gpgpu.h
+	$(CC) $(CFLAGS) $< tests/gpgpu-managed-test.c $(LDLIBS) -o $@
+endif
 
 .PHONY: check
 check: gpgpu-completion-test
@@ -33,4 +40,4 @@ gpgpu-smoke: gpgpu_runtime_$(TRANSPORT).o tests/gpgpu-smoke.c include/gpgpu.h
 	$(CC) $(CFLAGS) $< tests/gpgpu-smoke.c $(LDLIBS) -o $@
 
 clean:
-	rm -f gpgpu_runtime.o gpgpu_runtime_accel.o gpgpu_runtime_legacy.o gpgpu-smoke gpgpu-completion-test
+	rm -f gpgpu_runtime.o gpgpu_runtime_accel.o gpgpu_runtime_legacy.o gpgpu-smoke gpgpu-completion-test gpgpu-managed-test

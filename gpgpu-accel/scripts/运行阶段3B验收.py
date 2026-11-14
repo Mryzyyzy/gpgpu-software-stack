@@ -6,11 +6,14 @@ from collections import Counter
 import os
 import pathlib
 import re
+import runpy
 import selectors
 import subprocess
 import sys
 import time
 
+
+PERF_PARSE = runpy.run_path(str(pathlib.Path(__file__).with_name("汇总阶段4A6性能.py")))["parse"]
 
 # 4A4 每次完整运行只有一组缺页测试、一组主动 COPY 测试和四次算子回归。
 SMOKE_SUCCESS = "阶段 3E accel smoke 通过：乱序 wait、vector-add 97、ReLU 67、8x8 GEMM"
@@ -28,6 +31,11 @@ class GuestOutput:
     def __init__(self, phase="3b", diagnostic=False):
         self.phase = phase
         self.diagnostic = diagnostic
+        self.managed_life = Counter()
+        self.managed_cases = Counter()
+        self.managed_markers = Counter()
+        self.perf_rows = 0
+        self.perf_lines = []
         self.race_cases = Counter()
         self.race_markers = Counter()
         self.decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
@@ -53,7 +61,7 @@ class GuestOutput:
             self.userptr_cases.update(re.findall(r"4A3 ([0-9]{2}) PASS ", text))
             self.userptr_total |= "4A3_TOTAL=11 PASS" in text
             self.userptr_lifetimes.update(re.findall(r"4A3_LIFETIME_(reset|unbind)=PASS", text))
-        if self.phase in ("4a4", "4a5"):
+        if self.phase in ("4a4", "4a5", "4a6"):
             self.feed_phase4a4(decoded)
         if self.phase != "4a4":
             self.success |= f"阶段 {self.phase.upper()} guest 自动验收通过" in text
@@ -85,6 +93,19 @@ class GuestOutput:
             self.discard_line = True
         for raw in lines:
             line = raw.removesuffix("\r")
+            if self.phase == "4a6":
+                case = re.fullmatch(r"4A6 ([0-9]{2}) PASS .+", line)
+                if case: self.managed_cases[case[1]] += 1
+                life = re.fullmatch(r"4A6_LIFE ([0-9]{2}) PASS .+", line)
+                if life: self.managed_life[life[1]] += 1
+                if line == "4A6_LIFE_TOTAL=17 PASS": self.managed_life["total"] += 1
+                if line.startswith(("4A6_COW_BEGIN=", "4A6_COW_END=", "4A6_PERF ")):
+                    # 保存有界性能行供完整矩阵校验；不能只数216行而接受重复样本。
+                    if len(self.perf_lines) < 222: self.perf_lines.append(line)
+                    else: self.failed = True
+                if line.startswith("4A6_PERF "): self.perf_rows += 1
+                if line.startswith(("4A6_PERF_MODE=", "4A6_COW_BEGIN=", "4A6_COW_END=")) or line == "4A6_RUNTIME=PASS":
+                    self.managed_markers[line] += 1
             fault = re.fullmatch(r"4A4 ([0-9]{2}) PASS .+", line)
             active = re.fullmatch(r"4A3 ([0-9]{2}) PASS .+", line)
             if fault:
@@ -95,13 +116,13 @@ class GuestOutput:
                 self.phase4a4_markers[line] += 1
             if line == SMOKE_SUCCESS:
                 self.smoke_count += 1
-            if self.phase == "4a5":
+            if self.phase in ("4a5", "4a6"):
                 race = re.fullmatch(r"4A5 ([0-9]{2}) PASS .+", line)
                 if race: self.race_cases[race[1]] += 1
                 if line.startswith("4A5_CONFIG=") or line in (
                         "4A5_TOTAL=20 PASS", "阶段4A-5并发撤销验收通过"):
                     self.race_markers[line] += 1
-                nested = re.fullmatch(r"GPGPU_4A4_RESULT=(-?[0-9]+)", line)
+                nested = re.fullmatch(r"GPGPU_4A(?:4|5)_RESULT=(-?[0-9]+)", line)
                 if nested and int(nested[1]) != 0: self.failed = True
         if self.phase == "4a4":
             self.success = self.phase4a4_markers["阶段 4A4 guest 自动验收通过"] > 0
@@ -116,17 +137,34 @@ class GuestOutput:
         if self.phase == "4a3":
             complete = (self.userptr_cases == {f"{n:02d}" for n in range(1, 12)} and
                         self.userptr_total and self.userptr_lifetimes == {"reset", "unbind"})
-        if self.phase in ("4a4", "4a5"):
+        if self.phase in ("4a4", "4a5", "4a6"):
             complete = (self.fault_cases == Counter({f"{n:02d}": 1 for n in range(1, 22)}) and
                         self.active_cases == Counter({f"{n:02d}": 1 for n in range(1, 12)}) and
                         self.smoke_count == 4 and
                         all(self.phase4a4_markers[mark] == 1 for mark in PHASE4A4_MARKERS))
-        if self.phase == "4a5":
+        if self.phase in ("4a5", "4a6"):
             # 20项竞争、完整旧门禁、真实内核模式均必须齐全，不能只看总成功。
             expected_config = "4A5_CONFIG=" + ("KASAN_LOCKDEP" if self.diagnostic else "normal") + " PASS"
             complete &= (self.race_cases == Counter({f"{n:02d}": 1 for n in range(1, 21)}) and
                          self.race_markers == Counter({expected_config: 1,
                              "4A5_TOTAL=20 PASS": 1, "阶段4A-5并发撤销验收通过": 1}))
+        if self.phase == "4a6":
+            cases = {"01": 1, "02": 1, "03": 1, "05": 1}
+            marks = {"4A6_RUNTIME=PASS": 1, "4A6_PERF_MODE=diagnostic-skip": 1}
+            if not self.diagnostic:
+                cases["04"] = 2
+                marks = {"4A6_RUNTIME=PASS": 3, "4A6_PERF_MODE=normal": 1,
+                         "4A6_COW_BEGIN=0": 1, "4A6_COW_END=0": 1,
+                         "4A6_COW_BEGIN=1": 1, "4A6_COW_END=1": 1}
+            complete &= (self.managed_life == Counter({**{f"{n:02d}": 1 for n in range(1,18)}, "total": 1}) and
+                         self.managed_cases == Counter(cases) and
+                         self.managed_markers == Counter(marks) and
+                         self.perf_rows == (0 if self.diagnostic else 216))
+            if not self.diagnostic:
+                try:
+                    PERF_PARSE("\n".join(self.perf_lines))
+                except (ValueError, KeyError, IndexError):
+                    complete = False
         return complete and self.success and self.result_zero and not self.failed and code == 0
 
     def phase4a4_errors(self):
@@ -164,10 +202,10 @@ def qemu_command(args):
     if args.gpuvm:
         command = [arg + ",experimental-gpuvm=on" if arg.startswith("gpgpu,addr=")
                    else arg for arg in command]
-    if args.phase in ("4a4", "4a5"):
+    if args.phase in ("4a4", "4a5", "4a6"):
         command = [arg + ",experimental-replay=on" if arg.startswith("gpgpu,addr=")
                    else arg for arg in command]
-    if args.phase in ("2", "3p", "4a3", "4a4", "4a5"):
+    if args.phase in ("2", "3p", "4a3", "4a4", "4a5", "4a6"):
         # 单设备阶段保持固定 BDF，不让额外设备改变计数或缺页测试基线。
         command = command[:-4]
     return command
@@ -177,7 +215,7 @@ def main():
     accel = pathlib.Path(__file__).resolve().parents[1]
     workspace = accel.parent.parent
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--phase", choices=("2", "3b", "3c", "3e", "3f", "3p", "4a3", "4a4", "4a5"), default="3b")
+    parser.add_argument("--phase", choices=("2", "3b", "3c", "3e", "3f", "3p", "4a3", "4a4", "4a5", "4a6"), default="3b")
     parser.add_argument("--gpuvm", action="store_true",
                         help="显式启用研究线 GPUVM；4A4 同时启用 ABI 1.2 replay")
     parser.add_argument("--diagnostic", action="store_true", help="4A5要求真实KASAN/lockdep内核标记")
@@ -190,10 +228,10 @@ def main():
                         default=None)
     parser.add_argument("--timeout", type=int, default=240)
     args = parser.parse_args()
-    if args.phase in ("3e", "3f", "3p", "4a3", "4a4", "4a5") and not args.gpuvm:
+    if args.phase in ("3e", "3f", "3p", "4a3", "4a4", "4a5", "4a6") and not args.gpuvm:
         parser.error("3E 正式 GPUVA 必须显式 --gpuvm，不自动降级到 legacy")
     # 直接使用共享入口的 4A4 调用也默认复用已有 HMM 内核。
-    kernel_build = "build-gpgpu-4a3" if args.phase in ("4a4", "4a5") else "build"
+    kernel_build = "build-gpgpu-4a3" if args.phase in ("4a4", "4a5", "4a6") else "build"
     args.kernel = args.kernel or workspace / f"linux-7.2/{kernel_build}/arch/x86/boot/bzImage"
     args.image = args.image or accel / f"build/rootfs-stage{args.phase}.ext2"
     args.log = args.log or accel / f"build/stage{args.phase}-guest.log"
@@ -207,7 +245,7 @@ def main():
                                stderr=subprocess.STDOUT, bufsize=0,
                                # 此 QEMU 对字面 /tmp 强制改用 /var/tmp；尾斜线保留同一目录，
                                # 让 snapshot 仍写入 /tmp，不绕过镜像锁或关闭 snapshot。
-                               env={**os.environ, "TMPDIR": "/tmp/"} if args.phase in ("4a4", "4a5") else None)
+                               env={**os.environ, "TMPDIR": "/tmp/"})
     output = GuestOutput(args.phase, args.diagnostic)
     login_sent = test_sent = False
     deadline = time.monotonic() + args.timeout
@@ -256,8 +294,10 @@ def main():
         process.stdout.close()
     passed = output.passed(code)
     print(f"\nguest={'通过' if passed else '失败'}，QEMU退出码={code}，原始日志={args.log}")
-    if not passed and args.phase in ("4a4", "4a5"):
-        if args.phase == "4a5":
+    if not passed and args.phase in ("4a4", "4a5", "4a6"):
+        if args.phase == "4a6":
+            print(f"4A6用例={dict(output.managed_cases)}, 生命周期={dict(output.managed_life)}, 标记={dict(output.managed_markers)}, 性能样本={output.perf_rows}", file=sys.stderr)
+        if args.phase in ("4a5", "4a6"):
             print(f"4A5竞争用例={dict(output.race_cases)}, 内核/总标记={dict(output.race_markers)}", file=sys.stderr)
         for reason in output.phase4a4_errors():
             print(f"4A4 验收失败: {reason}", file=sys.stderr)

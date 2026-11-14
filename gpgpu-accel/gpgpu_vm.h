@@ -2,6 +2,7 @@
 #ifndef GPGPU_ACCEL_VM_H
 #define GPGPU_ACCEL_VM_H
 #include <drm/drm_gpuvm.h>
+#include <linux/refcount.h>
 #include "gpgpu_gem.h"
 #include "../include/uapi/drm/gpgpu_accel.h"
 #include "../include/hw/gpgpu_abi_v2.h"
@@ -14,6 +15,7 @@ struct gpgpu_mapping {
     u16 perms;
 };
 struct gpgpu_pt_page {
+    refcount_t *refs; /* L2共享的独立所有权；image析构仅put，最后一份才free coherent。 */
     __le64 *cpu; /* CPU 只用这个指针填表，不能把它交给设备。 */
     dma_addr_t dma; /* 设备只看 DMA 地址；每张表8KiB，不同于4KiB数据页。 */
 };
