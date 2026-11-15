@@ -50,3 +50,8 @@ QEMU_MEMORY=4G QEMU_SMP=4 \
 ```
 
 `-device gpgpu,addr=04.0` 只是在 QEMU 中创建 PCIe 设备；真正加载 Linux 驱动发生在 guest 的 `insmod /gpgpu.ko`。
+
+
+## 4A–4B当前完整入口
+
+当前DRM/accel迁移验收脚本在`../gpgpu-accel/scripts/`，本目录保留旧阶段2部署用途。使用新的RUN_DIR运行`运行阶段4B56全门禁.sh`，包含本轮4review（原4B56加4项真实复审、热页A/B与内存trace）。不要在已冻结目录重跑部署/证据保存。实际命令及失败排查见[4A–4B复审记录](../docs/阶段4A-4B复审记录.md)。

@@ -10,6 +10,7 @@
 #include <linux/unaligned.h>
 #include <drm/drm_drv.h>
 #include "gpgpu_fault.h"
+#include "gpgpu_trace.h"
 
 bool gpgpu_fault_poll_only;
 module_param_named(fault_poll_only, gpgpu_fault_poll_only, bool, 0600);
@@ -122,6 +123,8 @@ static void fault_work(struct work_struct *work)
             }
             continue;
         }
+        gpgpu_userptr_trace(lease,record,GPGPU_TRACE_MEM_FAULT,
+                            get_unaligned_le64(record+GPGPU_V3_F_GPUVA),0);
         gpgpu_fault_gate(gpu, 1);
         gpgpu_fault_gate(gpu, 5);
         /* 这两个注入调用真实校验函数：重复投递旧记录/非阻塞callback契约。

@@ -56,7 +56,7 @@ GPGPU_DEVICE=/dev/accel/accel1 /usr/bin/gpgpu-stage3e-smoke
 
 ## 4A managed API
 
-`gpgpuManagedAlloc/Free`在1MiB低地址匿名arena内按页分配/回收；`gpgpuManagedRegister/Unregister`登记已有低地址范围，原mmap仍归应用。两种模式互斥。数据不上传到VRAM，不永久pin；CPU VA就是kernel使用的GPUVA，普通BO分配在高半GPUVA避免冲突。
+`gpgpuManagedAlloc/Free`在1MiB低地址匿名arena内按页分配/回收；`gpgpuManagedRegister/Unregister`登记已有低地址范围，原mmap仍归应用。两种模式互斥。4A模式数据映射SYSTEM，不永久pin；4B允许真实PRIVATE backing，见下节。CPU VA就是kernel使用的GPUVA，普通BO分配在高半GPUVA避免冲突。
 
 `gpgpuLaunchManaged(dev, &info, args, prefetch_pages, &job)`只使用info的kernel、offset、grid/block/max_cycles；info.args与address_arg_mask必须清零。args是8个主机u64值，数据地址槽填managed CPU指针，runtime生成独占小端快照。prefetch_pages只允许1/4/16，下一次真实fault时尝试邻页，不表示提前完成迁移。提交成功后用原`gpgpuWait`等待，再读取CPU数据；任务执行期间应用不得并发改写相关CPU数据。
 
@@ -89,3 +89,10 @@ if (status == GPGPU_STATUS_OK) {
 预取先同步本device任务，输入必须属于已分配子块或Register范围。PRIVATE为尽力策略，返回成功不保证所有页最终驻留；结果中保留窗口部分成功。单范围1MiB、低于2GiB和单managed租期限制不变，16MiB明确拒绝；固定VRAM池另保留等量回迁RAM，不宣称净RAM节省。
 
 源码中`launch_managed`共用提交，`migration_snapshot`区分累计复制/当前驻留；测试`private/demand`复用三算子CPU reference，`migration-perf`执行972+270条普通内核样本。详细示例、源码顺序和真实失败见[4B-5/6记录](../docs/阶段4B5-4B6实现记录.md)。
+
+
+## LOST与清理合同（4A–4B复审）
+
+device已LOST时，ManagedAlloc/Register/Query/Prefetch/Launch拒绝新工作，有效参数的分配请求因LOST被拒绝时，输出为NULL。空任务表不能证明内核未接受过任务；DeviceSynchronize在没有更具体的缓存任务错误时返回DEVICE_LOST，既有TIMEOUT等仍保留。ManagedFree不会将无法同步的块重新出借；Unregister/Close继续尝试撤销授权和归还资源。
+
+权限、跨mm、越界与缺能力的EPERM/EXDEV/ERANGE/EOPNOTSUPP归为INVALID，不能据此声称设备丢失；该枚举不提供细分errno ABI。根因、主机契约测试及真实PRIVATE测试见[复审记录](../docs/阶段4A-4B复审记录.md)。

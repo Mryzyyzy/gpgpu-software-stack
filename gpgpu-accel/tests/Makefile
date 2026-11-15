@@ -5,7 +5,7 @@ CC ?= cc
 CPPFLAGS += -I$(STACK)/include/uapi -I$(STACK)/include/hw -I$(QEMU)/hw/gpgpu
 CFLAGS += -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE
 .PHONY: all check clean
-all: gpgpu-private-compute-test gpgpu-policy-test
+all: gpgpu-private-review-test gpgpu-private-compute-test gpgpu-policy-test
 all: gpgpu-migrate-test gpgpu-private-test gpgpu-managed-lifecycle-test gpgpu-userptr-race-test gpgpu-userptr-fault-test gpgpu-userptr-test gpgpu-uapi-layout gpgpu-device-abi-v2-layout gpgpu-query gpgpu-bo-test gpgpu-sched-test gpgpu-vm-test gpgpu-lifecycle-test
 gpgpu-uapi-layout: gpgpu-uapi-layout.c $(STACK)/include/uapi/drm/gpgpu_accel.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $<
@@ -33,7 +33,9 @@ check: all
 	python3 -B test_4a6_perf.py
 	python3 -B test_kernel_setup.py
 	python3 -B test_4b56_perf.py
+	python3 -B test_4ab_review.py
 clean:
+	rm -f gpgpu-private-review-test
 	rm -f gpgpu-private-compute-test
 	rm -f gpgpu-policy-test
 	rm -f gpgpu-migrate-test
@@ -72,3 +74,7 @@ gpgpu-policy-test: gpgpu-policy-test.c gpgpu-test.h $(STACK)/include/uapi/drm/gp
 # 新PRIVATE页表/CPU MM竞争只能在guest跑；主机仅检查编译及日志门禁。
 gpgpu-private-compute-test: gpgpu-private-compute-test.c gpgpu-test.h $(STACK)/include/uapi/drm/gpgpu_accel.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Werror -pthread -o $@ $<
+
+# runtime与KMD混合真实路径由guest执行；host仅编译，避免把mock当DEVICE_PRIVATE成果。
+gpgpu-private-review-test: gpgpu-private-review-test.c gpgpu-test.h $(STACK)/gpgpu-runtime/gpgpu_runtime.c $(STACK)/gpgpu-runtime/include/gpgpu.h
+	$(CC) -I$(STACK)/gpgpu-runtime/include $(CPPFLAGS) $(CFLAGS) -Werror -pthread $(STACK)/gpgpu-runtime/gpgpu_runtime.c $< -o $@

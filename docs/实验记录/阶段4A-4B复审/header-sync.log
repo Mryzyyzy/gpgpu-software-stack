@@ -1,0 +1,4 @@
+96dfd72cf9ef953f76d80fd65404e077134c028217fde6b918a3e42c2f62e873 /home/yzy/work/gpgpu/gpgpu-software-stack/include/uapi/drm/gpgpu_accel.h
+96dfd72cf9ef953f76d80fd65404e077134c028217fde6b918a3e42c2f62e873 /home/yzy/work/gpgpu/linux-7.2/include/uapi/drm/gpgpu_accel.h
+bc8ef0b34b766eb5dcc207766bb62affc8561b894dca2ec124e2d8b326ec93f2 /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4b0-headers/include/drm/gpgpu_accel.h
+4B56_UAPI_CANONICAL_AND_INSTALLED=PASS

@@ -23,3 +23,5 @@ gpgpu-accel/tests/gpgpu-userptr-race-test
 gpgpu-accel/tests/gpgpu-private-compute-test
 
 gpgpu-runtime/gpgpu-managed-api-test
+
+gpgpu-accel/tests/gpgpu-private-review-test

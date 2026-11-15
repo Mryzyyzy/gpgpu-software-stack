@@ -293,3 +293,12 @@ RUN_DIR=/tmp/gpgpu-4b56-run bash gpgpu-accel/scripts/运行阶段4B56全门禁.s
 ```
 
 详细中文实现注释覆盖PRIVATE引用/锁序/地址域、fault迁移的mm身份、runtime窗口/部分成功、CPU reference与失败收尾。正式数据/负结果、实际失败、手动lspci/sysfs/debugfs验证见[4B-5/6记录](../docs/阶段4B5-4B6实现记录.md)。
+
+
+## 4A–4B整阶段复审
+
+本次将PRIVATE_COMPUTE声明收紧到策略、replay和userptr支持条件同时满足；SYSTEM与PRIVATE所有权合同不变。`private_resident_fastpath=1`默认让HMM已确认的热PRIVATE页跳过幂等迁移准备；0仅供root受控A/B，不跳过权限、序号或ACK。
+
+新增`gpgpu_accel_memory`独立trace事件，观察fault、装页、停止、撤销、unmap、释放、恢复与迁移，默认关闭，不打印PFN/DMA地址。`gpgpu-private-review-test`执行4项真实guest竞争/边界测试、采集并验证事件链，普通模式另有三轮×两档热页对照；诊断模式明确不计时。
+
+当前`运行阶段4B56全门禁.sh`已包含本轮测试，并拒绝复用旧RUN_DIR。单独部署默认使用`rootfs-stage4b56-current{,-debug}.ext2`，保留历史验收镜像；正式完整门禁为每轮分配独立镜像/模块目录。脚本默认phase为4review，仍执行完整旧4B56及4A门禁。协议、完成范围、失败与手动调试见[复审记录](../docs/阶段4A-4B复审记录.md)。

@@ -119,6 +119,11 @@ int main(void)
     assert(!buffer && d.lost && !d.buffers && accepted==1);
     assert(buffer_new(&d,4096,GPGPU_ACCEL_DOMAIN_VRAM,&buffer)==GPGPU_STATUS_DEVICE_LOST);
     assert(accepted==1);
+    struct pending failed={.done=true,.status=GPGPU_STATUS_TIMEOUT};
+    d.jobs=&failed; d.lost=true;
+    assert(gpgpuDeviceSynchronize(&d)==GPGPU_STATUS_TIMEOUT);
+    d.jobs=NULL;
+    assert(gpgpuDeviceSynchronize(&d)==GPGPU_STATUS_DEVICE_LOST);
     puts("runtime完成单测通过：超时/EINTR/缓存、单叶快路径/多叶错误、长等待与导出失败");
     return 0;
 }

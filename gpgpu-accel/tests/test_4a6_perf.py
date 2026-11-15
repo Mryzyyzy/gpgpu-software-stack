@@ -14,7 +14,7 @@ def fixture():
             for window in (1, 4, 16):
                 for trial in range(3):
                     for warm in (0, 1):
-                        row = dict.fromkeys(P["FIELDS"], 0)
+                        row = dict.fromkeys(sorted(P["FIELDS"]), 0)
                         row.update(pattern=pattern, pages=pages, window=window, round=trial,
                                    warm=warm, faults=pages, hmm=pages, wall_ns=100, cpu_ns=20)
                         lines.append("4A6_PERF " + " ".join(f"{k}={v}" for k,v in row.items()))

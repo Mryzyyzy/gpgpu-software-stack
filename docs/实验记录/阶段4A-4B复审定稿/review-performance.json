@@ -1,0 +1,475 @@
+{
+  "rows": [
+    {
+      "fast": 0,
+      "round": 0,
+      "jobs": 16,
+      "wall_ns": 72782098,
+      "cpu_ns": 36041404,
+      "attempts": 16,
+      "h2d": 0,
+      "d2h": 0,
+      "refs": 0
+    },
+    {
+      "fast": 0,
+      "round": 1,
+      "jobs": 16,
+      "wall_ns": 57244086,
+      "cpu_ns": 29895117,
+      "attempts": 16,
+      "h2d": 0,
+      "d2h": 0,
+      "refs": 0
+    },
+    {
+      "fast": 0,
+      "round": 2,
+      "jobs": 16,
+      "wall_ns": 54913298,
+      "cpu_ns": 29141258,
+      "attempts": 16,
+      "h2d": 0,
+      "d2h": 0,
+      "refs": 0
+    },
+    {
+      "fast": 1,
+      "round": 0,
+      "jobs": 16,
+      "wall_ns": 54499380,
+      "cpu_ns": 28983807,
+      "attempts": 0,
+      "h2d": 0,
+      "d2h": 0,
+      "refs": 0
+    },
+    {
+      "fast": 1,
+      "round": 1,
+      "jobs": 16,
+      "wall_ns": 55151878,
+      "cpu_ns": 29675074,
+      "attempts": 0,
+      "h2d": 0,
+      "d2h": 0,
+      "refs": 0
+    },
+    {
+      "fast": 1,
+      "round": 2,
+      "jobs": 16,
+      "wall_ns": 57580052,
+      "cpu_ns": 31930928,
+      "attempts": 0,
+      "h2d": 0,
+      "d2h": 0,
+      "refs": 0
+    }
+  ],
+  "groups": [
+    {
+      "fast": 0,
+      "jobs_per_round": 16,
+      "wall_ns": {
+        "median": 57244086,
+        "p95": 72782098
+      },
+      "cpu_ns": {
+        "median": 29895117,
+        "p95": 36041404
+      },
+      "attempts": {
+        "median": 16,
+        "p95": 16
+      }
+    },
+    {
+      "fast": 1,
+      "jobs_per_round": 16,
+      "wall_ns": {
+        "median": 55151878,
+        "p95": 57580052
+      },
+      "cpu_ns": {
+        "median": 29675074,
+        "p95": 31930928
+      },
+      "attempts": {
+        "median": 0,
+        "p95": 0
+      }
+    }
+  ],
+  "trace_events": [
+    {
+      "dev": 32,
+      "phase": 6,
+      "ctx": 0,
+      "epoch": 0,
+      "seq": 0,
+      "token": 0,
+      "gen": 1,
+      "va": 1074503680,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 1,
+      "ctx": 1,
+      "epoch": 5,
+      "seq": 13,
+      "token": 30,
+      "gen": 2,
+      "va": 1074503680,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 2,
+      "ctx": 1,
+      "epoch": 5,
+      "seq": 13,
+      "token": 30,
+      "gen": 2,
+      "va": 1074503680,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 5,
+      "ctx": 1,
+      "epoch": 5,
+      "seq": 13,
+      "token": 30,
+      "gen": 2,
+      "va": 1074503680,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 3,
+      "ctx": 1,
+      "epoch": 5,
+      "seq": 13,
+      "token": 30,
+      "gen": 2,
+      "va": 1074503680,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 4,
+      "ctx": 1,
+      "epoch": 5,
+      "seq": 13,
+      "token": 30,
+      "gen": 2,
+      "va": 1074503680,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 6,
+      "ctx": 0,
+      "epoch": 0,
+      "seq": 0,
+      "token": 0,
+      "gen": 1,
+      "va": 1074503680,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 1,
+      "ctx": 1,
+      "epoch": 5,
+      "seq": 20,
+      "token": 31,
+      "gen": 3,
+      "va": 1074503680,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 6,
+      "ctx": 0,
+      "epoch": 0,
+      "seq": 0,
+      "token": 0,
+      "gen": 2,
+      "va": 1074503680,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 2,
+      "ctx": 1,
+      "epoch": 5,
+      "seq": 20,
+      "token": 31,
+      "gen": 4,
+      "va": 1074503680,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 5,
+      "ctx": 1,
+      "epoch": 5,
+      "seq": 20,
+      "token": 31,
+      "gen": 4,
+      "va": 1074503680,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 3,
+      "ctx": 1,
+      "epoch": 5,
+      "seq": 20,
+      "token": 31,
+      "gen": 4,
+      "va": 1074503680,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 4,
+      "ctx": 1,
+      "epoch": 5,
+      "seq": 20,
+      "token": 31,
+      "gen": 4,
+      "va": 1074503680,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 6,
+      "ctx": 0,
+      "epoch": 0,
+      "seq": 0,
+      "token": 0,
+      "gen": 2,
+      "va": 1074503680,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 1,
+      "ctx": 1,
+      "epoch": 5,
+      "seq": 27,
+      "token": 32,
+      "gen": 5,
+      "va": 1074503680,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 6,
+      "ctx": 0,
+      "epoch": 0,
+      "seq": 0,
+      "token": 0,
+      "gen": 0,
+      "va": 1074503680,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 2,
+      "ctx": 1,
+      "epoch": 5,
+      "seq": 27,
+      "token": 32,
+      "gen": 6,
+      "va": 1074503680,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 5,
+      "ctx": 1,
+      "epoch": 5,
+      "seq": 27,
+      "token": 32,
+      "gen": 6,
+      "va": 1074503680,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 3,
+      "ctx": 1,
+      "epoch": 5,
+      "seq": 27,
+      "token": 32,
+      "gen": 6,
+      "va": 1074503680,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 8,
+      "ctx": 1,
+      "epoch": 5,
+      "seq": 27,
+      "token": 32,
+      "gen": 6,
+      "va": 1074503680,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 4,
+      "ctx": 1,
+      "epoch": 5,
+      "seq": 27,
+      "token": 32,
+      "gen": 6,
+      "va": 1074503680,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 6,
+      "ctx": 0,
+      "epoch": 0,
+      "seq": 0,
+      "token": 0,
+      "gen": 3,
+      "va": 1074307072,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 1,
+      "ctx": 4,
+      "epoch": 5,
+      "seq": 36,
+      "token": 33,
+      "gen": 2,
+      "va": 1074307072,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 6,
+      "ctx": 0,
+      "epoch": 0,
+      "seq": 0,
+      "token": 0,
+      "gen": 3,
+      "va": 1074307072,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 6,
+      "ctx": 0,
+      "epoch": 0,
+      "seq": 0,
+      "token": 0,
+      "gen": 4,
+      "va": 1088557056,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 6,
+      "ctx": 0,
+      "epoch": 0,
+      "seq": 0,
+      "token": 0,
+      "gen": 5,
+      "va": 1074307072,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 2,
+      "ctx": 4,
+      "epoch": 5,
+      "seq": 36,
+      "token": 33,
+      "gen": 4,
+      "va": 1074307072,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 5,
+      "ctx": 4,
+      "epoch": 5,
+      "seq": 36,
+      "token": 33,
+      "gen": 4,
+      "va": 1074307072,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 3,
+      "ctx": 4,
+      "epoch": 5,
+      "seq": 36,
+      "token": 33,
+      "gen": 4,
+      "va": 1074307072,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 4,
+      "ctx": 4,
+      "epoch": 5,
+      "seq": 36,
+      "token": 33,
+      "gen": 4,
+      "va": 1074307072,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 6,
+      "ctx": 0,
+      "epoch": 0,
+      "seq": 0,
+      "token": 0,
+      "gen": 4,
+      "va": 1088557056,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 6,
+      "ctx": 0,
+      "epoch": 0,
+      "seq": 0,
+      "token": 0,
+      "gen": 5,
+      "va": 1074307072,
+      "status": 0
+    },
+    {
+      "dev": 32,
+      "phase": 1,
+      "ctx": 5,
+      "epoch": 5,
+      "seq": 41,
+      "token": 34,
+      "gen": 2,
+      "va": 1081970688,
+      "status": 0
+    }
+  ],
+  "limits": [
+    "同一PRIVATE页、相同16次真实RMW任务、三轮；H2D/D2H都为0",
+    "只减少冗余迁移准备，不跳过HMM/权限/notifier/ACK",
+    "三轮p95即最大值；wall含runtime提交等待，不能冒称物理GPU性能",
+    "低样本和TCG噪声可能掩盖省下的工作量，延迟负收益也保存"
+  ]
+}

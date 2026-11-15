@@ -26,6 +26,7 @@ struct gpgpu_fault_lease {
     unsigned prefetch; /* 1/4/16页：必需页先修，可选邻页失败不改变必需页结果。 */
     bool write, cancelled; /* lease_lock保护；cancel后绝不能再安装/恢复。 */
     u64 generation, start_generation; /* 物理快照/调度时观察的范围代次，不能替代设备epoch。 */
+    u64 trace_seq, trace_token, trace_epoch; /* 最后已发布页表的诊断身份；不参与授权决定。 */
     u8 resume_record[GPGPU_V3_FAULT_BYTES]; /* notifier暂停的完整身份；不含可由用户伪造的DMA地址。 */
     bool resume_pending; /* lease_lock保护，空根撤销已ACK、待后台复查VMA并恢复原游标。 */
 };
@@ -51,6 +52,7 @@ void gpgpu_fault_abort(struct gpgpu_accel *, struct gpgpu_vm_image *, int);
 void gpgpu_fault_abort_record(struct gpgpu_accel *, const u8 *, int);
 struct dma_fence *gpgpu_fault_capture(struct gpgpu_accel *);
 void gpgpu_fault_cancel(struct gpgpu_accel *, struct dma_fence *, int);
+void gpgpu_userptr_trace(struct gpgpu_fault_lease *, const u8 *, unsigned, u64, int);
 int gpgpu_userptr_repair(struct gpgpu_fault_lease *, const u8 *);
 int gpgpu_userptr_demand(struct gpgpu_file *, struct drm_file *,
                          struct gpgpu_userptr *, struct drm_gpgpu_userptr_copy *);

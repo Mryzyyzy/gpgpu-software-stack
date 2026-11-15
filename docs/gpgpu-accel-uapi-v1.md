@@ -245,3 +245,10 @@ root诊断sysfs门闩migration_fault_gate/reached/stop_reached用于确定性竞
 原`LaunchManaged`也按HMM返回的真实backing建立叶：SYSTEM使用短pin/DMA map；自有PRIVATE使用普通页引用和VRAM offset。新标志额外允许fault worker尝试SYSTEM→PRIVATE，容量/隔离冲突可保留SYSTEM；真实复制错误不伪装成功。复用原INSTALL_ROOT ACK、精确RESUME和done-fence收尾。
 
 runtime新增ManagedQuery、ManagedPrefetch（整页/1、4、16窗口/PRIVATE尽力或SYSTEM同步回迁）、LaunchManagedPrivate。无新ioctl号，迁移和策略布局仍112/136B。预取结果描述分窗口状态及部分成功，不保证全部页最终驻留，不承诺失败回滚。旧legacy明确拒绝。边界、调用示例和实际失败见[4B-5/6实现记录](阶段4B5-4B6实现记录.md)。以上更新取代前节“PRIVATE GPU PTE/runtime尚待后续”的当时状态，前节保留作为阶段历史。
+
+
+## 4A–4B复审：能力与调试合同（2026-11-15）
+
+PRIVATE_POLICY bit9表示策略接口可用；PRIVATE_COMPUTE bit10还必须同时满足设备replay及驱动userptr的HMM/coherent/支持平台条件。不把设备cap编号和accel_caps编号混用；应用查询能力，不能硬编码整个caps等式。结构、号段及size/version/reserved规则均未改变。
+
+新增memory trace和root `private_resident_fastpath`参数是实验调试接口，不是稳定UAPI或用户可提交物理地址的入口。LOST后runtime停止新managed操作，权限/范围/能力错误按INVALID处理，清理仍可进行。事件字段、可见性、真实证据与边界见[复审记录](阶段4A-4B复审记录.md)。

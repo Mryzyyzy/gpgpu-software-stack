@@ -8,11 +8,13 @@
 #include <stdarg.h>
 #include <stdio.h>
 static unsigned calls, fail_at, expected_op;
+static int ioctl_error; /* 模拟真实权限/版本拒绝，不混为设备I/O故障。 */
 int managed_mock_ioctl(int fd, unsigned long op, ...)
 {
     (void)fd; assert(op==DRM_IOCTL_GPGPU_MIGRATE);
     va_list ap; va_start(ap,op); struct drm_gpgpu_migrate *a=va_arg(ap,void *); va_end(ap);
-    calls++; assert(a->size==112 && a->version==GPGPU_ACCEL_UAPI_VERSION && !a->reserved);
+    calls++; if(ioctl_error) { errno=ioctl_error; return -1; }
+    assert(a->size==112 && a->version==GPGPU_ACCEL_UAPI_VERSION && !a->reserved);
     assert(a->op==expected_op && !a->migrated && !a->resident && !a->h2d_bytes && !a->d2h_bytes);
     if(a->op!=GPGPU_MIGRATE_QUERY) {
         assert(a->flags==(expected_op==GPGPU_MIGRATE_TO_VRAM?GPGPU_MIGRATE_ALLOW_SYSTEM:0));
@@ -48,6 +50,28 @@ int main(void)
     expected_op=GPGPU_MIGRATE_QUERY;fail_at=0;calls=0;
     assert(gpgpuManagedQuery(&d,&out)==GPGPU_STATUS_OK);
     assert(calls==1&&out.quota_bytes==64*4096&&out.resident_pages==3&&out.h2d_bytes==5*4096&&out.d2h_bytes==2*4096);
+    /* 已接受的任务若导出完成fd失败，jobs可能为空但device已LOST。
+     * 不能因为链表为空就再次允许分配/迁移/计算；这些操作均不能发新ioctl。 */
+    d.lost=true; calls=0;
+    void *new_block=(void *)1;
+    assert(gpgpuManagedAlloc(&d,4096,&new_block)==GPGPU_STATUS_DEVICE_LOST);
+    assert(new_block==NULL && !calls && d.managed_blocks==&block && block.next==NULL);
+    assert(gpgpuManagedQuery(&d,&out)==GPGPU_STATUS_DEVICE_LOST && !calls);
+    assert(gpgpuManagedPrefetch(&d,d.managed,4096,GPGPU_MANAGED_SYSTEM,1,&out)==GPGPU_STATUS_DEVICE_LOST && !calls);
+    assert(gpgpuDeviceSynchronize(&d)==GPGPU_STATUS_DEVICE_LOST && !calls);
+    gpgpu_buffer kernel={.dev=&d,.size=4};
+    gpgpu_launch_info info={.kernel=&kernel,.grid={1,1,1},.block={1,1,1}};
+    uint64_t args[8]={0}; gpgpu_job job;
+    assert(gpgpuLaunchManaged(&d,&info,args,1,&job)==GPGPU_STATUS_DEVICE_LOST && !calls);
+    assert(gpgpuManagedRegister(&d,d.managed,4096)==GPGPU_STATUS_DEVICE_LOST && !calls);
+    d.lost=false;
+    /* 权限、跨mm、地址宽度和缺能力是调用条件错误，不应被压成不明IO错误。 */
+    const int denied[]={EPERM,EXDEV,ERANGE,EOPNOTSUPP};
+    for(unsigned i=0;i<sizeof(denied)/sizeof(denied[0]);i++) {
+        ioctl_error=denied[i];
+        assert(gpgpuManagedQuery(&d,&out)==GPGPU_STATUS_INVALID && !d.lost);
+    }
+    ioctl_error=0;
     d.accel_caps=0; calls=0;
     assert(gpgpuManagedQuery(&d,&out)==GPGPU_STATUS_INVALID&&!calls);
     pthread_mutex_destroy(&d.lock);

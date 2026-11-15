@@ -191,7 +191,11 @@ static int gpgpu_query(struct drm_device *drm, void *data,
     if (migrate_ready)
         query->accel_caps |= GPGPU_ACCEL_CAP_PRIVATE_MIGRATE;
     if (policy_ready)
-        query->accel_caps |= GPGPU_ACCEL_CAP_PRIVATE_POLICY | GPGPU_ACCEL_CAP_PRIVATE_COMPUTE;
+        query->accel_caps |= GPGPU_ACCEL_CAP_PRIVATE_POLICY;
+    /* 策略可用不等于HMM计算租期可用；非coherent/无HMM配置不能虚报bit10。
+     * 此条件与userptr_prepare的准入一致，避免QUERY说支持、SUBMIT却拒绝。 */
+    if (policy_ready && gpu->replay && gpgpu_userptr_supported(gpu))
+        query->accel_caps |= GPGPU_ACCEL_CAP_PRIVATE_COMPUTE;
     query->gpuva_bits = gpu->gpuvm ? GPGPU_ACCEL_GPUVA_BITS : 0;
     query->page_size = GPGPU_ACCEL_PAGE_SIZE;
     query->max_contexts = gpu->gpuvm ? GPGPU_ACCEL_MAX_CONTEXTS : 1;

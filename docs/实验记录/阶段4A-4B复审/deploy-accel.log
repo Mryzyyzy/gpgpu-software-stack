@@ -1,0 +1,5 @@
+resize2fs 1.47.0 (5-Feb-2023)
+guest 镜像: /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4ab-review-final-v2/rootfs-accel.ext2
+内核镜像: /home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3/arch/x86/boot/bzImage
+模块版本: 7.2.0 SMP preempt mod_unload 
+7e4b0ca93c2d8ec024c80d7d05c73a5e549183b4ef9a772b100b98fd0d88e1a1  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/4ab-review-final-v2/rootfs-accel.ext2

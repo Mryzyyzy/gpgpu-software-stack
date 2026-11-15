@@ -27,6 +27,7 @@
 #include <drm/drm_drv.h>
 #include "gpgpu_migrate.h"
 #include "gpgpu_private.h"
+#include "gpgpu_trace.h"
 #include "../gpgpu-kmd/gpgpu_hw.h"
 #include "../include/hw/gpgpu_abi_v2.h"
 #include "../include/hw/gpgpu_abi_v4.h"
@@ -108,6 +109,8 @@ struct migration_batch {
     struct drm_gpgpu_migrate_page result[GPGPU_MIGRATE_MAX_PAGES];
 };
 
+/* 哈希键只帮助定位有界历史，不证明该VA当前仍映射同一页。
+ * 线程地址空间必须显式传入，worker的current->mm不是应用mm。 */
 static unsigned long owner_key(struct mm_struct *mm, unsigned long va)
 {
     return (unsigned long)mm ^ (va >> PAGE_SHIFT);
@@ -125,6 +128,8 @@ static struct migration_page *lookup_mm(struct gpgpu_migration *p, struct mm_str
     return NULL;
 }
 
+/* PFN直索引只对本pgmap生效；即使别的设备页落在相近地址也不得认领。
+ * slot偏移和元数据区间在整个pool寿命内固定，不读取/解引用PRIVATE数据。 */
 static struct migration_page *from_page(struct gpgpu_migration *p, struct page *page)
 {
     unsigned long index;
@@ -269,6 +274,8 @@ finalize:
     if (returned)
         r->emergency = returned;
 unlock:
+    trace_gpgpu_accel_memory(p->gpu->pdev->devfn,GPGPU_TRACE_MEM_MIGRATE,0,
+        READ_ONCE(p->gpu->reset_epoch),0,0,r->generation,args.start,ret);
     mutex_unlock(&p->gate);
     return ret ? VM_FAULT_SIGBUS : 0;
 }
@@ -303,6 +310,7 @@ static void replenish(struct gpgpu_migration *p)
     }
 }
 
+/* 一次性故障按请求内的页号消费；不会把上一批可选页的失败无限传给后续请求。 */
 static unsigned injection_for(struct gpgpu_migration *p, unsigned index)
 {
     unsigned result = 0;
@@ -324,6 +332,8 @@ static struct migration_page *allocate_slot(struct gpgpu_migration *p)
     return NULL;
 }
 
+/* VMA检查与逐页PFN检查互补：普通匿名VMA也可能已有compound/private页。
+ * 不接受用户缺页处理器，避免GPU修复等待同一应用线程造成无限依赖。 */
 static bool supported_vma(struct vm_area_struct *vma)
 {
     return vma && vma_is_anonymous(vma) && !userfaultfd_armed(vma) &&
@@ -458,6 +468,9 @@ static int xor_owned(struct gpgpu_migration *p, struct migration_page *r,
  * MM按逐页标志决定部分成功，驱动也逐页记录，最后无条件finalize。
  * gate不是4A notifier的lease_lock；setup可以调用notifier，回调照常撤销所有
  * 重叠SYSTEM租期。没有“owner是自己就跳过整个mm”的危险捷径。 */
+/* gate与vma->vm_mm的mmap读锁均已持有。src/dst只覆盖本窗口，result/old_mm
+ * 按整个请求的first+i索引。setup隔离源，DMA后pages提交，所有分支finalize；
+ * 失败目标仍由MM规则释放，不能根据“复制过数据”就认定迁移已经成功。 */
 static void migrate_chunk(struct gpgpu_migration *p, struct migration_batch *b,
                           struct vm_area_struct *vma, unsigned long va,
                           unsigned first, unsigned n, unsigned op, bool soft)
@@ -595,6 +608,11 @@ static void migrate_chunk(struct gpgpu_migration *p, struct migration_batch *b,
         if (soft && first+i && b->result[first+i].status && b->target[i] &&
             atomic_read(&b->target[i]->state) == GPGPU_PAGE_CPU)
             fallback_page(p, &b->result[first+i]);
+        /* 记录finalize后的逐页结果；DMA成功而MM未提交时status仍可能失败。
+         * 独立CPU迁移没有GPU job/token，用0明确表示，不能伪造任务归属。 */
+        trace_gpgpu_accel_memory(p->gpu->pdev->devfn,GPGPU_TRACE_MEM_MIGRATE,0,
+            READ_ONCE(p->gpu->reset_epoch),0,0,b->result[first+i].generation,
+            va+(u64)i*PAGE_SIZE,b->result[first+i].status);
     }
 }
 
@@ -689,6 +707,8 @@ static void destroy(struct gpgpu_migration *p)
     drm_dev_put(&gpu->drm);
 }
 
+/* 最后一个PRIVATE引用消失后才排入独立release队列；memunmap_pages还会等
+ * MM核心从folio_free返回并归还pgmap引用，故回调和槽元数据不会先于MM销毁。 */
 static void cleanup(struct work_struct *work)
 {
     struct gpgpu_migration *p = container_of(work, struct gpgpu_migration, cleanup);

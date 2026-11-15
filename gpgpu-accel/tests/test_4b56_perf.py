@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """测试日志门禁自身：半截/重复/伪造资源归零都不能生成正式性能成果。"""
 import itertools
+import re
 from pathlib import Path
 import runpy
 import unittest
@@ -9,9 +10,10 @@ M=runpy.run_path(str(Path(__file__).resolve().parents[1]/"scripts/汇总阶段4B
 R=old.RUNNER_MODULE
 
 def matrix():
+    # 固定字段顺序；set受PYTHONHASHSEED影响，不能让负例替换依赖尾部空格。
     lines=[]
     for values in itertools.product(*M['DIMENSIONS']):
-        row=dict.fromkeys(M['FIELDS'],0);row.update(zip(M['KEYS'],values))
+        row=dict.fromkeys(sorted(M['FIELDS']),0);row.update(zip(M['KEYS'],values))
         row.update(wall_ns=10,cpu_ns=5,faults=1,hmm=1)
         lines.append('4B56_PERF '+' '.join(f'{k}={v}' for k,v in row.items()))
     return '\n'.join(lines)+'\n4B56_PERF_TOTAL=972 PASS\n4B56_PERF_MODE=normal\n'
@@ -21,7 +23,7 @@ def extra():
     for kind in range(3):
         items=((1,2),(16,2),(256,2)) if kind==0 else ((3,2),(26,2),(256,2)) if kind==1 else ((1,10),(1,100))
         for (p,i),m,w,c,r in itertools.product(items,range(3),(1,4,16),(0,100) if kind==2 else (100,),range(3)):
-            row=dict.fromkeys(M['EXTRA_FIELDS'],0);row.update(kind=kind,pages=p,iterations=i,mode=m,window=w,cooldown=c,round=r,wall_ns=10,faults=1,hmm=1)
+            row=dict.fromkeys(sorted(M['EXTRA_FIELDS']),0);row.update(kind=kind,pages=p,iterations=i,mode=m,window=w,cooldown=c,round=r,wall_ns=10,faults=1,hmm=1)
             lines.append('4B56_EXTRA '+' '.join(f'{k}={v}' for k,v in row.items()))
     return '\n'.join(lines)+'\n4B56_EXTRA_TOTAL=270 PASS\n'
 
@@ -32,7 +34,7 @@ class Performance(unittest.TestCase):
         self.assertEqual(len(M['parse_extra'](extra())),270)
     def test_missing_duplicate_and_unknown_dimension(self):
         good=matrix(); first=good.splitlines()[0]
-        for bad in (good[len(first)+1:],good+first+'\n',good.replace('window=1 ','window=2 ',1)):
+        for bad in (good[len(first)+1:],good+first+'\n',re.sub(r'\bwindow=1\b','window=2',good,count=1)):
             with self.assertRaises(ValueError): M['parse'](bad)
     def test_leaks_false_system_and_warning(self):
         good=matrix()

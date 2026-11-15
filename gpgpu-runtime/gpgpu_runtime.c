@@ -75,7 +75,8 @@ struct gpgpu_device {
 static gpgpu_status status_errno(int e)
 {
     switch (e) {
-    case EINVAL: case ENOENT: case EACCES: return GPGPU_STATUS_INVALID;
+    case EINVAL: case ENOENT: case EACCES: case EPERM:
+    case EXDEV: case ERANGE: case EOPNOTSUPP: return GPGPU_STATUS_INVALID;
     case ENOMEM: case ENOSPC: return GPGPU_STATUS_NO_MEMORY;
     case ETIMEDOUT: return GPGPU_STATUS_TIMEOUT;
     case EAGAIN: case EBUSY: return GPGPU_STATUS_BUSY;
@@ -309,7 +310,10 @@ static gpgpu_status synchronize_locked(gpgpu_device *d)
         gpgpu_status s = finish_job(d, j, UINT64_MAX);
         if (result == GPGPU_STATUS_OK) result = s;
     }
-    return result;
+    /* 导出完成fd失败时，内核可能已接受job，但用户态尚未链接jobs。
+     * 空链表不能证明设备空闲。仍逐个收尾已有任务并保留其精确错误；只有
+     * 全部记录都OK时，才用LOST覆盖“没有可观察的待办”这一假成功。 */
+    return result == GPGPU_STATUS_OK && d->lost ? GPGPU_STATUS_DEVICE_LOST : result;
 }
 /* 用户态完成缓存有自己的1024项限制，与内核128个未回收job不是同一额度。
  * 先分配记录再提交，避免内核已接受后用户态连保存完成fd的位置都没有。 */
@@ -581,6 +585,8 @@ gpgpu_status gpgpuManagedAlloc(gpgpu_device *d, size_t n, void **out)
     *out = NULL;
     pthread_mutex_lock(&d->lock);
     gpgpu_status s = GPGPU_STATUS_OK;
+    /* arena还在不代表GPU已停止；LOST后只允许注销/关闭清理，不继续出借新块。 */
+    if (d->lost) { s = GPGPU_STATUS_DEVICE_LOST; goto done; }
     if (!d->managed) {
         void *p = mmap(NULL, GPGPU_USERPTR_MAX_BYTES, PROT_READ | PROT_WRITE,
                        MAP_PRIVATE | MAP_ANONYMOUS | MAP_32BIT, -1, 0);
@@ -641,6 +647,7 @@ static gpgpu_status launch_managed(gpgpu_device *d, const gpgpu_launch_info *a,
     struct pending *j = NULL;
     gpgpu_status s = GPGPU_STATUS_INVALID;
     uint32_t sync = 0;
+    if (d->lost) { s = GPGPU_STATUS_DEVICE_LOST; goto done; }
     if (!d->managed || (private && !(d->accel_caps & GPGPU_ACCEL_CAP_PRIVATE_COMPUTE))) goto done;
     j = job_new(d);
     if (!j) { s = GPGPU_STATUS_BUSY; goto done; }
@@ -696,7 +703,8 @@ gpgpu_status gpgpuManagedQuery(gpgpu_device *d, gpgpu_managed_stats *out)
     memset(out, 0, sizeof(*out));
     pthread_mutex_lock(&d->lock);
     struct drm_gpgpu_migrate a = { INIT(a), .op = GPGPU_MIGRATE_QUERY };
-    gpgpu_status s = !(d->accel_caps & GPGPU_ACCEL_CAP_PRIVATE_MIGRATE) ? GPGPU_STATUS_INVALID :
+    gpgpu_status s = d->lost ? GPGPU_STATUS_DEVICE_LOST :
+        !(d->accel_caps & GPGPU_ACCEL_CAP_PRIVATE_MIGRATE) ? GPGPU_STATUS_INVALID :
         ioctl(d->fd, DRM_IOCTL_GPGPU_MIGRATE, &a) ? status_errno(errno) : GPGPU_STATUS_OK;
     if (s == GPGPU_STATUS_OK) migration_snapshot(out, &a);
     pthread_mutex_unlock(&d->lock); return s;
@@ -712,6 +720,9 @@ gpgpu_status gpgpuManagedPrefetch(gpgpu_device *d, void *ptr, size_t n,
     pthread_mutex_lock(&d->lock);
     gpgpu_status s = GPGPU_STATUS_INVALID;
     uintptr_t start = (uintptr_t)ptr, base = (uintptr_t)d->managed;
+    /* synchronize_locked不能找回未成功导出的完成凭据，迁移前先检查LOST。
+     * 保留Unregister/Close的清理入口；这里绝不借“查询/预取”偷偷恢复设备。 */
+    if (d->lost) { s = GPGPU_STATUS_DEVICE_LOST; goto done; }
     if (!base || start < base || n > d->managed_bytes || start-base > d->managed_bytes-n ||
         !(d->accel_caps & GPGPU_ACCEL_CAP_PRIVATE_POLICY)) goto done;
     if (d->managed_owned) {

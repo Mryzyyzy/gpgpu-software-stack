@@ -1,0 +1,40 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-kmd'
+make -C "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3" M="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-kmd" MO="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-kmd/build" modules
+make[1]: Entering directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3'
+make[2]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-kmd/build'
+make[2]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-kmd/build'
+make[1]: Leaving directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4a3'
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-kmd'
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-kmd/tests'
+make: Nothing to be done for 'all'.
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-kmd/tests'
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-runtime'
+/home/yzy/work/gpgpu/buildroot-2025.02/output/host/bin/x86_64-buildroot-linux-gnu-gcc -O2 -g -Wall -Wextra -Werror -Iinclude -I../gpgpu-kmd/include/uapi -I../include/uapi -D_GNU_SOURCE -DGPGPU_RUNTIME_LEGACY -c gpgpu_runtime_legacy.c -o gpgpu_runtime_legacy.o
+/home/yzy/work/gpgpu/buildroot-2025.02/output/host/bin/x86_64-buildroot-linux-gnu-gcc -O2 -g -Wall -Wextra -Werror -Iinclude -I../gpgpu-kmd/include/uapi -I../include/uapi -D_GNU_SOURCE -DGPGPU_RUNTIME_LEGACY gpgpu_runtime_legacy.o tests/gpgpu-smoke.c -pthread -o gpgpu-smoke
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-runtime'
+
+debugfs 1.47.0 (5-Feb-2023)
+Allocated inode: 403
+
+debugfs 1.47.0 (5-Feb-2023)
+Allocated inode: 404
+
+debugfs 1.47.0 (5-Feb-2023)
+Allocated inode: 406
+
+debugfs 1.47.0 (5-Feb-2023)
+Allocated inode: 407
+
+debugfs 1.47.0 (5-Feb-2023)
+Allocated inode: 409
+
+debugfs 1.47.0 (5-Feb-2023)
+Allocated inode: 408
+
+debugfs 1.47.0 (5-Feb-2023)
+Allocated inode: 405
+debugfs 1.47.0 (5-Feb-2023)
+Allocated inode: 411
+debugfs 1.47.0 (5-Feb-2023)
+Allocated inode: 412
+已部署模块、5 个 KMD 测试、UMD smoke 和两个 guest 脚本。guest 内可运行：sh /gpgpu-stage2-accept.sh 或 sh /gpgpu-bar2-baseline.sh。

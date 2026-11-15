@@ -26,7 +26,7 @@ typedef struct gpgpu_job {
 
 typedef enum gpgpu_status {
 	GPGPU_STATUS_OK = 0,     /* 请求已成功；异步 API 仍需对返回 job 调用 gpgpuWait。 */
-	GPGPU_STATUS_INVALID,    /* 参数、buffer 生命周期或偏移范围不合法。 */
+	GPGPU_STATUS_INVALID,    /* 参数、权限/能力、所属mm或buffer范围不合法。 */
 	GPGPU_STATUS_NO_MEMORY,  /* 用户态分配失败，或 KMD/VRAM 没有空间。 */
 	GPGPU_STATUS_TIMEOUT,    /* KMD 等待设备进展或 kernel 执行超过预算。 */
 	GPGPU_STATUS_DEVICE_LOST,/* 设备被移除、正在关闭或无法继续使用。 */
@@ -104,6 +104,8 @@ gpgpu_status gpgpuLaunchManaged(gpgpu_device *, const gpgpu_launch_info *,
  * 只接受本runtime已分配子块或Register范围内的整页区间，窗口1/4/16页。
  * PRIVATE受配额/冷却影响，成功不保证全部页仍驻留；绝不等同于pin到显存。
  * CAP_SYS_ADMIN及显式private_migrate/migration_lru模式必需，缺能力明确拒绝。
+ * DEVICE_LOST后Query/Prefetch/Alloc/Launch不再发新请求；Unregister/Close仍可
+ * 清理。Synchronize的空链表不能证明已接受却丢失完成fd的任务已经停止。
  */
 typedef enum { GPGPU_MANAGED_SYSTEM = 0, GPGPU_MANAGED_PRIVATE = 1 } gpgpu_managed_target;
 typedef struct {

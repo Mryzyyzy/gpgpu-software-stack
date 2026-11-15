@@ -1,0 +1,14 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/tests'
+cc -I../../include/uapi -I../../include/hw -I../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE -Werror -pthread -I../../gpgpu-runtime/include ../../gpgpu-runtime/gpgpu_runtime.c gpgpu-private-review-test.c -o gpgpu-private-review-test
+In file included from ../../gpgpu-runtime/gpgpu_runtime.c:21:
+../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.h:12:10: fatal error: hw/pci/pci_device.h: No such file or directory
+   12 | #include "hw/pci/pci_device.h"
+      |          ^~~~~~~~~~~~~~~~~~~~~
+compilation terminated.
+In file included from gpgpu-private-review-test.c:6:
+../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.h:12:10: fatal error: hw/pci/pci_device.h: No such file or directory
+   12 | #include "hw/pci/pci_device.h"
+      |          ^~~~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make: *** [Makefile:80: gpgpu-private-review-test] Error 1
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/tests'

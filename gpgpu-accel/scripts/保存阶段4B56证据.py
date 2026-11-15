@@ -34,7 +34,7 @@ def main():
     output = args.output.resolve()
     if (output / "manifest.json").exists():
         parser.error("该证据已冻结，请使用新目录，不倒填旧HEAD或hash")
-    required = ["host.log", "runtime-host.log", "qtest.log", "compat-build.log", "performance.json",
+    required = ["host.log", "runtime-host.log", "qtest.log", "compat-build.log", "no-hmm-build.log", "performance.json", "review-performance.json",
                 "run-accel.log", "run-abi1.0.log", "run-legacy.log", "deploy-accel.log", "deploy-legacy.log", "all.log", "header-sync.log", "runtime-legacy-build.log"]
     required += [f"{kind}-{mode}.log" for kind in ("deploy", "guest") for mode in (0, 1)]
     for name in required:
@@ -44,7 +44,7 @@ def main():
     runner = runpy.run_path(str(stack / "gpgpu-accel/scripts/运行阶段3B验收.py"))
     for mode in (0, 1):
         raw = (args.run_dir / f"guest-{mode}.log").read_bytes()
-        parsed = runner["ApplicationsOutput"](bool(mode))
+        parsed = runner["ReviewOutput"](bool(mode))
         parsed.feed(raw)
         if not parsed.passed(0) or "guest=通过，QEMU退出码=0".encode() not in raw:
             parser.error(f"最终guest或QEMU未通过: {mode}")
@@ -59,6 +59,9 @@ def main():
     raw=(args.run_dir/"guest-0.log").read_text()
     if report["rows"]!=perf["parse"](raw) or report["extra_rows"]!=perf["parse_extra"](raw):
         parser.error("性能JSON与原始guest不一致")
+    review_parser=runpy.run_path(str(stack/"gpgpu-accel/scripts/汇总阶段4AB复审.py"))
+    reviewed=json.loads((args.run_dir/"review-performance.json").read_text())
+    if reviewed["rows"]!=review_parser["parse"](raw): parser.error("复审A/B汇总与原始日志不一致")
     qtest = (args.run_dir / "qtest.log").read_text()
     counts = re.findall(r"--- GPGPU .*?: (\d+)/(\d+) tests passed", qtest)
     if counts != [(str(n), str(n)) for n in (17, 14, 49, 35, 6, 8)]:
@@ -66,8 +69,8 @@ def main():
     if re.search(r"(?m)^(not ok|Bail out!)", qtest):
         parser.error("QTest含失败记录")
     host = (args.run_dir / "host.log").read_text()
-    if re.findall(r"Ran (\d+) tests", host) != ["39", "3", "3", "4", "8"] or host.count("\nOK\n") != 5:
-        parser.error("主机57项自测不完整")
+    if re.findall(r"Ran (\d+) tests", host) != ["39", "3", "3", "4", "8", "14"] or host.count("\nOK\n") != 6:
+        parser.error("主机71项自测不完整")
     if (ws/"linux-7.2/include/uapi/drm/gpgpu_accel.h").read_bytes()!=(stack/"include/uapi/drm/gpgpu_accel.h").read_bytes():
         parser.error("Linux安装源UAPI未同步，禁止冻结过期副本")
     if "4B56_UAPI_CANONICAL_AND_INSTALLED=PASS" not in (args.run_dir/"header-sync.log").read_text():
@@ -76,10 +79,13 @@ def main():
     if "runtime完成单测通过" not in runtime or "runtime managed契约通过" not in runtime:
         parser.error("runtime完成/managed两组契约未实际运行")
     # 先确定所有产物存在；显式保存两种实际.config，不能只保存计划配置fragment。
-    artifacts = [stack / f"gpgpu-accel/build/{name}" for name in (
-        "4b56-module/gpgpu_accel.ko", "4b56-debug-module/gpgpu_accel.ko",
-        "4b56-compat-module/gpgpu_accel.ko", "rootfs-stage4b56.ext2",
-        "rootfs-stage4b56-debug.ext2", "gpgpu-policy-test", "gpgpu-migrate-test", "gpgpu-private-test", "4b0-selftests/hmm-tests", "gpgpu-managed-test", "gpgpu-private-compute-test")]
+    # 模块和镜像按本次RUN_DIR定位，不借用可能已被另一次构建覆盖的全局默认。
+    artifacts = [args.run_dir/name for name in (
+        "modules-0/gpgpu_accel.ko", "modules-1/gpgpu_accel.ko", "compat-module/gpgpu_accel.ko", "no-hmm-module/gpgpu_accel.ko",
+        "rootfs-stage4b56.ext2", "rootfs-stage4b56-debug.ext2")]
+    artifacts += [stack/f"gpgpu-accel/build/{name}" for name in (
+        "gpgpu-policy-test", "gpgpu-migrate-test", "gpgpu-private-test", "4b0-selftests/hmm-tests",
+        "gpgpu-managed-test", "gpgpu-private-compute-test", "gpgpu-private-review-test")]
     for mode, directory in enumerate(("build-gpgpu-4b0", "build-gpgpu-4b0-debug")):
         root = ws / "linux-7.2" / directory
         config = (root / ".config").read_text()
