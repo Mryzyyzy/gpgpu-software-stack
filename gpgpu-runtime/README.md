@@ -1,5 +1,7 @@
 # GPGPU Runtime（默认阶段3E accel）
 
+5P新增`gpgpuStorageAlloc/Free/Map/Unmap`，存储不全量占GPUVA，view可用于原Memcpy/Launch；需要驱动VRAM_STORAGE能力。普通GPUVA窗口仍2GiB，managed仍1MiB。使用与生命周期见[显存协议](../docs/gpgpu-vram-v1.md)。
+
 默认使用 `/dev/accel/accel0` 的正式 GPUVA UAPI，需要研究线 ABI1.1。
 不向应用暴露 ring、doorbell、页表根或 DMA 地址。`TRANSPORT=legacy` 显式构建旧 `/dev/gpgpu0`
 路径，**不会在 accel 打开失败时自动降级**。设计和调试见 [3E实现记录](../docs/阶段3E实现记录.md)。

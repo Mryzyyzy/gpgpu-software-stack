@@ -460,3 +460,13 @@ gpgpu_status gpgpuManagedPrefetch(gpgpu_device *d, void *p, size_t n, gpgpu_mana
 { (void)d; (void)p; (void)n; (void)t; (void)w; (void)s; return GPGPU_STATUS_INVALID; }
 gpgpu_status gpgpuLaunchManagedPrivate(gpgpu_device *d, const gpgpu_launch_info *a, const uint64_t args[8], unsigned w, gpgpu_job *j)
 { (void)d; (void)a; (void)args; (void)w; (void)j; return GPGPU_STATUS_INVALID; }
+
+/* legacy没有storage/view协议；明确返回不支持，不能把GPUVA当旧VRAM offset。 */
+gpgpu_status gpgpuStorageAlloc(gpgpu_device *d, uint64_t n, gpgpu_storage **out)
+{ (void)d; (void)n; if(out) *out=NULL; return GPGPU_STATUS_INVALID; }
+gpgpu_status gpgpuStorageFree(gpgpu_storage *s)
+{ (void)s; return GPGPU_STATUS_INVALID; }
+gpgpu_status gpgpuStorageMap(gpgpu_storage *s, uint64_t o, size_t n, gpgpu_buffer **out)
+{ (void)s; (void)o; (void)n; if(out) *out=NULL; return GPGPU_STATUS_INVALID; }
+gpgpu_status gpgpuStorageUnmap(gpgpu_buffer *b)
+{ (void)b; return GPGPU_STATUS_INVALID; }

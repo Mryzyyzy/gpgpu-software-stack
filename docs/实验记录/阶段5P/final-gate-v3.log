@@ -1,0 +1,10 @@
+5P_GUEST size=64M diagnostic=False PASS
+5P_GUEST size=1G diagnostic=False PASS
+5P_GUEST size=8G diagnostic=False PASS
+5P_GUEST size=16G diagnostic=False PASS
+5P_GUEST size=8G diagnostic=True PASS
+5P_GUEST size=8G diagnostic=False PASS
+5P_GUEST size=8G diagnostic=False PASS
+5P_GUEST size=64M diagnostic=False PASS
+5P_GUEST size=8G diagnostic=False PASS
+5P_ALL=PASS

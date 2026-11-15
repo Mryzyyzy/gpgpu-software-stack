@@ -1,0 +1,13 @@
+{"capacity": 268435456, "initial": {"Rss": 0, "Swap": 0, "Size": 262144}, "written": {"Rss": 65544, "Swap": 0, "Size": 262144}, "reset": {"Rss": 0, "Swap": 0, "Size": 262144}}
+{"capacity": 536870912, "initial": {"Rss": 0, "Swap": 0, "Size": 524288}, "written": {"Rss": 65544, "Swap": 0, "Size": 524288}, "reset": {"Rss": 0, "Swap": 0, "Size": 524288}}
+{"capacity": 2147483648, "initial": {"Rss": 0, "Swap": 0, "Size": 2097152}, "written": {"Rss": 65544, "Swap": 0, "Size": 2097152}, "reset": {"Rss": 0, "Swap": 0, "Size": 2097152}}
+{"capacity": 4294967296, "initial": {"Rss": 0, "Swap": 0, "Size": 4194304}, "written": {"Rss": 65544, "Swap": 0, "Size": 4194304}, "reset": {"Rss": 0, "Swap": 0, "Size": 4194304}}
+5P_BAD_SIZE 0 PASS
+5P_BAD_SIZE 32M PASS
+5P_BAD_SIZE 96M PASS
+5P_BAD_SIZE 32G PASS
+5P_BAD_SIZE 18446744073709551615 PASS
+5P_ZERO_INJECT PASS
+5P_DISCARD_FAILURE PASS
+5P_ALLOC_FAILURE PASS
+5P_DEVICE=PASS

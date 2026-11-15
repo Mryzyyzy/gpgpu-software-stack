@@ -1,5 +1,9 @@
 # gpgpu-software-stack
 
+学习入口：[阶段5前置任务总结报告](项目总结文档/阶段5前置任务总结报告.md)，重点讲解设计、真实问题的定位修复和可操作的调试验证。
+
+新增[阶段5P动态显存](docs/阶段5P实现记录.md)：启动64MiB–16GiB、宿主按需存储、安全清零与storage/view；协议见[显存ABI](docs/gpgpu-vram-v1.md)。
+
 这是 GPGPU 项目的软件栈仓库，与同级的 GPU-guide 配套使用。
 
 仓库内容：

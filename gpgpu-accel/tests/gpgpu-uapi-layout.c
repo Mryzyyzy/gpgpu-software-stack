@@ -35,6 +35,7 @@ _Static_assert(sizeof(struct drm_gpgpu_userptr_unregister) == 24, "userptr unreg
 _Static_assert(sizeof(struct drm_gpgpu_userptr_copy) == 48, "userptr copy");
 _Static_assert(offsetof(struct drm_gpgpu_userptr_copy, offset) == 24, "userptr aligned offset");
 
+_Static_assert(sizeof(struct drm_gpgpu_memory_info)==56,"memory info ABI");
 int main(void)
 {
     _Static_assert(sizeof(struct drm_gpgpu_test_job) == 96, "3C test job size");

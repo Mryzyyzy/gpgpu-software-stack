@@ -19,6 +19,10 @@ typedef struct gpgpu_device_info {
 	uint64_t vram_bytes;        /* BAR2 总容量；并非本进程已经占用的大小。 */
 } gpgpu_device_info;
 
+/* 5P：storage拥有物理VRAM BO，不占GPUVA；view映射其中页对齐片段。
+ * storage/view只属于创建它的device，调用Close后都失效。
+ * 调用者必须排除对象销毁与使用并发；内部设备锁不赋予悬挂指针安全性。 */
+typedef struct gpgpu_storage gpgpu_storage;
 /* 异步提交的句柄。它只在创建它的 gpgpu_device 对象存活期间有效。 */
 typedef struct gpgpu_job {
     uint64_t id; /* runtime 私有 job ID，由 gpgpuWait 消费；不是 transport seqno。 */
@@ -33,6 +37,14 @@ typedef enum gpgpu_status {
 	GPGPU_STATUS_BUSY,       /* reset/恢复期间暂时拒绝提交。 */
 	GPGPU_STATUS_IO,         /* 未能更细分的 ioctl 或设备错误。 */
 } gpgpu_status;
+
+/* 不兼容设备返回INVALID。Free有view时返回BUSY；不静默释放悬挂映射。
+ * Map的offset/bytes须4KiB对齐，view可直接作为Memcpy/Launch的buffer参数。
+ * Unmap先同步本device所有job，再等UNMAP ACK；成功后才回收VA和view。 */
+gpgpu_status gpgpuStorageAlloc(gpgpu_device *, uint64_t bytes, gpgpu_storage **);
+gpgpu_status gpgpuStorageFree(gpgpu_storage *);
+gpgpu_status gpgpuStorageMap(gpgpu_storage *, uint64_t offset, size_t bytes, gpgpu_buffer **);
+gpgpu_status gpgpuStorageUnmap(gpgpu_buffer *);
 
 /* 指针参数只由 BO capability 表达，offset 始终相对于那个 BO。 */
 typedef struct gpgpu_arg_binding {

@@ -1,5 +1,7 @@
 # 阶段3：DRM/accel、GEM/PRIME、调度与GPUVM
 
+阶段5P支持启动可配64MiB–16GiB显存；大BO由独立同步邮箱分段零化后发布，SYSTEM/PRIVATE应急预算独立。部署/门禁与详细限制见[5P记录](../docs/阶段5P实现记录.md)。
+
 这里是独立于Linux源码树的驱动正本。3A/3B提供PCI/accel和GEM/PRIME；3C提供调度同步；3E接通drm_gpuvm、事务化VM_BIND、GPUVA SUBMIT/COPY及runtime。完整接口见 [UAPI v1](../docs/gpgpu-accel-uapi-v1.md)、[设备ABI v2](../docs/gpgpu-device-abi-v2.md)。不要同时加载阶段2的 `gpgpu.ko`，两者匹配同一个PCI ID。
 
 学习与复审：[3C–3F总结](../项目总结文档/阶段3C-3F任务总结报告.md)。对外完成fence独立于scheduler/device；新增真实EMFILE、CPU接管顺序、完成fd跨模块卸载和32位DMA mask测试。`force_dma32=1`是只读加载参数，实际经DMA API限制streaming/coherent寻址，不是32位用户compat开关。完整脚本可用`STAGE3_EVIDENCE`另存证据，避免覆盖历史记录。

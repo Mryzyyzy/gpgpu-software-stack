@@ -30,10 +30,19 @@
 
 /* 用户看到的是不透明buffer；handle属于当前设备file，va属于本file的GPUVM。
  * map只给SYSTEM临时BO建立CPU映射，普通VRAM buffer不靠CPU mmap做上传。 */
+struct gpgpu_storage {
+    struct gpgpu_storage *next;
+    gpgpu_device *dev;
+    uint64_t bytes;
+    uint32_t handle;
+    unsigned views;
+};
 struct gpgpu_buffer {
     struct gpgpu_buffer *next;
     gpgpu_device *dev;
     uint32_t handle, domain;
+    gpgpu_storage *storage; /* view借用handle并持storage逻辑引用。 */
+    uint64_t storage_offset;
     uint64_t va, rounded; /* 分配/VM_BIND按页管理的区间。 */
     size_t size; /* 应用请求字节数，范围校验不能放宽到向上取整后的尾部。 */
     void *map;
@@ -57,6 +66,7 @@ struct gpgpu_device {
     pthread_mutex_t lock;
     /* 已用 VA 区间排序，首适配 O(B)，删除即自然合并空洞，不另维护空闲表。 */
     gpgpu_buffer *buffers;
+    gpgpu_storage *storages;
     struct pending *jobs, **tail;
     uint64_t next_job;
     unsigned njobs;
@@ -183,7 +193,7 @@ static gpgpu_status bind_one(gpgpu_buffer *b, bool unmap)
     gpgpu_device *d = b->dev;
     uint32_t h;
     struct drm_gpgpu_bind_op op = { .gpuva = b->va, .bytes = b->rounded,
-        .handle = unmap ? 0 : b->handle,
+        .handle = unmap ? 0 : b->handle, .bo_offset = unmap ? 0 : b->storage_offset,
         .op = unmap ? GPGPU_ACCEL_BIND_UNMAP : GPGPU_ACCEL_BIND_MAP,
         .perms = unmap ? 0 : GPGPU_ACCEL_PERM_READ | GPGPU_ACCEL_PERM_WRITE |
                            (b->domain == GPGPU_ACCEL_DOMAIN_VRAM ? GPGPU_ACCEL_PERM_EXEC : 0) };
@@ -205,7 +215,11 @@ static void bo_close(gpgpu_buffer *b)
 {
     struct drm_gem_close a = { .handle = b->handle };
     if (b->map) munmap(b->map, b->rounded);
-    (void)ioctl(b->dev->fd, DRM_IOCTL_GEM_CLOSE, &a);
+    if (b->storage) {
+        b->storage->views--; /* 共享BO名字只在storage最终释放时关闭。 */
+    } else {
+        (void)ioctl(b->dev->fd, DRM_IOCTL_GEM_CLOSE, &a);
+    }
 }
 /* device锁内执行：找VA空洞 -> CREATE -> SYSTEM可选mmap -> 等VM_BIND -> 链接。
  * 直到bind成功都不把buffer交给应用；已经接受bind却无法导出fd则标记LOST，
@@ -512,6 +526,13 @@ void gpgpuClose(gpgpu_device *d)
     while (d->jobs) { struct pending *j = d->jobs; d->jobs = j->next; free(j); }
     (void)managed_unregister_locked(d);
     while (d->buffers) buffer_delete(d->buffers);
+    while (d->storages) {
+        gpgpu_storage *p = d->storages;
+        struct drm_gem_close a = { .handle = p->handle };
+        (void)ioctl(d->fd, DRM_IOCTL_GEM_CLOSE, &a);
+        d->storages = p->next;
+        free(p);
+    }
     close(d->fd);
     pthread_mutex_unlock(&d->lock);
     pthread_mutex_destroy(&d->lock); free(d);
@@ -754,4 +775,99 @@ gpgpu_status gpgpuManagedPrefetch(gpgpu_device *d, void *ptr, size_t n,
     }
 done:
     pthread_mutex_unlock(&d->lock); return s;
+}
+
+/* storage分配不安装PTE；几GiB对象的初始化由KMD稀疏清零完成，不CPU填零。 */
+gpgpu_status gpgpuStorageAlloc(gpgpu_device *d, uint64_t bytes, gpgpu_storage **out)
+{
+    if (!d || !out) return GPGPU_STATUS_INVALID;
+    *out = NULL;
+    if (!bytes || (bytes & (PAGE_BYTES - 1))) return GPGPU_STATUS_INVALID;
+    pthread_mutex_lock(&d->lock);
+    gpgpu_status result = GPGPU_STATUS_INVALID;
+    if (d->lost) { result = GPGPU_STATUS_DEVICE_LOST; goto done; }
+    if (!(d->accel_caps & GPGPU_ACCEL_CAP_VRAM_STORAGE)) goto done;
+    struct drm_gpgpu_memory_info info = { INIT(info) };
+    if (ioctl(d->fd, DRM_IOCTL_GPGPU_MEMORY_INFO, &info)) {
+        result = status_errno(errno); goto done;
+    }
+    if (bytes > info.max_vram_bo) goto done;
+    gpgpu_storage *p = calloc(1, sizeof(*p));
+    if (!p) { result = GPGPU_STATUS_NO_MEMORY; goto done; }
+    struct drm_gpgpu_bo_create a = { INIT(a), .bytes = bytes,
+        .domain = GPGPU_ACCEL_DOMAIN_VRAM };
+    if (ioctl(d->fd, DRM_IOCTL_GPGPU_BO_CREATE, &a)) {
+        result = status_errno(errno);
+        if (result == GPGPU_STATUS_DEVICE_LOST) d->lost = true;
+        free(p); goto done;
+    }
+    p->dev = d; p->bytes = bytes; p->handle = a.handle;
+    p->next = d->storages; d->storages = p; *out = p;
+    result = GPGPU_STATUS_OK;
+done:
+    pthread_mutex_unlock(&d->lock); return result;
+}
+
+gpgpu_status gpgpuStorageFree(gpgpu_storage *p)
+{
+    if (!p) return GPGPU_STATUS_INVALID;
+    gpgpu_device *d = p->dev;
+    pthread_mutex_lock(&d->lock);
+    gpgpu_status result = GPGPU_STATUS_BUSY;
+    if (!p->views) {
+        struct drm_gem_close a = { .handle = p->handle };
+        if (ioctl(d->fd, DRM_IOCTL_GEM_CLOSE, &a)) result = status_errno(errno);
+        else {
+            gpgpu_storage **link = &d->storages;
+            while (*link && *link != p) link = &(*link)->next;
+            if (*link) *link = p->next;
+            free(p); result = GPGPU_STATUS_OK;
+        }
+    }
+    pthread_mutex_unlock(&d->lock); return result;
+}
+
+/* view只映射小片段，高位bo_offset保留64位；VA仍来自原高半2GiB窗口。 */
+gpgpu_status gpgpuStorageMap(gpgpu_storage *p, uint64_t offset, size_t bytes,
+                             gpgpu_buffer **out)
+{
+    if (!p || !out) return GPGPU_STATUS_INVALID;
+    *out = NULL;
+    if (!bytes || ((offset | bytes) & (PAGE_BYTES - 1)) ||
+        offset > p->bytes || bytes > p->bytes - offset || bytes >= VA_END - VA_BEGIN)
+        return GPGPU_STATUS_INVALID;
+    gpgpu_device *d = p->dev;
+    pthread_mutex_lock(&d->lock);
+    gpgpu_status result = GPGPU_STATUS_DEVICE_LOST;
+    if (d->lost) goto done;
+    gpgpu_buffer *b = calloc(1, sizeof(*b)), **link = &d->buffers;
+    result = GPGPU_STATUS_NO_MEMORY;
+    if (!b) goto done;
+    b->dev = d; b->size = b->rounded = bytes; b->va = VA_BEGIN;
+    b->handle = p->handle; b->domain = GPGPU_ACCEL_DOMAIN_VRAM;
+    b->storage = p; b->storage_offset = offset;
+    while (*link) {
+        if ((*link)->va - b->va >= b->rounded) break;
+        b->va = (*link)->va + (*link)->rounded; link = &(*link)->next;
+    }
+    if (b->va > VA_END - b->rounded) { free(b); goto done; }
+    result = bind_one(b, false);
+    if (result != GPGPU_STATUS_OK) { free(b); goto done; }
+    p->views++; b->next = *link; *link = b; *out = b;
+done:
+    pthread_mutex_unlock(&d->lock); return result;
+}
+
+gpgpu_status gpgpuStorageUnmap(gpgpu_buffer *b)
+{
+    if (!b || !b->storage) return GPGPU_STATUS_INVALID;
+    gpgpu_device *d = b->dev;
+    pthread_mutex_lock(&d->lock);
+    /* 同步包括D2H的CPU收尾，不能只观察设备COPY完成便回收view。 */
+    gpgpu_status result = synchronize_locked(d);
+    if (result == GPGPU_STATUS_OK) {
+        buffer_delete(b);
+        if (d->lost) result = GPGPU_STATUS_DEVICE_LOST;
+    }
+    pthread_mutex_unlock(&d->lock); return result;
 }

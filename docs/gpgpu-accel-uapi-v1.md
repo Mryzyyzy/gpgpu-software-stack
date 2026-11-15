@@ -1,5 +1,7 @@
 # GPGPU DRM/accel UAPI v1（阶段 3A 冻结）
 
+5P扩展：旧QUERY仍72B；新增MEMORY_INFO ioctl `0x12`（56B）与驱动cap bit11 VRAM_STORAGE，详见[显存协议](gpgpu-vram-v1.md)。新接口独立协商，不复用旧reserved。
+
 > **状态**：已接通 3E 的 VM_BIND、GPUVA SUBMIT/COPY 和 runtime accel transport。研究线设备 ABI1.1 提供正式用户 GPUVA；默认设备 ABI1.0 仍只提供 BO/PRIME，正式 GPUVA ioctl 返回 EOPNOTSUPP。特权 TEST_JOB 仍默认关闭，不用于正式计算。实现与真实问题见 [3E 实现记录](阶段3E实现记录.md)。
 
 4A-3主动userptr接口继续支持。2026-11-13的4A-4新增ABI1.2自动补页路径：USERPTR_COPY设置DEMAND flag后，真实缺页经FQ/vector3/HMM worker修复并恢复原COPY；QUERY以bit5单独声明。4A-6现已通过原SUBMIT开放单注册范围的异步managed kernel（bit6），通用DEVICE_PRIVATE managed迁移接口仍未提供；4B-0开放独立root单页实验接口，4B-1/2另提供下文有界批量迁移入口。详见[实现记录](阶段4A4缺页闭环实现记录.md)及[设备协议](gpgpu-abi-v1.2.md)。

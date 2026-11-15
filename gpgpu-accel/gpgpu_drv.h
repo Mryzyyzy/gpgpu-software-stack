@@ -54,6 +54,10 @@ struct gpgpu_accel {
     void __iomem *vram; /* CPU访问BAR2的映射，不是GPU指令使用的GPUVA。 */
     resource_size_t vram_base; /* BAR2的CPU物理基址，仅用于受控PFN映射。 */
     u64 vram_bytes;
+    u64 max_vram_bo, file_limit; /* 容量相关配额；SYSTEM预算仍独立限额。 */
+    bool sparse_vram; /* 新清零协议通过协商后才开放大BO。 */
+    struct mutex zero_lock; /* 仅串行化同步清零邮箱，不与MM回迁共用gate。 */
+    u32 zero_seq;
     atomic64_t next_context_id;
     /* 同时保护 drm_mm 和设备级 SYSTEM 配额；不跨用户 CPU 访问持锁。 */
     struct mutex memory_lock;

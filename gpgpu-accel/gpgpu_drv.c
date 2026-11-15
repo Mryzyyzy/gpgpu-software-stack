@@ -22,6 +22,7 @@
 #include "gpgpu_vm.h"
 #include "gpgpu_userptr.h"
 #include "gpgpu_fault.h"
+#include "../include/hw/gpgpu_abi_v6.h"
 
 #define GPGPU_PCI_VENDOR 0x1234
 #define GPGPU_PCI_DEVICE 0x1337
@@ -196,6 +197,8 @@ static int gpgpu_query(struct drm_device *drm, void *data,
      * 此条件与userptr_prepare的准入一致，避免QUERY说支持、SUBMIT却拒绝。 */
     if (policy_ready && gpu->replay && gpgpu_userptr_supported(gpu))
         query->accel_caps |= GPGPU_ACCEL_CAP_PRIVATE_COMPUTE;
+    if (gpu->sparse_vram)
+        query->accel_caps |= GPGPU_ACCEL_CAP_VRAM_STORAGE;
     query->gpuva_bits = gpu->gpuvm ? GPGPU_ACCEL_GPUVA_BITS : 0;
     query->page_size = GPGPU_ACCEL_PAGE_SIZE;
     query->max_contexts = gpu->gpuvm ? GPGPU_ACCEL_MAX_CONTEXTS : 1;
@@ -217,6 +220,7 @@ static const struct drm_ioctl_desc gpgpu_ioctls[] = {
     DRM_IOCTL_DEF_DRV(GPGPU_PRIVATE_SPIKE, gpgpu_private_ioctl, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_MIGRATE, gpgpu_migrate_ioctl, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_MIGRATE_POLICY, gpgpu_migrate_policy_ioctl, 0),
+    DRM_IOCTL_DEF_DRV(GPGPU_MEMORY_INFO, gpgpu_memory_info, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_QUERY, gpgpu_query, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_BO_CREATE, gpgpu_bo_create, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_BO_INFO, gpgpu_bo_info, 0),
@@ -301,7 +305,7 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
     gpu->doorbell = pcim_iomap_table(pdev)[GPGPU_BAR_DOORBELL];
     abi = readl(gpu->bar0 + GPGPU_REG_ABI);
     if (readl(gpu->bar0 + GPGPU_REG_ID) != GPGPU_ID_MAGIC ||
-        (abi >> 16) != 1 || (abi & 0xffff) > 2)
+        (abi >> 16) != 1 || (abi & 0xffff) > 3)
         return -ENODEV;
 
     /* 设备报告的容量不能越过 BAR；4 KiB GPU 页与当前 CPU 页必须一致。 */
@@ -314,6 +318,16 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
         !IS_ALIGNED(vram_bytes, GPGPU_ACCEL_PAGE_SIZE))
         return -ENODEV;
     gpu->vram_bytes = vram_bytes;
+    gpu->sparse_vram = abi >= GPGPU_V6_ABI_VERSION &&
+        (readl(gpu->bar0 + GPGPU_REG_CAPS) & GPGPU_V6_CAP_VRAM_ZERO);
+    /* 大容量不能降级成逐字节MMIO初始化；缺少清零协议直接拒绝probe。 */
+    if (vram_bytes > GPGPU_BO_MAX_BYTES && !gpu->sparse_vram)
+        return -EOPNOTSUPP;
+    gpu->max_vram_bo = gpu->sparse_vram && vram_bytes > GPGPU_BO_MAX_BYTES ?
+                       vram_bytes - PAGE_SIZE : GPGPU_BO_MAX_BYTES;
+    gpu->file_limit = gpu->sparse_vram ? max_t(u64, GPGPU_FILE_MAX_BYTES,
+                                            vram_bytes + GPGPU_BO_MAX_BYTES) : GPGPU_FILE_MAX_BYTES;
+    mutex_init(&gpu->zero_lock);
     gpu->vram_base = pci_resource_start(pdev, GPGPU_BAR_VRAM);
     /* streaming SG和coherent ring/PTE必须使用同一个可达范围。诊断选项
      * 真正设置DMA API的32位mask，不靠截断地址或把CPU物理地址填进PTE。 */
@@ -340,10 +354,10 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
         (readl(gpu->bar0 + GPGPU_REG_CAPS) &
          (GPGPU_V2_CAP_GPUVM | GPGPU_V2_CAP_ENGINE_RESET)) ==
          (GPGPU_V2_CAP_GPUVM | GPGPU_V2_CAP_ENGINE_RESET);
-    gpu->replay = abi == GPGPU_V3_ABI_VERSION && gpu->gpuvm &&
+    gpu->replay = abi >= GPGPU_V3_ABI_VERSION && gpu->gpuvm &&
         (readl(gpu->bar0 + GPGPU_REG_CAPS) & GPGPU_V3_CAP_REPLAY);
     /* 声称1.2却没有恢复协议的设备不能退回旧fatal路径继续使用。 */
-    if (abi == GPGPU_V3_ABI_VERSION && !gpu->replay)
+    if (abi >= GPGPU_V3_ABI_VERSION && !gpu->replay)
         return -ENODEV;
     pci_set_drvdata(pdev, gpu);
     /* 只有完成能力与地址mask检查后，才允许设备经PCI DMA读取ring/PTE。 */

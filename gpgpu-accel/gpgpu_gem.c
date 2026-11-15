@@ -3,13 +3,16 @@
  * GEM引用；CPU_PREP/FINI负责等待/可见性，不是排斥其他进程提交的互斥锁。 */
 #include <linux/dma-mapping.h>
 #include <linux/io.h>
+#include "../include/hw/gpgpu_abi_v6.h"
+#include "../include/hw/gpgpu_abi_v5.h"
+#include "../include/hw/gpgpu_abi_v4.h"
 #include <linux/jiffies.h>
 #include <linux/module.h>
 #include <linux/overflow.h>
 #include <linux/slab.h>
 #include <drm/drm_drv.h>
 #include <drm/drm_managed.h>
-#include <drm/gpgpu_accel.h>
+#include "../include/uapi/drm/gpgpu_accel.h"
 #include "gpgpu_gem.h"
 
 struct gpgpu_vram_bo {
@@ -196,7 +199,8 @@ static int gpgpu_handle_open(struct drm_gem_object *obj, struct drm_file *file)
     /* 记录的是file持有的handle计费，不能把它当作BO的全局引用计数。 */
     mutex_lock(&ctx->bo_lock);
     if (ctx->bo_handles >= GPGPU_FILE_MAX_HANDLES ||
-        obj->size > GPGPU_FILE_MAX_BYTES - ctx->bo_bytes) {
+        (ctx->bo_bytes > ctx->gpu->file_limit ||
+         obj->size > ctx->gpu->file_limit - ctx->bo_bytes)) {
         ret = -EDQUOT;
         goto out;
     }
@@ -517,6 +521,63 @@ static const struct drm_gem_object_funcs gpgpu_vram_funcs = {
     .vm_ops = &gpgpu_vram_vm_ops,
 };
 
+/* 邮箱命令同步完成，没有后台清零，因此即使状态失败也可安全回收未发布节点。
+ * 每段有界，段间释放邮箱锁/检查在线状态；不持memory_lock等待MMIO。
+ * done_seq与epoch共同排除复位后的旧DONE。序号0保留，回绕跳过0。 */
+static int gpgpu_zero_bo(struct gpgpu_accel *gpu, u64 offset, u64 bytes)
+{
+    while (bytes) {
+        u32 chunk = min_t(u64, bytes, GPGPU_V6_ZERO_MAX_BYTES);
+        u32 seq, epoch, status, done;
+        int idx;
+        if (!drm_dev_enter(&gpu->drm, &idx))
+            return -ENODEV;
+        mutex_lock(&gpu->zero_lock);
+        seq = ++gpu->zero_seq;
+        if (!seq) seq = ++gpu->zero_seq;
+        epoch = readl(gpu->bar0 + GPGPU_V6_REG_ZERO_EPOCH);
+        writel(lower_32_bits(offset), gpu->bar0 + GPGPU_V6_REG_ZERO_LO);
+        writel(upper_32_bits(offset), gpu->bar0 + GPGPU_V6_REG_ZERO_HI);
+        writel(chunk, gpu->bar0 + GPGPU_V6_REG_ZERO_LENGTH);
+        writel(seq, gpu->bar0 + GPGPU_V6_REG_ZERO_SEQ);
+        writel(GPGPU_V6_ZERO_EXEC, gpu->bar0 + GPGPU_V6_REG_ZERO_COMMAND);
+        status = readl(gpu->bar0 + GPGPU_V6_REG_ZERO_STATUS);
+        done = readl(gpu->bar0 + GPGPU_V6_REG_ZERO_DONE_SEQ);
+        if (readl(gpu->bar0 + GPGPU_V6_REG_ZERO_EPOCH) != epoch)
+            status = GPGPU_V6_ZERO_IO_ERROR;
+        mutex_unlock(&gpu->zero_lock);
+        drm_dev_exit(idx);
+        if (status != GPGPU_V6_ZERO_DONE || done != seq)
+            return -EIO;
+        offset += chunk;
+        bytes -= chunk;
+        cond_resched();
+    }
+    return 0;
+}
+
+/* 只读查询不改变旧QUERY布局；所有输出字段输入必须为0。 */
+int gpgpu_memory_info(struct drm_device *drm, void *data, struct drm_file *file)
+{
+    struct gpgpu_accel *gpu = to_gpgpu(drm);
+    struct drm_gpgpu_memory_info *a = data;
+    int idx;
+    if (a->size != sizeof(*a) || a->version != GPGPU_ACCEL_UAPI_VERSION ||
+        a->flags || a->reserved || a->vram_bytes || a->max_vram_bo ||
+        a->file_bytes || a->system_bytes || a->zero_chunk_bytes || a->access_words)
+        return -EINVAL;
+    if (!drm_dev_enter(drm, &idx)) return -ENODEV;
+    a->vram_bytes = gpu->vram_bytes;
+    a->max_vram_bo = gpu->max_vram_bo;
+    a->file_bytes = gpu->file_limit;
+    a->system_bytes = GPGPU_SYSTEM_MAX_BYTES;
+    a->zero_chunk_bytes = gpu->sparse_vram ? GPGPU_V6_ZERO_MAX_BYTES : 0;
+    a->access_words = readl(gpu->bar0 + GPGPU_V4_REG_DEVICE_CAPS) & GPGPU_V5_CAP_ACCESS ?
+        readl(gpu->bar0 + GPGPU_V5_REG_ACCESS_WORDS) : 0;
+    drm_dev_exit(idx);
+    return 0;
+}
+
 /* 分配元数据 -> 预留显存区间 -> 清零 -> 创建mmap索引；成功才由外层发布handle。
  * 任一失败统一put，free回调依据node是否成功插入来决定是否退显存。 */
 static struct drm_gem_object *gpgpu_vram_create(struct gpgpu_accel *gpu, u64 bytes)
@@ -539,7 +600,12 @@ static struct drm_gem_object *gpgpu_vram_create(struct gpgpu_accel *gpu, u64 byt
     gpgpu_count(gpu, GS_VRAM_BYTES, bytes);
     gpgpu_count(gpu, GS_VRAM_BOS, 1);
     /* 在发布 handle 前清零；未拿到 handle 的失败对象也可走同一个 free。 */
-    memset_io(gpu->vram + bo->node.start, 0, bytes);
+    if (gpu->sparse_vram) {
+        ret = gpgpu_zero_bo(gpu, bo->node.start, bytes);
+        if (ret) goto fail; /* 未发布对象，统一put退节点和当前量。 */
+    } else {
+        memset_io(gpu->vram + bo->node.start, 0, bytes);
+    }
     wmb();
     ret = drm_gem_create_mmap_offset(&bo->base);
     if (ret)
@@ -616,7 +682,8 @@ int gpgpu_bo_create(struct drm_device *drm, void *data, struct drm_file *file)
     if (check_add_overflow(args->bytes, (u64)PAGE_SIZE - 1, &bytes))
         return -EOVERFLOW;
     bytes &= PAGE_MASK;
-    if (bytes > GPGPU_BO_MAX_BYTES)
+    if (bytes > (args->domain == GPGPU_ACCEL_DOMAIN_VRAM ?
+                 to_gpgpu(drm)->max_vram_bo : GPGPU_BO_MAX_BYTES))
         return -E2BIG;
     if (!drm_dev_enter(drm, &idx))
         return -ENODEV;

@@ -1,0 +1,8 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-runtime'
+cc -O2 -g -Wall -Wextra -Werror -Iinclude -I../gpgpu-kmd/include/uapi -I../include/uapi -D_GNU_SOURCE tests/gpgpu-completion-test.c -pthread -o gpgpu-completion-test
+cc -O2 -g -Wall -Wextra -Werror -Iinclude -I../gpgpu-kmd/include/uapi -I../include/uapi -D_GNU_SOURCE tests/gpgpu-managed-api-test.c -pthread -o gpgpu-managed-api-test
+./gpgpu-completion-test
+runtime完成单测通过：超时/EINTR/缓存、单叶快路径/多叶错误、长等待与导出失败
+./gpgpu-managed-api-test
+runtime managed契约通过：SYSTEM方向/范围空洞/部分成功/预算查询/缺能力拒绝
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-runtime'

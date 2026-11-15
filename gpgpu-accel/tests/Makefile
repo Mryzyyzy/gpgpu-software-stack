@@ -22,6 +22,7 @@ gpgpu-vm-test: gpgpu-vm-test.c gpgpu-test.h $(STACK)/include/uapi/drm/gpgpu_acce
 gpgpu-lifecycle-test: gpgpu-lifecycle-test.c gpgpu-test.h $(STACK)/include/uapi/drm/gpgpu_accel.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $<
 check: all
+	cmp $(STACK)/include/hw/gpgpu_abi_v6.h $(QEMU)/hw/gpgpu/gpgpu_abi_v6.h
 	./gpgpu-uapi-layout
 	./gpgpu-device-abi-v2-layout
 	cmp $(STACK)/include/hw/gpgpu_abi_v4.h $(QEMU)/hw/gpgpu/gpgpu_abi_v4.h

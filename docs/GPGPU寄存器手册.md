@@ -1,5 +1,7 @@
 # QEMU GPGPU 寄存器与地址手册
 
+2026-11-15新增显式ABI1.3/设备cap bit12：独立清零邮箱BAR0 `0x0880–0x08a0`，完整地址/功能/状态表见[可配置显存协议](gpgpu-vram-v1.md)。`VRAM_SIZE_LO/HI`支持64MiB–16GiB；ACCESS_WORDS按实际容量返回，64MiB为512、8GiB为65536，不再固定64MiB覆盖范围。默认旧ABI/64MiB不变。
+
 本文记录当前 QEMU GPGPU 模拟设备的 PCI BAR、寄存器偏移、位定义和实际功能。
 寄存器定义以 QEMU 源码为准：
 

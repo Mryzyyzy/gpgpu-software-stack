@@ -350,4 +350,14 @@ struct drm_gpgpu_migrate_policy {
 #define DRM_GPGPU_MIGRATE_POLICY 0x11
 #define DRM_IOCTL_GPGPU_MIGRATE_POLICY DRM_IOWR(DRM_COMMAND_BASE + DRM_GPGPU_MIGRATE_POLICY, struct drm_gpgpu_migrate_policy)
 
+/* 5P：独立容量查询，旧72B QUERY不变。输入只填size/version。 */
+#define GPGPU_ACCEL_CAP_VRAM_STORAGE (1U << 11)
+struct drm_gpgpu_memory_info {
+    __u32 size, version, flags, reserved;
+    __aligned_u64 vram_bytes, max_vram_bo, file_bytes, system_bytes;
+    __u32 zero_chunk_bytes, access_words;
+};
+#define DRM_GPGPU_MEMORY_INFO 0x12
+#define DRM_IOCTL_GPGPU_MEMORY_INFO DRM_IOWR(DRM_COMMAND_BASE + DRM_GPGPU_MEMORY_INFO, struct drm_gpgpu_memory_info)
+
 #endif

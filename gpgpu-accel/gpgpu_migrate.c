@@ -37,6 +37,11 @@
 static bool private_migrate;
 module_param(private_migrate, bool, 0400);
 MODULE_PARM_DESC(private_migrate, "4B-1/2真实批量迁移，默认关闭，与private_spike互斥");
+/* root诊断：把迁移池放到最高可用VRAM，实际验证高位页的采样和CPU回迁。
+ * 默认仍best-fit；不增大池，也不增加应急RAM预算。 */
+static bool migration_high;
+module_param(migration_high, bool, 0400);
+MODULE_PARM_DESC(migration_high, "诊断：PRIVATE池从显存高端分配，默认关闭");
 static unsigned migration_pages = 2048;
 module_param(migration_pages, uint, 0400);
 MODULE_PARM_DESC(migration_pages, "PRIVATE池页数，1..2048；同量VRAM与回迁RAM保底");
@@ -731,6 +736,9 @@ int gpgpu_migrate_init(struct gpgpu_accel *gpu)
     if (migration_lru && !(readl(gpu->bar0 + GPGPU_REG_DEVICE_CAPS) & GPGPU_V5_CAP_ACCESS)) return -EOPNOTSUPP;
     p = kzalloc(sizeof(*p), GFP_KERNEL);
     if (!p) return -ENOMEM;
+    /* 访问位图随容量变化，不能只相信CAP就访问高位索引。 */
+    if (migration_lru && readl(gpu->bar0 + GPGPU_V5_REG_ACCESS_WORDS) !=
+        (gpu->vram_bytes >> PAGE_SHIFT) / 32) return -ENODEV;
     p->gpu = gpu; p->n = migration_pages;
     mutex_init(&p->gate);
     INIT_LIST_HEAD(&p->lru);
@@ -748,7 +756,7 @@ int gpgpu_migrate_init(struct gpgpu_accel *gpu)
     }
     mutex_lock(&gpu->memory_lock);
     ret = drm_mm_insert_node_generic(&gpu->vram_mm, &p->vram, (u64)p->n * PAGE_SIZE,
-                                     PAGE_SIZE, 0, DRM_MM_INSERT_BEST);
+                                     PAGE_SIZE, 0, migration_high ? DRM_MM_INSERT_HIGH : DRM_MM_INSERT_BEST);
     mutex_unlock(&gpu->memory_lock);
     if (ret) goto slots;
     p->resource = request_free_mem_region(&iomem_resource, MIGRATION_METADATA_BYTES, "gpgpu-migration");
@@ -762,6 +770,7 @@ int gpgpu_migrate_init(struct gpgpu_accel *gpu)
     drm_dev_get(&gpu->drm);
     atomic_inc(&live_pools);
     p->online = true; gpu->migration = p;
+    dev_info(&gpu->pdev->dev, "PRIVATE VRAM offset=%#llx high=%u\n", p->vram.start, migration_high);
     dev_info(&gpu->pdev->dev, "4B12: quota=%u KiB，回迁RAM=%u KiB，PFN身份=%llu KiB\n",
              p->n * 4, p->n * 4, (u64)resource_size(p->resource) >> 10);
     return 0;

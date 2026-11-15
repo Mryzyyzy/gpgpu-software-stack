@@ -16,6 +16,7 @@ struct gpgpu_system_bo {
     struct list_head attachments; /* exporter的各设备attachment，持resv访问。 */
 };
 
+int gpgpu_memory_info(struct drm_device *, void *, struct drm_file *);
 int gpgpu_gem_init(struct gpgpu_accel *gpu);
 struct drm_gem_object *gpgpu_system_alloc(struct drm_device *drm, size_t size);
 int gpgpu_system_activate(struct drm_gem_object *obj, bool local);
