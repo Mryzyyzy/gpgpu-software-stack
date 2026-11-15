@@ -1,0 +1,73 @@
+{
+  "repositories": {
+    "GPU-guide": {
+      "head": "481af941d126f753a3005d83e8297449481496c5",
+      "dirty": " M README.md\n M docs/decisions.md\n M docs/project-memory.md\n M docs/roadmap.md\n M \"docs/\\351\\230\\266\\346\\256\\2655A-5B\\345\\256\\236\\347\\216\\260\\350\\256\\241\\345\\210\\222.md\"\n M \"\\351\\241\\271\\347\\233\\256\\350\\256\\241\\345\\210\\222\\344\\271\\246.md\"\n"
+    },
+    "gpgpu-software-stack": {
+      "head": "b436bb910cec310eef8579512b09f342383ad5e6",
+      "dirty": " M README.md\n M \"docs/GPGPU\\345\\257\\204\\345\\255\\230\\345\\231\\250\\346\\211\\213\\345\\206\\214.md\"\n M docs/README.md\n M docs/gpgpu-accel-uapi-v1.md\n M gpgpu-accel/gpgpu_drv.c\n M gpgpu-accel/tests/gpgpu-uapi-layout.c\n M include/uapi/drm/gpgpu_accel.h\n?? docs/gpgpu-kernel-abi-v1.md\n?? \"docs/\\345\\256\\236\\351\\252\\214\\350\\256\\260\\345\\275\\225/\\351\\230\\266\\346\\256\\2655A1/\"\n?? \"docs/\\351\\230\\266\\346\\256\\2655A1\\345\\256\\236\\347\\216\\260\\350\\256\\260\\345\\275\\225.md\"\n?? gpgpu-ops/\n?? include/compute/\n?? include/hw/gpgpu_abi_v7.h\n"
+    },
+    "qemu-camp-2026-exper-Mryzyyzy": {
+      "head": "a626f56b6e4935bd51dedcd0f80ac4d3e49a93c0",
+      "dirty": " M hw/gpgpu/gpgpu.c\n M hw/gpgpu/gpgpu.h\n M hw/gpgpu/gpgpu_core.c\n M hw/gpgpu/gpgpu_core.h\n?? hw/gpgpu/gpgpu_abi_v7.h\n?? hw/gpgpu/gpgpu_kernel_abi.h\n"
+    }
+  },
+  "sources": {
+    "gpgpu-software-stack/gpgpu-ops/Makefile": "6fc701e0c3626cd3c35974087aedc5d945e2eb1282637297dd47297bcfab7dbb",
+    "gpgpu-software-stack/gpgpu-accel/gpgpu_drv.c": "6c752d42e95486bcfe052f1719b6b99a2368a6bc7ec052b98d49d33514f3bb5f",
+    "gpgpu-software-stack/gpgpu-ops/tests/guest-contract.c": "88b0545f3899c057de0840f6567f4dce055be3822174cc6e6ecc91658d7378fc",
+    "gpgpu-software-stack/gpgpu-ops/tests/emit-package.c": "d527967bc5a38870821262fb95fb9b8f17c00ab09d4b6c0990d9c482b2a2ebd3",
+    "gpgpu-software-stack/gpgpu-ops/scripts/运行阶段5A1验收.py": "2dd7b6c51dbd34db85c0650e2ea1eb3d9d68024a3583921f6ed95ec2c9921f0a",
+    "gpgpu-software-stack/gpgpu-accel/tests/gpgpu-uapi-layout.c": "ffa4bfd5d81ad5a46d20f9b5ab2d54409b78c11e35c2d89af9ce1b77f8477807",
+    "gpgpu-software-stack/gpgpu-ops/scripts/部署阶段5A1镜像.sh": "cd3324b85ff738dceee541586fa43e381fd7057a73ff06257895f40592462bba",
+    "gpgpu-software-stack/gpgpu-ops/contract.c": "3001cc693b429e610596b594d8b73a32b37bb440052a684be5faaa357ecf33a4",
+    "gpgpu-software-stack/gpgpu-ops/tests/check_formats.py": "e0c59cbf40cc00225acda02eb9b3fc4a8347c961d4016257fba4b57917fbdb3b",
+    "gpgpu-software-stack/gpgpu-ops/tests/check_device.py": "bda0a5c0c334fe9a0615b6822e56350730c8d256e929a388167ba8ed953593a2",
+    "gpgpu-software-stack/gpgpu-ops/tests/contract-test.c": "82decd735a2b9fee4aec536c29af55b77589decdae97665bf4662429f60ae870",
+    "gpgpu-software-stack/include/hw/gpgpu_abi_v7.h": "d06ae1bfa816015d9c28675f8655b3a007cac531957a1b47e44a27baee8e25fe",
+    "gpgpu-software-stack/include/compute/gpgpu_kernel_abi.h": "f0a849e06c3a5f14399e5f98bcf8883988133b31a48f76c9b878698dbe9ca444",
+    "gpgpu-software-stack/gpgpu-ops/scripts/保存阶段5A1证据.py": "920be6e4d27af2f4f0158e03db873fffc5b020caa2d4d92baed4515c3e1a5b8c",
+    "gpgpu-software-stack/include/uapi/drm/gpgpu_accel.h": "5ae69a672d89db84d22d2e0247da09a9f04bf7223cb508217dff1bd6cd9007d7",
+    "gpgpu-software-stack/gpgpu-ops/tests/add1-vector-v1.json": "ac206baf5164428defb16d8019f56fe8ba0362877eaef3000dc67b2585b2878c",
+    "gpgpu-software-stack/gpgpu-ops/config/contract-v1.json": "2f0b3ee9f795999a9e3bdad61e48e2394a831fde886b4553c3daa523e68c0f0e",
+    "gpgpu-software-stack/gpgpu-ops/config/benchmark-fields-v1.json": "3e7e53420467450461c172574c5b0cc95999c9b0b996f33f55809a34a147647e",
+    "gpgpu-software-stack/gpgpu-ops/include/gpgpu_ops.h": "035659dfb642b2d62c55fe365bfe750d92415bb6d0433a819790762fd655fa7d",
+    "gpgpu-software-stack/gpgpu-ops/config/kernel-registry-v1.json": "3541a74427ec30c79ef75d640845c95d263ba8a19c31db05355d6ab32af920e2",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.h": "4ac0d75ab35cfc530be3ccefb02d542ed38f3f070fb7e14f53efac0326a61ada",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_core.h": "b1e816b2db9fa43026906d96b8d015013bfdb7d1afceccc3a8eeca298f0120a1",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_core.c": "d948e68f4852b8bcb06bdd9aeb487dddf9b9c93e391c1dd9874db94cbbef9830",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_kernel_abi.h": "f0a849e06c3a5f14399e5f98bcf8883988133b31a48f76c9b878698dbe9ca444",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi_v7.h": "d06ae1bfa816015d9c28675f8655b3a007cac531957a1b47e44a27baee8e25fe",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.c": "2a47182f59eed3512abeccf1013184c426d08fdc4a5a9901a80d4f3968fbde67"
+  },
+  "artifacts": {
+    "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64": "4c4135149f0e2f44a7d6ef8349352dfc2105f05ac86158c0bc77b89bb17b34cd",
+    "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64": "1485553f88bc3b52fe99bf5a772556d6ed8ce89d3e46f5b315e7332da9d70944",
+    "gpgpu-software-stack/gpgpu-accel/build/5a1/module/gpgpu_accel.ko": "573a51c58e7241d0216fe3d9a48aae3437ec557cf3ee00f1d8ba301ae6ed3f16",
+    "gpgpu-software-stack/gpgpu-accel/build/5a1/module-debug/gpgpu_accel.ko": "9d71d1cce323952d34ebfa154c6d6df39d749f7c785da0e84cd9e7a30e6492d0",
+    "gpgpu-software-stack/gpgpu-accel/build/5a1/module-nohmm/gpgpu_accel.ko": "e43c0ea8f24b04ae3ca11055422030144a897f2029f0689f306b1b359e6454b0",
+    "gpgpu-software-stack/gpgpu-ops/build/gpgpu-contract-test": "0cfac97f44275897b32c7728418af092e68bce6a9e7ac7b0ccacee8c60910132",
+    "gpgpu-software-stack/gpgpu-ops/build/contract-test": "ddaf616cb7af7e716e8902d55ce4e4bf2db962ecc45b4c33ccde89a33f1c5d22",
+    "gpgpu-software-stack/gpgpu-ops/build/demo-add1.bin": "40abb9b16b4cd31f85395806e26548ea4ef811e756d02d93964fca22b79e8d5c",
+    "gpgpu-software-stack/gpgpu-accel/build/5a1/rootfs.ext2": "9c566b909beea107a8ed358cd2a677b21aaf63d71adeb1410aead1043dd46633",
+    "gpgpu-software-stack/gpgpu-accel/build/5a1/rootfs-debug.ext2": "f64dc82f9e374aa3c9d1f09306044103808fa7bcc55c12d947f14661b78cbcd5"
+  },
+  "evidence": {
+    "ops.log": "d4bb0e83b2852cff9cab81d2ae268fc2019231ac3a4149b2971ec01553ee8267",
+    "ops-device.log": "a789470a1d2a2d429869c53239bd9d49201fa136360903ecd16fc3fdb7120cbb",
+    "guest.log": "f86b7a82f0b42d7dc597c2a3015611caa0cbed24faeb40099777fa617795691d",
+    "guest-debug.log": "1701b5c8965b9770981d404a05d3ccc70eafcc91e3ba2ed3ba4a07ced1cb303a",
+    "guest-no-cap.log": "c55ca4272dda4ea63a0ca20c70fa9bcc0ac4ec8f82fd0fa5b7c2ad1b84a2110c",
+    "probe-16g.log": "ea7b70d29cbd966b0bd6dceef973de6982d5587c6cd1a9a92af064e4283f951f",
+    "qtest.log": "1e5192c9a0a7be44b6d5bb3253d084d8919a8d58243b596655225e53c6a524e3",
+    "old-host.log": "33171d29fc503af01ecb13d08fa1996a8f9f899f40e69d784391b0927e3811bc",
+    "runtime.log": "7a904dc56fe06e2c483b195ad85de1dec51cb17db75db8c9828b4b6a542c07c4",
+    "legacy-build.log": "3609fa6a1b988312bde9053b4f8953c33da9bffdeb79689f5fad49c50f4fa176",
+    "nohmm-build.log": "77f931c74cbbb3e06bd45bf195c01ba726f4963d6e57f2609af605bf114593a2",
+    "qemu-build.log": "ce57a8a8efe00e32d686eef7dcfe8992824aff430310778df28485baa11668c6",
+    "first-property-build-failure.log": "5c661ebfc569813308f9f381b60b6b4a4d257d1d0d006ae3410bb19b2c4c998c",
+    "deploy.log": "9978999086a8f1f6e5ab2264c3153fd6b217143abfa0c60a758c93b944855b24",
+    "deploy-debug.log": "f7ab960a5c3bd51af44327a32f1ed17b60a892ce0416efdf58dea8ef81821453"
+  }
+}

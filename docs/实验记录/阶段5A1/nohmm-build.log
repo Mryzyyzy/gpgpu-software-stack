@@ -1,0 +1,23 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'
+make -C "/home/yzy/work/gpgpu/linux-7.2/build" M="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel" MO="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5a1/module-nohmm" modules
+make[1]: Entering directory '/home/yzy/work/gpgpu/linux-7.2/build'
+make[2]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5a1/module-nohmm'
+  UPD     /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5a1/module-nohmm/Makefile
+  CC [M]  gpgpu_drv.o
+  CC [M]  gpgpu_gem.o
+  CC [M]  gpgpu_prime.o
+  CC [M]  gpgpu_sched.o
+  CC [M]  gpgpu_vm.o
+  CC [M]  gpgpu_debugfs.o
+  CC [M]  gpgpu_userptr.o
+  CC [M]  gpgpu_fault.o
+  CC [M]  gpgpu_private.o
+  CC [M]  gpgpu_migrate.o
+  LD [M]  gpgpu_accel.o
+  MODPOST Module.symvers
+  CC [M]  gpgpu_accel.mod.o
+  CC [M]  .module-common.o
+  LD [M]  gpgpu_accel.ko
+make[2]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5a1/module-nohmm'
+make[1]: Leaving directory '/home/yzy/work/gpgpu/linux-7.2/build'
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'

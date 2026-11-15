@@ -1,0 +1,32 @@
+{
+  "format": "gpgpu-contract-v1",
+  "kernel_abi": "1.0",
+  "seed": 1510998017,
+  "budgets": {
+    "package_bytes": 4096,
+    "scratch_bytes": 262144,
+    "step_bytes": 65536,
+    "step_macs": 65536,
+    "task_timeout_ms": 5000,
+    "repair_timeout_ms": 1000,
+    "gpuva_bits": 32,
+    "runtime_window_bytes": 2147483648,
+    "managed_bytes": 1048576,
+    "rank": 4
+  },
+  "tolerances": {
+    "integer": {"exact": true},
+    "f32_elementwise_small_gemm": {"atol": 0.00001, "rtol": 0.0001, "max_k": 256},
+    "norm_softmax_rope_attention": {"atol": 0.00005, "rtol": 0.0005, "softmax_sum_atol": 0.00001},
+    "tiny_logits": {"atol": 0.001, "rtol": 0.001},
+    "full_logits_same_weights": {"atol": 0.01, "rtol": 0.001, "cosine_min": 0.999, "top5_overlap_min": 4},
+    "int4_quality": {"mean_cosine_min": 0.98, "mean_top5_overlap_min": 3}
+  },
+  "comparison": {
+    "elementwise": "abs(got-ref) <= atol+rtol*abs(ref)",
+    "relative_denominator_floor": 0.000001,
+    "nan": "reject-unless-explicit-special-case",
+    "infinity": "matching-sign-only-in-explicit-special-case"
+  },
+  "note": "5A-1仅冻结格式和阈值；浮点/量化数值实现与标定尚未完成，不能把这些条目记作已通过。"
+}

@@ -360,4 +360,16 @@ struct drm_gpgpu_memory_info {
 #define DRM_GPGPU_MEMORY_INFO 0x12
 #define DRM_IOCTL_GPGPU_MEMORY_INFO DRM_IOWR(DRM_COMMAND_BASE + DRM_GPGPU_MEMORY_INFO, struct drm_gpgpu_memory_info)
 
+/* 5A-1：只读计算契约查询。size/version之外输入必须0，不改变旧QUERY。
+ * builtin_mask/fast_mask的bit0对应DEMO_ADD1；fast=0不是暂时繁忙而是未实现。 */
+#define GPGPU_ACCEL_CAP_KERNEL_CONTRACT (1U << 12)
+struct drm_gpgpu_compute_info {
+    __u32 size, version, flags, reserved;
+    __u32 kernel_abi, backend;
+    __aligned_u64 builtin_mask, fast_mask;
+    __u32 package_limit, scratch_limit, step_bytes, step_macs;
+};
+#define DRM_GPGPU_COMPUTE_INFO 0x13
+#define DRM_IOCTL_GPGPU_COMPUTE_INFO DRM_IOWR(DRM_COMMAND_BASE + DRM_GPGPU_COMPUTE_INFO, struct drm_gpgpu_compute_info)
+
 #endif

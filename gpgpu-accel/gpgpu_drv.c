@@ -23,6 +23,7 @@
 #include "gpgpu_userptr.h"
 #include "gpgpu_fault.h"
 #include "../include/hw/gpgpu_abi_v6.h"
+#include "../include/hw/gpgpu_abi_v7.h"
 
 #define GPGPU_PCI_VENDOR 0x1234
 #define GPGPU_PCI_DEVICE 0x1337
@@ -199,6 +200,8 @@ static int gpgpu_query(struct drm_device *drm, void *data,
         query->accel_caps |= GPGPU_ACCEL_CAP_PRIVATE_COMPUTE;
     if (gpu->sparse_vram)
         query->accel_caps |= GPGPU_ACCEL_CAP_VRAM_STORAGE;
+    if (gpu->gpuvm && (caps & GPGPU_V7_CAP_KERNEL_ABI))
+        query->accel_caps |= GPGPU_ACCEL_CAP_KERNEL_CONTRACT;
     query->gpuva_bits = gpu->gpuvm ? GPGPU_ACCEL_GPUVA_BITS : 0;
     query->page_size = GPGPU_ACCEL_PAGE_SIZE;
     query->max_contexts = gpu->gpuvm ? GPGPU_ACCEL_MAX_CONTEXTS : 1;
@@ -208,6 +211,35 @@ static int gpgpu_query(struct drm_device *drm, void *data,
     query->context_id = ctx->logical_context_id;
     query->reset_epoch = READ_ONCE(gpu->reset_epoch);
     return 0;
+}
+
+/* 计算元数据通过驱动读取，应用不直接mmap BAR0；旧设备明确拒绝新查询。
+ * 这些是契约预算，不代表fast已经存在；MAC与解释器cycle不是同一计量。 */
+static int gpgpu_compute_info(struct drm_device *drm, void *data, struct drm_file *file)
+{
+    struct gpgpu_accel *gpu = to_gpgpu(drm);
+    struct drm_gpgpu_compute_info *a = data;
+    int idx;
+    if (a->size != sizeof(*a) || a->version != GPGPU_ACCEL_UAPI_VERSION ||
+        a->flags || a->reserved || a->kernel_abi || a->backend ||
+        a->builtin_mask || a->fast_mask || a->package_limit || a->scratch_limit ||
+        a->step_bytes || a->step_macs) return -EINVAL;
+    if (!drm_dev_enter(drm,&idx)) return -ENODEV;
+    if (!gpu->gpuvm || !(readl(gpu->bar0 + GPGPU_REG_CAPS) & GPGPU_V7_CAP_KERNEL_ABI)) {
+        drm_dev_exit(idx); return -EOPNOTSUPP;
+    }
+    a->kernel_abi = readl(gpu->bar0+GPGPU_V7_REG_KERNEL_ABI);
+    a->backend = readl(gpu->bar0+GPGPU_V7_REG_BACKEND);
+    a->builtin_mask = (u64)readl(gpu->bar0+GPGPU_V7_REG_BUILTIN_MASK_HI)<<32 |
+                     readl(gpu->bar0+GPGPU_V7_REG_BUILTIN_MASK_LO);
+    a->fast_mask = (u64)readl(gpu->bar0+GPGPU_V7_REG_FAST_MASK_HI)<<32 |
+                  readl(gpu->bar0+GPGPU_V7_REG_FAST_MASK_LO);
+    a->package_limit = readl(gpu->bar0+GPGPU_V7_REG_PACKAGE_LIMIT);
+    a->scratch_limit = readl(gpu->bar0+GPGPU_V7_REG_SCRATCH_LIMIT);
+    /* step预算目前只是冻结的下一阶段上限，不暗称builtin使用MAC计数器。 */
+    a->step_bytes = GPGPU_V7_STEP_BYTES;
+    a->step_macs = GPGPU_V7_STEP_MACS;
+    drm_dev_exit(idx); return 0;
 }
 
 /* 自定义命令只实现本设备语义；GEM_CLOSE、PRIME和syncobj等通用ioctl由DRM分发。
@@ -220,6 +252,7 @@ static const struct drm_ioctl_desc gpgpu_ioctls[] = {
     DRM_IOCTL_DEF_DRV(GPGPU_PRIVATE_SPIKE, gpgpu_private_ioctl, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_MIGRATE, gpgpu_migrate_ioctl, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_MIGRATE_POLICY, gpgpu_migrate_policy_ioctl, 0),
+    DRM_IOCTL_DEF_DRV(GPGPU_COMPUTE_INFO, gpgpu_compute_info, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_MEMORY_INFO, gpgpu_memory_info, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_QUERY, gpgpu_query, 0),
     DRM_IOCTL_DEF_DRV(GPGPU_BO_CREATE, gpgpu_bo_create, 0),

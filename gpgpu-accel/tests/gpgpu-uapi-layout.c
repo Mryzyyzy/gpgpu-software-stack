@@ -35,6 +35,8 @@ _Static_assert(sizeof(struct drm_gpgpu_userptr_unregister) == 24, "userptr unreg
 _Static_assert(sizeof(struct drm_gpgpu_userptr_copy) == 48, "userptr copy");
 _Static_assert(offsetof(struct drm_gpgpu_userptr_copy, offset) == 24, "userptr aligned offset");
 
+_Static_assert(sizeof(struct drm_gpgpu_compute_info)==56,"compute info ABI");
+_Static_assert(offsetof(struct drm_gpgpu_compute_info,builtin_mask)==24,"compute mask alignment");
 _Static_assert(sizeof(struct drm_gpgpu_memory_info)==56,"memory info ABI");
 int main(void)
 {

@@ -1,0 +1,23 @@
+ninja: Entering directory `qemu-camp-2026-exper-Mryzyyzy/build'
+[1/44] Generating rust_riscv64_softmmu.rs with a custom command (wrapped by meson to capture output)
+[2/43] Generating rust_x86_64_softmmu.rs with a custom command (wrapped by meson to capture output)
+[3/42] Generating qemu-version.h with a custom command (wrapped by meson to capture output)
+[4/11] Compiling C object libsystem.a.p/hw_gpgpu_gpgpu_vram.c.o
+[5/11] Compiling C object libsystem.a.p/hw_gpgpu_gpgpu_maint.c.o
+[6/11] Compiling C object libsystem.a.p/hw_gpgpu_gpgpu_vm.c.o
+[7/11] Compiling C object libsystem.a.p/hw_gpgpu_gpgpu.c.o
+FAILED: libsystem.a.p/hw_gpgpu_gpgpu.c.o 
+cc -m64 -Ilibsystem.a.p -I. -I.. -Isubprojects/libvduse -I../subprojects/libvduse -Iui -Iqapi -Itrace -Iui/shader -I/usr/include/p11-kit-1 -I/usr/include/pixman-1 -I/usr/include/libpng16 -I/usr/include/spice-server -I/usr/include/spice-1 -I/usr/include/libusb-1.0 -I/usr/include/SDL2 -I/usr/include/glib-2.0 -I/usr/lib/x86_64-linux-gnu/glib-2.0/include -I/usr/include/libmount -I/usr/include/blkid -I/usr/include/gio-unix-2.0 -I/usr/include/slirp -I/usr/include/gtk-3.0 -I/usr/include/pango-1.0 -I/usr/include/harfbuzz -I/usr/include/freetype2 -I/usr/include/fribidi -I/usr/include/cairo -I/usr/include/gdk-pixbuf-2.0 -I/usr/include/x86_64-linux-gnu -I/usr/include/webp -I/usr/include/atk-1.0 -I/usr/include/at-spi2-atk/2.0 -I/usr/include/at-spi-2.0 -I/usr/include/dbus-1.0 -I/usr/lib/x86_64-linux-gnu/dbus-1.0/include -I/usr/include/vte-2.91 -I/usr/include/virgl -I/usr/include/cacard -I/usr/include/nss -I/usr/include/nspr -I/usr/include/PCSC -I/usr/include/fuse3 -I/usr/include/uuid -I/usr/include/pipewire-0.3 -I/usr/include/spa-0.2 -fdiagnostics-color=auto -Wall -Winvalid-pch -Werror -std=gnu11 -O2 -g -mcx16 -msse2 -D_GNU_SOURCE -D_LARGEFILE_SOURCE -fno-strict-aliasing -fno-common -fwrapv -ftrivial-auto-var-init=zero -fzero-call-used-regs=used-gpr -fstack-protector-strong -Wempty-body -Wendif-labels -Wexpansion-to-defined -Wformat-security -Wformat-y2k -Wignored-qualifiers -Wimplicit-fallthrough=2 -Winit-self -Wmissing-format-attribute -Wmissing-prototypes -Wnested-externs -Wold-style-declaration -Wold-style-definition -Wredundant-decls -Wshadow=local -Wstrict-prototypes -Wtype-limits -Wundef -Wvla -Wwrite-strings -Wno-missing-include-dirs -Wno-psabi -Wno-shift-negative-value -isystem /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/linux-headers -isystem linux-headers -iquote . -iquote /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy -iquote /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/include -iquote /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/host/include/x86_64 -iquote /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/host/include/generic -iquote /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/tcg/x86_64 -pthread -O0 -fPIE -D_FILE_OFFSET_BITS=64 -D__USE_FILE_OFFSET64 -D__USE_LARGEFILE64 -DUSE_POSIX_ACLS=1 -D_DEFAULT_SOURCE -D_XOPEN_SOURCE=600 -DNCURSES_WIDECHAR=1 -D_REENTRANT -DSTRUCT_IOVEC_DEFINED -DCONFIG_SOFTMMU -DCOMPILING_SYSTEM_VS_USER -MD -MQ libsystem.a.p/hw_gpgpu_gpgpu.c.o -MF libsystem.a.p/hw_gpgpu_gpgpu.c.o.d -o libsystem.a.p/hw_gpgpu_gpgpu.c.o -c ../hw/gpgpu/gpgpu.c
+../hw/gpgpu/gpgpu.c:1568:81: error: macro "DEFINE_PROP_STRING" passed 4 arguments, but takes just 3
+ 1568 |     DEFINE_PROP_STRING("compute-backend", GPGPUState, compute_backend, "builtin"),
+      |                                                                                 ^
+In file included from ../hw/gpgpu/gpgpu.c:20:
+/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/include/hw/core/qdev-properties.h:185: note: macro "DEFINE_PROP_STRING" defined here
+  185 | #define DEFINE_PROP_STRING(_n, _s, _f)             \
+      | 
+../hw/gpgpu/gpgpu.c:1568:5: error: ‘DEFINE_PROP_STRING’ undeclared here (not in a function)
+ 1568 |     DEFINE_PROP_STRING("compute-backend", GPGPUState, compute_backend, "builtin"),
+      |     ^~~~~~~~~~~~~~~~~~
+[8/11] Compiling C object libsystem.a.p/hw_gpgpu_gpgpu_replay.c.o
+[9/11] Compiling C object libsystem.a.p/hw_gpgpu_gpgpu_core.c.o
+ninja: build stopped: subcommand failed.

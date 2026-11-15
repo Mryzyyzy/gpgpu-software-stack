@@ -1,0 +1,17 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+cc -std=c11 -O2 -Wall -Wextra -Werror contract.c tests/contract-test.c -o build/contract-test
+cc -std=c11 -O2 -Wall -Wextra -Werror tests/emit-package.c -o build/emit-package
+cmp ../include/compute/gpgpu_kernel_abi.h ../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_kernel_abi.h
+cmp ../include/hw/gpgpu_abi_v7.h ../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi_v7.h
+./build/contract-test
+5A1_CONTRACT=PASS
+./build/emit-package > build/demo-add1.bin
+python3 tests/check_formats.py
+5A1_FORMATS=PASS
+5A1_PACKAGE_BYTES=PASS
+python3 tests/check_device.py
+5A1_DEVICE_CAP False PASS
+5A1_DEVICE_CAP True PASS
+5A1_BACKEND_REJECT fast PASS
+5A1_BACKEND_REJECT unknown PASS
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'

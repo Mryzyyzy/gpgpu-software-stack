@@ -1,0 +1,14 @@
+{
+  "format": "gpgpu-vector-v1",
+  "case_id": "demo-add1-41",
+  "seed": 1510998017,
+  "kernel_id": 1,
+  "schema_id": 1,
+  "dtype": "u32",
+  "shape": [1],
+  "layout": "contiguous",
+  "input_le_hex": "29000000",
+  "reference_le_hex": "2a000000",
+  "comparison": "exact",
+  "reference": "independent-u32-add-one-modulo-2^32"
+}

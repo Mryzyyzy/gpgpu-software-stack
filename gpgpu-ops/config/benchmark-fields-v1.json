@@ -1,0 +1,6 @@
+{
+  "format": "gpgpu-benchmark-v1",
+  "required": ["run_id", "case_id", "seed", "kernel_abi", "kernel_id", "package_sha256", "dtype", "shape", "layout", "scale_format", "backend_requested", "backend_actual", "fallback_reason", "vram_bytes", "guest_ram_bytes", "host_cpu", "qemu_revision", "software_revision", "kernel_release", "diagnostic", "warm_definition", "round", "pack_ns", "upload_ns", "compute_ns", "wait_ns", "download_ns", "end_to_end_ns", "max_abs_error", "max_rel_error", "rms_error", "worst_index", "nan_count", "inf_count", "scratch_peak_bytes", "faults", "h2d_bytes", "d2h_bytes"],
+  "rules": "时间是非负整数ns；未测量字段用null并说明原因，禁止填0冒充已测；backend_actual必须是实际命中的后端；诊断样本不得和普通性能样本合并。",
+  "status": "schema-only-no-performance-claim"
+}

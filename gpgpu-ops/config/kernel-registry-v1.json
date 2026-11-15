@@ -1,0 +1,9 @@
+{
+  "format": "gpgpu-kernel-registry-v1",
+  "kernel_abi": "1.0",
+  "entries": [
+    {"id": 1, "name": "demo-add1-u32", "schema": 1, "package_bytes": 84, "address_mask": 1, "builtin": true, "fast": false, "args": ["u32_gpuva", "zero", "zero", "zero", "zero", "zero", "zero", "zero"]}
+  ],
+  "reserved": {"2": "gemm", "3": "gemv", "4": "rmsnorm", "5": "rope", "6": "softmax", "7": "qk", "8": "pv", "9": "mlp", "10": "embedding", "11": "lm-head", "12": "argmax"},
+  "rules": "预留ID不属于支持mask；已登记包改正文需要新表项及版本协商，不能只改ID不检查完整字节。"
+}

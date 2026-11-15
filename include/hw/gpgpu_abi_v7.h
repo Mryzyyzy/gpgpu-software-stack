@@ -1,0 +1,20 @@
+/* SPDX-License-Identifier: MIT */
+#ifndef GPGPU_ABI_V7_H
+#define GPGPU_ABI_V7_H
+/* 5A-1计算契约是独立cap扩展，沿用设备ABI1.3，计算包ABI另为1.0。
+ * fast mask为0表示没有fast实现；不能根据存在这些寄存器猜测可加速。 */
+#define GPGPU_V7_KERNEL_ABI_VERSION 0x00010000U
+#define GPGPU_V7_STEP_BYTES 65536U
+#define GPGPU_V7_STEP_MACS 65536U
+#define GPGPU_V7_CAP_KERNEL_ABI (1U << 13)
+#define GPGPU_V7_REG_KERNEL_ABI 0x08c0U
+#define GPGPU_V7_REG_BUILTIN_MASK_LO 0x08c4U
+#define GPGPU_V7_REG_BUILTIN_MASK_HI 0x08c8U
+#define GPGPU_V7_REG_FAST_MASK_LO 0x08ccU
+#define GPGPU_V7_REG_FAST_MASK_HI 0x08d0U
+#define GPGPU_V7_REG_PACKAGE_LIMIT 0x08d4U
+#define GPGPU_V7_REG_SCRATCH_LIMIT 0x08d8U
+#define GPGPU_V7_REG_BACKEND 0x08dcU
+#define GPGPU_V7_BACKEND_BUILTIN 1U
+#define GPGPU_V7_BACKEND_FAST 2U /* 预留，尚未实现，property选择应失败。 */
+#endif
