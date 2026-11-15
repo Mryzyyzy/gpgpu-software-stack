@@ -1,0 +1,16 @@
+RV32_PACKAGES=PASS stack=0
+RV32_MATH=PASS stack=0 whitelist=checked
+RV32_TOOLCHAIN_LOCK=PASS
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'
+make -C "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug" M="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel" MO="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5a23/module-debug" modules
+make[1]: Entering directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug'
+make[2]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5a23/module-debug'
+  CC [M]  gpgpu_drv.o
+  LD [M]  gpgpu_accel.o
+  MODPOST Module.symvers
+  LD [M]  gpgpu_accel.ko
+make[2]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5a23/module-debug'
+make[1]: Leaving directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug'
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'
+01f8c4f13de7d4d141f854673df9cf1151959ffee104b4180c07172b0d0ddbdd  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5a23/rootfs-debug.ext2
+9d71d1cce323952d34ebfa154c6d6df39d749f7c785da0e84cd9e7a30e6492d0  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5a23/module-debug/gpgpu_accel.ko

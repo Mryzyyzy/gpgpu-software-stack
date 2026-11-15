@@ -1,0 +1,38 @@
+
+/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/build/rv32/gemm.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00052403          	lw	s0,0(a0)
+   4:	00852483          	lw	s1,8(a0)
+   8:	01052903          	lw	s2,16(a0)
+   c:	01852983          	lw	s3,24(a0)
+  10:	02052a03          	lw	s4,32(a0)
+  14:	02852a83          	lw	s5,40(a0)
+  18:	00000293          	addi	t0,zero,0
+  1c:	00000313          	addi	t1,zero,0
+  20:	035283b3          	mul	t2,t0,s5
+  24:	00239393          	slli	t2,t2,0x2
+  28:	007403b3          	add	t2,s0,t2
+  2c:	00231e13          	slli	t3,t1,0x2
+  30:	01c48e33          	add	t3,s1,t3
+  34:	00000e93          	addi	t4,zero,0
+  38:	f0000153          	fmv.w.x	ft2,zero
+  3c:	0003a007          	flw	ft0,0(t2)
+  40:	000e2087          	flw	ft1,0(t3)
+  44:	10100053          	fmul.s	ft0,ft0,ft1,rne
+  48:	00010153          	fadd.s	ft2,ft2,ft0,rne
+  4c:	00438393          	addi	t2,t2,4
+  50:	002a1f13          	slli	t5,s4,0x2
+  54:	01ee0e33          	add	t3,t3,t5
+  58:	001e8e93          	addi	t4,t4,1
+  5c:	ff5ee0e3          	bltu	t4,s5,3c <_start+0x3c>
+  60:	00292027          	fsw	ft2,0(s2)
+  64:	00490913          	addi	s2,s2,4
+  68:	00130313          	addi	t1,t1,1
+  6c:	fb436ae3          	bltu	t1,s4,20 <_start+0x20>
+  70:	00128293          	addi	t0,t0,1
+  74:	fb32e4e3          	bltu	t0,s3,1c <_start+0x1c>
+  78:	00100073          	ebreak

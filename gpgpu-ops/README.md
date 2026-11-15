@@ -1,6 +1,6 @@
-# GPGPU算子契约（当前完成5A-1）
+# GPGPU算子契约（当前完成5A-1至3）
 
-当前提供计算包、tensor元数据校验、登记表、误差/基准格式和实际builtin样例；尚未实现通用算子或fast后端。详细协议见[计算包ABI](../docs/gpgpu-kernel-abi-v1.md)。
+当前提供计算包、tensor元数据校验、登记表、误差/基准格式和实际builtin样例；已实现最小SoftFloat/数学基础及fast连续FP32 vector/GEMV/GEMM；其余算子仍待后续。详细协议见[计算包ABI](../docs/gpgpu-kernel-abi-v1.md)。
 
 ```sh
 # host：编译并运行协议/边界单测，生成84B包和hash清单，检查QEMU副本。
@@ -17,3 +17,18 @@ python3 gpgpu-ops/scripts/运行阶段5A1验收.py --diagnostic --log /tmp/5a1-s
 以上从软件栈根目录执行。源代码和测试有中文注释，产物位于`gpgpu-ops/build/`以及`gpgpu-accel/build/5a1/`；不污染源码目录或历史5P证据。关闭能力可用runner的`--no-contract`与guest的`--probe-only`验证明确不支持。
 
 阅读顺序：公共ABI头→`include/gpgpu_ops.h`/`contract.c`→`tests/contract-test.c`→`tests/guest-contract.c`→QEMU `gpgpu_core_contract()`→KMD `gpgpu_compute_info()`。host单测只证明格式，guest实际执行42和错误fence才证明设备链路。
+
+
+5A-2/3新增入口（同样从软件栈根目录执行）：
+
+```sh
+# host：检查固定RV32工具链、反汇编/零栈、机器码和host契约。
+make -C gpgpu-ops check
+# host：真正设备级CPU/builtin/fast与故障恢复，不是宿主数学函数单测。
+make -C gpgpu-ops check-device
+# host：独立镜像部署及真实runtime/fence验证，日志不能覆盖。
+bash gpgpu-ops/scripts/部署阶段5A23镜像.sh
+python3 gpgpu-ops/scripts/运行阶段5A23验收.py --backend fast --log /tmp/5a23-study.log
+```
+
+[实现与调试记录](../docs/阶段5A2-5A3实现记录.md)包含NaN宿主断言、PTE格式/时钟测试误设、持续快照和K/输出恢复的解释。新产物在`gpgpu-ops/build/`和`gpgpu-accel/build/5a23/`，不会覆写冻结5A1镜像。不要为了只回归旧9题重新覆盖旧镜像；5A23已额外安装兼容的新`/gpgpu-contract-test`。

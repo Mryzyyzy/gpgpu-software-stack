@@ -1,6 +1,6 @@
 # QEMU GPGPU 寄存器与地址手册
 
-5A-1新增只读计算信息BAR0 `0x08c0–0x08dc`、设备cap bit13，完整地址/版本/支持mask见[计算包ABI](gpgpu-kernel-abi-v1.md)。fast_mask当前0，不表示已经实现fast。
+5A-1新增只读计算信息BAR0 `0x08c0–0x08dc`、设备cap bit13，完整地址/版本/支持mask见[计算包ABI](gpgpu-kernel-abi-v1.md)。当前5A-3支持builtin_mask=0x1007、fast_mask=0x1006，BACKEND=1/2。
 
 2026-11-15新增显式ABI1.3/设备cap bit12：独立清零邮箱BAR0 `0x0880–0x08a0`，完整地址/功能/状态表见[可配置显存协议](gpgpu-vram-v1.md)。`VRAM_SIZE_LO/HI`支持64MiB–16GiB；ACCESS_WORDS按实际容量返回，64MiB为512、8GiB为65536，不再固定64MiB覆盖范围。默认旧ABI/64MiB不变。
 
@@ -15,6 +15,24 @@
 
 下面先把 PCI 配置空间和设备自定义寄存器全部列出来。表中的 BAR0/BAR2/BAR4
 是 PCI 配置空间里记录的 BAR 编号；寄存器地址是相对于对应 BAR 基地址的偏移。
+
+### 0.0 5A-2/3新增计算诊断速查
+
+以下均BAR0只读偏移，完整含义见[计算包协议](gpgpu-kernel-abi-v1.md#8-fast恢复数学范围与诊断)。它们是设备MMIO，不是PCI配置空间。
+
+| BAR0偏移 | 宽度 | 功能 |
+| --- | --- | --- |
+| 0x08c0 | 4B | 计算包ABI1.0 |
+| 0x08c4/0x08c8 | 8B | builtin支持mask=0x1007 |
+| 0x08cc/0x08d0 | 8B | fast支持mask=0x1006 |
+| 0x08d4/0x08d8/0x08dc | 各4B | 包上限4096B、scratch上限256KiB、选择后端1/2 |
+| 0x08e0/0x08e8 | 各8B | fast命中次数/fast回退builtin次数 |
+| 0x08f0/0x08f8/0x0900 | 各8B | step次数/成功数据字节/标量MAC或加法数 |
+| 0x0908/0x0910 | 各8B | 固定执行对象字节/最大step宿主ns |
+| 0x0918/0x091c | 各4B | 当前输出提交游标/K归约游标 |
+| 0x0920/0x0924 | 各4B | 当前阶段0读A/1读B/2写C、当前包ID |
+
+u64采用低地址LO、高地址HI。累计计数engine reset保留/full reset清零；进度随当前job释放归零。耗时不是GPU硬件周期，对象大小不是显存/RSS；原SUBMIT/IRQ/fence没有换协议。
 
 ### 0.1 PCI 配置空间地址总表
 

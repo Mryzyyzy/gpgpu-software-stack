@@ -30,7 +30,7 @@ static void probe(int only)
         puts("5A1_CAPABILITY=UNSUPPORTED");close(fd);REQUIRE(only);return;
     }
     REQUIRE(!ioctl(fd,DRM_IOCTL_GPGPU_COMPUTE_INFO,&c));
-    REQUIRE(c.kernel_abi==0x10000 && c.backend==1 && c.builtin_mask==1 && c.fast_mask==0);
+    REQUIRE(c.kernel_abi==0x10000 && (c.backend==1 || c.backend==2) && c.builtin_mask==GPGPU_KERNEL_BUILTIN_MASK && c.fast_mask==GPGPU_KERNEL_FAST_MASK);
     REQUIRE(c.package_limit==4096 && c.scratch_limit==262144);
     printf("5A1_COMPUTE abi=%#x builtin=%llu fast=%llu package=%u scratch=%u\n",c.kernel_abi,
         (unsigned long long)c.builtin_mask,(unsigned long long)c.fast_mask,c.package_limit,c.scratch_limit);

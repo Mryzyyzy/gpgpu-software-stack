@@ -1,0 +1,7 @@
+ninja: Entering directory `qemu-camp-2026-exper-Mryzyyzy/build'
+[1/39] Generating rust_x86_64_softmmu.rs with a custom command (wrapped by meson to capture output)
+[2/38] Generating rust_riscv64_softmmu.rs with a custom command (wrapped by meson to capture output)
+[3/37] Generating qemu-version.h with a custom command (wrapped by meson to capture output)
+[4/6] Compiling C object libsystem.a.p/hw_gpgpu_gpgpu_fast.c.o
+[5/6] Compiling Rust source qemu-system-riscv64.p/structured/rust_riscv64_softmmu.rs
+[6/6] Compiling Rust source qemu-system-x86_64.p/structured/rust_x86_64_softmmu.rs

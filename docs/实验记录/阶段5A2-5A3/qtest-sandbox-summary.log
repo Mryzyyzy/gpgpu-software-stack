@@ -1,0 +1,15 @@
+make -C /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build -j16
+make[1]: Entering directory '/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build'
+ninja: no work to do.
+/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/meson introspect --targets --tests --benchmarks | /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/python3 -B scripts/mtest2make.py > Makefile.mtest
+[1/93] Generating tests/include/QAPI test (include) with a custom command
+[2/61] Generating rust_x86_64_softmmu.rs with a custom command (wrapped by meson to capture output)
+[3/60] Generating qemu-version.h with a custom command (wrapped by meson to capture output)
+[4/14] Generating rust_riscv64_softmmu.rs with a custom command (wrapped by meson to capture output)
+[5/12] Generating tests/qapi-schema/QAPI rST doc newline-sanitized with a custom command (wrapped by meson to capture output, to feed input)
+[6/12] Generating block.syms with a custom command (wrapped by meson to capture output)
+[7/8] Generating qemu.syms with a custom command (wrapped by meson to capture output)
+make[1]: Leaving directory '/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build'
+--- Build done ---
+--- GPGPU experiment: 0/17 tests passed, score 0/100 ---
+make: *** [Makefile.camp:137: test-gpgpu] Error 1

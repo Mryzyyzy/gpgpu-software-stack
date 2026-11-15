@@ -1,0 +1,21 @@
+
+/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/build/rv32/vector-add.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00052283          	lw	t0,0(a0)
+   4:	00852303          	lw	t1,8(a0)
+   8:	01052383          	lw	t2,16(a0)
+   c:	01852e03          	lw	t3,24(a0)
+  10:	0002a007          	flw	ft0,0(t0)
+  14:	00032087          	flw	ft1,0(t1)
+  18:	00100053          	fadd.s	ft0,ft0,ft1,rne
+  1c:	0003a027          	fsw	ft0,0(t2)
+  20:	00428293          	addi	t0,t0,4
+  24:	00430313          	addi	t1,t1,4
+  28:	00438393          	addi	t2,t2,4
+  2c:	fffe0e13          	addi	t3,t3,-1
+  30:	fe0e10e3          	bne	t3,zero,10 <_start+0x10>
+  34:	00100073          	ebreak

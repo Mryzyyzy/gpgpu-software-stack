@@ -1,0 +1,102 @@
+{
+  "format": "gpgpu-5a23-evidence-v1",
+  "repositories": {
+    "GPU-guide": {
+      "head": "9eab53e3aa3022a92a628a7d62bedef3ddda92b1",
+      "dirty": " M README.md\n M docs/decisions.md\n M docs/project-memory.md\n M docs/roadmap.md\n M docs/session-log.md\n M \"docs/\\351\\230\\266\\346\\256\\2655A-5B\\345\\256\\236\\347\\216\\260\\350\\256\\241\\345\\210\\222.md\"\n M \"\\351\\241\\271\\347\\233\\256\\350\\256\\241\\345\\210\\222\\344\\271\\246.md\"\n"
+    },
+    "gpgpu-software-stack": {
+      "head": "a3bd9cfa2dfe86c6ee78a64443cbcefcef17ddf3",
+      "dirty": " M README.md\n M \"docs/GPGPU\\345\\257\\204\\345\\255\\230\\345\\231\\250\\346\\211\\213\\345\\206\\214.md\"\n M docs/README.md\n M docs/gpgpu-kernel-abi-v1.md\n M gpgpu-ops/Makefile\n M gpgpu-ops/README.md\n M gpgpu-ops/config/kernel-registry-v1.json\n M gpgpu-ops/tests/check_device.py\n M gpgpu-ops/tests/check_formats.py\n M gpgpu-ops/tests/guest-contract.c\n M include/compute/gpgpu_kernel_abi.h\n M include/hw/gpgpu_abi_v7.h\n?? \"docs/\\345\\256\\236\\351\\252\\214\\350\\256\\260\\345\\275\\225/\\351\\230\\266\\346\\256\\2655A2-5A3/\"\n?? \"docs/\\351\\230\\266\\346\\256\\2655A2-5A3\\345\\256\\236\\347\\216\\260\\350\\256\\260\\345\\275\\225.md\"\n?? gpgpu-ops/config/rv32-toolchain-v1.json\n?? gpgpu-ops/kernels/\n?? \"gpgpu-ops/scripts/\\344\\277\\235\\345\\255\\230\\351\\230\\266\\346\\256\\2655A23\\350\\257\\201\\346\\215\\256.py\"\n?? \"gpgpu-ops/scripts/\\350\\277\\220\\350\\241\\214\\351\\230\\266\\346\\256\\2655A23\\351\\252\\214\\346\\224\\266.py\"\n?? \"gpgpu-ops/scripts/\\351\\203\\250\\347\\275\\262\\351\\230\\266\\346\\256\\2655A23\\351\\225\\234\\345\\203\\217.sh\"\n?? gpgpu-ops/tests/build_kernels.py\n?? gpgpu-ops/tests/device_compute.py\n?? gpgpu-ops/tests/guest-compute.c\n?? gpgpu-ops/tests/math-contract-test.c\n?? include/compute/gpgpu_kernel_bodies.h\n"
+    },
+    "qemu-camp-2026-exper-Mryzyyzy": {
+      "head": "dff3dd141170035a34c6de70f7e942c4e5ad5b30",
+      "dirty": " M hw/gpgpu/gpgpu.c\n M hw/gpgpu/gpgpu.h\n M hw/gpgpu/gpgpu_abi_v7.h\n M hw/gpgpu/gpgpu_backend.h\n M hw/gpgpu/gpgpu_core.c\n M hw/gpgpu/gpgpu_core.h\n M hw/gpgpu/gpgpu_kernel_abi.h\n M hw/gpgpu/meson.build\n?? hw/gpgpu/gpgpu_fast.c\n?? hw/gpgpu/gpgpu_kernel_bodies.h\n"
+    }
+  },
+  "sources": {
+    "gpgpu-software-stack/gpgpu-ops/Makefile": "962ba50f9618499cf8e237daf1e64eb3fa7cafe1c52571a4f166d6d562864175",
+    "gpgpu-software-stack/gpgpu-ops/config/kernel-registry-v1.json": "00e1855817b2cf6a25f16c1e3519ad3f282d839d43d4d01207607f1afec4685b",
+    "gpgpu-software-stack/gpgpu-ops/config/rv32-toolchain-v1.json": "a1fc6725f8e7edf1999bd97a3960e30d5b1fd5c88be1f1318087c368718924fd",
+    "gpgpu-software-stack/gpgpu-ops/kernels/gemm.S": "dbd3e55ea513f4f5251a8e442423a1e340e9eebce99734793dfda5ecc281e949",
+    "gpgpu-software-stack/gpgpu-ops/kernels/math-entry.S": "faa6133eb4fcd2cd553ad281d0637c838230ecf8bee312ac4d7b59ebe7096768",
+    "gpgpu-software-stack/gpgpu-ops/kernels/math-v1.c": "713fd53b33f312074524efcf8178518fd9cd396ef3c4bf0108252ca4a7bce1e1",
+    "gpgpu-software-stack/gpgpu-ops/kernels/math-v1.h": "e3f8a0024152826045d64c49afc78726a6a3569581686b657253be58cb2c1106",
+    "gpgpu-software-stack/gpgpu-ops/kernels/math.ld": "890b3c584cfc6e20d4e9b0d97792fd1f3ed71a45d71e43d35917575b92e4b06a",
+    "gpgpu-software-stack/gpgpu-ops/kernels/vector-add.S": "33750c387aa955005ad6d96a967dd85476d707560e3b994f1d3c14bb2f7594ff",
+    "gpgpu-software-stack/gpgpu-ops/scripts/保存阶段5A23证据.py": "8ca554eaca61dce632f6ef13b12291e0bb720f18b94630d31dcc0f81e1c32579",
+    "gpgpu-software-stack/gpgpu-ops/scripts/运行阶段5A23验收.py": "b63fcbaa7dbea509b23991ddfc2a0eab2c7e97d0a0afb6006353dfb5b2f457c2",
+    "gpgpu-software-stack/gpgpu-ops/scripts/部署阶段5A23镜像.sh": "1de0945bb5527c4e36fcd3df10c586c2f597253d766e42e4c6797e860626e121",
+    "gpgpu-software-stack/gpgpu-ops/tests/build_kernels.py": "1d06fdcaa6ab79d4f84507c4149008454978b63bd769e1e9ae95994c11aecb49",
+    "gpgpu-software-stack/gpgpu-ops/tests/check_device.py": "f8c8aa45284f0ea35e0618b0456b4c914086493744432ef953c70a77324d5bce",
+    "gpgpu-software-stack/gpgpu-ops/tests/check_formats.py": "6e5ae2fd2a6a17f5cad24c5e83499ea442f0068bb03b396d98d0103521a374a0",
+    "gpgpu-software-stack/gpgpu-ops/tests/device_compute.py": "314f4d562e8a9042bab88b1bb3c0bec3cb987b8afcf3416c240ac7a01409f5d8",
+    "gpgpu-software-stack/gpgpu-ops/tests/guest-compute.c": "903a764013efdd47f1cf22dfeb6d28a1f0e87defea97a2f760acf9636e9f4c76",
+    "gpgpu-software-stack/gpgpu-ops/tests/guest-contract.c": "e59199464a21918122ff243eed82169f16f7eab1cce8c547196e271d949a1029",
+    "gpgpu-software-stack/gpgpu-ops/tests/math-contract-test.c": "658db51289c42fa42f3912f965197e629eaa3c96745b8aea065a63b7cd481c09",
+    "gpgpu-software-stack/include/compute/gpgpu_kernel_abi.h": "42a3bbc44002460f31b12d7fa94a4ccd8d30ea70345c0daf530b24048db0a03b",
+    "gpgpu-software-stack/include/compute/gpgpu_kernel_bodies.h": "47247e6e9c4874812bbf897a0e0bbd2d545bb9fe37b3eec86fc307860f2f6911",
+    "gpgpu-software-stack/include/hw/gpgpu_abi_v7.h": "31004ed33dcec75cc58c5436ad9944170699a30583fae34843e2c80d17c903f6",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.c": "7da9127c788662241778c6735aa2bc5255b12df7b474d13f10cb8763b77b6fe3",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.h": "48301a9ad56fa92b34ec2cfed9d401b7c863fa218e3e4d1cc9d7298da4841eb0",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi_v7.h": "31004ed33dcec75cc58c5436ad9944170699a30583fae34843e2c80d17c903f6",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_backend.h": "ab53677be393906f3282f49dd24ed03ce5bc50a97672d663389805120c949715",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_core.c": "1efee9b7cffd8f17a8e83e038b5656266f37c69ce1933946b72cdc610f82904c",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_core.h": "1eb382d36bbe9287e5ff4d81c8eaf4c58b4b324c6fc3bd74a18e9b2df6ddac67",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_fast.c": "ffe7b57865f4c88b35702702918df98319b3a672ce04347c7c2b211af2b4b1e7",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_kernel_abi.h": "42a3bbc44002460f31b12d7fa94a4ccd8d30ea70345c0daf530b24048db0a03b",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_kernel_bodies.h": "47247e6e9c4874812bbf897a0e0bbd2d545bb9fe37b3eec86fc307860f2f6911",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/meson.build": "77c2682c8830d4e35e55d3e99c4afe7c4122a50cca36e538eeeaf02cafb7b6b8"
+  },
+  "artifacts": {
+    "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64": "97474029301f80d348d5cd4e657214bf8b9d0d3171990a6de28cc7a0e02968c7",
+    "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64": "3dd20f9fe42ad547e2e30f5505b525f5195cea3322f4e293b4bcf23a3a68f3eb",
+    "gpgpu-software-stack/gpgpu-ops/build/gpgpu-compute-test": "318f63c3b29814538b1858f258df05010266824f818f53de423d73851f809aa3",
+    "gpgpu-software-stack/gpgpu-ops/build/rv32/vector-add.bin": "07cc6d747948c9f881ff388288dc4e9d06484ad11e4474a2521baebc17783bd1",
+    "gpgpu-software-stack/gpgpu-ops/build/rv32/gemm.bin": "85f51de9ff799899fed28eb69197d89e669b524c194054427132313cc4a270ba",
+    "gpgpu-software-stack/gpgpu-ops/build/rv32/math.bin": "1cbda37a634c93cd216569b76b9230b5952a75b1d96525dbb97a2a3ca0b0781b",
+    "gpgpu-software-stack/gpgpu-accel/build/5a23/rootfs.ext2": "857f3c77d460e3e38a6a2eef6eb3090760552a4b0b1de16c9af6035d8daacbaa",
+    "gpgpu-software-stack/gpgpu-accel/build/5a23/module/gpgpu_accel.ko": "573a51c58e7241d0216fe3d9a48aae3437ec557cf3ee00f1d8ba301ae6ed3f16",
+    "gpgpu-software-stack/gpgpu-accel/build/5a23/gpgpu-contract-test": "97a439c2ff3b4d4546bb7460e84262a24bc060e1f0de64161a7b57bb95b3c2a2",
+    "linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage": "65963d01ecd94b5712984b5ec71473bab867d51f8252fbba66bcca3b947827a5",
+    "linux-7.2/build-gpgpu-4b0/.config": "246c6f240b1d6b0d6068e4aca14375d4937422bfc698d3a285b84c724043d6bb",
+    "gpgpu-software-stack/gpgpu-accel/build/5a23/rootfs-debug.ext2": "01f8c4f13de7d4d141f854673df9cf1151959ffee104b4180c07172b0d0ddbdd",
+    "gpgpu-software-stack/gpgpu-accel/build/5a23/module-debug/gpgpu_accel.ko": "9d71d1cce323952d34ebfa154c6d6df39d749f7c785da0e84cd9e7a30e6492d0",
+    "gpgpu-software-stack/gpgpu-accel/build/5a23/gpgpu-contract-test-debug": "97a439c2ff3b4d4546bb7460e84262a24bc060e1f0de64161a7b57bb95b3c2a2",
+    "linux-7.2/build-gpgpu-4b0-debug/arch/x86/boot/bzImage": "0620b4f240112704aaf14eaf870031e55b816472c98871a7ab0c99df0e5aff57",
+    "linux-7.2/build-gpgpu-4b0-debug/.config": "e6e98c33e51f00f7f029848e5c2b7df04b58fff488054f4baf07f3adecce1c5a"
+  },
+  "evidence": {
+    "ops.log": "71e94e3f3c55421170eea80b97d78ab29b3bfeab66aad560df30d205211b1888",
+    "qtest.log": "6225e00d37596e13e358db03d43d725510116adcefc432a0af5bdad5d71a6404",
+    "qtest-sandbox-summary.log": "bda97271f3afa341703a19ab606c8aec75c89ea635c362e084000b93fcc67d3b",
+    "device-v1-failure.log": "f85c59c4002eeb6c8d294c2e6d7f5fc53fbd3716daee1b713cd76693069849fc",
+    "device-v2-failure.log": "44bb45886befd3522406f6d18929c31d4b6703a65e35aa37ab7f8891b42d4384",
+    "device-v3-failure.log": "2eee13c55d08ac2fbfb8829c520e1c85f4aad9b92f22c3cc48c6b56365c18153",
+    "guest-fast.log": "6234cc66a673df29457e43348f4f2dfb4f03f3e8af40540164ee3a232af2e68b",
+    "guest-builtin.log": "9ab86852281098136929cb294230d361b478559af6404eb88b6769e18a63a4c9",
+    "guest-debug.log": "806ad413ffc5354f8152e0178b9e2c50c5dbe6b7013d62629e26ee3c6b475592",
+    "guest-contract.log": "f39e2048b65f346fb35079ce23e433f7d4298497ea4544ac43816762d3eb6d36",
+    "deploy.log": "1ce0695df97d4a5f95f460d84248073810addd704e48c57afd76f0c7e03681cc",
+    "deploy-debug.log": "89393641162358b04f3f2dea8d8986ae1f00d401a937877529d6127bb7d561a9",
+    "qemu-build.log": "7c44394f832abbd80ab5b49c21fdfc0bb217fd0c075d92e9019ad9d6be277ca2",
+    "old-host.log": "df46b96d760687af8e877c8f3e896bc342eca2cb6fa2c5c67e38a1834f26e9e7",
+    "runtime.log": "ec020f5499fb4b80a51c0208ecaaa4a51b3ddb188f0f559108a7e5f8cbe02fb1",
+    "toolchain.txt": "feeaf39955a477b2b8faf9c46cbb0d307cc54f7dfea2323eca2b49441d7c92de",
+    "math-stack.su": "159937d910b69266dfccffbeebe9e57bcdef92ef4f1fefd18c0ff5a44c60e406",
+    "math.dis": "d87cbaa56b9f6b0cdcda276583ab776250376750c8ba0f4015c22a2b17d0cdb7",
+    "vector-add.dis": "b9424bf6f218ad5a5bddc977f667486e0664e65e0061f648d34ccfa5f3eb41d4",
+    "gemm.dis": "1279fd5fd2d4f3bc2d3fa122ebcbd0c2eff486e7b66ee8764c2bf4663090d750"
+  },
+  "device_groups": {
+    "softfloat": 20,
+    "integer_groups": 1,
+    "math": 1,
+    "three_way": 11,
+    "replay": 15,
+    "validation": 8,
+    "identity": 1
+  },
+  "official_and_previous_qtest": 129,
+  "note": "先跑最终门禁，再补生命周期注释并重建；最终二进制另跑完整新设备门禁和fast guest。未变更功能，不改历史manifest。"
+}

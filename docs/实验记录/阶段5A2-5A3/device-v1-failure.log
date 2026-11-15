@@ -1,0 +1,34 @@
+SOFTFLOAT sub PASS
+SOFTFLOAT sub-negzero PASS
+SOFTFLOAT div-third PASS
+SOFTFLOAT div-rtz PASS
+SOFTFLOAT div-rup PASS
+SOFTFLOAT div-rdn PASS
+SOFTFLOAT div-subnormal-exact PASS
+SOFTFLOAT div-underflow PASS
+SOFTFLOAT div-overflow PASS
+SOFTFLOAT div-zero PASS
+SOFTFLOAT div-invalid PASS
+SOFTFLOAT div-inf PASS
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/tests/device_compute.py", line 253, in <module>
+    fp();maths();basic();replay();identity()
+    ^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/tests/device_compute.py", line 231, in fp
+    d.va_put(A,words([x,y]));d.launch(words(code),[0]*8);d.done()
+                                                         ^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/tests/device_compute.py", line 68, in done
+    self.poll(lambda:self.rd(0x510)==self.tail or self.rd(0x528)!=0)
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/tests/device_compute.py", line 64, in poll
+    if predicate():return
+       ^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/tests/device_compute.py", line 68, in <lambda>
+    self.poll(lambda:self.rd(0x510)==self.tail or self.rd(0x528)!=0)
+                     ^^^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/验证阶段5P设备.py", line 31, in rd
+    def rd(self,reg):return int(self.cmd(f'readl {CTRL+reg:#x}')[0],0)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/验证阶段5P设备.py", line 29, in cmd
+    line=self.p.stdout.readline().strip();assert line.startswith('OK'),(c,line)
+                                                 ^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('readl 0xfea00510', 'Bail out! ERROR:../fpu/softfloat-parts.c.inc:108:parts64_pick_nan: code should not be reached')

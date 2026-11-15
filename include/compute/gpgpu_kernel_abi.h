@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <string.h>
+#include "gpgpu_kernel_bodies.h"
 
 /* 计算包ABI与PCI设备ABI独立：设备仍1.3，计算包首版1.0。
  * 文件、设备数据均小端；下方读写helper按字节操作，避免未对齐/宿主端序依赖。
@@ -32,7 +33,7 @@
 #define GPGPU_KERNEL_HEADER_FLAGS 28U
 #define GPGPU_KERNEL_HEADER_RESERVED 32U
 
-/* ID固定但分清“预留”和“已实现”。5A-1只登记DEMO_ADD1，其余不可执行。
+/* ID固定但分清“预留”和“已实现”。5A-3登记DEMO、GEMM、GEMV和vector，其余仍不可执行。
  * 集合bit = 1ULL << (id-1)，id必须先检查1..64才允许移位。 */
 #define GPGPU_KERNEL_DEMO_ADD1 1U
 #define GPGPU_KERNEL_GEMM 2U
@@ -47,9 +48,18 @@
 #define GPGPU_KERNEL_LM_HEAD 11U
 #define GPGPU_KERNEL_ARGMAX 12U
 #define GPGPU_SCHEMA_ADD1_U32 1U
-#define GPGPU_SCHEMA_GEMM_F32 0x101U /* 保留：A/B/C、M/N/K、ld打包、mode。 */
-#define GPGPU_KERNEL_BUILTIN_MASK UINT64_C(1)
-#define GPGPU_KERNEL_FAST_MASK UINT64_C(0) /* 5A-3前禁止声明fast可用。 */
+#define GPGPU_KERNEL_VECTOR_ADD 13U /* 新增ID，不能重用原先预留算子ID。 */
+#define GPGPU_SCHEMA_GEMM_F32 0x101U
+#define GPGPU_SCHEMA_GEMV_F32 0x102U
+#define GPGPU_SCHEMA_VECTOR_F32 0x103U
+/* FP32连续行主序；地址槽0/1/2，矩阵M/N/K槽3/4/5，6/7保留零。
+ * vector只有槽3=n，4..7为零。GEMV强制N=1。输出禁止与输入相交。
+ * 首版每次提交一个线程，尺寸<=4096，矩阵总MAC<=2^24，防恶意长任务。 */
+#define GPGPU_KERNEL_DIM_LIMIT 4096U
+#define GPGPU_KERNEL_MAC_LIMIT (UINT64_C(1) << 24)
+#define GPGPU_KERNEL_MATH_ADDRESS_MASK 7U
+#define GPGPU_KERNEL_BUILTIN_MASK UINT64_C(0x1007)
+#define GPGPU_KERNEL_FAST_MASK UINT64_C(0x1006) /* GEMM/GEMV/vector；DEMO走builtin。 */
 #define GPGPU_KERNEL_ADD1_PACKAGE_BYTES 84U
 #define GPGPU_KERNEL_ADD1_ADDRESS_MASK 1U /* slot0=u32*，其余七槽必须0。 */
 
@@ -84,36 +94,88 @@ static inline void gpgpu_kernel_add1_package(uint8_t out[GPGPU_KERNEL_ADD1_PACKA
     for(unsigned i=0;i<5;i++) gpgpu_kernel_put32(out+GPGPU_KERNEL_HEADER_BYTES+i*4,body[i]);
 }
 
-/* 先检查固定头，再按可信表项长度读正文；绝不按guest声称的长度分配内存。
- * 成功仅表示包字节与登记项一致，尚未授权它的数据地址。 */
-static inline enum gpgpu_contract_status gpgpu_kernel_validate_header(const uint8_t *p,size_t n)
+/* 可信登记表决定长度，guest头部长度只用于比对，绝不用于分配。 */
+static inline uint32_t gpgpu_kernel_package_bytes(uint32_t id)
 {
-    if(n<GPGPU_KERNEL_HEADER_BYTES) return GPGPU_CONTRACT_SHORT;
-    if(gpgpu_kernel_le32(p)!=GPGPU_KERNEL_ENTRY || gpgpu_kernel_le32(p+GPGPU_KERNEL_HEADER_MAGIC)!=GPGPU_KERNEL_MAGIC)
-        return GPGPU_CONTRACT_UNKNOWN;
-    if(p[GPGPU_KERNEL_HEADER_MAJOR]!=GPGPU_KERNEL_ABI_MAJOR || p[GPGPU_KERNEL_HEADER_MAJOR+1] || p[GPGPU_KERNEL_HEADER_MINOR]!=GPGPU_KERNEL_ABI_MINOR || p[GPGPU_KERNEL_HEADER_MINOR+1]) return GPGPU_CONTRACT_VERSION;
-    if(gpgpu_kernel_le32(p+GPGPU_KERNEL_HEADER_ID)!=GPGPU_KERNEL_DEMO_ADD1 ||
-       gpgpu_kernel_le32(p+GPGPU_KERNEL_HEADER_SCHEMA)!=GPGPU_SCHEMA_ADD1_U32) return GPGPU_CONTRACT_UNKNOWN;
-    if(gpgpu_kernel_le32(p+GPGPU_KERNEL_HEADER_SIZE)!=GPGPU_KERNEL_HEADER_BYTES || gpgpu_kernel_le32(p+GPGPU_KERNEL_HEADER_PACKAGE)!=GPGPU_KERNEL_ADD1_PACKAGE_BYTES) return GPGPU_CONTRACT_SIZE;
-    for(unsigned i=GPGPU_KERNEL_HEADER_FLAGS;i<GPGPU_KERNEL_HEADER_BYTES;i++) if(p[i]) return GPGPU_CONTRACT_RESERVED;
+    if (id == GPGPU_KERNEL_DEMO_ADD1) return GPGPU_KERNEL_ADD1_PACKAGE_BYTES;
+    if (id == GPGPU_KERNEL_VECTOR_ADD) return 64 + sizeof(gpgpu_body_vector_add);
+    if (id == GPGPU_KERNEL_GEMM || id == GPGPU_KERNEL_GEMV) return 64 + sizeof(gpgpu_body_gemm);
+    return 0;
+}
+static inline uint32_t gpgpu_kernel_schema(uint32_t id)
+{
+    switch (id) {
+    case GPGPU_KERNEL_DEMO_ADD1: return GPGPU_SCHEMA_ADD1_U32;
+    case GPGPU_KERNEL_VECTOR_ADD: return GPGPU_SCHEMA_VECTOR_F32;
+    case GPGPU_KERNEL_GEMM: return GPGPU_SCHEMA_GEMM_F32;
+    case GPGPU_KERNEL_GEMV: return GPGPU_SCHEMA_GEMV_F32;
+    default: return 0;
+    }
+}
+/* 返回0表示未登记ID；调用者必须给出MAX_PACKAGE_BYTES容量的目标缓冲区。 */
+static inline uint32_t gpgpu_kernel_package(uint32_t id, uint8_t *out)
+{
+    uint32_t size = gpgpu_kernel_package_bytes(id);
+    const uint32_t *body = id == GPGPU_KERNEL_VECTOR_ADD ? gpgpu_body_vector_add : gpgpu_body_gemm;
+    if (!size) return 0;
+    if (id == GPGPU_KERNEL_DEMO_ADD1) { gpgpu_kernel_add1_package(out); return size; }
+    memset(out, 0, size);
+    gpgpu_kernel_put32(out, GPGPU_KERNEL_ENTRY);
+    gpgpu_kernel_put32(out + 4, GPGPU_KERNEL_MAGIC);
+    out[8] = GPGPU_KERNEL_ABI_MAJOR;
+    gpgpu_kernel_put32(out + 12, GPGPU_KERNEL_HEADER_BYTES);
+    gpgpu_kernel_put32(out + 16, size);
+    gpgpu_kernel_put32(out + 20, id);
+    gpgpu_kernel_put32(out + 24, gpgpu_kernel_schema(id));
+    for (unsigned i = 0; i < (size - 64) / 4; i++) gpgpu_kernel_put32(out + 64 + i * 4, body[i]);
+    return size;
+}
+static inline enum gpgpu_contract_status gpgpu_kernel_validate_header(const uint8_t *p, size_t n)
+{
+    if (n < GPGPU_KERNEL_HEADER_BYTES) return GPGPU_CONTRACT_SHORT;
+    if (gpgpu_kernel_le32(p) != GPGPU_KERNEL_ENTRY || gpgpu_kernel_le32(p+4) != GPGPU_KERNEL_MAGIC) return GPGPU_CONTRACT_UNKNOWN;
+    if (p[8] != 1 || p[9] || p[10] || p[11]) return GPGPU_CONTRACT_VERSION;
+    uint32_t id = gpgpu_kernel_le32(p+20), size = gpgpu_kernel_package_bytes(id);
+    if (!size || gpgpu_kernel_le32(p+24) != gpgpu_kernel_schema(id)) return GPGPU_CONTRACT_UNKNOWN;
+    if (gpgpu_kernel_le32(p+12) != 64 || gpgpu_kernel_le32(p+16) != size) return GPGPU_CONTRACT_SIZE;
+    for (unsigned i=28; i<64; i++) if (p[i]) return GPGPU_CONTRACT_RESERVED;
     return GPGPU_CONTRACT_OK;
 }
-static inline enum gpgpu_contract_status gpgpu_kernel_validate(const uint8_t *p,size_t n)
+static inline enum gpgpu_contract_status gpgpu_kernel_validate(const uint8_t *p, size_t n)
 {
-    enum gpgpu_contract_status status=gpgpu_kernel_validate_header(p,n);
-    uint8_t expected[GPGPU_KERNEL_ADD1_PACKAGE_BYTES];
-    if(status) return status;
-    if(n!=GPGPU_KERNEL_ADD1_PACKAGE_BYTES) return GPGPU_CONTRACT_SIZE;
-    gpgpu_kernel_add1_package(expected);
-    return memcmp(p,expected,sizeof(expected)) ? GPGPU_CONTRACT_BODY : GPGPU_CONTRACT_OK;
+    enum gpgpu_contract_status status = gpgpu_kernel_validate_header(p,n);
+    uint8_t expected[GPGPU_KERNEL_MAX_PACKAGE_BYTES];
+    if (status) return status;
+    uint32_t size = gpgpu_kernel_package(gpgpu_kernel_le32(p+20), expected);
+    if (n != size) return GPGPU_CONTRACT_SIZE;
+    return memcmp(p,expected,size) ? GPGPU_CONTRACT_BODY : GPGPU_CONTRACT_OK;
 }
-/* 数据地址slot0必须能覆盖完整u32且对齐；零指针不属于首版允许范围。
- * 其他schema尚未实现：不得拿未知schema当任意八槽参数放行。 */
-static inline enum gpgpu_contract_status gpgpu_kernel_validate_args(const uint8_t p[GPGPU_KERNEL_ARGS_BYTES])
+static inline enum gpgpu_contract_status gpgpu_kernel_validate_args(const uint8_t p[64])
 {
-    uint64_t va=gpgpu_kernel_le64(p);
-    if(!va || (va&3) || va>GPGPU_KERNEL_GPUVA_LIMIT-4) return GPGPU_CONTRACT_ADDRESS;
-    for(unsigned i=8;i<GPGPU_KERNEL_HEADER_BYTES;i++) if(p[i]) return GPGPU_CONTRACT_RESERVED;
+    uint64_t va = gpgpu_kernel_le64(p);
+    if (!va || (va&3) || va>GPGPU_KERNEL_GPUVA_LIMIT-4) return GPGPU_CONTRACT_ADDRESS;
+    for (unsigned i=8; i<64; i++) if (p[i]) return GPGPU_CONTRACT_RESERVED;
+    return GPGPU_CONTRACT_OK;
+}
+/* 上界先限制再乘，所有范围以u64计算；拒绝地址截断、空维和输出别名。
+ * 校验只是算术条件；每次真正的数据访问仍须通过GPUVM权限/缺页机制。 */
+static inline enum gpgpu_contract_status gpgpu_kernel_validate_math_args(uint32_t id, const uint8_t p[64])
+{
+    if (id == GPGPU_KERNEL_DEMO_ADD1) return gpgpu_kernel_validate_args(p);
+    uint64_t a=gpgpu_kernel_le64(p), b=gpgpu_kernel_le64(p+8), c=gpgpu_kernel_le64(p+16);
+    uint64_t m=gpgpu_kernel_le64(p+24), n=gpgpu_kernel_le64(p+32), k=gpgpu_kernel_le64(p+40);
+    uint64_t as,bs,cs;
+    if (id == GPGPU_KERNEL_VECTOR_ADD) {
+        if (!m || m>GPGPU_KERNEL_DIM_LIMIT || n || k) return GPGPU_CONTRACT_SHAPE;
+        as=bs=cs=m*4;
+    } else {
+        if (id != GPGPU_KERNEL_GEMM && id != GPGPU_KERNEL_GEMV) return GPGPU_CONTRACT_UNKNOWN;
+        if (!m || !n || !k || m>4096 || n>4096 || k>4096 || m*n*k>GPGPU_KERNEL_MAC_LIMIT || (id==GPGPU_KERNEL_GEMV && n!=1)) return GPGPU_CONTRACT_SHAPE;
+        as=m*k*4; bs=k*n*4; cs=m*n*4;
+    }
+    if (gpgpu_kernel_le64(p+48) || gpgpu_kernel_le64(p+56)) return GPGPU_CONTRACT_RESERVED;
+    if (!a || !b || !c || ((a|b|c)&3) || a>GPGPU_KERNEL_GPUVA_LIMIT-as || b>GPGPU_KERNEL_GPUVA_LIMIT-bs || c>GPGPU_KERNEL_GPUVA_LIMIT-cs) return GPGPU_CONTRACT_ADDRESS;
+    if ((c<a+as && a<c+cs) || (c<b+bs && b<c+cs)) return GPGPU_CONTRACT_ADDRESS;
     return GPGPU_CONTRACT_OK;
 }
 #endif

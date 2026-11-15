@@ -1,0 +1,44 @@
+SOFTFLOAT sub PASS
+SOFTFLOAT sub-negzero PASS
+SOFTFLOAT div-third PASS
+SOFTFLOAT div-rtz PASS
+SOFTFLOAT div-rup PASS
+SOFTFLOAT div-rdn PASS
+SOFTFLOAT div-subnormal-exact PASS
+SOFTFLOAT div-underflow PASS
+SOFTFLOAT div-overflow PASS
+SOFTFLOAT div-zero PASS
+SOFTFLOAT div-invalid PASS
+SOFTFLOAT div-inf PASS
+SOFTFLOAT div-qnan PASS
+SOFTFLOAT div-snan PASS
+SOFTFLOAT sqrt-four PASS
+SOFTFLOAT sqrt-two PASS
+SOFTFLOAT sqrt-negzero PASS
+SOFTFLOAT sqrt-negative PASS
+MATH exp/silu/sum independent-double PASS fallback=1 stack=0
+THREE_WAY system 13 37 0 0 PASS
+THREE_WAY system 3 5 1 7 PASS
+THREE_WAY system 2 3 5 7 PASS
+THREE_WAY system 2 8 8 8 PASS
+THREE_WAY system 2 1 1 257 PASS
+THREE_WAY vram 13 37 0 0 PASS
+THREE_WAY vram 3 5 1 7 PASS
+THREE_WAY vram 2 3 5 7 PASS
+THREE_WAY vram 2 8 8 8 PASS
+THREE_WAY vram 2 1 1 257 PASS
+REPLAY k PASS
+REPLAY output PASS
+REPLAY package PASS
+REPLAY args PASS
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/tests/device_compute.py", line 253, in <module>
+    fp();maths();basic();replay();identity()
+                         ^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/tests/device_compute.py", line 144, in replay
+    f=d.fault()
+      ^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/tests/device_compute.py", line 73, in fault
+    assert self.rd(0x528)==0
+           ^^^^^^^^^^^^^^^^^
+AssertionError

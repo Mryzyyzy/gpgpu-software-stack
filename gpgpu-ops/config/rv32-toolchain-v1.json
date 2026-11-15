@@ -1,0 +1,7 @@
+{
+  "format": "gpgpu-rv32-toolchain-v1",
+  "gcc": "riscv64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+  "math_sha256": "1cbda37a634c93cd216569b76b9230b5952a75b1d96525dbb97a2a3ca0b0781b",
+  "stack_bytes": 0
+}
