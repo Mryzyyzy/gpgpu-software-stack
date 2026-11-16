@@ -6,7 +6,8 @@
 /* 这是Qwen风格的层语义，不是Qwen权重文件格式。
  * 首版只冻结受控FP32 tiny能力：batch=1、无训练、tied embedding/head、
  * QKV有bias、其他投影无bias、half-rotate RoPE、causal GQA、gated SiLU。
- * 层执行顺序独立于测试随机权重；5B资产装载/大矩阵策略应在此接口外扩展。 */
+ * 层执行顺序独立于测试随机权重；真实资产/大矩阵profile见gpgpu_qwen.h，
+ * 这里的Layout/Create/Append继续保持tiny的维度与生成契约。 */
 #define GPGPU_LLM_MAX_LAYERS 4U
 #define GPGPU_LLM_MAX_CONTEXT 16U
 #define GPGPU_LLM_COMMON_WEIGHTS 4U
@@ -54,7 +55,7 @@ enum gpgpu_llm_stage {
     LLM_DOWN_PROJ,  /* [T,F]回到[T,H] */
     LLM_RESIDUAL2,  /* 第一残差 + MLP输出，作为下一层输入 */
     LLM_FINAL_NORM, /* 全部层之后的最终RMSNorm */
-    LLM_LOGITS,     /* tied LM head输出[T,V] */
+    LLM_LOGITS,     /* tied LM head：tiny为[T,V]；真实Evaluate只返回末行[1,V] */
     LLM_STAGE_COUNT
 };
 #define GPGPU_LLM_GLOBAL_LAYER UINT32_MAX
@@ -63,7 +64,7 @@ typedef gpgpu_status (*gpgpu_llm_tap)(void *,uint32_t layer,uint32_t stage,
 typedef struct gpgpu_llm_model gpgpu_llm_model;
 typedef struct gpgpu_llm_stats {
     uint64_t dispatches;       /* 已成功完成的COMPUTE数，不是COPY或MAC数。 */
-    uint64_t append_calls;     /* 整模型成功提交次数，失败Append不增加。 */
+    uint64_t append_calls;     /* 成功Append/Evaluate次数；失败不增加。 */
     uint64_t kv_bytes_written; /* 完成K/V配对追加的逻辑字节，不含失败job部分写。 */
     uint64_t arena_bytes;      /* 静态激活布局高水位；不是含权重的总VRAM。 */
     uint32_t valid_tokens,poisoned;

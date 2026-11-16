@@ -1,0 +1,24 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm'
+make -C ../gpgpu-ops all
+make[1]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+build/reference-venv/bin/python tests/test_qwen_assets.py
+ASSET_ACCEPT
+5B12_BAD_ASSET checksum ASSET_REJECT metadata SHA256错误 PASS
+5B12_BAD_ASSET missing-tensor ASSET_REJECT 缺失/多余tensor或目录错误 PASS
+5B12_BAD_ASSET overflow-offset ASSET_REJECT tensor越界/重叠/长度错误 PASS
+5B12_BAD_ASSET overflow-length ASSET_REJECT tensor越界/重叠/长度错误 PASS
+5B12_BAD_ASSET overlap ASSET_REJECT tensor越界/重叠/长度错误 PASS
+5B12_BAD_ASSET wrong-shape ASSET_REJECT tensor dtype/shape/reserved错误 PASS
+5B12_BAD_ASSET duplicate-name ASSET_REJECT tensor名字/顺序错误 PASS
+5B12_BAD_ASSET reserved ASSET_REJECT tensor dtype/shape/reserved错误 PASS
+5B12_BAD_ASSET tensor-checksum ASSET_REJECT tensor SHA256错误 PASS
+5B12_ASSET_GATE=PASS malformed=10 wrong_tokenizer=1 hash_vectors=4
+python3 tests/test_qwen_acceptance.py
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.001s
+
+OK
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm'

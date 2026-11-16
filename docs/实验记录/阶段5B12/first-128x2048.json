@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "file": "qwen-1-0.gold",
+      "layers": 1,
+      "prompt": 0,
+      "tokens": [
+        9707
+      ],
+      "incremental": false,
+      "sha256": "a09ef4aea7491b85e5cd8c7101697f7bec393e49189a3e8f5e5370a4b9e900b1",
+      "tensors": 20
+    }
+  ],
+  "tensors": 20,
+  "seconds": 167.52518404499278,
+  "vram": "64M",
+  "guest_ram": "4G",
+  "backend": "fast",
+  "diagnostic": false,
+  "fast_dispatches": 1316,
+  "fallback": 0,
+  "qemu_command": [
+    "/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64",
+    "-M",
+    "q35,hpet=off",
+    "-global",
+    "q35-pcihost.pci-hole64-size=64G",
+    "-m",
+    "4G",
+    "-smp",
+    "2",
+    "-nographic",
+    "-monitor",
+    "none",
+    "-no-reboot",
+    "-snapshot",
+    "-kernel",
+    "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage",
+    "-append",
+    "console=ttyS0 root=/dev/vda rw nokaslr",
+    "-drive",
+    "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b12/rootfs.ext2,format=raw,if=none,id=rootfs",
+    "-device",
+    "virtio-blk-pci,drive=rootfs",
+    "-device",
+    "gpgpu,addr=04.0,vram_size=64M,experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on,experimental-access=on,experimental-vram=on,experimental-kernel-abi=on,compute-backend=fast",
+    "-drive",
+    "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b12/model.ext2,format=raw,if=none,id=model,readonly=on",
+    "-device",
+    "virtio-blk-pci,drive=model"
+  ],
+  "scope": "TRUNCATED_REAL_MODEL original24 selected1/2/4, no generation"
+}

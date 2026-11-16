@@ -1,0 +1,21 @@
+ASSET_ACCEPT
+5B12_BAD_ASSET checksum ASSET_REJECT metadata SHA256错误 PASS
+5B12_BAD_ASSET missing-tensor ASSET_REJECT 缺失/多余tensor或目录错误 PASS
+5B12_BAD_ASSET overflow-offset ASSET_REJECT tensor越界/重叠/长度错误 PASS
+5B12_BAD_ASSET overflow-length ASSET_REJECT tensor越界/重叠/长度错误 PASS
+5B12_BAD_ASSET overlap ASSET_REJECT tensor越界/重叠/长度错误 PASS
+5B12_BAD_ASSET wrong-shape ASSET_REJECT tensor dtype/shape/reserved错误 PASS
+5B12_BAD_ASSET duplicate-name ASSET_REJECT tensor名字/顺序错误 PASS
+5B12_BAD_ASSET reserved ASSET_REJECT tensor dtype/shape/reserved错误 PASS
+5B12_BAD_ASSET tensor-checksum ASSET_REJECT tensor SHA256错误 PASS
+5B12_ASSET_GATE=PASS malformed=10 wrong_tokenizer=1 hash_vectors=4
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'
+make -C "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0" M="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel" MO="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b12/module" modules
+make[1]: Entering directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0'
+make[2]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b12/module'
+make[2]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b12/module'
+make[1]: Leaving directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0'
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'
+86930ce289afc1a3e50921f090c2077c4b958c26f1f98442b4534040fca28474  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b12/gpgpu-qwen-test
+61a16f45f588c5994d1d200bdc7f66bfa191b1c1fa0bf5b0e3550d1a311839b0  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b12/rootfs.ext2
+88ae931ff5053316838dfd03e8fe3a9cbdf16ec57c4321dd497e361584ab2cbb  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b12/model.ext2

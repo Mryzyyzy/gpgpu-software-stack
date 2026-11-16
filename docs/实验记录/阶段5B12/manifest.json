@@ -1,0 +1,423 @@
+{
+  "format": "gpgpu-5b12-evidence-v1",
+  "created_utc": "2026-11-16T08:10:08.529462+00:00",
+  "parent_heads": {
+    "GPU-guide": "984d523e11b9872ba77f705f168c356c072ff54a",
+    "gpgpu-software-stack": "d2c69aa1a7280fba452a5057ca019a710b470d5a",
+    "qemu-camp-2026-exper-Mryzyyzy": "1dd2938ae0519bc6f3f4cc605babdd5f0ebda254"
+  },
+  "guest": {
+    "ram": "4G",
+    "vram": "64M",
+    "machine": "q35,hpet=off",
+    "backend": "fast",
+    "budget_seconds": 7200,
+    "diagnostic": "build-gpgpu-4b0-debug KASAN/lockdep",
+    "execution_overlap": "normal/debug有交叠，不作模型性能比较"
+  },
+  "test_programs": {
+    "full_matrix_sha256": "86930ce289afc1a3e50921f090c2077c4b958c26f1f98442b4534040fca28474",
+    "extended_metrics_sha256": "40bccdd536a07a37c35e80ba3dca1118d490122be2fa3b6050e356d5245e5a34",
+    "metrics_supplement_case": "qwen-4-2.gold,71 tensors,943 dispatches",
+    "note": "仅测试输出/非有限观测扩展；生产层执行器/算子/QEMU未更改。旧log不补写max_rel。"
+  },
+  "model": {
+    "name": "model.gpq",
+    "bytes": 1976191424,
+    "sha256": "5d902eb13749716684d77c881e9a5e029b7d340af6a55fb84cc6007f7391a6b8"
+  },
+  "reference": {
+    "format": "gpgpu-qwen-reference-v1",
+    "model_id": "Qwen/Qwen2.5-0.5B",
+    "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "torch": "2.5.1+cpu",
+    "torch_commit": "a8d6afb511a69687bbb2b7e88a3cf67917e1697e",
+    "transformers": "4.46.3",
+    "reference_source": {
+      "tag": "v4.46.3",
+      "commit": "052e652d6d53c2b26ffde87e039b723949a53493",
+      "modeling_qwen2_sha256": "4568d588b45dd28152d97c37300a5e227589bc70b9fef5224af29977ecf6abdc"
+    },
+    "tolerance": {
+      "atol": 0.01,
+      "rtol": 0.001,
+      "cosine_min": 0.999,
+      "top5_overlap_min": 4,
+      "source": "5A contract-v1 real_fp32; frozen before GPU"
+    },
+    "tokenizer_cases": [
+      {
+        "utf8": "Hello",
+        "token_ids": [
+          9707
+        ],
+        "decoded": "Hello"
+      },
+      {
+        "utf8": "The capital of France is",
+        "token_ids": [
+          785,
+          6722,
+          315,
+          9625,
+          374
+        ],
+        "decoded": "The capital of France is"
+      },
+      {
+        "utf8": "你好，GPU！",
+        "token_ids": [
+          108386,
+          3837,
+          49891,
+          6313
+        ],
+        "decoded": "你好，GPU！"
+      },
+      {
+        "utf8": " a  b\n",
+        "token_ids": [
+          264,
+          220,
+          293,
+          198
+        ],
+        "decoded": " a  b\n"
+      },
+      {
+        "utf8": "<|endoftext|>",
+        "token_ids": [
+          151643
+        ],
+        "decoded": "<|endoftext|>"
+      }
+    ],
+    "full24": [
+      {
+        "prompt": 0,
+        "tokens": [
+          9707
+        ],
+        "tensor_count": 411,
+        "max_abs": 0.0,
+        "original_export_exact": true
+      },
+      {
+        "prompt": 1,
+        "tokens": [
+          785,
+          6722,
+          315,
+          9625,
+          374
+        ],
+        "tensor_count": 411,
+        "max_abs": 0.0,
+        "original_export_exact": true
+      },
+      {
+        "prompt": 2,
+        "tokens": [
+          108386,
+          3837,
+          49891,
+          6313
+        ],
+        "tensor_count": 411,
+        "max_abs": 0.0,
+        "original_export_exact": true
+      }
+    ],
+    "cases": [
+      {
+        "file": "qwen-1-0.gold",
+        "layers": 1,
+        "prompt": 0,
+        "tokens": [
+          9707
+        ],
+        "incremental": false,
+        "sha256": "a09ef4aea7491b85e5cd8c7101697f7bec393e49189a3e8f5e5370a4b9e900b1",
+        "tensors": 20
+      },
+      {
+        "file": "qwen-2-0.gold",
+        "layers": 2,
+        "prompt": 0,
+        "tokens": [
+          9707
+        ],
+        "incremental": false,
+        "sha256": "6302ccfa9f702a3ee267fbe62b016eb05bd1b06483485ea74cbe378c8611e3a9",
+        "tensors": 37
+      },
+      {
+        "file": "qwen-4-0.gold",
+        "layers": 4,
+        "prompt": 0,
+        "tokens": [
+          9707
+        ],
+        "incremental": false,
+        "sha256": "553e5f67732027cee1c576ef78f2540981dd29da70f99558f8d1b12287c720bb",
+        "tensors": 71
+      },
+      {
+        "file": "qwen-1-1.gold",
+        "layers": 1,
+        "prompt": 1,
+        "tokens": [
+          785,
+          6722,
+          315,
+          9625,
+          374
+        ],
+        "incremental": false,
+        "sha256": "49ff79f02b7583b81b89cded92829d987b6348763ba2002c9bcc9a2130af3a60",
+        "tensors": 20
+      },
+      {
+        "file": "qwen-1-1-incremental.gold",
+        "layers": 1,
+        "prompt": 1,
+        "tokens": [
+          785,
+          6722,
+          315,
+          9625,
+          374
+        ],
+        "incremental": true,
+        "sha256": "17f1ae65a3df045e82d67dfc3bb80d1f6744ec2e7fc7cea145dff114dc61252e",
+        "tensors": 40
+      },
+      {
+        "file": "qwen-2-1.gold",
+        "layers": 2,
+        "prompt": 1,
+        "tokens": [
+          785,
+          6722,
+          315,
+          9625,
+          374
+        ],
+        "incremental": false,
+        "sha256": "807da59eea0302485a26e81749d281a3ea1c1c857caae88db857f3fc7ffe6825",
+        "tensors": 37
+      },
+      {
+        "file": "qwen-2-1-incremental.gold",
+        "layers": 2,
+        "prompt": 1,
+        "tokens": [
+          785,
+          6722,
+          315,
+          9625,
+          374
+        ],
+        "incremental": true,
+        "sha256": "de8cf92b63efaed554ba2144e172484467a2a79d533acdef8eaf75231a6187e7",
+        "tensors": 74
+      },
+      {
+        "file": "qwen-4-1.gold",
+        "layers": 4,
+        "prompt": 1,
+        "tokens": [
+          785,
+          6722,
+          315,
+          9625,
+          374
+        ],
+        "incremental": false,
+        "sha256": "ceaa5dd47a27a85349ed05a38a9c361ef5d0887b74404bd74edc3a3af13a7443",
+        "tensors": 71
+      },
+      {
+        "file": "qwen-4-1-incremental.gold",
+        "layers": 4,
+        "prompt": 1,
+        "tokens": [
+          785,
+          6722,
+          315,
+          9625,
+          374
+        ],
+        "incremental": true,
+        "sha256": "68333d9cec698a690f12b2b031af0d478207f69f2e8c808553f28319e79c0f9d",
+        "tensors": 142
+      },
+      {
+        "file": "qwen-1-2.gold",
+        "layers": 1,
+        "prompt": 2,
+        "tokens": [
+          108386,
+          3837,
+          49891,
+          6313
+        ],
+        "incremental": false,
+        "sha256": "9fd78fea17ec00d9d9b76203071634fc07d5bb19faa03577307dab7ec8a1587b",
+        "tensors": 20
+      },
+      {
+        "file": "qwen-2-2.gold",
+        "layers": 2,
+        "prompt": 2,
+        "tokens": [
+          108386,
+          3837,
+          49891,
+          6313
+        ],
+        "incremental": false,
+        "sha256": "a87a1151cae0a789df9791e83b0b21c8a1f898656111afa81b98ff39756cfab2",
+        "tensors": 37
+      },
+      {
+        "file": "qwen-4-2.gold",
+        "layers": 4,
+        "prompt": 2,
+        "tokens": [
+          108386,
+          3837,
+          49891,
+          6313
+        ],
+        "incremental": false,
+        "sha256": "3596683eea416f7299e6acea720f0ee723c344f4d437e5b2d71c1df6d9e65c62",
+        "tensors": 71
+      }
+    ]
+  },
+  "results": {
+    "normal": {
+      "cases": 12,
+      "calls": 15,
+      "tensors": 640,
+      "fast_dispatches": 8846,
+      "fallback": 0,
+      "max_abs": 0.00378417969,
+      "min_top5_overlap": 5,
+      "peak_vram": 3866624,
+      "peak_system": 2097152,
+      "h2d_bytes": 10258550084,
+      "d2h_bytes": 28281072,
+      "exit_resources_zero": true
+    },
+    "debug": {
+      "cases": 12,
+      "calls": 15,
+      "tensors": 640,
+      "fast_dispatches": 8846,
+      "fallback": 0,
+      "max_abs": 0.00378417969,
+      "min_top5_overlap": 5,
+      "peak_vram": 3866624,
+      "peak_system": 2097152,
+      "h2d_bytes": 10258550084,
+      "d2h_bytes": 28281072,
+      "exit_resources_zero": true
+    }
+  },
+  "host": {
+    "machine": "x86_64",
+    "cpus": 16
+  },
+  "source_sha256": {
+    "gpgpu-software-stack/gpgpu-llm/Makefile": "2ce654220259bed0b76bb0180ce663440114bf98c3c7c6559459b57498ab7ee1",
+    "gpgpu-software-stack/gpgpu-llm/asset.c": "b14af24546fe4f3a274db55929a35ad6530fefc440b80e4c477cc74f13b0142b",
+    "gpgpu-software-stack/gpgpu-llm/config/qwen2.5-0.5b-assets-v1.json": "865b6977a60372cd4860158bd16ae632e17e5b1680acfa4f637b03b7429b1d85",
+    "gpgpu-software-stack/gpgpu-llm/config/qwen2.5-0.5b-reference-v1.json": "1f90d3cd2d106a316eb4c8a91ab9d17698137c23ec86af37db78ea599a6002ed",
+    "gpgpu-software-stack/gpgpu-llm/config/qwen2.5-0.5b-v1.json": "97c0f614752f84c44a37de5a773e9b3e10f3481263c9007e07c2054eda39e7d6",
+    "gpgpu-software-stack/gpgpu-llm/config/reference-requirements.txt": "10757c6c42d5704c88b4ff08fbc14af857d8db5e8435f965b596ac2b2625b48e",
+    "gpgpu-software-stack/gpgpu-llm/hash.c": "6be44794e20848c833feb0ee68e742cb4de7475618769616820950411640a752",
+    "gpgpu-software-stack/gpgpu-llm/include/gpgpu_llm.h": "2929e613d6ceb08e94b5ff3bae273efb6bd3ec27f1ae359043643ce5f9c06f7f",
+    "gpgpu-software-stack/gpgpu-llm/include/gpgpu_qwen.h": "f492a94b6a1bcede16e86486d3efb95fa73b2022c6dc572be57442960551aea2",
+    "gpgpu-software-stack/gpgpu-llm/include/gpgpu_sha256.h": "c568b58d83ab2f949800a17e8afc15c4085f7589f0792afe55c0755c33b291a6",
+    "gpgpu-software-stack/gpgpu-llm/include/gpgpu_tiny_asset.h": "6060640a3f41c1badc3b7cbb8d86b5af6684609073d460015645939488afb888",
+    "gpgpu-software-stack/gpgpu-llm/layout.c": "7b880d7964c34807361b1b2d484787e888e89729caed9b5ba769c748e26646f2",
+    "gpgpu-software-stack/gpgpu-llm/llm.c": "0d5b29faac739f1fb7aae081774c95556cadcffc4685da826a788a7f9ba4cd54",
+    "gpgpu-software-stack/gpgpu-llm/qwen_asset.c": "c76e1c8e1517df57fda993b0ba8c77b66d79563dd472ca64735a6062546a601c",
+    "gpgpu-software-stack/gpgpu-llm/scripts/准备阶段5B参考环境.sh": "a9be0b16153e86c1e24f27addadf5cd5fba95f90d967ca55c824a389bf4dbf99",
+    "gpgpu-software-stack/gpgpu-llm/scripts/运行阶段5A78验收.py": "de4ae1e5b268a42d92a51c22e6f0ec32548f73ae57e20e299b7d7548ed1fec9e",
+    "gpgpu-software-stack/gpgpu-llm/scripts/运行阶段5B12验收.py": "e5adb66ac48f644a8f86282e799ef32bf57be00d77da88944b1d9ca6929aeafb",
+    "gpgpu-software-stack/gpgpu-llm/scripts/部署阶段5A78镜像.sh": "c7dcd3d39ab2d9a24457a156582e8fdb9ade649419ef7c8a23f5f7e41dd5ef09",
+    "gpgpu-software-stack/gpgpu-llm/scripts/部署阶段5B12镜像.sh": "b497f89b2053202ba529c60883505be5d167025e08c97ed33245911cf5601c49",
+    "gpgpu-software-stack/gpgpu-llm/tests/acceptance.py": "cd3329815d8de5f8358ca1535a3e40fade61f4a7d75ca2142dd6f874c15a65fa",
+    "gpgpu-software-stack/gpgpu-llm/tests/asset-test.c": "3466ee5af55ec7e6bb3fd183a0ccddbcfcbf52f77902b2912c11a4af3c8f70c6",
+    "gpgpu-software-stack/gpgpu-llm/tests/gpgpu-qwen-test.c": "5ab3ae4206204e25ee299007511eb7b8103ea13f64407158f0b5029d23c9d4c0",
+    "gpgpu-software-stack/gpgpu-llm/tests/gpgpu-tiny-test.c": "972a0742e204669639734aa759d764ad49df80a5800bd05048b65fd9f0a7f194",
+    "gpgpu-software-stack/gpgpu-llm/tests/qwen-asset-test.c": "d347917d4241875af447deeb1bc18a9e0bc8ea5dadd84805a2c0517457c4223e",
+    "gpgpu-software-stack/gpgpu-llm/tests/qwen_acceptance.py": "58bb2bebdccb0f653d450d69351b062fff34ac5b7ffe61bf79017231c78b2428",
+    "gpgpu-software-stack/gpgpu-llm/tests/test_acceptance.py": "37df1fc19c2470f156bb17229a5eaff2fa2d2018f1a3c0bfa09d1fa0927268ab",
+    "gpgpu-software-stack/gpgpu-llm/tests/test_qwen_acceptance.py": "c1f321d67a1722f9f8a01595d7657eee1874a4385a113faca90683a8096d7909",
+    "gpgpu-software-stack/gpgpu-llm/tests/test_qwen_assets.py": "c8bcfb66c9017bfca48c079d489246db54f4c2e841d20f01e48e94000a504076",
+    "gpgpu-software-stack/gpgpu-llm/tools/freeze_evidence.py": "ff2569f2dbc496222a857340fcab9bce2727f5f0bd49bc4f90b565ececb851c6",
+    "gpgpu-software-stack/gpgpu-llm/tools/full_gate.py": "119040fad11ce2ae4c0680cae83a0aa8520fb662c62f5ccc5fcec273366a0bc9",
+    "gpgpu-software-stack/gpgpu-llm/tools/perf_report.py": "3945e139019147874e4969d075287ec1a0a1583a5387346328be890eb2438f48",
+    "gpgpu-software-stack/gpgpu-llm/tools/qwen_assets.py": "7d64d0dd421c24e98495b8ad2f4d16dd9174393407a9999dfadb0504f551bd63",
+    "gpgpu-software-stack/gpgpu-llm/tools/qwen_calibrate.py": "49ad8eb24a0fb3010507d1788824e6ba95f39bf14371cef8ac448e1a2102db5e",
+    "gpgpu-software-stack/gpgpu-llm/tools/qwen_reference.py": "8b2d82a9f0d6c56eaf06320d08b0ad627ccf67ad9a4e0d28f7a2972100973ff6",
+    "gpgpu-software-stack/gpgpu-llm/tools/tiny_reference.py": "a506ffb729146f9db3f3b0535326a7ad93a4386fcdb32ed3ea86ab676aed7faa",
+    "gpgpu-software-stack/gpgpu-ops/operators.c": "f98e0b51523cce5a68487f74902e4cc3b257dd480394d3e34d63af775ed9640b",
+    "gpgpu-software-stack/gpgpu-ops/stream.c": "2c27b61372f9b2269ae1a3fd02417f0f20e049285cc7517caff3ed9c5579a884",
+    "gpgpu-software-stack/gpgpu-ops/tests/device_qwen_stripe.py": "1fff5ab63b93b63a40b7b8f345f58b1f23f6619e442217b7bd212d7b81facaa8",
+    "gpgpu-software-stack/gpgpu-runtime/gpgpu_runtime.c": "a83811f63e9d2db2e0cd62bb724d858620ac13cc52eb354a9e14cd8a239311cf",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_stream.c": "96de08a6832d2e90717024a92800f67e9099c45b103c283e104e9bf97d208962"
+  },
+  "artifact_sha256": {
+    "gpgpu-software-stack/gpgpu-accel/build/5b12/gpgpu-qwen-test-matrix": "86930ce289afc1a3e50921f090c2077c4b958c26f1f98442b4534040fca28474",
+    "gpgpu-software-stack/gpgpu-accel/build/5b12/gpgpu-qwen-test": "40bccdd536a07a37c35e80ba3dca1118d490122be2fa3b6050e356d5245e5a34",
+    "gpgpu-software-stack/gpgpu-accel/build/5b12/gpgpu-qwen-test-debug": "86930ce289afc1a3e50921f090c2077c4b958c26f1f98442b4534040fca28474",
+    "gpgpu-software-stack/gpgpu-accel/build/5b12/module/gpgpu_accel.ko": "573a51c58e7241d0216fe3d9a48aae3437ec557cf3ee00f1d8ba301ae6ed3f16",
+    "gpgpu-software-stack/gpgpu-accel/build/5b12/module-debug/gpgpu_accel.ko": "9d71d1cce323952d34ebfa154c6d6df39d749f7c785da0e84cd9e7a30e6492d0",
+    "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64": "20e2ce8c7895e79e287229ade88ec8572e7e076dea53a076cedbdd45e2f6e566",
+    "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64": "97b7de55fa8a119f879b73b7ee293986e4fd5ebd3a329382f904b317fbee81b7",
+    "linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage": "65963d01ecd94b5712984b5ec71473bab867d51f8252fbba66bcca3b947827a5",
+    "linux-7.2/build-gpgpu-4b0-debug/arch/x86/boot/bzImage": "0620b4f240112704aaf14eaf870031e55b816472c98871a7ab0c99df0e5aff57"
+  },
+  "evidence_sha256": {
+    ".gitattributes": "5fa85cf355d19712ee18b111269fdca7fd5e4926c699207da54f6d655d1b8a84",
+    "calibration.json": "e3e5ae43f26f93c08c44e5691eed26a9e96132429cd0ba5625b9f35765a82d77",
+    "calibration.log": "3599e212e103c5aa6b549a29dae2292a619bf967f5b8aefd0d7551f7838e21fe",
+    "debug-runner.log": "4c57932c6e086d401b84fb0b15804430f447f58e6e459b7571dab491a17dea64",
+    "debug.json": "2898bb24bfd66a0a9e9357d25db7a602fb71b942ee9009ae21b07102dca184a9",
+    "debug.log": "aa6703c988b4ecf1d5bdd81174461411f033ef9e375b416a70f2bc1fd2b73be4",
+    "deploy-debug.log": "c5b189c526c1b958c497415c62d9a29f733ceb45b9f4c6157ea9d5ee5957e20d",
+    "deploy-normal.log": "f4f4b03898072af1134e06645096f6c13f2e333fc81e58ad0143f6a4a826f39b",
+    "first-128x2048.json": "b61b7f6a2272ecca4321430cbf4c524aa8992f8a00399a334f3c917d9edd7d79",
+    "first-128x2048.log": "5a68d74f1a3ebb74fbed47d92d963708457b9efadebe4ab478ab6e311258452f",
+    "host-verified.log": "e23546f1d33c1849ec8fc10258991624b2ccc35d7e8f10697d6ff03f57a17ecc",
+    "llm-host.log": "4fd6261b7998847f8c99ce301c48335d7814aa64511945b129169633812146a9",
+    "matrix-test-source.c.txt": "213e900fa1b030bab18b460cd400741103539aa7c833f56b9ea2411b9968ab2d",
+    "model.json": "865b6977a60372cd4860158bd16ae632e17e5b1680acfa4f637b03b7429b1d85",
+    "normal-runner.log": "4c57932c6e086d401b84fb0b15804430f447f58e6e459b7571dab491a17dea64",
+    "normal.json": "3d611e962f203b62e4a523310924ac493decd4703cd649ca2d1d4b43d9241176",
+    "normal.log": "e2411cd370191d22c010a911aa5a3b8012eb86902ceb84e4ea4ed54f8bbf2b0b",
+    "operators-device.log": "a2aca54c6c85ffb97e95cdb930734b9fb7e5bdf27f3d208f1874359451165279",
+    "ops-host.log": "1c9aa7cc8e90a1986c0bcbcf2e66f873354f6f6de36fbedf0dd530658c98f322",
+    "qtest.log": "60c3b7f5259a10fc033567191adcd04747d73fa2110ba010fd6bb910f902afb6",
+    "reexport.log": "d0d61795b1f9bde830ff9048b5209b7063b021c0035dfcef1964eecc8ae3887f",
+    "reference.json": "1f90d3cd2d106a316eb4c8a91ab9d17698137c23ec86af37db78ea599a6002ed",
+    "reference.log": "0d8cc4f0f9eeb1972323fec84cf15ad3fdba660146cfb2c21752b3de872e2b29",
+    "runtime.log": "ec020f5499fb4b80a51c0208ecaaa4a51b3ddb188f0f559108a7e5f8cbe02fb1",
+    "source-lock.json": "97c0f614752f84c44a37de5a773e9b3e10f3481263c9007e07c2054eda39e7d6",
+    "stats-observation.diff": "b51d932ce2760fe84cbb142101de95d949d624f57e601e709c45aa9bcac328f4",
+    "stats-runner.log": "b2c9296874f025283fb68a914046ea0a9ff6a89db2130164d51979a1c4041dd1",
+    "stats.log": "c802f03152310fc0845fa321220ae05c8a70acc987bad49cbec60d5b36bf4aad",
+    "stripe.log": "0a162e887f24bd8eb5b4ae1b0299a1618e5ac3b0042124717464da16d9f98522",
+    "tiny-runner.log": "3482179cd229cd0bb3c815a7d02cd503fd1e002e2c43b94e10a216c6bf72de51",
+    "tiny.log": "ffe5d484dcf5f96ed7c348841af60aa4906c806142cf3a500fe940e61910f85a",
+    "tolerances.json": "e3df3516f837aba43f99b8011b579a8a82629899ca5ff83b8659dfc9c4a9a4e6",
+    "upstream-metadata.json": "74b5ed069edad820e6c5214ce2e78bdd5663533da39a7429f64af2a3e85c2db0"
+  },
+  "scope": "真实前1/2/4层及全24层CPU资产往返；非完整GPU生成；未实施5B-3至8",
+  "raw_policy": "串口按原字节保留CRLF，旧阶段证据/父HEAD不修改；首次meta失败临时log已覆盖，仅在记录中转录终端片段。"
+}

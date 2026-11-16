@@ -1,0 +1,326 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+python3 tests/check_device.py
+5A1_DEVICE_CAP False PASS
+5A1_DEVICE_CAP True PASS
+5A1_BACKEND_REJECT fast PASS
+5A1_BACKEND_REJECT unknown PASS
+5A23_FAST_CAP_RO=PASS
+python3 tests/device_compute.py
+SOFTFLOAT sub PASS
+SOFTFLOAT sub-negzero PASS
+SOFTFLOAT sub-tie-rne PASS
+SOFTFLOAT sub-tie-rmm PASS
+SOFTFLOAT div-third PASS
+SOFTFLOAT div-rtz PASS
+SOFTFLOAT div-rup PASS
+SOFTFLOAT div-rdn PASS
+SOFTFLOAT div-subnormal-exact PASS
+SOFTFLOAT div-underflow PASS
+SOFTFLOAT div-overflow PASS
+SOFTFLOAT div-zero PASS
+SOFTFLOAT div-invalid PASS
+SOFTFLOAT div-inf PASS
+SOFTFLOAT div-qnan PASS
+SOFTFLOAT div-snan PASS
+SOFTFLOAT sqrt-four PASS
+SOFTFLOAT sqrt-two PASS
+SOFTFLOAT sqrt-negzero PASS
+SOFTFLOAT sqrt-negative PASS
+INTEGER minimal-bitops PASS cases=15 x-only-fallback=checked
+THREE_WAY special-values exact-bits PASS
+MATH exp/silu/sum independent-double PASS fallback=2 stack=0
+5A23_OBSERVATION {"id": 13, "shape": [37, 0, 0], "backing": "system", "backend": "fast", "fast_jobs": 1, "fallbacks": 0, "steps": 1, "data_bytes": 444, "mac_or_add": 37, "execution_object_bytes": 30576, "max_step_host_ns": 26351, "qtest_driver_elapsed_ns": 521753}
+THREE_WAY system 13 37 0 0 PASS
+5A23_OBSERVATION {"id": 3, "shape": [5, 1, 7], "backing": "system", "backend": "fast", "fast_jobs": 1, "fallbacks": 0, "steps": 1, "data_bytes": 300, "mac_or_add": 35, "execution_object_bytes": 30576, "max_step_host_ns": 18445, "qtest_driver_elapsed_ns": 533429}
+THREE_WAY system 3 5 1 7 PASS
+5A23_OBSERVATION {"id": 2, "shape": [3, 5, 7], "backing": "system", "backend": "fast", "fast_jobs": 1, "fallbacks": 0, "steps": 1, "data_bytes": 900, "mac_or_add": 105, "execution_object_bytes": 30576, "max_step_host_ns": 37812, "qtest_driver_elapsed_ns": 516059}
+THREE_WAY system 2 3 5 7 PASS
+5A23_OBSERVATION {"id": 2, "shape": [8, 8, 8], "backing": "system", "backend": "fast", "fast_jobs": 1, "fallbacks": 0, "steps": 5, "data_bytes": 4352, "mac_or_add": 512, "execution_object_bytes": 30576, "max_step_host_ns": 156172, "qtest_driver_elapsed_ns": 939063}
+THREE_WAY system 2 8 8 8 PASS
+5A23_OBSERVATION {"id": 2, "shape": [1, 1, 257], "backing": "system", "backend": "fast", "fast_jobs": 1, "fallbacks": 0, "steps": 3, "data_bytes": 2060, "mac_or_add": 257, "execution_object_bytes": 30576, "max_step_host_ns": 40255, "qtest_driver_elapsed_ns": 749427}
+THREE_WAY system 2 1 1 257 PASS
+5A23_OBSERVATION {"id": 13, "shape": [37, 0, 0], "backing": "vram", "backend": "fast", "fast_jobs": 1, "fallbacks": 0, "steps": 1, "data_bytes": 444, "mac_or_add": 37, "execution_object_bytes": 30576, "max_step_host_ns": 16925, "qtest_driver_elapsed_ns": 763585}
+THREE_WAY vram 13 37 0 0 PASS
+5A23_OBSERVATION {"id": 3, "shape": [5, 1, 7], "backing": "vram", "backend": "fast", "fast_jobs": 1, "fallbacks": 0, "steps": 1, "data_bytes": 300, "mac_or_add": 35, "execution_object_bytes": 30576, "max_step_host_ns": 17234, "qtest_driver_elapsed_ns": 852067}
+THREE_WAY vram 3 5 1 7 PASS
+5A23_OBSERVATION {"id": 2, "shape": [3, 5, 7], "backing": "vram", "backend": "fast", "fast_jobs": 1, "fallbacks": 0, "steps": 1, "data_bytes": 900, "mac_or_add": 105, "execution_object_bytes": 30576, "max_step_host_ns": 22264, "qtest_driver_elapsed_ns": 634262}
+THREE_WAY vram 2 3 5 7 PASS
+5A23_OBSERVATION {"id": 2, "shape": [8, 8, 8], "backing": "vram", "backend": "fast", "fast_jobs": 1, "fallbacks": 0, "steps": 5, "data_bytes": 4352, "mac_or_add": 512, "execution_object_bytes": 30576, "max_step_host_ns": 22858, "qtest_driver_elapsed_ns": 851596}
+THREE_WAY vram 2 8 8 8 PASS
+5A23_OBSERVATION {"id": 2, "shape": [1, 1, 257], "backing": "vram", "backend": "fast", "fast_jobs": 1, "fallbacks": 0, "steps": 3, "data_bytes": 2060, "mac_or_add": 257, "execution_object_bytes": 30576, "max_step_host_ns": 17166, "qtest_driver_elapsed_ns": 1243049}
+THREE_WAY vram 2 1 1 257 PASS
+REPLAY k PASS
+REPLAY output PASS
+REPLAY package PASS
+REPLAY args PASS
+REPLAY permission PASS
+REPLAY reset PASS
+REPLAY abort PASS
+REPLAY timeout PASS
+REPLAY bad-dma PASS
+REPLAY bad-dma-output PASS
+REPLAY revoke-permission stale-token PASS
+REPLAY package-and-args-persistent-snapshot PASS
+REPLAY reset-slot-reuse PASS
+REPLAY absolute-task-deadline PASS
+REPLAY active-quiesce-abort-no-further-write PASS
+VALIDATION unknown PASS
+VALIDATION body PASS
+VALIDATION shape PASS
+VALIDATION high PASS
+VALIDATION alias PASS
+VALIDATION reserved PASS
+VALIDATION cycles PASS
+VALIDATION no-x PASS
+IDENTITY same-va PASS
+5A23_DEVICE=PASS
+python3 tests/device_operators.py
+5A4_NUMERIC rmsnorm-stable-extremes builtin system PASS {"max_abs": 5.4741659871737625e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC rmsnorm-stable-extremes fast system PASS {"max_abs": 5.4741659871737625e-08, "steps": 1, "data_bytes": 560, "object_bytes": 30576, "numeric_terms": 56, "max_step_host_ns": 210159}
+5A4_NUMERIC rmsnorm-stable-extremes builtin vram PASS {"max_abs": 5.4741659871737625e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC rmsnorm-stable-extremes fast vram PASS {"max_abs": 5.4741659871737625e-08, "steps": 1, "data_bytes": 560, "object_bytes": 30576, "numeric_terms": 56, "max_step_host_ns": 26249}
+5A4_NUMERIC rmsnorm-nan-inf-policy builtin system PASS {"max_abs": 0, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC rmsnorm-nan-inf-policy fast system PASS {"max_abs": 0, "steps": 1, "data_bytes": 72, "object_bytes": 30576, "numeric_terms": 6, "max_step_host_ns": 16655}
+5A4_NUMERIC rmsnorm-nan-inf-policy builtin vram PASS {"max_abs": 0, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC rmsnorm-nan-inf-policy fast vram PASS {"max_abs": 0, "steps": 1, "data_bytes": 72, "object_bytes": 30576, "numeric_terms": 6, "max_step_host_ns": 19227}
+5A4_NUMERIC rope-position-tail builtin system PASS {"max_abs": 4.738821757221956e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC rope-position-tail fast system PASS {"max_abs": 4.738821757221956e-08, "steps": 1, "data_bytes": 720, "object_bytes": 30576, "numeric_terms": 36, "max_step_host_ns": 42917}
+5A4_NUMERIC rope-position-tail builtin vram PASS {"max_abs": 4.738821757221956e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC rope-position-tail fast vram PASS {"max_abs": 4.738821757221956e-08, "steps": 1, "data_bytes": 720, "object_bytes": 30576, "numeric_terms": 36, "max_step_host_ns": 21985}
+5A4_NUMERIC rope-decode-0 builtin system PASS {"max_abs": 3.4714461638607474e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC rope-decode-0 fast system PASS {"max_abs": 3.4714461638607474e-08, "steps": 1, "data_bytes": 240, "object_bytes": 30576, "numeric_terms": 12, "max_step_host_ns": 23720}
+5A4_NUMERIC rope-decode-0 builtin vram PASS {"max_abs": 3.4714461638607474e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC rope-decode-0 fast vram PASS {"max_abs": 3.4714461638607474e-08, "steps": 1, "data_bytes": 240, "object_bytes": 30576, "numeric_terms": 12, "max_step_host_ns": 16062}
+5A4_NUMERIC rope-decode-1 builtin system PASS {"max_abs": 4.738821757221956e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC rope-decode-1 fast system PASS {"max_abs": 4.738821757221956e-08, "steps": 1, "data_bytes": 240, "object_bytes": 30576, "numeric_terms": 12, "max_step_host_ns": 19839}
+5A4_NUMERIC rope-decode-1 builtin vram PASS {"max_abs": 4.738821757221956e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC rope-decode-1 fast vram PASS {"max_abs": 4.738821757221956e-08, "steps": 1, "data_bytes": 240, "object_bytes": 30576, "numeric_terms": 12, "max_step_host_ns": 16282}
+5A4_NUMERIC rope-decode-2 builtin system PASS {"max_abs": 2.1447669418250825e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC rope-decode-2 fast system PASS {"max_abs": 2.1447669418250825e-08, "steps": 1, "data_bytes": 240, "object_bytes": 30576, "numeric_terms": 12, "max_step_host_ns": 36450}
+5A4_NUMERIC rope-decode-2 builtin vram PASS {"max_abs": 2.1447669418250825e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC rope-decode-2 fast vram PASS {"max_abs": 2.1447669418250825e-08, "steps": 1, "data_bytes": 240, "object_bytes": 30576, "numeric_terms": 12, "max_step_host_ns": 15841}
+5A4_NUMERIC softmax-all-mask-equal-extreme builtin system PASS {"max_abs": 9.031006775739314e-10, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC softmax-all-mask-equal-extreme fast system PASS {"max_abs": 9.031006775739314e-10, "steps": 2, "data_bytes": 1320, "object_bytes": 30576, "numeric_terms": 132, "max_step_host_ns": 113473}
+5A4_NUMERIC softmax-all-mask-equal-extreme builtin vram PASS {"max_abs": 9.031006775739314e-10, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC softmax-all-mask-equal-extreme fast vram PASS {"max_abs": 9.031006775739314e-10, "steps": 2, "data_bytes": 1320, "object_bytes": 30576, "numeric_terms": 132, "max_step_host_ns": 82724}
+5A4_NUMERIC softmax-nan-inf builtin system PASS {"max_abs": 0, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC softmax-nan-inf fast system PASS {"max_abs": 0, "steps": 1, "data_bytes": 80, "object_bytes": 30576, "numeric_terms": 4, "max_step_host_ns": 17464}
+5A4_NUMERIC softmax-nan-inf builtin vram PASS {"max_abs": 0, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC softmax-nan-inf fast vram PASS {"max_abs": 0, "steps": 1, "data_bytes": 80, "object_bytes": 30576, "numeric_terms": 4, "max_step_host_ns": 15685}
+5A4_NUMERIC qk-gqa-causal-decode builtin system PASS {"max_abs": 3.940634962784628e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC qk-gqa-causal-decode fast system PASS {"max_abs": 3.940634962784628e-08, "steps": 2, "data_bytes": 1728, "object_bytes": 30576, "numeric_terms": 196, "max_step_host_ns": 68662}
+5A4_NUMERIC qk-gqa-causal-decode builtin vram PASS {"max_abs": 3.940634962784628e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC qk-gqa-causal-decode fast vram PASS {"max_abs": 3.940634962784628e-08, "steps": 2, "data_bytes": 1728, "object_bytes": 30576, "numeric_terms": 196, "max_step_host_ns": 23704}
+5A4_NUMERIC pv-gqa-tail builtin system PASS {"max_abs": 4.6533672914961244e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC pv-gqa-tail fast system PASS {"max_abs": 4.6533672914961244e-08, "steps": 3, "data_bytes": 2464, "object_bytes": 30576, "numeric_terms": 280, "max_step_host_ns": 59696}
+5A4_NUMERIC pv-gqa-tail builtin vram PASS {"max_abs": 4.6533672914961244e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC pv-gqa-tail fast vram PASS {"max_abs": 4.6533672914961244e-08, "steps": 3, "data_bytes": 2464, "object_bytes": 30576, "numeric_terms": 280, "max_step_host_ns": 30299}
+5A4_NUMERIC mlp-full-projections builtin system PASS {"max_abs": 2.2523722242873134e-07, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC mlp-full-projections fast system PASS {"max_abs": 2.2523722242873134e-07, "steps": 5, "data_bytes": 4192, "object_bytes": 30576, "numeric_terms": 484, "max_step_host_ns": 81658}
+5A4_NUMERIC mlp-full-projections builtin vram PASS {"max_abs": 2.2523722242873134e-07, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC mlp-full-projections fast vram PASS {"max_abs": 2.2523722242873134e-07, "steps": 5, "data_bytes": 4192, "object_bytes": 30576, "numeric_terms": 484, "max_step_host_ns": 33019}
+5A4_NUMERIC embedding-gather-last-token builtin system PASS {"max_abs": 0, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC embedding-gather-last-token fast system PASS {"max_abs": 0, "steps": 1, "data_bytes": 180, "object_bytes": 30576, "numeric_terms": 0, "max_step_host_ns": 14492}
+5A4_NUMERIC embedding-gather-last-token builtin vram PASS {"max_abs": 0, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC embedding-gather-last-token fast vram PASS {"max_abs": 0, "steps": 1, "data_bytes": 180, "object_bytes": 30576, "numeric_terms": 0, "max_step_host_ns": 9173}
+5A4_NUMERIC lm-head-output-major builtin system PASS {"max_abs": 8.43493171975851e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC lm-head-output-major fast system PASS {"max_abs": 8.43493171975851e-08, "steps": 6, "data_bytes": 5580, "object_bytes": 30576, "numeric_terms": 651, "max_step_host_ns": 52053}
+5A4_NUMERIC lm-head-output-major builtin vram PASS {"max_abs": 8.43493171975851e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC lm-head-output-major fast vram PASS {"max_abs": 8.43493171975851e-08, "steps": 6, "data_bytes": 5580, "object_bytes": 30576, "numeric_terms": 651, "max_step_host_ns": 28321}
+5A4_NUMERIC argmax-stable-tie-tail builtin system PASS {"max_abs": 0, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC argmax-stable-tie-tail fast system PASS {"max_abs": 0, "steps": 1, "data_bytes": 96, "object_bytes": 30576, "numeric_terms": 0, "max_step_host_ns": 10466}
+5A4_NUMERIC argmax-stable-tie-tail builtin vram PASS {"max_abs": 0, "steps": 0, "data_bytes": 0, "object_bytes": 0, "numeric_terms": 0, "max_step_host_ns": 0}
+5A4_NUMERIC argmax-stable-tie-tail fast vram PASS {"max_abs": 0, "steps": 1, "data_bytes": 96, "object_bytes": 30576, "numeric_terms": 0, "max_step_host_ns": 8841}
+5A4_NUMERIC rmsnorm-stable-extremes fast system PASS {"max_abs": 2.267367584796176e-07, "steps": 81, "data_bytes": 82000, "object_bytes": 30576, "numeric_terms": 8200, "max_step_host_ns": 104633}
+5A4_NUMERIC rope-position-tail fast system PASS {"max_abs": 5.774093203569919e-08, "steps": 6, "data_bytes": 6120, "object_bytes": 30576, "numeric_terms": 306, "max_step_host_ns": 53618}
+5A4_NUMERIC softmax-all-mask-equal-extreme fast system PASS {"max_abs": 9.086073907149661e-13, "steps": 45, "data_bytes": 41000, "object_bytes": 30576, "numeric_terms": 4100, "max_step_host_ns": 277165}
+5A4_NUMERIC qk-gqa-causal-decode fast system PASS {"max_abs": 5.340188080626973e-08, "steps": 19, "data_bytes": 16032, "object_bytes": 30576, "numeric_terms": 1632, "max_step_host_ns": 51355}
+5A4_NUMERIC pv-gqa-tail fast system PASS {"max_abs": 3.363191325433945e-08, "steps": 101, "data_bytes": 102816, "object_bytes": 30576, "numeric_terms": 12648, "max_step_host_ns": 77631}
+5A4_NUMERIC mlp-full-projections fast system PASS {"max_abs": 3.089228864183724e-05, "steps": 771, "data_bytes": 788984, "object_bytes": 30576, "numeric_terms": 98174, "max_step_host_ns": 189688}
+5A4_NUMERIC embedding-gather-last-token fast system PASS {"max_abs": 0, "steps": 3, "data_bytes": 3060, "object_bytes": 30576, "numeric_terms": 0, "max_step_host_ns": 44846}
+5A4_NUMERIC lm-head-output-major fast system PASS {"max_abs": 2.85860874260635e-06, "steps": 768, "data_bytes": 786420, "object_bytes": 30576, "numeric_terms": 97917, "max_step_host_ns": 248167}
+5A4_NUMERIC argmax-stable-tie-tail fast system PASS {"max_abs": 0, "steps": 13, "data_bytes": 12312, "object_bytes": 30576, "numeric_terms": 0, "max_step_host_ns": 86969}
+5A4_NEGATIVE epsilon builtin PASS
+5A4_NEGATIVE odd-rope builtin PASS
+5A4_NEGATIVE gqa builtin PASS
+5A4_NEGATIVE shape-overflow builtin PASS
+5A4_NEGATIVE alias builtin PASS
+5A4_NEGATIVE stack-align builtin PASS
+5A4_NEGATIVE reserved builtin PASS
+5A4_NEGATIVE token builtin PASS
+5A4_NEGATIVE argmax-nan builtin PASS
+5A4_NEGATIVE epsilon fast PASS
+5A4_NEGATIVE odd-rope fast PASS
+5A4_NEGATIVE gqa fast PASS
+5A4_NEGATIVE shape-overflow fast PASS
+5A4_NEGATIVE alias fast PASS
+5A4_NEGATIVE stack-align fast PASS
+5A4_NEGATIVE reserved fast PASS
+5A4_NEGATIVE token fast PASS
+5A4_NEGATIVE argmax-nan fast PASS
+5A4_REPLAY softmax-output-prefix PASS
+5A4_REPLAY rmsnorm-output-prefix PASS
+5A4_REPLAY rope-output-prefix PASS
+5A4_REPLAY argmax-reduction-prefix PASS
+5A4_REPLAY embedding-token-prefix PASS
+5A4_ISA divu/remu/zero PASS
+5A4_REPLAY lm-head-k-prefix PASS
+5A4_REPLAY mlp-intermediate-prefix PASS
+5A4_DEVICE=PASS
+python3 tests/device_stream.py
+5A56_NUMERIC qmat-f1-m1-k7-flags0 builtin system PASS {"implementation_max_abs": 1.8030857606987638e-07, "quantization_rmse": 0.0, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f1-m1-k7-flags0 fast system PASS {"implementation_max_abs": 1.8030857606987638e-07, "quantization_rmse": 0.0, "bytes": 300, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f1-m1-k7-flags0 builtin vram PASS {"implementation_max_abs": 1.8030857606987638e-07, "quantization_rmse": 0.0, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f1-m1-k7-flags0 fast vram PASS {"implementation_max_abs": 1.8030857606987638e-07, "quantization_rmse": 0.0, "bytes": 300, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f1-m1-k7-flags7 builtin system PASS {"implementation_max_abs": 1.8921546418582125e-07, "quantization_rmse": 0.0, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f1-m1-k7-flags7 fast system PASS {"implementation_max_abs": 1.8921546418582125e-07, "quantization_rmse": 0.0, "bytes": 208, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f1-m1-k7-flags7 builtin vram PASS {"implementation_max_abs": 1.8921546418582125e-07, "quantization_rmse": 0.0, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f1-m1-k7-flags7 fast vram PASS {"implementation_max_abs": 1.8921546418582125e-07, "quantization_rmse": 0.0, "bytes": 208, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f1-m3-k35-flags0 builtin system PASS {"implementation_max_abs": 5.279980324068845e-07, "quantization_rmse": 0.0, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f1-m3-k35-flags0 fast system PASS {"implementation_max_abs": 5.279980324068845e-07, "quantization_rmse": 0.0, "bytes": 4260, "steps": 7, "scratch": 30576}
+5A56_NUMERIC qmat-f1-m3-k35-flags0 builtin vram PASS {"implementation_max_abs": 5.279980324068845e-07, "quantization_rmse": 0.0, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f1-m3-k35-flags0 fast vram PASS {"implementation_max_abs": 5.279980324068845e-07, "quantization_rmse": 0.0, "bytes": 4260, "steps": 7, "scratch": 30576}
+5A56_NUMERIC qmat-f1-m3-k35-flags7 builtin system PASS {"implementation_max_abs": 7.226658933490171e-07, "quantization_rmse": 0.0, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f1-m3-k35-flags7 fast system PASS {"implementation_max_abs": 7.226658933490171e-07, "quantization_rmse": 0.0, "bytes": 2640, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f1-m3-k35-flags7 builtin vram PASS {"implementation_max_abs": 7.226658933490171e-07, "quantization_rmse": 0.0, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f1-m3-k35-flags7 fast vram PASS {"implementation_max_abs": 7.226658933490171e-07, "quantization_rmse": 0.0, "bytes": 2640, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f2-m1-k7-flags0 builtin system PASS {"implementation_max_abs": 5.566107574850321e-08, "quantization_rmse": 0.001755053265962481, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f2-m1-k7-flags0 fast system PASS {"implementation_max_abs": 5.566107574850321e-08, "quantization_rmse": 0.001755053265962481, "bytes": 230, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f2-m1-k7-flags0 builtin vram PASS {"implementation_max_abs": 5.566107574850321e-08, "quantization_rmse": 0.001755053265962481, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f2-m1-k7-flags0 fast vram PASS {"implementation_max_abs": 5.566107574850321e-08, "quantization_rmse": 0.001755053265962481, "bytes": 230, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f2-m1-k7-flags7 builtin system PASS {"implementation_max_abs": 9.970972314476967e-08, "quantization_rmse": 0.001755053265962481, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f2-m1-k7-flags7 fast system PASS {"implementation_max_abs": 9.970972314476967e-08, "quantization_rmse": 0.001755053265962481, "bytes": 138, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f2-m1-k7-flags7 builtin vram PASS {"implementation_max_abs": 9.970972314476967e-08, "quantization_rmse": 0.001755053265962481, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f2-m1-k7-flags7 fast vram PASS {"implementation_max_abs": 9.970972314476967e-08, "quantization_rmse": 0.001755053265962481, "bytes": 138, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f2-m3-k35-flags0 builtin system PASS {"implementation_max_abs": 3.381173883099109e-07, "quantization_rmse": 0.002911422479628915, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f2-m3-k35-flags0 fast system PASS {"implementation_max_abs": 3.381173883099109e-07, "quantization_rmse": 0.002911422479628915, "bytes": 3210, "steps": 7, "scratch": 30576}
+5A56_NUMERIC qmat-f2-m3-k35-flags0 builtin vram PASS {"implementation_max_abs": 3.381173883099109e-07, "quantization_rmse": 0.002911422479628915, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f2-m3-k35-flags0 fast vram PASS {"implementation_max_abs": 3.381173883099109e-07, "quantization_rmse": 0.002911422479628915, "bytes": 3210, "steps": 7, "scratch": 30576}
+5A56_NUMERIC qmat-f2-m3-k35-flags7 builtin system PASS {"implementation_max_abs": 3.50933987647295e-07, "quantization_rmse": 0.002911422479628954, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f2-m3-k35-flags7 fast system PASS {"implementation_max_abs": 3.50933987647295e-07, "quantization_rmse": 0.002911422479628954, "bytes": 1590, "steps": 7, "scratch": 30576}
+5A56_NUMERIC qmat-f2-m3-k35-flags7 builtin vram PASS {"implementation_max_abs": 3.50933987647295e-07, "quantization_rmse": 0.002911422479628954, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f2-m3-k35-flags7 fast vram PASS {"implementation_max_abs": 3.50933987647295e-07, "quantization_rmse": 0.002911422479628954, "bytes": 1590, "steps": 7, "scratch": 30576}
+5A56_NUMERIC qmat-f3-m1-k7-flags0 builtin system PASS {"implementation_max_abs": 6.03414935795854e-08, "quantization_rmse": 0.019948929315610896, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f3-m1-k7-flags0 fast system PASS {"implementation_max_abs": 6.03414935795854e-08, "quantization_rmse": 0.019948929315610896, "bytes": 335, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f3-m1-k7-flags0 builtin vram PASS {"implementation_max_abs": 6.03414935795854e-08, "quantization_rmse": 0.019948929315610896, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f3-m1-k7-flags0 fast vram PASS {"implementation_max_abs": 6.03414935795854e-08, "quantization_rmse": 0.019948929315610896, "bytes": 335, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f3-m1-k7-flags7 builtin system PASS {"implementation_max_abs": 6.03414935795854e-08, "quantization_rmse": 0.019948929315610896, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f3-m1-k7-flags7 fast system PASS {"implementation_max_abs": 6.03414935795854e-08, "quantization_rmse": 0.019948929315610896, "bytes": 123, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f3-m1-k7-flags7 builtin vram PASS {"implementation_max_abs": 6.03414935795854e-08, "quantization_rmse": 0.019948929315610896, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f3-m1-k7-flags7 fast vram PASS {"implementation_max_abs": 6.03414935795854e-08, "quantization_rmse": 0.019948929315610896, "bytes": 123, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f3-m3-k35-flags0 builtin system PASS {"implementation_max_abs": 2.505790626106119e-07, "quantization_rmse": 0.04802111063114961, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f3-m3-k35-flags0 fast system PASS {"implementation_max_abs": 2.505790626106119e-07, "quantization_rmse": 0.04802111063114961, "bytes": 4785, "steps": 7, "scratch": 30576}
+5A56_NUMERIC qmat-f3-m3-k35-flags0 builtin vram PASS {"implementation_max_abs": 2.505790626106119e-07, "quantization_rmse": 0.04802111063114961, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f3-m3-k35-flags0 fast vram PASS {"implementation_max_abs": 2.505790626106119e-07, "quantization_rmse": 0.04802111063114961, "bytes": 4785, "steps": 7, "scratch": 30576}
+5A56_NUMERIC qmat-f3-m3-k35-flags7 builtin system PASS {"implementation_max_abs": 2.408098418449356e-07, "quantization_rmse": 0.04802111063114958, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f3-m3-k35-flags7 fast system PASS {"implementation_max_abs": 2.408098418449356e-07, "quantization_rmse": 0.04802111063114958, "bytes": 1185, "steps": 7, "scratch": 30576}
+5A56_NUMERIC qmat-f3-m3-k35-flags7 builtin vram PASS {"implementation_max_abs": 2.408098418449356e-07, "quantization_rmse": 0.04802111063114958, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f3-m3-k35-flags7 fast vram PASS {"implementation_max_abs": 2.408098418449356e-07, "quantization_rmse": 0.04802111063114958, "bytes": 1185, "steps": 7, "scratch": 30576}
+5A56_NUMERIC qmat-f4-m1-k7-flags0 builtin system PASS {"implementation_max_abs": 2.463625667914471e-07, "quantization_rmse": 0.029680001094238653, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f4-m1-k7-flags0 fast system PASS {"implementation_max_abs": 2.463625667914471e-07, "quantization_rmse": 0.029680001094238653, "bytes": 335, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f4-m1-k7-flags0 builtin vram PASS {"implementation_max_abs": 2.463625667914471e-07, "quantization_rmse": 0.029680001094238653, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f4-m1-k7-flags0 fast vram PASS {"implementation_max_abs": 2.463625667914471e-07, "quantization_rmse": 0.029680001094238653, "bytes": 335, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f4-m1-k7-flags7 builtin system PASS {"implementation_max_abs": 1.1126530186089667e-07, "quantization_rmse": 0.029680001094238653, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f4-m1-k7-flags7 fast system PASS {"implementation_max_abs": 1.1126530186089667e-07, "quantization_rmse": 0.029680001094238653, "bytes": 123, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f4-m1-k7-flags7 builtin vram PASS {"implementation_max_abs": 1.1126530186089667e-07, "quantization_rmse": 0.029680001094238653, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f4-m1-k7-flags7 fast vram PASS {"implementation_max_abs": 1.1126530186089667e-07, "quantization_rmse": 0.029680001094238653, "bytes": 123, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f4-m3-k35-flags0 builtin system PASS {"implementation_max_abs": 5.32498034555573e-07, "quantization_rmse": 0.1269096512960047, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f4-m3-k35-flags0 fast system PASS {"implementation_max_abs": 5.32498034555573e-07, "quantization_rmse": 0.1269096512960047, "bytes": 4785, "steps": 7, "scratch": 30576}
+5A56_NUMERIC qmat-f4-m3-k35-flags0 builtin vram PASS {"implementation_max_abs": 5.32498034555573e-07, "quantization_rmse": 0.1269096512960047, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f4-m3-k35-flags0 fast vram PASS {"implementation_max_abs": 5.32498034555573e-07, "quantization_rmse": 0.1269096512960047, "bytes": 4785, "steps": 7, "scratch": 30576}
+5A56_NUMERIC qmat-f4-m3-k35-flags7 builtin system PASS {"implementation_max_abs": 5.546109842491376e-07, "quantization_rmse": 0.12690965129600468, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f4-m3-k35-flags7 fast system PASS {"implementation_max_abs": 5.546109842491376e-07, "quantization_rmse": 0.12690965129600468, "bytes": 1185, "steps": 7, "scratch": 30576}
+5A56_NUMERIC qmat-f4-m3-k35-flags7 builtin vram PASS {"implementation_max_abs": 5.546109842491376e-07, "quantization_rmse": 0.12690965129600468, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f4-m3-k35-flags7 fast vram PASS {"implementation_max_abs": 5.546109842491376e-07, "quantization_rmse": 0.12690965129600468, "bytes": 1185, "steps": 7, "scratch": 30576}
+5A56_NUMERIC qmat-f5-m1-k7-flags0 builtin system PASS {"implementation_max_abs": 8.172521837046531e-08, "quantization_rmse": 0.0502485522251447, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f5-m1-k7-flags0 fast system PASS {"implementation_max_abs": 8.172521837046531e-08, "quantization_rmse": 0.0502485522251447, "bytes": 335, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f5-m1-k7-flags0 builtin vram PASS {"implementation_max_abs": 8.172521837046531e-08, "quantization_rmse": 0.0502485522251447, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f5-m1-k7-flags0 fast vram PASS {"implementation_max_abs": 8.172521837046531e-08, "quantization_rmse": 0.0502485522251447, "bytes": 335, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f5-m1-k7-flags7 builtin system PASS {"implementation_max_abs": 1.1930823795580636e-07, "quantization_rmse": 0.0502485522251447, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f5-m1-k7-flags7 fast system PASS {"implementation_max_abs": 1.1930823795580636e-07, "quantization_rmse": 0.0502485522251447, "bytes": 123, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f5-m1-k7-flags7 builtin vram PASS {"implementation_max_abs": 1.1930823795580636e-07, "quantization_rmse": 0.0502485522251447, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f5-m1-k7-flags7 fast vram PASS {"implementation_max_abs": 1.1930823795580636e-07, "quantization_rmse": 0.0502485522251447, "bytes": 123, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f5-m3-k35-flags0 builtin system PASS {"implementation_max_abs": 6.358111286353108e-07, "quantization_rmse": 0.2648602144443809, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f5-m3-k35-flags0 fast system PASS {"implementation_max_abs": 6.358111286353108e-07, "quantization_rmse": 0.2648602144443809, "bytes": 4785, "steps": 7, "scratch": 30576}
+5A56_NUMERIC qmat-f5-m3-k35-flags0 builtin vram PASS {"implementation_max_abs": 6.358111286353108e-07, "quantization_rmse": 0.2648602144443809, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f5-m3-k35-flags0 fast vram PASS {"implementation_max_abs": 6.358111286353108e-07, "quantization_rmse": 0.2648602144443809, "bytes": 4785, "steps": 7, "scratch": 30576}
+5A56_NUMERIC qmat-f5-m3-k35-flags7 builtin system PASS {"implementation_max_abs": 5.999085241903401e-07, "quantization_rmse": 0.2648602144443809, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f5-m3-k35-flags7 fast system PASS {"implementation_max_abs": 5.999085241903401e-07, "quantization_rmse": 0.2648602144443809, "bytes": 1185, "steps": 7, "scratch": 30576}
+5A56_NUMERIC qmat-f5-m3-k35-flags7 builtin vram PASS {"implementation_max_abs": 5.999085241903401e-07, "quantization_rmse": 0.2648602144443809, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f5-m3-k35-flags7 fast vram PASS {"implementation_max_abs": 5.999085241903401e-07, "quantization_rmse": 0.2648602144443809, "bytes": 1185, "steps": 7, "scratch": 30576}
+5A56_NUMERIC qmat-f6-m1-k7-flags0 builtin system PASS {"implementation_max_abs": 6.831509935523172e-08, "quantization_rmse": 0.04524146536516475, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f6-m1-k7-flags0 fast system PASS {"implementation_max_abs": 6.831509935523172e-08, "quantization_rmse": 0.04524146536516475, "bytes": 335, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f6-m1-k7-flags0 builtin vram PASS {"implementation_max_abs": 6.831509935523172e-08, "quantization_rmse": 0.04524146536516475, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f6-m1-k7-flags0 fast vram PASS {"implementation_max_abs": 6.831509935523172e-08, "quantization_rmse": 0.04524146536516475, "bytes": 335, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f6-m1-k7-flags7 builtin system PASS {"implementation_max_abs": 9.747329876574895e-08, "quantization_rmse": 0.04524146536516475, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f6-m1-k7-flags7 fast system PASS {"implementation_max_abs": 9.747329876574895e-08, "quantization_rmse": 0.04524146536516475, "bytes": 123, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f6-m1-k7-flags7 builtin vram PASS {"implementation_max_abs": 9.747329876574895e-08, "quantization_rmse": 0.04524146536516475, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f6-m1-k7-flags7 fast vram PASS {"implementation_max_abs": 9.747329876574895e-08, "quantization_rmse": 0.04524146536516475, "bytes": 123, "steps": 1, "scratch": 30576}
+5A56_NUMERIC qmat-f6-m3-k35-flags0 builtin system PASS {"implementation_max_abs": 3.956529326387681e-07, "quantization_rmse": 0.14172984446664327, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f6-m3-k35-flags0 fast system PASS {"implementation_max_abs": 3.956529326387681e-07, "quantization_rmse": 0.14172984446664327, "bytes": 4785, "steps": 7, "scratch": 30576}
+5A56_NUMERIC qmat-f6-m3-k35-flags0 builtin vram PASS {"implementation_max_abs": 3.956529326387681e-07, "quantization_rmse": 0.14172984446664327, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f6-m3-k35-flags0 fast vram PASS {"implementation_max_abs": 3.956529326387681e-07, "quantization_rmse": 0.14172984446664327, "bytes": 4785, "steps": 7, "scratch": 30576}
+5A56_NUMERIC qmat-f6-m3-k35-flags7 builtin system PASS {"implementation_max_abs": 4.5899101852597823e-07, "quantization_rmse": 0.14172984446664327, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f6-m3-k35-flags7 fast system PASS {"implementation_max_abs": 4.5899101852597823e-07, "quantization_rmse": 0.14172984446664327, "bytes": 1185, "steps": 7, "scratch": 30576}
+5A56_NUMERIC qmat-f6-m3-k35-flags7 builtin vram PASS {"implementation_max_abs": 4.5899101852597823e-07, "quantization_rmse": 0.14172984446664327, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC qmat-f6-m3-k35-flags7 fast vram PASS {"implementation_max_abs": 4.5899101852597823e-07, "quantization_rmse": 0.14172984446664327, "bytes": 1185, "steps": 7, "scratch": 30576}
+5A56_NUMERIC online-flags0 builtin system PASS {"implementation_max_abs": 3.05711328613123e-08, "quantization_rmse": 0, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC online-flags0 fast system PASS {"implementation_max_abs": 3.05711328613123e-08, "quantization_rmse": 0, "bytes": 15232, "steps": 15, "scratch": 30576}
+5A56_NUMERIC online-flags0 builtin vram PASS {"implementation_max_abs": 3.05711328613123e-08, "quantization_rmse": 0, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC online-flags0 fast vram PASS {"implementation_max_abs": 3.05711328613123e-08, "quantization_rmse": 0, "bytes": 15232, "steps": 15, "scratch": 30576}
+5A56_NUMERIC online-flags1 builtin system PASS {"implementation_max_abs": 6.12649407871757e-08, "quantization_rmse": 0, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC online-flags1 fast system PASS {"implementation_max_abs": 6.12649407871757e-08, "quantization_rmse": 0, "bytes": 2464, "steps": 3, "scratch": 30576}
+5A56_NUMERIC online-flags1 builtin vram PASS {"implementation_max_abs": 6.12649407871757e-08, "quantization_rmse": 0, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC online-flags1 fast vram PASS {"implementation_max_abs": 6.12649407871757e-08, "quantization_rmse": 0, "bytes": 2464, "steps": 3, "scratch": 30576}
+5A56_NUMERIC online-flags2 builtin system PASS {"implementation_max_abs": 0, "quantization_rmse": 0, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC online-flags2 fast system PASS {"implementation_max_abs": 0, "quantization_rmse": 0, "bytes": 224, "steps": 1, "scratch": 30576}
+5A56_NUMERIC online-flags2 builtin vram PASS {"implementation_max_abs": 0, "quantization_rmse": 0, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC online-flags2 fast vram PASS {"implementation_max_abs": 0, "quantization_rmse": 0, "bytes": 224, "steps": 1, "scratch": 30576}
+5A56_NUMERIC pointwise-16 builtin system PASS {"implementation_max_abs": 1.76324206346834e-07, "quantization_rmse": 0, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC pointwise-16 fast system PASS {"implementation_max_abs": 1.76324206346834e-07, "quantization_rmse": 0, "bytes": 396, "steps": 1, "scratch": 30576}
+5A56_NUMERIC pointwise-16 builtin vram PASS {"implementation_max_abs": 1.76324206346834e-07, "quantization_rmse": 0, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC pointwise-16 fast vram PASS {"implementation_max_abs": 1.76324206346834e-07, "quantization_rmse": 0, "bytes": 396, "steps": 1, "scratch": 30576}
+5A56_NUMERIC pointwise-17 builtin system PASS {"implementation_max_abs": 5.196935539686365e-07, "quantization_rmse": 0, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC pointwise-17 fast system PASS {"implementation_max_abs": 5.196935539686365e-07, "quantization_rmse": 0, "bytes": 264, "steps": 1, "scratch": 30576}
+5A56_NUMERIC pointwise-17 builtin vram PASS {"implementation_max_abs": 5.196935539686365e-07, "quantization_rmse": 0, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC pointwise-17 fast vram PASS {"implementation_max_abs": 5.196935539686365e-07, "quantization_rmse": 0, "bytes": 264, "steps": 1, "scratch": 30576}
+5A56_NUMERIC pointwise-18 builtin system PASS {"implementation_max_abs": 4.1400340933250845e-07, "quantization_rmse": 0, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC pointwise-18 fast system PASS {"implementation_max_abs": 4.1400340933250845e-07, "quantization_rmse": 0, "bytes": 396, "steps": 1, "scratch": 30576}
+5A56_NUMERIC pointwise-18 builtin vram PASS {"implementation_max_abs": 4.1400340933250845e-07, "quantization_rmse": 0, "bytes": 0, "steps": 0, "scratch": 0}
+5A56_NUMERIC pointwise-18 fast vram PASS {"implementation_max_abs": 4.1400340933250845e-07, "quantization_rmse": 0, "bytes": 396, "steps": 1, "scratch": 30576}
+5A56_REJECT builtin scale-zero PASS
+5A56_REJECT builtin scale-negative PASS
+5A56_REJECT builtin scale-inf PASS
+5A56_REJECT builtin scale-nan PASS
+5A56_REJECT builtin int4-reserved PASS
+5A56_REJECT builtin padding PASS
+5A56_REJECT builtin weight-nan PASS
+5A56_REPLAY builtin qmat-C-accumulate-prefix PASS
+5A56_REPLAY builtin online-V-partial-update PASS
+5A56_REJECT fast scale-zero PASS
+5A56_REJECT fast scale-negative PASS
+5A56_REJECT fast scale-inf PASS
+5A56_REJECT fast scale-nan PASS
+5A56_REJECT fast int4-reserved PASS
+5A56_REJECT fast padding PASS
+5A56_REJECT fast weight-nan PASS
+5A56_REPLAY fast qmat-C-accumulate-prefix PASS
+5A56_REPLAY fast online-V-partial-update PASS
+5A56_LIFETIME builtin 14 cycles PASS
+5A56_LIFETIME builtin 14 repair-timeout PASS
+5A56_LIFETIME builtin 14 abort PASS
+5A56_LIFETIME builtin 14 reset PASS
+5A56_LIFETIME builtin 15 cycles PASS
+5A56_LIFETIME builtin 15 repair-timeout PASS
+5A56_LIFETIME builtin 15 abort PASS
+5A56_LIFETIME builtin 15 reset PASS
+5A56_LIFETIME fast 14 cycles PASS
+5A56_LIFETIME fast 14 repair-timeout PASS
+5A56_LIFETIME fast 14 abort PASS
+5A56_LIFETIME fast 14 reset PASS
+5A56_LIFETIME fast 15 cycles PASS
+5A56_LIFETIME fast 15 repair-timeout PASS
+5A56_LIFETIME fast 15 abort PASS
+5A56_LIFETIME fast 15 reset PASS
+5A56_DEVICE=PASS
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'

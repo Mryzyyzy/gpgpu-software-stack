@@ -1,5 +1,7 @@
 # gpgpu-software-stack
 
+最新5B-1/2：真实Qwen固定资产/独立参考与1/2/4层验证完成；普通/诊断完整矩阵通过，未开始完整GPU生成。见[实现、真实问题与复现](docs/阶段5B1-5B2实现记录.md)。下方旧进度保留为历史。
+
 最新5A-7/8：[层执行器契约](docs/gpgpu-tiny-v1.md)、[实现、真实问题与操作](docs/阶段5A7-5A8实现记录.md)、[完整证据/首版性能](docs/实验记录/阶段5A78/README.md)。1/2/4层随机tiny与三路/真实guest/新旧协议17步门禁完成；5A限定任务完成，5B真实Qwen尚未开始。下方旧进度是历史。
 
 最新5A-5/6：[低精度与有界执行契约](docs/gpgpu-stream-v1.md)、[实现、调试与负结果](docs/阶段5A5-5A6实现记录.md)。BF16/INT4/FP8/FP4实际矩阵链、预算分块、online attention、activation复用和可关闭优化已通过三路与真实guest验证；64MiB设备运行大于总显存的权重。tiny/真实Qwen尚未开始。下面5A-4段落为历史。

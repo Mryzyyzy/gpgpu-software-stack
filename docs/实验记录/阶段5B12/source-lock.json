@@ -1,0 +1,29 @@
+{
+  "format": "gpgpu-qwen-source-lock-v1",
+  "model_id": "Qwen/Qwen2.5-0.5B",
+  "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "reference": {
+    "transformers": "4.46.3",
+    "torch": "2.5.1+cpu",
+    "safetensors": "0.4.5",
+    "tokenizers": "0.20.3",
+    "huggingface_hub": "0.26.5",
+    "numpy": "2.1.3",
+    "transformers_commit": "052e652d6d53c2b26ffde87e039b723949a53493",
+    "modeling_qwen2_sha256": "4568d588b45dd28152d97c37300a5e227589bc70b9fef5224af29977ecf6abdc",
+    "torch_commit": "a8d6afb511a69687bbb2b7e88a3cf67917e1697e"
+  },
+  "prompts": [
+    "Hello",
+    "The capital of France is",
+    "你好，GPU！"
+  ],
+  "truncated_layers": [
+    1,
+    2,
+    4
+  ],
+  "context_limit": 16,
+  "rules": "base模型，非Instruct；所有文件hash另存资产manifest。真实层数/hidden/词表不裁剪，仅截取前1/2/4层作5B-2门禁。",
+  "license": "Apache-2.0"
+}

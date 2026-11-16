@@ -1,0 +1,7 @@
+{
+  "matrix_program_sha256": "86930ce289afc1a3e50921f090c2077c4b958c26f1f98442b4534040fca28474",
+  "rebuilt_matrix_program_sha256": "86930ce289afc1a3e50921f090c2077c4b958c26f1f98442b4534040fca28474",
+  "same_bytes": true,
+  "production_sources": "current llm.c/qwen_asset.c/hash.c/runtime/operators/stream/quantize; only test uses archived pre-metrics source",
+  "note": "ELF retains source basename in symbol table; rebuild uses same gpgpu-qwen-test.c basename to permit full-file identity comparison."
+}

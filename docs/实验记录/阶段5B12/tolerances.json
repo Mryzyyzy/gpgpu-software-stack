@@ -1,0 +1,7 @@
+{
+  "atol": 0.01,
+  "rtol": 0.001,
+  "cosine_min": 0.999,
+  "top5_overlap_min": 4,
+  "source": "5A contract-v1 real_fp32; frozen before GPU"
+}

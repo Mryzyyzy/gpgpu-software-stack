@@ -1,0 +1,270 @@
+{
+  "format": "gpgpu-qwen-reference-v1",
+  "model_id": "Qwen/Qwen2.5-0.5B",
+  "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "torch": "2.5.1+cpu",
+  "torch_commit": "a8d6afb511a69687bbb2b7e88a3cf67917e1697e",
+  "transformers": "4.46.3",
+  "reference_source": {
+    "tag": "v4.46.3",
+    "commit": "052e652d6d53c2b26ffde87e039b723949a53493",
+    "modeling_qwen2_sha256": "4568d588b45dd28152d97c37300a5e227589bc70b9fef5224af29977ecf6abdc"
+  },
+  "tolerance": {
+    "atol": 0.01,
+    "rtol": 0.001,
+    "cosine_min": 0.999,
+    "top5_overlap_min": 4,
+    "source": "5A contract-v1 real_fp32; frozen before GPU"
+  },
+  "tokenizer_cases": [
+    {
+      "utf8": "Hello",
+      "token_ids": [
+        9707
+      ],
+      "decoded": "Hello"
+    },
+    {
+      "utf8": "The capital of France is",
+      "token_ids": [
+        785,
+        6722,
+        315,
+        9625,
+        374
+      ],
+      "decoded": "The capital of France is"
+    },
+    {
+      "utf8": "你好，GPU！",
+      "token_ids": [
+        108386,
+        3837,
+        49891,
+        6313
+      ],
+      "decoded": "你好，GPU！"
+    },
+    {
+      "utf8": " a  b\n",
+      "token_ids": [
+        264,
+        220,
+        293,
+        198
+      ],
+      "decoded": " a  b\n"
+    },
+    {
+      "utf8": "<|endoftext|>",
+      "token_ids": [
+        151643
+      ],
+      "decoded": "<|endoftext|>"
+    }
+  ],
+  "full24": [
+    {
+      "prompt": 0,
+      "tokens": [
+        9707
+      ],
+      "tensor_count": 411,
+      "max_abs": 0.0,
+      "original_export_exact": true
+    },
+    {
+      "prompt": 1,
+      "tokens": [
+        785,
+        6722,
+        315,
+        9625,
+        374
+      ],
+      "tensor_count": 411,
+      "max_abs": 0.0,
+      "original_export_exact": true
+    },
+    {
+      "prompt": 2,
+      "tokens": [
+        108386,
+        3837,
+        49891,
+        6313
+      ],
+      "tensor_count": 411,
+      "max_abs": 0.0,
+      "original_export_exact": true
+    }
+  ],
+  "cases": [
+    {
+      "file": "qwen-1-0.gold",
+      "layers": 1,
+      "prompt": 0,
+      "tokens": [
+        9707
+      ],
+      "incremental": false,
+      "sha256": "a09ef4aea7491b85e5cd8c7101697f7bec393e49189a3e8f5e5370a4b9e900b1",
+      "tensors": 20
+    },
+    {
+      "file": "qwen-2-0.gold",
+      "layers": 2,
+      "prompt": 0,
+      "tokens": [
+        9707
+      ],
+      "incremental": false,
+      "sha256": "6302ccfa9f702a3ee267fbe62b016eb05bd1b06483485ea74cbe378c8611e3a9",
+      "tensors": 37
+    },
+    {
+      "file": "qwen-4-0.gold",
+      "layers": 4,
+      "prompt": 0,
+      "tokens": [
+        9707
+      ],
+      "incremental": false,
+      "sha256": "553e5f67732027cee1c576ef78f2540981dd29da70f99558f8d1b12287c720bb",
+      "tensors": 71
+    },
+    {
+      "file": "qwen-1-1.gold",
+      "layers": 1,
+      "prompt": 1,
+      "tokens": [
+        785,
+        6722,
+        315,
+        9625,
+        374
+      ],
+      "incremental": false,
+      "sha256": "49ff79f02b7583b81b89cded92829d987b6348763ba2002c9bcc9a2130af3a60",
+      "tensors": 20
+    },
+    {
+      "file": "qwen-1-1-incremental.gold",
+      "layers": 1,
+      "prompt": 1,
+      "tokens": [
+        785,
+        6722,
+        315,
+        9625,
+        374
+      ],
+      "incremental": true,
+      "sha256": "17f1ae65a3df045e82d67dfc3bb80d1f6744ec2e7fc7cea145dff114dc61252e",
+      "tensors": 40
+    },
+    {
+      "file": "qwen-2-1.gold",
+      "layers": 2,
+      "prompt": 1,
+      "tokens": [
+        785,
+        6722,
+        315,
+        9625,
+        374
+      ],
+      "incremental": false,
+      "sha256": "807da59eea0302485a26e81749d281a3ea1c1c857caae88db857f3fc7ffe6825",
+      "tensors": 37
+    },
+    {
+      "file": "qwen-2-1-incremental.gold",
+      "layers": 2,
+      "prompt": 1,
+      "tokens": [
+        785,
+        6722,
+        315,
+        9625,
+        374
+      ],
+      "incremental": true,
+      "sha256": "de8cf92b63efaed554ba2144e172484467a2a79d533acdef8eaf75231a6187e7",
+      "tensors": 74
+    },
+    {
+      "file": "qwen-4-1.gold",
+      "layers": 4,
+      "prompt": 1,
+      "tokens": [
+        785,
+        6722,
+        315,
+        9625,
+        374
+      ],
+      "incremental": false,
+      "sha256": "ceaa5dd47a27a85349ed05a38a9c361ef5d0887b74404bd74edc3a3af13a7443",
+      "tensors": 71
+    },
+    {
+      "file": "qwen-4-1-incremental.gold",
+      "layers": 4,
+      "prompt": 1,
+      "tokens": [
+        785,
+        6722,
+        315,
+        9625,
+        374
+      ],
+      "incremental": true,
+      "sha256": "68333d9cec698a690f12b2b031af0d478207f69f2e8c808553f28319e79c0f9d",
+      "tensors": 142
+    },
+    {
+      "file": "qwen-1-2.gold",
+      "layers": 1,
+      "prompt": 2,
+      "tokens": [
+        108386,
+        3837,
+        49891,
+        6313
+      ],
+      "incremental": false,
+      "sha256": "9fd78fea17ec00d9d9b76203071634fc07d5bb19faa03577307dab7ec8a1587b",
+      "tensors": 20
+    },
+    {
+      "file": "qwen-2-2.gold",
+      "layers": 2,
+      "prompt": 2,
+      "tokens": [
+        108386,
+        3837,
+        49891,
+        6313
+      ],
+      "incremental": false,
+      "sha256": "a87a1151cae0a789df9791e83b0b21c8a1f898656111afa81b98ff39756cfab2",
+      "tensors": 37
+    },
+    {
+      "file": "qwen-4-2.gold",
+      "layers": 4,
+      "prompt": 2,
+      "tokens": [
+        108386,
+        3837,
+        49891,
+        6313
+      ],
+      "incremental": false,
+      "sha256": "3596683eea416f7299e6acea720f0ee723c344f4d437e5b2d71c1df6d9e65c62",
+      "tensors": 71
+    }
+  ]
+}

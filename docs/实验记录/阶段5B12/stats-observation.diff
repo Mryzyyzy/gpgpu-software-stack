@@ -1,0 +1,35 @@
+--- matrix/test.c
++++ metrics/test.c
+@@ -18,14 +18,21 @@
+     struct compare_context *c=context;REQUIRE(c->left>0);c->left--;
+     REQUIRE(u32(c->f)==layer&&u32(c->f)==stage&&u32(c->f)==count);
+     float *gold=malloc(count*4);REQUIRE(gold);readn(c->f,gold,count*4);
+-    double max=0,square=0,dot=0,aa=0,bb=0;size_t worst=0;
++    double max=0,relative=0,square=0,dot=0,aa=0,bb=0;size_t worst=0,masked=0;
+     for(size_t i=0;i<count;i++){
+-        if(values[i]==gold[i]){if(!isfinite(values[i]))continue;}
++        if(values[i]==gold[i]){
++            /* 只有causal score允许-Inf。NaN或其他producer的Inf不能被
++             * 当作“双方相等”放行；明确统计合法mask，而非混入RMS/cosine。 */
++            if(!isfinite(values[i])){REQUIRE(stage==LLM_SCORE&&signbit(values[i]));masked++;continue;}
++        }
+         else if(!isfinite(values[i])||!isfinite(gold[i])){
+             fprintf(stderr,"5B12 NONFINITE layer=%u stage=%u index=%zu actual=%g expected=%g\n",layer,stage,i,values[i],gold[i]);exit(1);}
+         double diff=fabs((double)values[i]-gold[i]);
+         if(diff>0.01+0.001*fabs(gold[i])){
+             fprintf(stderr,"5B12 FIRST_MISMATCH layers=%u prompt=%u layer=%u stage=%u flat=%zu actual=%.9g expected=%.9g abs=%.9g\n",c->layers,c->prompt,layer,stage,i,values[i],gold[i],diff);exit(1);}
++        /* 近零分母固定下限，避免微小绝对误差显示成无穷相对误差。
++         * 门禁始终用abs+rel组合，不用单一max_relative替代。 */
++        double rel=diff/fmax(fabs(gold[i]),1e-6);if(rel>relative)relative=rel;
+         if(diff>max){max=diff;worst=i;}square+=diff*diff;
+         dot+=(double)values[i]*gold[i];aa+=(double)values[i]*values[i];bb+=(double)gold[i]*gold[i];
+     }
+@@ -45,7 +52,7 @@
+         unsigned overlap=0;for(unsigned i=0;i<5;i++)for(unsigned j=0;j<5;j++)overlap+=actual[i]==expected[j];
+         printf("5B12_TOP5 overlap=%u actual=%u,%u,%u,%u,%u reference=%u,%u,%u,%u,%u\n",overlap,actual[0],actual[1],actual[2],actual[3],actual[4],expected[0],expected[1],expected[2],expected[3],expected[4]);REQUIRE(overlap>=4);
+     }
+-    printf("5B12_TENSOR layer=%u stage=%u count=%zu max_abs=%.9g rms=%.9g worst=%zu cosine=%.12g PASS\n",layer,stage,count,max,sqrt(square/count),worst,cosine);
++    printf("5B12_TENSOR layer=%u stage=%u count=%zu max_abs=%.9g max_rel=%.9g rms=%.9g worst=%zu cosine=%.12g nan=0 unexpected_inf=0 masked_inf=%zu PASS\n",layer,stage,count,max,relative,sqrt(square/count),worst,cosine,masked);
+     fflush(stdout);free(gold);c->tensors++;return GPGPU_STATUS_OK;
+ }
+ static void file_hash(const char *path,uint8_t digest[32])

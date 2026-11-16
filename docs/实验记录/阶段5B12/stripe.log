@@ -1,0 +1,10 @@
+5B12_STRIPE_NUMERIC 0 0 000058be0000b43e0000fd3f00009b3f0000c13f000016bf0000cfbf {'cache': 0, 'repeat': 0, 'seconds': 0.0015829199983272702, 'steps': 22, 'macs': 1799}
+5B12_STRIPE_NUMERIC 0 1 000058be0000b43e0000fd3f00009b3f0000c13f000016bf0000cfbf {'cache': 0, 'repeat': 1, 'seconds': 0.001595691021066159, 'steps': 22, 'macs': 1799}
+5B12_STRIPE_NUMERIC 0 2 000058be0000b43e0000fd3f00009b3f0000c13f000016bf0000cfbf {'cache': 0, 'repeat': 2, 'seconds': 0.0017110960034187883, 'steps': 22, 'macs': 1799}
+5B12_STRIPE_NUMERIC 2 0 000058be0000b43e0000fd3f00009b3f0000c13f000016bf0000cfbf {'cache': 2, 'repeat': 0, 'seconds': 0.0008460019889753312, 'steps': 2, 'macs': 1799}
+5B12_STRIPE_NUMERIC 2 1 000058be0000b43e0000fd3f00009b3f0000c13f000016bf0000cfbf {'cache': 2, 'repeat': 1, 'seconds': 0.0009486420021858066, 'steps': 2, 'macs': 1799}
+5B12_STRIPE_NUMERIC 2 2 000058be0000b43e0000fd3f00009b3f0000c13f000016bf0000cfbf {'cache': 2, 'repeat': 2, 'seconds': 0.0009003249870147556, 'steps': 2, 'macs': 1799}
+5B12_STRIPE_REPLAY system consumed-weight-prefix+C-accumulate PASS
+5B12_STRIPE_REPLAY vram consumed-weight-prefix+C-accumulate PASS
+5B12_STRIPE_CYCLES real-MAC-budget PASS
+5B12_STRIPE=PASS [{"cache": 0, "repeat": 0, "seconds": 0.0015829199983272702, "steps": 22, "macs": 1799}, {"cache": 0, "repeat": 1, "seconds": 0.001595691021066159, "steps": 22, "macs": 1799}, {"cache": 0, "repeat": 2, "seconds": 0.0017110960034187883, "steps": 22, "macs": 1799}, {"cache": 2, "repeat": 0, "seconds": 0.0008460019889753312, "steps": 2, "macs": 1799}, {"cache": 2, "repeat": 1, "seconds": 0.0009486420021858066, "steps": 2, "macs": 1799}, {"cache": 2, "repeat": 2, "seconds": 0.0009003249870147556, "steps": 2, "macs": 1799}]

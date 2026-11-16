@@ -1,0 +1,30 @@
+{
+  "normal": {
+    "cases": 12,
+    "calls": 15,
+    "tensors": 640,
+    "fast_dispatches": 8846,
+    "fallback": 0,
+    "max_abs": 0.00378417969,
+    "min_top5_overlap": 5,
+    "peak_vram": 3866624,
+    "peak_system": 2097152,
+    "h2d_bytes": 10258550084,
+    "d2h_bytes": 28281072,
+    "exit_resources_zero": true
+  },
+  "debug": {
+    "cases": 12,
+    "calls": 15,
+    "tensors": 640,
+    "fast_dispatches": 8846,
+    "fallback": 0,
+    "max_abs": 0.00378417969,
+    "min_top5_overlap": 5,
+    "peak_vram": 3866624,
+    "peak_system": 2097152,
+    "h2d_bytes": 10258550084,
+    "d2h_bytes": 28281072,
+    "exit_resources_zero": true
+  }
+}

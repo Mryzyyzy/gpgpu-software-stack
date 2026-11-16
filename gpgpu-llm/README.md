@@ -1,6 +1,6 @@
-# GPGPU 层执行器与 tiny 验证
+# GPGPU 层执行器、tiny 与真实 Qwen 验证
 
-当前交付是5A-7/8的**固定随机权重 tiny**，不是已训练的Qwen模型。支持1/2/4层、FP32、batch1、causal GQA、half-rotate RoPE、QKV bias、双残差、gated SiLU、tied embedding/LM head。后续5B资产装载和大矩阵策略复用相同层执行顺序，但当前首版维度有明确限制。
+5A-7/8保留**固定随机权重 tiny**；5B-1/2新增真实Qwen资产与前1/2/4层验证，详见[资产契约](../docs/gpgpu-qwen-assets-v1.md)和[实现/调试/复现](../docs/阶段5B1-5B2实现记录.md)。真实路径不裁hidden/词表，尚不提供完整24层GPU生成。tiny支持1/2/4层、FP32、batch1、causal GQA、half-rotate RoPE、QKV bias、双残差、gated SiLU、tied embedding/LM head。真实资产路径复用相同层执行顺序，并采用有界FP32权重tile；tiny首版维度限制独立保留。
 
 - [层接口](include/gpgpu_llm.h)：Create/Append/Reset/Destroy与KV失败语义。
 - [执行器](llm.c)：只编排正式GPU算子，模型层号不进入KMD/设备。
@@ -24,3 +24,5 @@ python3 gpgpu-llm/scripts/运行阶段5A78验收.py --layers 1 --backend fast --
 ```
 
 接口当前要求caller串行使用同一model。Append中途失败会poison会话，不声称已写入的KV被回滚；Reset只清逻辑有效长度，底层设备LOST仍需Close/Open。所有中间张量在GPU BO，tap只下载诊断值，不把CPU计算结果喂回设备。CPU token检查、bias排布和标量参数准备不等于CPU推理回退。
+
+5B-1/2入口：[源版本锁](config/qwen2.5-0.5b-v1.json)、[只读资产接口](include/gpgpu_qwen.h)、[导出器](tools/qwen_assets.py)、[独立官方参考](tools/qwen_reference.py)、[guest对照](tests/gpgpu-qwen-test.c)。准备环境/部署/运行命令见实现记录，所有大产物在build/。
