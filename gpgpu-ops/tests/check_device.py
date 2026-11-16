@@ -6,7 +6,7 @@ QEMU=ROOT/'qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64'
 Device=runpy.run_path(str(ROOT/'gpgpu-software-stack/gpgpu-accel/scripts/验证阶段5P设备.py'))['Device']
 # 常量独立来自冻结协议，写只读寄存器后值不应改变。
 REG_ABI=0x08c0
-INFO={REG_ABI:0x10000,0x08c4:0x1fff,0x08c8:0,0x08cc:0x1ffe,0x08d0:0,
+INFO={REG_ABI:0x10000,0x08c4:0x3ffff,0x08c8:0,0x08cc:0x3fffe,0x08d0:0,
       0x08d4:4096,0x08d8:262144,0x08dc:1}
 for enabled in (False,True):
     dev=Device(QEMU,'64M',',experimental-kernel-abi=on,compute-backend=builtin' if enabled else '')
@@ -28,7 +28,7 @@ for backend in ('fast','unknown'):
 
 dev=Device(QEMU,'64M',',experimental-kernel-abi=on,compute-backend=fast')
 try:
-    assert dev.rd(0x8dc)==2 and dev.rd(0x8cc)==0x1ffe
+    assert dev.rd(0x8dc)==2 and dev.rd(0x8cc)==0x3fffe
     for reg in range(0x8e0,0x928,4):
         assert dev.rd(reg)==0
         dev.wr(reg,0xffffffff);assert dev.rd(reg)==0

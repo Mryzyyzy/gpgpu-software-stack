@@ -1,6 +1,6 @@
 # QEMU GPGPU 寄存器与地址手册
 
-5A-1新增只读计算信息BAR0 `0x08c0–0x08dc`、设备cap bit13，完整地址/版本/支持mask见[计算包ABI](gpgpu-kernel-abi-v1.md)。当前5A-3支持builtin_mask=0x1fff、fast_mask=0x1ffe，BACKEND=1/2。
+5A-1新增只读计算信息BAR0 `0x08c0–0x08dc`、设备cap bit13，完整地址/版本/支持mask见[计算包ABI](gpgpu-kernel-abi-v1.md)。当前5A-5/6支持builtin_mask=0x3ffff、fast_mask=0x3fffe，BACKEND=1/2。
 
 2026-11-15新增显式ABI1.3/设备cap bit12：独立清零邮箱BAR0 `0x0880–0x08a0`，完整地址/功能/状态表见[可配置显存协议](gpgpu-vram-v1.md)。`VRAM_SIZE_LO/HI`支持64MiB–16GiB；ACCESS_WORDS按实际容量返回，64MiB为512、8GiB为65536，不再固定64MiB覆盖范围。默认旧ABI/64MiB不变。
 
@@ -23,8 +23,8 @@
 | BAR0偏移 | 宽度 | 功能 |
 | --- | --- | --- |
 | 0x08c0 | 4B | 计算包ABI1.0 |
-| 0x08c4/0x08c8 | 8B | builtin支持mask=0x1fff |
-| 0x08cc/0x08d0 | 8B | fast支持mask=0x1ffe |
+| 0x08c4/0x08c8 | 8B | builtin支持mask=0x3ffff |
+| 0x08cc/0x08d0 | 8B | fast支持mask=0x3fffe |
 | 0x08d4/0x08d8/0x08dc | 各4B | 包上限4096B、scratch上限256KiB、选择后端1/2 |
 | 0x08e0/0x08e8 | 各8B | fast命中次数/fast回退builtin次数 |
 | 0x08f0/0x08f8/0x0900 | 各8B | step次数/成功数据字节/数值工作子步骤（依包定义） |

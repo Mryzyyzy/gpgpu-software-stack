@@ -478,3 +478,9 @@ gpgpu_status gpgpuCheckBufferRange(gpgpu_device *d,gpgpu_buffer *b,size_t off,si
 { (void)d;(void)b;(void)off;(void)bytes;return GPGPU_STATUS_INVALID; }
 gpgpu_status gpgpuCheckBufferDisjoint(gpgpu_device *d,gpgpu_buffer *a,size_t ao,size_t an,gpgpu_buffer *b,size_t bo,size_t bn)
 { (void)d;(void)a;(void)ao;(void)an;(void)b;(void)bo;(void)bn;return GPGPU_STATUS_INVALID; }
+
+/* 流式计算需要accel的配额/BO能力，legacy不伪造支持。 */
+gpgpu_status gpgpuGetMemoryLimits(gpgpu_device *d,gpgpu_memory_limits *out)
+{ (void)d;(void)out;return GPGPU_STATUS_INVALID; }
+gpgpu_status gpgpuGetMemoryStats(gpgpu_device *d,gpgpu_memory_stats *out,int reset)
+{ (void)d;(void)out;(void)reset;return GPGPU_STATUS_INVALID; }

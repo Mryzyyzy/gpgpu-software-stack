@@ -77,6 +77,15 @@ typedef struct gpgpu_compute_info {
     uint64_t builtin_mask,fast_mask;
     uint32_t package_limit,scratch_limit,step_bytes,step_macs;
 } gpgpu_compute_info;
+/* 同一device file的真实内存限额；不能用固定64MiB猜测动态显存。 */
+typedef struct gpgpu_memory_limits { uint64_t vram,max_bo,file,system; } gpgpu_memory_limits;
+gpgpu_status gpgpuGetMemoryLimits(gpgpu_device *,gpgpu_memory_limits *);
+/* 统计runtime持有的页对齐物理BO。storage的view不重复计费；不代表
+ * 宿主RSS、页表或KMD全部内存。reset只清高水位/传输计数，禁止在途job。 */
+typedef struct gpgpu_memory_stats {
+    uint64_t vram,system,peak_vram,peak_system,h2d_bytes,d2h_bytes,allocations;
+} gpgpu_memory_stats;
+gpgpu_status gpgpuGetMemoryStats(gpgpu_device *,gpgpu_memory_stats *,int reset);
 gpgpu_status gpgpuGetComputeInfo(gpgpu_device *,gpgpu_compute_info *);
 /* 校验应用请求范围，不能放宽到BO页对齐后的尾部。Disjoint还识别
  * 同一storage不同view的物理offset，防止仅比较buffer指针漏掉别名。

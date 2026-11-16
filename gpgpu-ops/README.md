@@ -1,6 +1,6 @@
 # GPGPU算子契约（当前完成5A-1至4）
 
-当前提供计算包、tensor元数据校验、登记表、误差/基准格式和实际builtin样例；已实现最小SoftFloat/数学基础及fast连续FP32 vector/GEMV/GEMM；九个FP32算子已在5A-4补齐，量化/online attention/模型仍待后续。详细协议见[计算包ABI](../docs/gpgpu-kernel-abi-v1.md)。
+当前提供计算包、tensor元数据校验、登记表、误差/基准格式和实际builtin样例；已实现最小SoftFloat/数学基础及fast连续FP32 vector/GEMV/GEMM；九个FP32算子已在5A-4补齐，5A-5/6现已增加量化、分块与online attention，tiny/真实模型待后续。详细协议见[计算包ABI](../docs/gpgpu-kernel-abi-v1.md)。
 
 ```sh
 # host：编译并运行协议/边界单测，生成84B包和hash清单，检查QEMU副本。
@@ -43,3 +43,9 @@ make -C gpgpu-ops check check-device
 bash gpgpu-ops/scripts/部署阶段5A4镜像.sh
 python3 gpgpu-ops/scripts/运行阶段5A4验收.py --backend fast --log /tmp/5a4-study.log
 ```
+
+## 5A-5/6：低精度与有界执行
+
+[详细契约](../docs/gpgpu-stream-v1.md)、[真实问题与性能负结果](../docs/阶段5A5-5A6实现记录.md)。新ID14..18保留旧包，新增`gpgpu_stream.h`、`quantize.c`、`stream.c`、`chains.c`与可复用session。`make check`含codec/内存计划，`make check-device`含新旧QTest数值和恢复；不是仅编译通过。
+
+应用链接`build/libgpgpu_ops.a`和accel runtime，并链接`-pthread -lm`。Host量化要求FE_TONEAREST；双缓冲/缓存显式选择，默认单缓冲。实际构建与guest带注释命令见实现记录。二进制、镜像在build/，不覆盖旧5A4冻结证据。

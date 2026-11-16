@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/tests/check_stream.py", line 32, in <module>
+    assert rc==0 and got.value==encode(fmt,x),(fmt,x,rc,got.value,encode(fmt,x));checks+=1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (3, 1e+30, 0, 126, 0)

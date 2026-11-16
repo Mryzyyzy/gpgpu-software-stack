@@ -6,6 +6,7 @@
 #include <string.h>
 #include "gpgpu_kernel_bodies.h"
 #include "gpgpu_operator_bodies.h"
+#include "gpgpu_stream_bodies.h"
 
 /* 计算包ABI与PCI设备ABI独立：设备仍1.3，计算包首版1.0。
  * 文件、设备数据均小端；下方读写helper按字节操作，避免未对齐/宿主端序依赖。
@@ -34,7 +35,7 @@
 #define GPGPU_KERNEL_HEADER_FLAGS 28U
 #define GPGPU_KERNEL_HEADER_RESERVED 32U
 
-/* ID固定但分清“预留”和“已实现”。5A-4已登记ID1..13，DEMO只走builtin，其余为FP32算子。
+/* ID固定但分清“预留”和“已实现”。5A-5/6已登记ID1..18，DEMO只走builtin；旧ID不改，新格式用新schema。
  * 集合bit = 1ULL << (id-1)，id必须先检查1..64才允许移位。 */
 #define GPGPU_KERNEL_DEMO_ADD1 1U
 #define GPGPU_KERNEL_GEMM 2U
@@ -59,8 +60,8 @@
 #define GPGPU_KERNEL_DIM_LIMIT 4096U
 #define GPGPU_KERNEL_MAC_LIMIT (UINT64_C(1) << 24)
 #define GPGPU_KERNEL_MATH_ADDRESS_MASK 7U
-#define GPGPU_KERNEL_BUILTIN_MASK UINT64_C(0x1fff)
-#define GPGPU_KERNEL_FAST_MASK UINT64_C(0x1ffe) /* 全部FP32算子；DEMO走builtin。 */
+#define GPGPU_KERNEL_BUILTIN_MASK UINT64_C(0x3ffff)
+#define GPGPU_KERNEL_FAST_MASK UINT64_C(0x3fffe) /* 全部FP32算子；DEMO走builtin。 */
 #define GPGPU_KERNEL_ADD1_PACKAGE_BYTES 84U
 #define GPGPU_KERNEL_ADD1_ADDRESS_MASK 1U /* slot0=u32*，其余七槽必须0。 */
 
@@ -97,6 +98,9 @@ static inline void gpgpu_kernel_add1_package(uint8_t out[GPGPU_KERNEL_ADD1_PACKA
 
 /* 新算子的布局/地址/别名规则，在基本类型与编码定义之后引入。 */
 #include "gpgpu_operator_abi.h"
+#include "gpgpu_stream_abi.h"
+static inline const uint32_t *gpgpu_kernel_body_lookup(uint32_t id,uint32_t *bytes)
+{ return id>=14 ? gpgpu_stream_body(id,bytes) : gpgpu_operator_body(id,bytes); }
 
 /* 可信登记表决定长度，guest头部长度只用于比对，绝不用于分配。 */
 static inline uint32_t gpgpu_kernel_package_bytes(uint32_t id)
@@ -105,7 +109,7 @@ static inline uint32_t gpgpu_kernel_package_bytes(uint32_t id)
     if (id == GPGPU_KERNEL_VECTOR_ADD) return 64 + sizeof(gpgpu_body_vector_add);
     if (id == GPGPU_KERNEL_GEMM || id == GPGPU_KERNEL_GEMV) return 64 + sizeof(gpgpu_body_gemm);
     uint32_t bytes;
-    gpgpu_operator_body(id,&bytes);
+    gpgpu_kernel_body_lookup(id,&bytes);
     return bytes ? 64+bytes : 0;
 }
 static inline uint32_t gpgpu_kernel_schema(uint32_t id)
@@ -115,7 +119,7 @@ static inline uint32_t gpgpu_kernel_schema(uint32_t id)
     case GPGPU_KERNEL_VECTOR_ADD: return GPGPU_SCHEMA_VECTOR_F32;
     case GPGPU_KERNEL_GEMM: return GPGPU_SCHEMA_GEMM_F32;
     case GPGPU_KERNEL_GEMV: return GPGPU_SCHEMA_GEMV_F32;
-    default: return id>=4 && id<=12 ? 0x100U+id : 0;
+    default: return (id>=4 && id<=12) || (id>=14 && id<=18) ? 0x100U+id : 0;
     }
 }
 /* 返回0表示未登记ID；调用者必须给出MAX_PACKAGE_BYTES容量的目标缓冲区。 */
@@ -123,7 +127,7 @@ static inline uint32_t gpgpu_kernel_package(uint32_t id, uint8_t *out)
 {
     uint32_t size = gpgpu_kernel_package_bytes(id);
     const uint32_t *body = id == GPGPU_KERNEL_VECTOR_ADD ? gpgpu_body_vector_add : gpgpu_body_gemm;
-    if (id>=4 && id<=12) {uint32_t bytes;body=gpgpu_operator_body(id,&bytes);}
+    if ((id>=4 && id<=12) || (id>=14 && id<=18)) {uint32_t bytes;body=gpgpu_kernel_body_lookup(id,&bytes);}
     if (!size) return 0;
     if (id == GPGPU_KERNEL_DEMO_ADD1) { gpgpu_kernel_add1_package(out); return size; }
     memset(out, 0, size);
@@ -170,6 +174,7 @@ static inline enum gpgpu_contract_status gpgpu_kernel_validate_math_args(uint32_
 {
     if (id == GPGPU_KERNEL_DEMO_ADD1) return gpgpu_kernel_validate_args(p);
     if (id>=4 && id<=12) return gpgpu_operator_validate_args(id,p);
+    if (id>=14 && id<=18) return gpgpu_stream_validate(id,p);
     uint64_t a=gpgpu_kernel_le64(p), b=gpgpu_kernel_le64(p+8), c=gpgpu_kernel_le64(p+16);
     uint64_t m=gpgpu_kernel_le64(p+24), n=gpgpu_kernel_le64(p+32), k=gpgpu_kernel_le64(p+40);
     uint64_t as,bs,cs;

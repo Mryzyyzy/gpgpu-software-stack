@@ -27,10 +27,19 @@ int main(void)
     assert(gpgpuCheckBufferDisjoint(&d,&a,0,64,&b,0,64)==GPGPU_STATUS_OK);
     assert(gpgpuCheckBufferDisjoint(&d,&a,32,64,&b,0,64)==GPGPU_STATUS_INVALID);
     b.dev=&other;assert(gpgpuCheckBufferRange(&d,&b,0,1)==GPGPU_STATUS_INVALID);b.dev=&d;
+    /* 统计重置不能越过在途job；失败保持调用方输出不变。 */
+    gpgpu_memory_stats memory={0};d.memory.vram=4096;d.memory.peak_vram=8192;
+    assert(gpgpuGetMemoryStats(&d,&memory,0)==GPGPU_STATUS_OK&&memory.peak_vram==8192);
+    struct pending pending={0};d.jobs=&pending;
+    assert(gpgpuGetMemoryStats(&d,&memory,1)==GPGPU_STATUS_BUSY&&memory.peak_vram==8192);
+    d.jobs=NULL;
+    assert(gpgpuGetMemoryStats(&d,&memory,1)==GPGPU_STATUS_OK&&memory.peak_vram==4096);
     gpgpu_compute_info info={0};assert(gpgpuGetComputeInfo(&d,&info)==GPGPU_STATUS_OK&&info.backend==2);
     gpgpu_compute_info saved=info;failure=EOPNOTSUPP;
     assert(gpgpuGetComputeInfo(&d,&info)==GPGPU_STATUS_INVALID&&!memcmp(&info,&saved,sizeof(info)));
     failure=EIO;assert(gpgpuGetComputeInfo(&d,&info)==GPGPU_STATUS_DEVICE_LOST&&d.lost);
+    assert(gpgpuGetMemoryStats(&d,&memory,0)==GPGPU_STATUS_DEVICE_LOST);
+    gpgpu_memory_limits limits;assert(gpgpuGetMemoryLimits(&d,&limits)==GPGPU_STATUS_DEVICE_LOST);
     int before=calls;
     assert(gpgpuGetComputeInfo(&d,&info)==GPGPU_STATUS_DEVICE_LOST&&calls==before);
     assert(gpgpuCheckBufferRange(&d,&a,0,1)==GPGPU_STATUS_DEVICE_LOST);

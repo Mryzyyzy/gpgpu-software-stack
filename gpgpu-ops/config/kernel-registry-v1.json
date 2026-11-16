@@ -197,6 +197,74 @@
       "body_file": "operators/argmax.bin",
       "stack_bytes": 4096,
       "stack_upper": 0
+    },
+    {
+      "id": 14,
+      "name": "qmat",
+      "schema": 270,
+      "package_bytes": 1220,
+      "sha256": "a7bbf4adfd53c7d15025352e98f030116d02ebfd80fba2dbcac0a6a1d99a9792",
+      "builtin": true,
+      "fast": true,
+      "body_file": "stream/qmat.bin",
+      "stack_bytes": 4096,
+      "stack_upper": 96,
+      "address_masks": [
+        139,
+        143
+      ]
+    },
+    {
+      "id": 15,
+      "name": "online",
+      "schema": 271,
+      "package_bytes": 1812,
+      "sha256": "9764ea45b77dc34b1f10538026091586852eeab64ca10abaad5e6d8a5e610be8",
+      "builtin": true,
+      "fast": true,
+      "body_file": "stream/online.bin",
+      "stack_bytes": 4096,
+      "stack_upper": 640,
+      "address_mask": 143
+    },
+    {
+      "id": 16,
+      "name": "gate",
+      "schema": 272,
+      "package_bytes": 580,
+      "sha256": "59b55498efd62c33945ef3008fb08b2da685137d145513edb645a9f3fea4c94f",
+      "builtin": true,
+      "fast": true,
+      "body_file": "stream/gate.bin",
+      "stack_bytes": 4096,
+      "stack_upper": 0,
+      "address_mask": 135
+    },
+    {
+      "id": 17,
+      "name": "silu",
+      "schema": 273,
+      "package_bytes": 544,
+      "sha256": "fe1bbdcfc3538aa5889ce84bbeda0e96f8c5aa0642dd9d03a9c08b680e87417d",
+      "builtin": true,
+      "fast": true,
+      "body_file": "stream/silu.bin",
+      "stack_bytes": 4096,
+      "stack_upper": 0,
+      "address_mask": 133
+    },
+    {
+      "id": 18,
+      "name": "multiply",
+      "schema": 274,
+      "package_bytes": 196,
+      "sha256": "556f7061623a08bdd978a3dc9220f0286f61885b2d37db3b991264298f39be67",
+      "builtin": true,
+      "fast": true,
+      "body_file": "stream/multiply.bin",
+      "stack_bytes": 4096,
+      "stack_upper": 0,
+      "address_mask": 135
     }
   ],
   "reserved": {},

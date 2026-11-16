@@ -130,7 +130,7 @@ static void attention_chain(gpgpu_device *d)
 int main(void)
 {
     gpgpu_device *d;OK(gpgpuOpen(&d));gpgpu_compute_info info;OK(gpgpuGetComputeInfo(d,&info));
-    REQUIRE(info.kernel_abi==0x10000&&info.builtin_mask==0x1fff&&info.fast_mask==0x1ffe);
+    REQUIRE(info.kernel_abi==0x10000&&(info.builtin_mask&0x1fff)==0x1fff&&(info.fast_mask&0x1ffe)==0x1ffe);
     printf("5A4_BACKEND=%u\n",info.backend);
     FILE *f=fopen("/gpgpu-operator-vectors.bin","rb");REQUIRE(f);char magic[8];read_bytes(f,magic,8);REQUIRE(!memcmp(magic,"GPGOPV1\0",8));
     unsigned cases=u32(f);REQUIRE(cases&&cases<=64);

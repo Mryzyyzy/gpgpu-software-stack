@@ -46,6 +46,7 @@ struct gpgpu_buffer {
     uint64_t va, rounded; /* 分配/VM_BIND按页管理的区间。 */
     size_t size; /* 应用请求字节数，范围校验不能放宽到向上取整后的尾部。 */
     void *map;
+    bool accounted; /* CREATE成功到最终handle关闭，只计物理对象一次。 */
 };
 /* runtime job包含GPU完成和CPU收尾两部分。done只在全部收尾后设置，
  * completed缓存保留到Wait消费，因此逆序Wait不会丢掉之前任务的错误。 */
@@ -72,6 +73,7 @@ struct gpgpu_device {
     unsigned njobs;
     bool lost;
     gpgpu_device_info info;
+    gpgpu_memory_stats memory;
     uint64_t accel_caps; /* 驱动能力与设备caps不同，不能拿replay设备位冒充runtime支持。 */
     void *managed;
     size_t managed_bytes;
@@ -210,10 +212,19 @@ static gpgpu_status bind_one(gpgpu_buffer *b, bool unmap)
     if (s == GPGPU_STATUS_DEVICE_LOST) d->lost = true;
     return s;
 }
+/* 调用方持device锁；这里只统计已拥有的物理BO，不统计GPUVA view。 */
+static void account(gpgpu_device *d,uint32_t domain,uint64_t bytes,bool add)
+{
+    uint64_t *now=domain==GPGPU_ACCEL_DOMAIN_VRAM?&d->memory.vram:&d->memory.system;
+    uint64_t *peak=domain==GPGPU_ACCEL_DOMAIN_VRAM?&d->memory.peak_vram:&d->memory.peak_system;
+    if(add){*now+=bytes;if(*now>*peak)*peak=*now;d->memory.allocations++;}
+    else *now-=bytes;
+}
 /* 只清理CPU映射和handle，不代替UNMAP；正常路径先等解除GPUVA映射完成。 */
 static void bo_close(gpgpu_buffer *b)
 {
     struct drm_gem_close a = { .handle = b->handle };
+    if(b->accounted)account(b->dev,b->domain,b->rounded,false);
     if (b->map) munmap(b->map, b->rounded);
     if (b->storage) {
         b->storage->views--; /* 共享BO名字只在storage最终释放时关闭。 */
@@ -242,6 +253,7 @@ static gpgpu_status buffer_new(gpgpu_device *d, size_t n, uint32_t domain, gpgpu
     struct drm_gpgpu_bo_create a = { INIT(a), .bytes = b->rounded, .domain = domain };
     if (ioctl(d->fd, DRM_IOCTL_GPGPU_BO_CREATE, &a)) { free(b); return status_errno(errno); }
     b->handle = a.handle;
+    b->accounted=true;account(d,domain,b->rounded,true);
     if (domain == GPGPU_ACCEL_DOMAIN_SYSTEM) {
         struct drm_gpgpu_bo_mmap_offset m = { INIT(m), .handle = b->handle };
         if (ioctl(d->fd, DRM_IOCTL_GPGPU_BO_MMAP_OFFSET, &m)) goto fail;
@@ -414,6 +426,7 @@ static gpgpu_status transfer(gpgpu_buffer *b, size_t off, void *ptr, size_t n, b
                     read ? j->temporary->va : b->va + off, n, &j->fence);
     if (s == GPGPU_STATUS_OK) {
         j->destination = read ? ptr : NULL; j->bytes = n;
+        if(read)d->memory.d2h_bytes+=n;else d->memory.h2d_bytes+=n;
         job_publish(d, j, out); j = NULL;
     }
 out:
@@ -802,6 +815,7 @@ gpgpu_status gpgpuStorageAlloc(gpgpu_device *d, uint64_t bytes, gpgpu_storage **
         free(p); goto done;
     }
     p->dev = d; p->bytes = bytes; p->handle = a.handle;
+    account(d,GPGPU_ACCEL_DOMAIN_VRAM,bytes,true);
     p->next = d->storages; d->storages = p; *out = p;
     result = GPGPU_STATUS_OK;
 done:
@@ -821,6 +835,7 @@ gpgpu_status gpgpuStorageFree(gpgpu_storage *p)
             gpgpu_storage **link = &d->storages;
             while (*link && *link != p) link = &(*link)->next;
             if (*link) *link = p->next;
+            account(d,GPGPU_ACCEL_DOMAIN_VRAM,p->bytes,false);
             free(p); result = GPGPU_STATUS_OK;
         }
     }
@@ -908,4 +923,29 @@ gpgpu_status gpgpuCheckBufferDisjoint(gpgpu_device *d,gpgpu_buffer *a,size_t ao,
         if(left<right+bn&&right<left+an)result=GPGPU_STATUS_INVALID;
     }
     pthread_mutex_unlock(&d->lock);return result;
+}
+
+/* 元数据来自现有MEMORY_INFO，不增加内核协议，不借另一个fd猜配额。 */
+gpgpu_status gpgpuGetMemoryLimits(gpgpu_device *d,gpgpu_memory_limits *out)
+{
+    if(!d||!out)return GPGPU_STATUS_INVALID;
+    pthread_mutex_lock(&d->lock);
+    struct drm_gpgpu_memory_info a={INIT(a)};
+    gpgpu_status r=d->lost?GPGPU_STATUS_DEVICE_LOST:GPGPU_STATUS_OK;
+    if(r==GPGPU_STATUS_OK&&ioctl(d->fd,DRM_IOCTL_GPGPU_MEMORY_INFO,&a))r=status_errno(errno);
+    if(r==GPGPU_STATUS_OK)*out=(gpgpu_memory_limits){a.vram_bytes,a.max_vram_bo,a.file_bytes,a.system_bytes};
+    if(r==GPGPU_STATUS_DEVICE_LOST)d->lost=true;
+    pthread_mutex_unlock(&d->lock);return r;
+}
+gpgpu_status gpgpuGetMemoryStats(gpgpu_device *d,gpgpu_memory_stats *out,int reset)
+{
+    if(!d||!out||(reset!=0&&reset!=1))return GPGPU_STATUS_INVALID;
+    pthread_mutex_lock(&d->lock);
+    gpgpu_status r=d->lost?GPGPU_STATUS_DEVICE_LOST:reset&&d->jobs?GPGPU_STATUS_BUSY:GPGPU_STATUS_OK;
+    if(r==GPGPU_STATUS_OK){
+        if(reset){d->memory.peak_vram=d->memory.vram;d->memory.peak_system=d->memory.system;
+            d->memory.h2d_bytes=d->memory.d2h_bytes=d->memory.allocations=0;}
+        *out=d->memory;
+    }
+    pthread_mutex_unlock(&d->lock);return r;
 }

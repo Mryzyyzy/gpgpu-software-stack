@@ -1,0 +1,931 @@
+ninja: Entering directory `qemu-camp-2026-exper-Mryzyyzy/build'
+[0/1] Regenerating build files
+The Meson build system
+Version: 1.10.0
+Source dir: /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy
+Build dir: /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build
+Build type: native build
+Project name: qemu
+Project version: 10.2.50
+C compiler for the host machine: cc -m64 (gcc 13.3.0 "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0")
+C linker for the host machine: cc -m64 ld.bfd 2.42
+Host machine cpu family: x86_64
+Host machine cpu: x86_64
+Program scripts/symlink-install-tree.py found: YES (/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/python3 /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/scripts/symlink-install-tree.py)
+Program sh found: YES (/usr/bin/sh)
+Program python3 found: YES (/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/python3)
+C++ compiler for the host machine: c++ -m64 (gcc 13.3.0 "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0")
+C++ linker for the host machine: c++ -m64 ld.bfd 2.42
+Rust compiler for the host machine: rustc -C linker=cc -C link-arg=-m64 (rustc 1.98.1 "1.98.1")
+Rust linker for the host machine: rustc -C linker=cc -C link-arg=-m64 ld.bfd 2.42
+Program rustdoc found: YES
+Program bindgen found: YES (/home/yzy/.cargo/bin/bindgen)
+Program scripts/rust/rustc_args.py found: YES (/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/python3 /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/scripts/rust/rustc_args.py)
+Program rustfmt found: YES (/home/yzy/.cargo/bin/rustfmt)
+Program iasl found: NO
+Program bzip2 found: YES (/usr/bin/bzip2)
+Checking for size of "void *" : 8 (cached)
+Compiler for C supports arguments -fno-link-libatomic: NO (cached)
+Compiler for C supports link arguments -Wl,-z,relro: YES (cached)
+Compiler for C supports link arguments -Wl,-z,now: YES (cached)
+Checking if "-fzero-call-used-regs=used-gpr" compiles: YES (cached)
+Compiler for C supports arguments -mcx16: YES (cached)
+Compiler for C supports arguments -msse2: YES (cached)
+Compiler for C supports arguments -D_GNU_SOURCE: YES (cached)
+Compiler for C supports arguments -D_FILE_OFFSET_BITS=64: YES (cached)
+Compiler for C supports arguments -D_LARGEFILE_SOURCE: YES (cached)
+Compiler for C supports arguments -fno-strict-aliasing: YES (cached)
+Compiler for C supports arguments -fno-common: YES (cached)
+Compiler for C supports arguments -fwrapv: YES (cached)
+Compiler for C supports arguments -ftrivial-auto-var-init=zero: YES (cached)
+Compiler for C supports arguments -fzero-call-used-regs=used-gpr: YES (cached)
+Compiler for C supports arguments -fstack-protector-strong: YES (cached)
+Compiler for C supports arguments -Wempty-body: YES (cached)
+Compiler for C supports arguments -Wendif-labels: YES (cached)
+Compiler for C supports arguments -Wexpansion-to-defined: YES (cached)
+Compiler for C supports arguments -Wformat-security: YES (cached)
+Compiler for C supports arguments -Wformat-y2k: YES (cached)
+Compiler for C supports arguments -Wignored-qualifiers: YES (cached)
+Compiler for C supports arguments -Wimplicit-fallthrough=2: YES (cached)
+Compiler for C supports arguments -Winit-self: YES (cached)
+Compiler for C supports arguments -Wmissing-format-attribute: YES (cached)
+Compiler for C supports arguments -Wmissing-prototypes: YES (cached)
+Compiler for C supports arguments -Wnested-externs: YES (cached)
+Compiler for C supports arguments -Wold-style-declaration: YES (cached)
+Compiler for C supports arguments -Wold-style-definition: YES (cached)
+Compiler for C supports arguments -Wredundant-decls: YES (cached)
+Compiler for C supports arguments -Wshadow=local: YES (cached)
+Compiler for C supports arguments -Wstrict-prototypes: YES (cached)
+Compiler for C supports arguments -Wtype-limits: YES (cached)
+Compiler for C supports arguments -Wundef: YES (cached)
+Compiler for C supports arguments -Wvla: YES (cached)
+Compiler for C supports arguments -Wwrite-strings: YES (cached)
+Compiler for C supports arguments -Wno-gnu-variable-sized-type-not-at-end: NO (cached)
+Compiler for C supports arguments -Wno-initializer-overrides: NO (cached)
+Compiler for C supports arguments -Wno-missing-include-dirs: YES (cached)
+Compiler for C supports arguments -Wno-psabi: YES (cached)
+Compiler for C supports arguments -Wno-shift-negative-value: YES (cached)
+Compiler for C supports arguments -Wno-string-plus-int: NO (cached)
+Compiler for C supports arguments -Wno-tautological-type-limit-compare: NO (cached)
+Compiler for C supports arguments -Wno-typedef-redefinition: NO (cached)
+Compiler for C++ supports arguments -mcx16: YES (cached)
+Compiler for C++ supports arguments -msse2: YES (cached)
+Compiler for C++ supports arguments -D_GNU_SOURCE: YES (cached)
+Compiler for C++ supports arguments -D_FILE_OFFSET_BITS=64: YES (cached)
+Compiler for C++ supports arguments -D_LARGEFILE_SOURCE: YES (cached)
+Compiler for C++ supports arguments -fno-strict-aliasing: YES (cached)
+Compiler for C++ supports arguments -fno-common: YES (cached)
+Compiler for C++ supports arguments -fwrapv: YES (cached)
+Compiler for C++ supports arguments -ftrivial-auto-var-init=zero: YES (cached)
+Compiler for C++ supports arguments -fzero-call-used-regs=used-gpr: YES (cached)
+Compiler for C++ supports arguments -D__STDC_LIMIT_MACROS: YES (cached)
+Compiler for C++ supports arguments -D__STDC_CONSTANT_MACROS: YES (cached)
+Compiler for C++ supports arguments -D__STDC_FORMAT_MACROS: YES (cached)
+Compiler for C++ supports arguments -fstack-protector-strong: YES (cached)
+Compiler for C++ supports arguments -Wempty-body: YES (cached)
+Compiler for C++ supports arguments -Wendif-labels: YES (cached)
+Compiler for C++ supports arguments -Wexpansion-to-defined: YES (cached)
+Compiler for C++ supports arguments -Wformat-security: YES (cached)
+Compiler for C++ supports arguments -Wformat-y2k: YES (cached)
+Compiler for C++ supports arguments -Wignored-qualifiers: YES (cached)
+Compiler for C++ supports arguments -Wimplicit-fallthrough=2: YES (cached)
+Compiler for C++ supports arguments -Winit-self: YES (cached)
+Compiler for C++ supports arguments -Wmissing-format-attribute: YES (cached)
+Compiler for C++ supports arguments -Wmissing-prototypes: NO (cached)
+Compiler for C++ supports arguments -Wnested-externs: NO (cached)
+Compiler for C++ supports arguments -Wold-style-declaration: NO (cached)
+Compiler for C++ supports arguments -Wold-style-definition: NO (cached)
+Compiler for C++ supports arguments -Wredundant-decls: YES (cached)
+Compiler for C++ supports arguments -Wshadow=local: YES (cached)
+Compiler for C++ supports arguments -Wstrict-prototypes: NO (cached)
+Compiler for C++ supports arguments -Wtype-limits: YES (cached)
+Compiler for C++ supports arguments -Wundef: YES (cached)
+Compiler for C++ supports arguments -Wvla: YES (cached)
+Compiler for C++ supports arguments -Wwrite-strings: YES (cached)
+Compiler for C++ supports arguments -Wno-gnu-variable-sized-type-not-at-end: NO (cached)
+Compiler for C++ supports arguments -Wno-initializer-overrides: NO (cached)
+Compiler for C++ supports arguments -Wno-missing-include-dirs: YES (cached)
+Compiler for C++ supports arguments -Wno-psabi: YES (cached)
+Compiler for C++ supports arguments -Wno-shift-negative-value: YES (cached)
+Compiler for C++ supports arguments -Wno-string-plus-int: NO (cached)
+Compiler for C++ supports arguments -Wno-tautological-type-limit-compare: NO (cached)
+Compiler for C++ supports arguments -Wno-typedef-redefinition: NO (cached)
+Program cgcc found: NO
+Library m found: YES
+Dependency threads found: YES unknown (cached)
+Library util found: YES
+Run-time dependency appleframeworks found: NO (tried framework)
+Dependency xencontrol found: YES 4.17.0 (cached)
+Dependency xenstore found: YES 4.0 (cached)
+Dependency xenforeignmemory found: YES 1.4 (cached)
+Dependency xengnttab found: YES 1.2 (cached)
+Dependency xenevtchn found: YES 1.2 (cached)
+Dependency xendevicemodel found: YES 1.4 (cached)
+Dependency xentoolcore found: YES 1.0 (cached)
+Dependency glib-2.0 found: YES 2.80.0 (cached)
+Dependency gmodule-no-export-2.0 found: YES 2.80.0 (cached)
+Dependency gio-2.0 found: YES 2.80.0 (cached)
+Program gdbus-codegen found: YES (/usr/bin/gdbus-codegen)
+Dependency gio-unix-2.0 found: YES 2.80.0 (cached)
+Program scripts/xml-preprocess.py found: YES (/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/python3 /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/scripts/xml-preprocess.py)
+Dependency pixman-1 found: YES 0.42.2 (cached)
+Dependency zlib found: YES 1.3 (cached)
+Has header "libaio.h" : YES (cached)
+Library aio found: YES
+Dependency liburing found: YES 2.5 (cached)
+Dependency libnfs found: YES 5.0.2 (cached)
+Run-time dependency appleframeworks found: NO (tried framework)
+Run-time dependency appleframeworks found: NO (tried framework)
+Dependency libseccomp found: YES 2.5.5 (cached)
+Header "seccomp.h" has symbol "SCMP_FLTATR_API_SYSRAWRC" with dependency libseccomp: YES (cached)
+Has header "cap-ng.h" : YES (cached)
+Library cap-ng found: YES
+Dependency xkbcommon found: YES 1.6.0 (cached)
+Dependency slirp found: YES 4.7.0 (cached)
+Has header "libvdeplug.h" : NO (cached)
+Dependency libpulse found: YES 16.1 (cached)
+Dependency alsa found: YES 1.2.11 (cached)
+Dependency jack found: YES 0.126.0 (cached)
+Dependency libpipewire-0.3 found: YES 1.0.5 (cached)
+Dependency sndio found: YES 1.9.0 (cached)
+Dependency spice-protocol found: YES 0.14.3 (cached)
+Dependency spice-server found: YES 0.15.1 (cached)
+Checking for function "shm_open" : YES (cached)
+Dependency libiscsi found: YES 1.19.0 (cached)
+Dependency libzstd found: YES 1.5.5 (cached)
+Found pkg-config: YES (/usr/bin/pkg-config) 1.8.1
+Run-time dependency qpl found: NO (tried pkgconfig)
+Run-time dependency libwd found: NO (tried pkgconfig)
+Run-time dependency libwd_comp found: NO (tried pkgconfig)
+Run-time dependency qatzip found: NO (tried pkgconfig)
+Dependency virglrenderer found: YES 1.0.0 (cached)
+Run-time dependency rutabaga_gfx_ffi found: NO (tried pkgconfig)
+Run-time dependency blkio found: NO (tried pkgconfig)
+Dependency libcurl found: YES 8.5.0 (cached)
+Dependency libudev found: YES 255 (cached)
+Run-time dependency igvm found: NO (tried pkgconfig)
+Library mpathpersist found: NO
+Dependency ncursesw found: YES 6.4.20240113 (cached)
+Has header "brlapi.h" : YES (cached)
+Library brlapi found: YES
+Dependency sdl2 found: YES 2.30.0 (cached)
+Run-time dependency sdl2_image found: NO (tried pkgconfig)
+Library rados found: YES
+Has header "rbd/librbd.h" : YES (cached)
+Library rbd found: YES
+Dependency glusterfs-api found: YES 7.11.1 (cached)
+Dependency libssh found: YES 0.10.6 (cached)
+Has header "bzlib.h" : YES (cached)
+Library bz2 found: YES
+Has header "lzfse.h" : NO (cached)
+Has header "sys/soundcard.h" : YES (cached)
+Dependency epoxy found: YES 1.5.10 (cached)
+Has header "epoxy/egl.h" with dependency epoxy: YES (cached)
+Dependency gbm found: YES 25.2.8-0ubuntu0.24.04.2 (cached)
+Did not find CMake 'cmake'
+Found CMake: NO
+Run-time dependency libcbor found: NO (tried pkgconfig and cmake)
+Dependency gnutls found: YES 3.8.3 (cached)
+Run-time dependency capstone found: NO (tried pkgconfig)
+Dependency gmp found: YES 6.3.0 (cached)
+Dependency gtk+-3.0 found: YES 3.24.41 (cached)
+Dependency gtk+-x11-3.0 found: YES 3.24.41 (cached)
+Dependency vte-2.91 found: YES 0.76.0 (cached)
+Dependency x11 found: YES 1.8.7 (cached)
+Dependency libpng found: YES 1.6.43 (cached)
+Dependency libjpeg found: YES 2.1.5 (cached)
+Has header "sasl/sasl.h" : YES (cached)
+Library sasl2 found: YES
+Has header "security/pam_appl.h" : NO (cached)
+Has header "snappy-c.h" : NO (cached)
+Has header "lzo/lzo1x.h" : NO (cached)
+Has header "numa.h" : YES (cached)
+Library numa found: YES
+Library fdt found: YES
+Has header "rdma/rdma_cma.h" : YES (cached)
+Library rdmacm found: YES
+Library ibverbs found: YES
+Dependency libcacard found: YES 2.8.0 (cached)
+Run-time dependency u2f-emu found: NO (tried pkgconfig)
+Run-time dependency canokey-qemu found: NO (tried pkgconfig)
+Dependency libusbredirparser-0.5 found: YES 0.13.0 (cached)
+Dependency libusb-1.0 found: YES 1.0.27 (cached)
+Dependency libpmem found: YES 1.13.1 (cached)
+Run-time dependency libdaxctl found: NO (tried pkgconfig)
+Dependency libtasn1 found: YES 4.19.0 (cached)
+Run-time dependency libkeyutils found: NO (tried pkgconfig)
+Checking for function "gettid" : YES (cached)
+Dependency libselinux found: YES 3.5 (cached)
+Checking for function "malloc_trim" : YES (cached)
+Dependency fuse3 found: YES 3.14.0 (cached)
+Dependency libbpf found: YES 1.3.0 (cached)
+Run-time dependency libxdp found: NO (tried pkgconfig)
+Run-time dependency libdw found: NO (tried pkgconfig)
+Header "linux/fs.h" has symbol "FIFREEZE" : YES (cached)
+Header "linux/fs.h" has symbol "FITRIM" : YES (cached)
+Checking for function "numa_has_preferred_many" with dependency -lnuma: YES (cached)
+Has header "sys/epoll.h" : YES (cached)
+Has header "linux/magic.h" : YES (cached)
+Has header "valgrind/valgrind.h" : NO (cached)
+Has header "linux/btrfs.h" : YES (cached)
+Has header "libdrm/drm.h" : YES (cached)
+Has header "linux/openat2.h" : YES (cached)
+Has header "pty.h" : YES (cached)
+Has header "sys/disk.h" : NO (cached)
+Has header "sys/ioccom.h" : NO (cached)
+Has header "sys/kcov.h" : NO (cached)
+Checking for function "close_range" : YES (cached)
+Checking for function "accept4" : YES (cached)
+Checking for function "clock_adjtime" : YES (cached)
+Checking for function "dup3" : YES (cached)
+Checking for function "fallocate" : YES (cached)
+Checking for function "posix_fallocate" : YES (cached)
+Checking for function "sched_getcpu" : NO (cached)
+Checking for function "posix_memalign" : YES (cached)
+Checking for function "_aligned_malloc" : NO (cached)
+Checking for function "valloc" : YES (cached)
+Checking for function "memalign" : YES (cached)
+Checking for function "ppoll" : YES (cached)
+Checking for function "preadv" : YES (cached)
+Checking for function "pthread_fchdir_np" : NO (cached)
+Checking for function "sendfile" : YES (cached)
+Checking for function "setns" : YES (cached)
+Checking for function "unshare" : YES (cached)
+Checking for function "syncfs" : YES (cached)
+Checking for function "sync_file_range" : YES (cached)
+Checking for function "timerfd_create" : YES (cached)
+Checking for function "getloadavg" : YES (cached)
+Checking for function "htonll" : NO (cached)
+Checking for function "copy_file_range" : YES (cached)
+Checking for function "getifaddrs" : YES (cached)
+Checking for function "openpty" with dependency -lutil: YES (cached)
+Checking for function "strchrnul" : YES (cached)
+Checking for function "system" : YES (cached)
+Checking for function "rbd_namespace_exists" with dependencies -lrbd, -lrados: YES (cached)
+Checking for function "ibv_advise_mr" with dependencies -lrdmacm, -libverbs: YES (cached)
+Header "sys/inotify.h" has symbol "inotify_init" : YES (cached)
+Header "sys/inotify.h" has symbol "inotify_init1" : YES (cached)
+Checking for function "inotify_init1" : YES (cached)
+Header "linux/blkzoned.h" has symbol "BLKOPENZONE" : YES (cached)
+Header "sys/epoll.h" has symbol "epoll_create1" : YES (cached)
+Header "linux/falloc.h" has symbol "FALLOC_FL_PUNCH_HOLE" : YES (cached)
+Header "linux/falloc.h" has symbol "FALLOC_FL_KEEP_SIZE" : YES (cached)
+Header "linux/falloc.h" has symbol "FALLOC_FL_ZERO_RANGE" : YES (cached)
+Has header "linux/fiemap.h" : YES (cached)
+Header "linux/fs.h" has symbol "FS_IOC_FIEMAP" : YES (cached)
+Header "sched.h" has symbol "getcpu" : YES (cached)
+Checking for function "getrandom" : YES (cached)
+Header "sys/random.h" has symbol "GRND_NONBLOCK" : YES (cached)
+Header "sys/prctl.h" has symbol "PR_SET_TIMERSLACK" : YES (cached)
+Header "linux/rtnetlink.h" has symbol "IFLA_PROTO_DOWN" : YES (cached)
+Header "sys/sysmacros.h" has symbol "makedev" : YES (cached)
+Header "getopt.h" has symbol "optreset" : NO (cached)
+Header "netinet/in.h" has symbol "IPPROTO_MPTCP" : YES (cached)
+Header "libaio.h" has symbol "io_prep_pwritev2" : YES (cached)
+Header "liburing.h" has symbol "io_uring_prep_writev2" : YES (cached)
+Header "liburing.h" has symbol "io_uring_cq_has_overflow" : YES (cached)
+Header "netinet/tcp.h" has symbol "TCP_KEEPCNT" : YES (cached)
+Header "netinet/tcp.h" has symbol "TCP_KEEPIDLE" : YES (cached)
+Header "netinet/tcp.h" has symbol "TCP_KEEPINTVL" : YES (cached)
+Checking whether type "struct sigevent" has member "sigev_notify_thread_id" : NO (cached)
+Checking whether type "struct stat" has member "st_atim" : YES (cached)
+Checking whether type "struct blk_zone" has member "capacity" : YES (cached)
+Checking for type "struct iovec" : YES (cached)
+Checking for type "struct utmpx" : YES (cached)
+Checking for type "struct mmsghdr" : YES (cached)
+Header "asm/hwprobe.h" has symbol "RISCV_HWPROBE_EXT_ZBA" : NO (cached)
+Header "linux/vm_sockets.h" has symbol "AF_VSOCK" : YES (cached)
+Checking for function "spice_qxl_gl_scanout2" with dependency spice-server: NO (cached)
+Program scripts/minikconf.py found: YES (/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/python3 /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/scripts/minikconf.py)
+Configuring riscv64-softmmu-config-target.h using configuration
+Configuring riscv64-softmmu-config-devices.mak with command
+Reading depfile: /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/meson-private/riscv64-softmmu-config-devices.mak.d
+Configuring riscv64-softmmu-config-devices.h using configuration
+Configuring riscv64-linux-user-config-target.h using configuration
+Configuring x86_64-softmmu-config-target.h using configuration
+Configuring x86_64-softmmu-config-devices.mak with command
+Reading depfile: /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/meson-private/x86_64-softmmu-config-devices.mak.d
+Configuring x86_64-softmmu-config-devices.h using configuration
+Program scripts/make-config-poison.sh found: YES (/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/scripts/make-config-poison.sh)
+
+Executing subproject libvhost-user 
+
+libvhost-user| Project name: libvhost-user
+libvhost-user| Project version: undefined
+libvhost-user| C compiler for the host machine: cc -m64 (gcc 13.3.0 "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0")
+libvhost-user| C linker for the host machine: cc -m64 ld.bfd 2.42
+libvhost-user| Compiler for C supports arguments -Wsign-compare: YES (cached)
+libvhost-user| Compiler for C supports arguments -Wdeclaration-after-statement: YES (cached)
+libvhost-user| Compiler for C supports arguments -Wstrict-aliasing: YES (cached)
+libvhost-user| Dependency threads found: YES unknown (cached)
+libvhost-user| Dependency glib-2.0 found: YES 2.80.0 (overridden)
+libvhost-user| Build targets in project: 4
+libvhost-user| Subproject libvhost-user finished.
+
+
+Executing subproject libvduse 
+
+libvduse| Project name: libvduse
+libvduse| Project version: undefined
+libvduse| C compiler for the host machine: cc -m64 (gcc 13.3.0 "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0")
+libvduse| C linker for the host machine: cc -m64 ld.bfd 2.42
+libvduse| Compiler for C supports arguments -Wsign-compare: YES (cached)
+libvduse| Compiler for C supports arguments -Wdeclaration-after-statement: YES (cached)
+libvduse| Compiler for C supports arguments -Wstrict-aliasing: YES (cached)
+libvduse| Build targets in project: 5
+libvduse| Subproject libvduse finished.
+
+Configuring config-host.h using configuration
+Configuring run using configuration
+Program scripts/hxtool found: YES (/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/scripts/hxtool)
+Program scripts/shaderinclude.py found: YES (/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/python3 /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/scripts/shaderinclude.py)
+Program scripts/qapi-gen.py found: YES (/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/python3 /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/scripts/qapi-gen.py)
+Program scripts/qemu-version.sh found: YES (/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/scripts/qemu-version.sh)
+
+Executing subproject keycodemapdb 
+
+keycodemapdb| Project name: keycodemapdb
+keycodemapdb| Project version: undefined
+keycodemapdb| Program tools/keymap-gen found: YES (/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/subprojects/keycodemapdb/tools/keymap-gen)
+keycodemapdb| Build targets in project: 440
+keycodemapdb| Subproject keycodemapdb finished.
+
+Program scripts/decodetree.py found: YES (/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/python3 /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/scripts/decodetree.py)
+Program ../scripts/modules/module_block.py found: YES (/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/python3 /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/block/../scripts/modules/module_block.py)
+Program ../scripts/block-coroutine-wrapper.py found: YES (/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/python3 /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/block/../scripts/block-coroutine-wrapper.py)
+Configuring qemu-plugin.symbols with command
+Program scripts/modinfo-collect.py found: YES (/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/python3 /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/scripts/modinfo-collect.py)
+Program scripts/modinfo-generate.py found: YES (/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/python3 /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/scripts/modinfo-generate.py)
+Program nm found: YES
+Program scripts/undefsym.py found: YES (/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/python3 /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/scripts/undefsym.py)
+Message: Rust enabled but it is only used by system emulators.
+
+Executing subproject anyhow-1-rs 
+
+anyhow-1-rs| Project name: anyhow-1-rs
+anyhow-1-rs| Project version: 1.0.98
+anyhow-1-rs| Rust compiler for the host machine: rustc -C linker=cc -C link-arg=-m64 (rustc 1.98.1 "1.98.1")
+anyhow-1-rs| Rust linker for the host machine: rustc -C linker=cc -C link-arg=-m64 ld.bfd 2.42
+anyhow-1-rs| Build targets in project: 527
+anyhow-1-rs| Subproject anyhow-1-rs finished.
+
+
+Executing subproject bilge-0.2-rs 
+
+bilge-0.2-rs| Project name: bilge-0.2-rs
+bilge-0.2-rs| Project version: 0.2.0
+bilge-0.2-rs| Rust compiler for the host machine: rustc -C linker=cc -C link-arg=-m64 (rustc 1.98.1 "1.98.1")
+bilge-0.2-rs| Rust linker for the host machine: rustc -C linker=cc -C link-arg=-m64 ld.bfd 2.42
+
+Executing subproject bilge-0.2-rs:arbitrary-int-1-rs
+
+arbitrary-int-1-rs| Project name: arbitrary-int-1-rs
+arbitrary-int-1-rs| Project version: 1.2.7
+arbitrary-int-1-rs| Rust compiler for the host machine: rustc -C linker=cc -C link-arg=-m64 (rustc 1.98.1 "1.98.1")
+arbitrary-int-1-rs| Rust linker for the host machine: rustc -C linker=cc -C link-arg=-m64 ld.bfd 2.42
+arbitrary-int-1-rs| Build targets in project: 528
+arbitrary-int-1-rs| Subproject arbitrary-int-1-rs finished.
+
+
+Executing subproject bilge-0.2-rs:bilge-impl-0.2-rs
+
+bilge-impl-0.2-rs| Project name: bilge-impl-0.2-rs
+bilge-impl-0.2-rs| Project version: 0.2.0
+bilge-impl-0.2-rs| Rust compiler for the host machine: rustc -C linker=cc -C link-arg=-m64 (rustc 1.98.1 "1.98.1")
+bilge-impl-0.2-rs| Rust linker for the host machine: rustc -C linker=cc -C link-arg=-m64 ld.bfd 2.42
+
+Executing subproject bilge-0.2-rs:bilge-impl-0.2-rs:itertools-0.11-rs
+
+itertools-0.11-rs| Project name: itertools-0.11-rs
+itertools-0.11-rs| Project version: 0.11.0
+itertools-0.11-rs| Rust compiler for the host machine: rustc -C linker=cc -C link-arg=-m64 (rustc 1.98.1 "1.98.1")
+itertools-0.11-rs| Rust linker for the host machine: rustc -C linker=cc -C link-arg=-m64 ld.bfd 2.42
+
+Executing subproject bilge-0.2-rs:bilge-impl-0.2-rs:itertools-0.11-rs:either-1-rs
+
+either-1-rs| Project name: either-1-rs
+either-1-rs| Project version: 1.12.0
+either-1-rs| Rust compiler for the host machine: rustc -C linker=cc -C link-arg=-m64 (rustc 1.98.1 "1.98.1")
+either-1-rs| Rust linker for the host machine: rustc -C linker=cc -C link-arg=-m64 ld.bfd 2.42
+either-1-rs| Build targets in project: 529
+either-1-rs| Subproject either-1-rs finished.
+
+itertools-0.11-rs| Dependency either-1-rs found: YES 1.12.0 (overridden)
+itertools-0.11-rs| Build targets in project: 530
+itertools-0.11-rs| Subproject itertools-0.11-rs finished.
+
+
+Executing subproject bilge-0.2-rs:bilge-impl-0.2-rs:proc-macro-error-attr-1-rs
+
+proc-macro-error-attr-1-rs| Project name: proc-macro-error-attr-1-rs
+proc-macro-error-attr-1-rs| Project version: 1.12.0
+proc-macro-error-attr-1-rs| Rust compiler for the host machine: rustc -C linker=cc -C link-arg=-m64 (rustc 1.98.1 "1.98.1")
+proc-macro-error-attr-1-rs| Rust linker for the host machine: rustc -C linker=cc -C link-arg=-m64 ld.bfd 2.42
+
+Executing subproject bilge-0.2-rs:bilge-impl-0.2-rs:proc-macro-error-attr-1-rs:proc-macro2-1-rs
+
+proc-macro2-1-rs| Project name: proc-macro2-1-rs
+proc-macro2-1-rs| Project version: 1.0.95
+proc-macro2-1-rs| Rust compiler for the host machine: rustc -C linker=cc -C link-arg=-m64 (rustc 1.98.1 "1.98.1")
+proc-macro2-1-rs| Rust linker for the host machine: rustc -C linker=cc -C link-arg=-m64 ld.bfd 2.42
+
+Executing subproject bilge-0.2-rs:bilge-impl-0.2-rs:proc-macro-error-attr-1-rs:proc-macro2-1-rs:unicode-ident-1-rs
+
+unicode-ident-1-rs| Project name: unicode-ident-1-rs
+unicode-ident-1-rs| Project version: 1.0.12
+unicode-ident-1-rs| Rust compiler for the host machine: rustc -C linker=cc -C link-arg=-m64 (rustc 1.98.1 "1.98.1")
+unicode-ident-1-rs| Rust linker for the host machine: rustc -C linker=cc -C link-arg=-m64 ld.bfd 2.42
+unicode-ident-1-rs| Build targets in project: 531
+unicode-ident-1-rs| Subproject unicode-ident-1-rs finished.
+
+proc-macro2-1-rs| Dependency unicode-ident-1-rs found: YES 1.0.12 (overridden)
+proc-macro2-1-rs| Build targets in project: 532
+proc-macro2-1-rs| Subproject proc-macro2-1-rs finished.
+
+
+Executing subproject bilge-0.2-rs:bilge-impl-0.2-rs:proc-macro-error-attr-1-rs:quote-1-rs
+
+quote-1-rs| Project name: quote-1-rs
+quote-1-rs| Project version: 1.12.0
+quote-1-rs| Rust compiler for the host machine: rustc -C linker=cc -C link-arg=-m64 (rustc 1.98.1 "1.98.1")
+quote-1-rs| Rust linker for the host machine: rustc -C linker=cc -C link-arg=-m64 ld.bfd 2.42
+quote-1-rs| Dependency proc-macro2-1-rs found: YES 1.0.95 (overridden)
+quote-1-rs| Build targets in project: 533
+quote-1-rs| Subproject quote-1-rs finished.
+
+proc-macro-error-attr-1-rs| Dependency proc-macro2-1-rs found: YES 1.0.95 (overridden)
+proc-macro-error-attr-1-rs| Dependency quote-1-rs found: YES 1.12.0 (overridden)
+proc-macro-error-attr-1-rs| Build targets in project: 534
+proc-macro-error-attr-1-rs| Subproject proc-macro-error-attr-1-rs finished.
+
+
+Executing subproject bilge-0.2-rs:bilge-impl-0.2-rs:proc-macro-error-1-rs
+
+proc-macro-error-1-rs| Project name: proc-macro-error-1-rs
+proc-macro-error-1-rs| Project version: 1.0.4
+proc-macro-error-1-rs| Rust compiler for the host machine: rustc -C linker=cc -C link-arg=-m64 (rustc 1.98.1 "1.98.1")
+proc-macro-error-1-rs| Rust linker for the host machine: rustc -C linker=cc -C link-arg=-m64 ld.bfd 2.42
+
+Executing subproject bilge-0.2-rs:bilge-impl-0.2-rs:proc-macro-error-1-rs:syn-2-rs
+
+syn-2-rs| Project name: syn-2-rs
+syn-2-rs| Project version: 2.0.104
+syn-2-rs| Rust compiler for the host machine: rustc -C linker=cc -C link-arg=-m64 (rustc 1.98.1 "1.98.1")
+syn-2-rs| Rust linker for the host machine: rustc -C linker=cc -C link-arg=-m64 ld.bfd 2.42
+syn-2-rs| Dependency proc-macro2-1-rs found: YES 1.0.95 (overridden)
+syn-2-rs| Dependency quote-1-rs found: YES 1.12.0 (overridden)
+syn-2-rs| Dependency unicode-ident-1-rs found: YES 1.0.12 (overridden)
+syn-2-rs| Build targets in project: 535
+syn-2-rs| Subproject syn-2-rs finished.
+
+proc-macro-error-1-rs| Dependency proc-macro-error-attr-1-rs found: YES 1.12.0 (overridden)
+proc-macro-error-1-rs| Dependency proc-macro2-1-rs found: YES 1.0.95 (overridden)
+proc-macro-error-1-rs| Dependency quote-1-rs found: YES 1.12.0 (overridden)
+proc-macro-error-1-rs| Dependency syn-2-rs found: YES 2.0.104 (overridden)
+proc-macro-error-1-rs| Build targets in project: 536
+proc-macro-error-1-rs| Subproject proc-macro-error-1-rs finished.
+
+bilge-impl-0.2-rs| Dependency itertools-0.11-rs found: YES 0.11.0 (overridden)
+bilge-impl-0.2-rs| Dependency proc-macro-error-attr-1-rs found: YES 1.12.0 (overridden)
+bilge-impl-0.2-rs| Dependency proc-macro-error-1-rs found: YES 1.0.4 (overridden)
+bilge-impl-0.2-rs| Dependency quote-1-rs found: YES 1.12.0 (overridden)
+bilge-impl-0.2-rs| Dependency syn-2-rs found: YES 2.0.104 (overridden)
+bilge-impl-0.2-rs| Dependency proc-macro2-1-rs found: YES 1.0.95 (overridden)
+bilge-impl-0.2-rs| Build targets in project: 537
+bilge-impl-0.2-rs| Subproject bilge-impl-0.2-rs finished.
+
+bilge-0.2-rs| Dependency arbitrary-int-1-rs found: YES 1.2.7 (overridden)
+bilge-0.2-rs| Dependency bilge-impl-0.2-rs found: YES 0.2.0 (overridden)
+bilge-0.2-rs| Build targets in project: 538
+bilge-0.2-rs| Subproject bilge-0.2-rs finished.
+
+
+Executing subproject foreign-0.3-rs 
+
+foreign-0.3-rs| Project name: foreign-0.3-rs
+foreign-0.3-rs| Project version: 0.2.0
+foreign-0.3-rs| Rust compiler for the host machine: rustc -C linker=cc -C link-arg=-m64 (rustc 1.98.1 "1.98.1")
+foreign-0.3-rs| Rust linker for the host machine: rustc -C linker=cc -C link-arg=-m64 ld.bfd 2.42
+
+Executing subproject foreign-0.3-rs:libc-0.2-rs
+
+libc-0.2-rs| Project name: libc-0.2-rs
+libc-0.2-rs| Project version: 0.2.162
+libc-0.2-rs| Rust compiler for the host machine: rustc -C linker=cc -C link-arg=-m64 (rustc 1.98.1 "1.98.1")
+libc-0.2-rs| Rust linker for the host machine: rustc -C linker=cc -C link-arg=-m64 ld.bfd 2.42
+libc-0.2-rs| Build targets in project: 539
+libc-0.2-rs| Subproject libc-0.2-rs finished.
+
+foreign-0.3-rs| Dependency libc-0.2-rs found: YES 0.2.162 (overridden)
+foreign-0.3-rs| Build targets in project: 540
+foreign-0.3-rs| Subproject foreign-0.3-rs finished.
+
+
+Executing subproject glib-sys-0.21-rs 
+
+glib-sys-0.21-rs| Project name: glib-sys-0.21-rs
+glib-sys-0.21-rs| Project version: 0.21.2
+glib-sys-0.21-rs| Rust compiler for the host machine: rustc -C linker=cc -C link-arg=-m64 (rustc 1.98.1 "1.98.1")
+glib-sys-0.21-rs| Rust linker for the host machine: rustc -C linker=cc -C link-arg=-m64 ld.bfd 2.42
+glib-sys-0.21-rs| Dependency libc-0.2-rs found: YES 0.2.162 (overridden)
+glib-sys-0.21-rs| Build targets in project: 541
+glib-sys-0.21-rs| Subproject glib-sys-0.21-rs finished.
+
+
+Executing subproject probe-0.5-rs 
+
+probe-0.5-rs| Project name: probe-0.5-rs
+probe-0.5-rs| Project version: 0.5.2
+probe-0.5-rs| Rust compiler for the host machine: rustc -C linker=cc -C link-arg=-m64 (rustc 1.98.1 "1.98.1")
+probe-0.5-rs| Rust linker for the host machine: rustc -C linker=cc -C link-arg=-m64 ld.bfd 2.42
+probe-0.5-rs| Build targets in project: 542
+probe-0.5-rs| Subproject probe-0.5-rs finished.
+
+Dependency anyhow-1-rs found: YES 1.0.98 (overridden)
+Dependency bilge-0.2-rs found: YES 0.2.0 (overridden)
+Dependency bilge-impl-0.2-rs found: YES 0.2.0 (overridden)
+Dependency foreign-0.3-rs found: YES 0.2.0 (overridden)
+Dependency glib-sys-0.21-rs found: YES 0.21.2 (overridden)
+Dependency libc-0.2-rs found: YES 0.2.162 (overridden)
+Dependency probe-0.5-rs found: YES 0.5.2 (overridden)
+
+Executing subproject attrs-0.2-rs 
+
+attrs-0.2-rs| Project name: attrs-0.2-rs
+attrs-0.2-rs| Project version: 0.2.9
+attrs-0.2-rs| Rust compiler for the host machine: rustc -C linker=cc -C link-arg=-m64 (rustc 1.98.1 "1.98.1")
+attrs-0.2-rs| Rust linker for the host machine: rustc -C linker=cc -C link-arg=-m64 ld.bfd 2.42
+attrs-0.2-rs| Dependency proc-macro2-1-rs found: YES 1.0.95 (overridden)
+attrs-0.2-rs| Dependency syn-2-rs found: YES 2.0.104 (overridden)
+attrs-0.2-rs| Build targets in project: 543
+attrs-0.2-rs| Subproject attrs-0.2-rs finished.
+
+Dependency quote-1-rs found: YES 1.12.0 (overridden)
+Dependency syn-2-rs found: YES 2.0.104 (overridden)
+Dependency proc-macro2-1-rs found: YES 1.0.95 (overridden)
+Dependency attrs-0.2-rs found: YES 0.2.9 (overridden)
+../rust/common/meson.build:20: WARNING: Project targets '>=1.5.0' but uses feature introduced in '1.8.0': rust.doctest.
+Program /home/yzy/.cargo/bin/rustdoc found: YES (/home/yzy/.cargo/bin/rustdoc)
+Configuring bindgen_args.mak with command
+Reading depfile: /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/meson-private/bindgen_args.d
+Program bindgen found: YES 0.73.2 0.73.2 (/home/yzy/.cargo/bin/bindgen)
+../rust/bits/meson.build:12: WARNING: Project targets '>=1.5.0' but uses feature introduced in '1.8.0': rust.doctest.
+../rust/util/meson.build:16: WARNING: Project targets '>=1.5.0' but uses feature introduced in '1.8.0': rust.doctest.
+../rust/bql/meson.build:22: WARNING: Project targets '>=1.5.0' but uses feature introduced in '1.8.0': rust.doctest.
+../rust/migration/meson.build:14: WARNING: Project targets '>=1.5.0' but uses feature introduced in '1.8.0': rust.doctest.
+../rust/qom/meson.build:13: WARNING: Project targets '>=1.5.0' but uses feature introduced in '1.8.0': rust.doctest.
+Configuring lib.rs using configuration
+Program cargo found: YES (/home/yzy/.cargo/bin/cargo)
+Program scripts/feature_to_c.py found: YES (/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/python3 /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/scripts/feature_to_c.py)
+Program scripts/rust/rust_root_crate.sh found: YES (/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/scripts/rust/rust_root_crate.sh)
+WARNING: Project targets '>=1.5.0' but uses feature introduced in '1.8.0': objects in Rust targets.
+Configuring 50-qemu-gpu.json using configuration
+Configuring 50-edk2-i386-secure.json using configuration
+Configuring 50-edk2-x86_64-secure.json using configuration
+Configuring 60-edk2-aarch64.json using configuration
+Configuring 60-edk2-arm.json using configuration
+Configuring 60-edk2-i386.json using configuration
+Configuring 60-edk2-x86_64.json using configuration
+Configuring 60-edk2-loongarch64.json using configuration
+Configuring 60-edk2-riscv64.json using configuration
+Program dtc found: YES (/usr/bin/dtc)
+Program /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/sphinx-build found: YES (/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/sphinx-build)
+Program bash found: YES 5.2.21 5.2.21 (/usr/bin/bash)
+Program /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/scripts/decodetree.py found: YES (/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/python3 /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/scripts/decodetree.py)
+
+Executing subproject berkeley-softfloat-3 
+
+berkeley-softfloat-3| Project name: berkeley-softfloat-3
+berkeley-softfloat-3| Project version: undefined
+berkeley-softfloat-3| C compiler for the host machine: cc -m64 (gcc 13.3.0 "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0")
+berkeley-softfloat-3| C linker for the host machine: cc -m64 ld.bfd 2.42
+berkeley-softfloat-3| Configuring platform.h using configuration
+berkeley-softfloat-3| Build targets in project: 681
+berkeley-softfloat-3| Subproject berkeley-softfloat-3 finished.
+
+
+Executing subproject berkeley-testfloat-3 
+
+berkeley-testfloat-3| Project name: berkeley-testfloat-3
+berkeley-testfloat-3| Project version: undefined
+berkeley-testfloat-3| C compiler for the host machine: cc -m64 (gcc 13.3.0 "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0")
+berkeley-testfloat-3| C linker for the host machine: cc -m64 ld.bfd 2.42
+berkeley-testfloat-3| Configuring platform.h using configuration
+berkeley-testfloat-3| Compiler for C supports arguments -Wno-ignored-pragmas: NO (cached)
+berkeley-testfloat-3| Build targets in project: 683
+berkeley-testfloat-3| Subproject berkeley-testfloat-3 finished.
+
+Program diff found: YES (/usr/bin/diff)
+Program dbus-daemon found: YES (/usr/bin/dbus-daemon)
+Run-time dependency gvnc-1.0 found: NO (tried pkgconfig)
+Run-time dependency sysprof-capture-4 found: NO (tried pkgconfig)
+Dependency glib-2.0 found: YES 2.80.0 (cached)
+Program initrd-stress.sh found: YES (/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/tests/migration-stress/initrd-stress.sh)
+Program xgettext found: YES (/usr/bin/xgettext)
+Program msgfmt found: YES (/usr/bin/msgfmt)
+Program msginit found: YES (/usr/bin/msginit)
+Program msgmerge found: YES (/usr/bin/msgmerge)
+Program xgettext found: YES (/usr/bin/xgettext)
+Build targets in project: 947
+WARNING: Project specifies a minimum meson_version '>=1.5.0' but uses features which were added in newer versions:
+ * 1.8.0: {'objects in Rust targets', 'rust.doctest'}
+
+qemu 10.2.50
+
+  Build environment
+    Build directory                 : /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build
+    Source path                     : /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy
+    Download dependencies           : YES
+
+  Directories
+    Install prefix                  : /usr/local
+    BIOS directory                  : share/qemu
+    firmware path                   : share/qemu-firmware
+    binary directory                : /usr/local/bin
+    library directory               : /usr/local/lib/x86_64-linux-gnu
+    module directory                : lib/x86_64-linux-gnu/qemu
+    libexec directory               : /usr/local/libexec
+    include directory               : /usr/local/include
+    config directory                : /usr/local/etc
+    local state directory           : /var/local
+    Manual directory                : /usr/local/share/man
+    Doc directory                   : /usr/local/share/doc
+
+  Host binaries
+    python                          : /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/python3 (version: 3.12)
+    sphinx-build                    : /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/sphinx-build
+    gdb                             : 
+    iasl                            : NO
+    genisoimage                     : 
+    smbd                            : /usr/sbin/smbd
+
+  Configurable features
+    Documentation                   : YES
+    system-mode emulation           : YES
+    user-mode emulation             : YES
+    block layer                     : YES
+    Install blobs                   : YES
+    module support                  : NO
+    fuzzing support                 : NO
+    Audio drivers                   : pa sndio oss
+    Trace backends                  : log
+    QOM debugging                   : YES
+    Relocatable install             : YES
+    vhost-kernel support            : YES
+    vhost-net support               : YES
+    vhost-user support              : YES
+    vhost-user-crypto support       : YES
+    vhost-user-blk server support   : YES
+    vhost-vdpa support              : YES
+    build guest agent               : YES
+
+  Compilation
+    host CPU                        : x86_64
+    host endianness                 : little
+    C compiler                      : cc -m64
+    Host C compiler                 : cc -m64
+    C++ compiler                    : c++ -m64
+    Objective-C compiler            : NO
+    Rust support                    : YES
+    Rust target                     : x86_64-unknown-linux-gnu
+    rustc                           : rustc -C linker=cc -C link-arg=-m64
+    rustc version                   : 1.98.1
+    rustdoc                         : /home/yzy/.cargo/bin/rustdoc
+    bindgen                         : /home/yzy/.cargo/bin/bindgen
+    bindgen version                 : 0.73.2
+    CFLAGS                          : -O0 -g -O2
+    CXXFLAGS                        : -O0 -g -O2
+    LDFLAGS                         : -O0
+    QEMU_CFLAGS                     : -mcx16 -msse2 -D_GNU_SOURCE -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -fno-strict-aliasing -fno-common -fwrapv -ftrivial-auto-var-init=zero -fzero-call-used-regs=used-gpr -fstack-protector-strong
+    QEMU_CXXFLAGS                   : -mcx16 -msse2 -D_GNU_SOURCE -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -fno-strict-aliasing -fno-common -fwrapv -ftrivial-auto-var-init=zero -fzero-call-used-regs=used-gpr -D__STDC_LIMIT_MACROS -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -fstack-protector-strong
+    QEMU_LDFLAGS                    : -fstack-protector-strong -Wl,-z,relro -Wl,-z,now
+    link-time optimization (LTO)    : NO
+    PIE                             : YES
+    static build                    : NO
+    malloc trim support             : YES
+    membarrier                      : NO
+    debug graph lock                : NO
+    debug stack usage               : NO
+    mutex debugging                 : NO
+    memory allocator                : system
+    avx2 optimization               : YES
+    avx512bw optimization           : YES
+    gcov                            : NO
+    thread sanitizer                : NO
+    CFI support                     : NO
+    strip binaries                  : NO
+    sparse                          : NO
+    mingw32 support                 : NO
+
+  Cross compilers
+    x86_64                          : cc
+
+  Targets and accelerators
+    KVM support                     : YES
+    Nitro support                   : YES
+    HVF support                     : NO
+    WHPX support                    : NO
+    NVMM support                    : NO
+    MSHV support                    : YES
+    Xen support                     : Cleaning... 0 files.
+YES
+    xen ctrl version                : 4.17.0
+    Xen emulation                   : YES
+    TCG support                     : YES
+    TCG backend                     : native (x86_64)
+    TCG plugins                     : YES
+    TCG debug enabled               : NO
+    syscall buffer debugging support: NO
+    target list                     : riscv64-softmmu riscv64-linux-user x86_64-softmmu
+    default devices                 : YES
+    out of process emulation        : YES
+    vfio-user server                : NO
+
+  Block layer support
+    coroutine backend               : ucontext
+    coroutine pool                  : YES
+    Block whitelist (rw)            : 
+    Block whitelist (ro)            : 
+    Use block whitelist in tools    : NO
+    VirtFS (9P) support             : YES
+    replication support             : YES
+    bochs support                   : YES
+    cloop support                   : YES
+    dmg support                     : YES
+    qcow v1 support                 : YES
+    vdi support                     : YES
+    vhdx support                    : YES
+    vmdk support                    : YES
+    vpc support                     : YES
+    vvfat support                   : YES
+    qed support                     : YES
+    parallels support               : YES
+    FUSE exports                    : YES 3.14.0
+    VDUSE block exports             : YES
+
+  Crypto
+    TLS priority                    : NORMAL
+    GNUTLS support                  : YES 3.8.3
+      GNUTLS bug 1717 workaround    : NO
+    libgcrypt                       : NO
+    nettle                          : NO
+    SM4 ALG support                 : NO
+    SM3 ALG support                 : NO
+    AF_ALG support                  : NO
+    rng-none                        : NO
+    Linux keyring                   : YES
+    Linux keyutils                  : NO
+
+  User interface
+    D-Bus display                   : YES
+    SDL support                     : YES 2.30.0
+    SDL image support               : NO
+    GTK support                     : YES
+    pixman                          : YES 0.42.2
+    VTE support                     : YES 0.76.0
+    PNG support                     : YES 1.6.43
+    VNC support                     : YES
+    VNC SASL support                : YES
+    VNC JPEG support                : YES 2.1.5
+    spice protocol support          : YES 0.14.3
+      spice server support          : YES 0.15.1
+    curses support                  : YES
+    brlapi support                  : YES
+
+  Graphics backends
+    VirGL support                   : YES 1.0.0
+    Rutabaga support                : NO
+
+  Audio backends
+    OSS support                     : YES
+    sndio support                   : YES 1.9.0
+    ALSA support                    : YES 1.2.11
+    PulseAudio support              : YES 16.1
+    PipeWire support                : YES 1.0.5
+    JACK support                    : YES 0.126.0
+
+  Network backends
+    AF_XDP support                  : NO
+    passt support                   : YES
+    slirp support                   : YES 4.7.0
+    vde support                     : NO
+    netmap support                  : NO
+    l2tpv3 support                  : YES
+
+  Dependencies
+    libtasn1                        : YES 4.19.0
+    PAM                             : NO
+    iconv support                   : YES
+    blkio support                   : NO
+    curl support                    : YES 8.5.0
+    Multipath support               : NO
+    Linux AIO support               : YES
+    Linux io_uring support          : YES 2.5
+    ATTR/XATTR support              : YES
+    RDMA support                    : YES
+    fdt support                     : YES
+    libcap-ng support               : YES
+    bpf support                     : YES 1.3.0
+    rbd support                     : YES
+    smartcard support               : YES 2.8.0
+    U2F support                     : NO
+    libusb                          : YES 1.0.27
+    usb net redir                   : YES 0.13.0
+    OpenGL support (epoxy)          : YES 1.5.10
+    GBM                             : YES 25.2.8-0ubuntu0.24.04.2
+    libiscsi support                : YES 1.19.0
+    libnfs support                  : YES 5.0.2
+    seccomp support                 : YES 2.5.5
+    GlusterFS support               : YES 7.11.1
+    hv-balloon support              : YES
+    TPM support                     : YES
+    IGVM support                    : NO
+    libssh support                  : YES 0.10.6
+    lzo support                     : NO
+    snappy support                  : NO
+    bzip2 support                   : YES
+    lzfse support                   : NO
+    zstd support                    : YES 1.5.5
+    Query Processing Library support: NO
+    UADK Library support            : NO
+    qatzip support                  : NO
+    NUMA host support               : YES
+    capstone                        : NO
+    libpmem support                 : YES 1.13.1
+    libdaxctl support               : NO
+    libcbor support                 : NO
+    libudev                         : YES 255
+    FUSE lseek                      : YES
+    selinux                         : YES 3.5
+    libdw                           : NO
+    valgrind                        : NO
+
+  Subprojects
+    anyhow-1-rs                     : YES
+    arbitrary-int-1-rs              : YES (from bilge-0.2-rs)
+    attrs-0.2-rs                    : YES
+    berkeley-softfloat-3            : YES
+    berkeley-testfloat-3            : YES
+    bilge-0.2-rs                    : YES
+    bilge-impl-0.2-rs               : YES (from bilge-0.2-rs)
+    either-1-rs                     : YES
+                                      (from bilge-0.2-rs => bilge-impl-0.2-rs => itertools-0.11-rs)
+    foreign-0.3-rs                  : YES
+    glib-sys-0.21-rs                : YES
+    itertools-0.11-rs               : YES
+                                      (from bilge-0.2-rs => bilge-impl-0.2-rs)
+    keycodemapdb                    : YES
+    libc-0.2-rs                     : YES (from foreign-0.3-rs)
+    libvduse                        : YES
+    libvhost-user                   : YES
+    probe-0.5-rs                    : YES
+    proc-macro-error-1-rs           : YES
+                                      (from bilge-0.2-rs => bilge-impl-0.2-rs)
+    proc-macro-error-attr-1-rs      : YES
+                                      (from bilge-0.2-rs => bilge-impl-0.2-rs)
+    proc-macro2-1-rs                : YES
+                                      (from bilge-0.2-rs => bilge-impl-0.2-rs => proc-macro-error-attr-1-rs)
+    quote-1-rs                      : YES
+                                      (from bilge-0.2-rs => bilge-impl-0.2-rs => proc-macro-error-attr-1-rs)
+    syn-2-rs                        : YES
+                                      (from bilge-0.2-rs => bilge-impl-0.2-rs => proc-macro-error-1-rs)
+    unicode-ident-1-rs              : YES
+                                      (from bilge-0.2-rs => bilge-impl-0.2-rs => proc-macro-error-attr-1-rs => proc-macro2-1-rs)
+
+  User defined options
+    Native files                    : /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/config-meson.cross
+    docs                            : enabled
+    plugins                         : true
+    rust                            : enabled
+
+Found ninja-1.11.1 at /usr/bin/ninja
+Running postconf script '/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/pyvenv/bin/python3 /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/scripts/symlink-install-tree.py'
+[1/47] Generating rust_x86_64_softmmu.rs with a custom command (wrapped by meson to capture output)
+[2/46] Generating rust_riscv64_softmmu.rs with a custom command (wrapped by meson to capture output)
+[3/45] Generating qemu-version.h with a custom command (wrapped by meson to capture output)
+[4/14] Compiling C object libsystem.a.p/hw_gpgpu_gpgpu_vram.c.o
+[5/14] Compiling C object libsystem.a.p/hw_gpgpu_gpgpu_maint.c.o
+[6/14] Compiling C object libsystem.a.p/hw_gpgpu_gpgpu_fast.c.o
+[7/14] Compiling C object libsystem.a.p/hw_gpgpu_gpgpu_vm.c.o
+[8/14] Compiling C object libsystem.a.p/hw_gpgpu_gpgpu_stream.c.o
+FAILED: libsystem.a.p/hw_gpgpu_gpgpu_stream.c.o 
+cc -m64 -Ilibsystem.a.p -I. -I.. -Isubprojects/libvduse -I../subprojects/libvduse -Iui -Iqapi -Itrace -Iui/shader -I/usr/include/p11-kit-1 -I/usr/include/pixman-1 -I/usr/include/libpng16 -I/usr/include/spice-server -I/usr/include/spice-1 -I/usr/include/libusb-1.0 -I/usr/include/SDL2 -I/usr/include/glib-2.0 -I/usr/lib/x86_64-linux-gnu/glib-2.0/include -I/usr/include/libmount -I/usr/include/blkid -I/usr/include/gio-unix-2.0 -I/usr/include/slirp -I/usr/include/gtk-3.0 -I/usr/include/pango-1.0 -I/usr/include/harfbuzz -I/usr/include/freetype2 -I/usr/include/fribidi -I/usr/include/cairo -I/usr/include/gdk-pixbuf-2.0 -I/usr/include/x86_64-linux-gnu -I/usr/include/webp -I/usr/include/atk-1.0 -I/usr/include/at-spi2-atk/2.0 -I/usr/include/at-spi-2.0 -I/usr/include/dbus-1.0 -I/usr/lib/x86_64-linux-gnu/dbus-1.0/include -I/usr/include/vte-2.91 -I/usr/include/virgl -I/usr/include/cacard -I/usr/include/nss -I/usr/include/nspr -I/usr/include/PCSC -I/usr/include/fuse3 -I/usr/include/uuid -I/usr/include/pipewire-0.3 -I/usr/include/spa-0.2 -fdiagnostics-color=auto -Wall -Winvalid-pch -Werror -std=gnu11 -O2 -g -mcx16 -msse2 -D_GNU_SOURCE -D_LARGEFILE_SOURCE -fno-strict-aliasing -fno-common -fwrapv -ftrivial-auto-var-init=zero -fzero-call-used-regs=used-gpr -fstack-protector-strong -Wempty-body -Wendif-labels -Wexpansion-to-defined -Wformat-security -Wformat-y2k -Wignored-qualifiers -Wimplicit-fallthrough=2 -Winit-self -Wmissing-format-attribute -Wmissing-prototypes -Wnested-externs -Wold-style-declaration -Wold-style-definition -Wredundant-decls -Wshadow=local -Wstrict-prototypes -Wtype-limits -Wundef -Wvla -Wwrite-strings -Wno-missing-include-dirs -Wno-psabi -Wno-shift-negative-value -isystem /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/linux-headers -isystem linux-headers -iquote . -iquote /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy -iquote /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/include -iquote /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/host/include/x86_64 -iquote /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/host/include/generic -iquote /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/tcg/x86_64 -pthread -O0 -fPIE -D_FILE_OFFSET_BITS=64 -D__USE_FILE_OFFSET64 -D__USE_LARGEFILE64 -DUSE_POSIX_ACLS=1 -D_DEFAULT_SOURCE -D_XOPEN_SOURCE=600 -DNCURSES_WIDECHAR=1 -D_REENTRANT -DSTRUCT_IOVEC_DEFINED -DCONFIG_SOFTMMU -DCOMPILING_SYSTEM_VS_USER -MD -MQ libsystem.a.p/hw_gpgpu_gpgpu_stream.c.o -MF libsystem.a.p/hw_gpgpu_gpgpu_stream.c.o.d -o libsystem.a.p/hw_gpgpu_gpgpu_stream.c.o -c ../hw/gpgpu/gpgpu_stream.c
+../hw/gpgpu/gpgpu_stream.c:11: error: "ABS" redefined [-Werror]
+   11 | #define ABS 0x7fffffffU
+      | 
+In file included from /usr/lib/x86_64-linux-gnu/glib-2.0/include/glibconfig.h:9,
+                 from /usr/include/glib-2.0/glib/gtypes.h:34,
+                 from /usr/include/glib-2.0/glib/galloca.h:34,
+                 from /usr/include/glib-2.0/glib.h:32,
+                 from /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/include/glib-compat.h:32,
+                 from /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/include/qemu/osdep.h:175,
+                 from ../hw/gpgpu/gpgpu_stream.c:5:
+/usr/include/glib-2.0/glib/gmacros.h:939: note: this is the location of the previous definition
+  939 | #define ABS(a)     (((a) < 0) ? -(a) : (a))
+      | 
+cc1: all warnings being treated as errors
+[9/14] Compiling C object libsystem.a.p/hw_gpgpu_gpgpu_replay.c.o
+[10/14] Compiling C object libsystem.a.p/hw_gpgpu_gpgpu_operators.c.o
+[11/14] Compiling C object libsystem.a.p/hw_gpgpu_gpgpu.c.o
+[12/14] Compiling C object libsystem.a.p/hw_gpgpu_gpgpu_core.c.o
+ninja: build stopped: subcommand failed.
