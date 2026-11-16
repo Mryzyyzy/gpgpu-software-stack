@@ -7,7 +7,7 @@ int main(void)
 {
     uint8_t blob[4096],args[64]={0};
     for(unsigned id=2;id<=13;id++) {
-        if(id!=2 && id!=3 && id!=13) {assert(!gpgpu_kernel_package(id,blob));continue;}
+        if(id!=2 && id!=3 && id!=13) {unsigned n=gpgpu_kernel_package(id,blob);assert(n && !gpgpu_kernel_validate(blob,n));continue;}
         unsigned bytes=gpgpu_kernel_package(id,blob);
         assert(bytes<=4096 && !gpgpu_kernel_validate(blob,bytes));
         blob[bytes-4]^=1;assert(gpgpu_kernel_validate(blob,bytes)==GPGPU_CONTRACT_BODY);

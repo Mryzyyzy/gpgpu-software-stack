@@ -1,0 +1,14 @@
+RV32_PACKAGES=PASS stack=0
+RV32_MATH=PASS stack=0 whitelist=checked
+RV32_TOOLCHAIN_LOCK=PASS
+5A4_RV32=PASS {"4": {"name": "rmsnorm", "body_bytes": 392, "body_sha256": "b97e46d4f83a7e51a0e8f12c6199f11326c09c241b7525fd3cf22d45acfd41f2", "stack_upper": 16}, "5": {"name": "rope", "body_bytes": 328, "body_sha256": "f91bb1ff0172af196fe8e712edd9c9ba988a44a60d1c83a515fbc9ff1b5f20fe", "stack_upper": 16}, "6": {"name": "softmax", "body_bytes": 1124, "body_sha256": "7a918ca4a588a7ba344e267a9f76468aef7a86b684f39ae071158cdbaf318971", "stack_upper": 32}, "7": {"name": "qk", "body_bytes": 636, "body_sha256": "33fdfdb4739d059cbe6ab3ee830c4d7bc317e9745f0783ec8ae92ebba505d5d1", "stack_upper": 64}, "8": {"name": "pv", "body_bytes": 392, "body_sha256": "67f4858af2b58a56fcbc678adbff94a07969f6b97f1f8d780cc34abf34806af2", "stack_upper": 32}, "9": {"name": "mlp", "body_bytes": 980, "body_sha256": "dadf12d411e528382e22da8e10bb4f87b4f0d6e16f1abe95bc16d5d9fccf128e", "stack_upper": 32}, "10": {"name": "embedding", "body_bytes": 180, "body_sha256": "ef026c4458fab8bd7202f326bdb52af6f931087d6d015be76fc7469184b39dcf", "stack_upper": 0}, "11": {"name": "lm-head", "body_bytes": 220, "body_sha256": "eb77032b19e03f068f1af5ee7cc419cbadc01346a7550e3466b5b3e7bf04c4d2", "stack_upper": 0}, "12": {"name": "argmax", "body_bytes": 208, "body_sha256": "92d901c1024d7b319b25e6204ba37c708ef804c246acd56ea5a892d1c0482056", "stack_upper": 0}}
+5A4_VECTORS=PASS 14 12088
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'
+make -C "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug" M="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel" MO="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5a4/module-debug" modules
+make[1]: Entering directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug'
+make[2]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5a4/module-debug'
+make[2]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5a4/module-debug'
+make[1]: Leaving directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug'
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'
+a1cb573e2e4bfafaf1feca9ff6e90e72de7f60d82f8161977a62a62fbffa9ed9  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5a4/rootfs-debug.ext2
+9d71d1cce323952d34ebfa154c6d6df39d749f7c785da0e84cd9e7a30e6492d0  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5a4/module-debug/gpgpu_accel.ko

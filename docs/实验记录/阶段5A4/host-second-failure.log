@@ -1,0 +1,13 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+cc -std=c11 -O2 -Wall -Wextra -Werror -D_GNU_SOURCE -I../include/uapi -I../gpgpu-runtime/include tests/runtime-range-test.c -pthread -o build/runtime-range-test
+tests/runtime-range-test.c: In function ‘main’:
+tests/runtime-range-test.c:37:36: error: implicit declaration of function ‘puts’ [-Werror=implicit-function-declaration]
+   37 |     pthread_mutex_destroy(&d.lock);puts("5A4_RUNTIME_RANGE=PASS");return 0;
+      |                                    ^~~~
+tests/runtime-range-test.c:9:1: note: include ‘<stdio.h>’ or provide a declaration of ‘puts’
+    8 | #include <stdarg.h>
+  +++ |+#include <stdio.h>
+    9 | static int failure,calls;
+cc1: all warnings being treated as errors
+make: *** [Makefile:18: build/runtime-range-test] Error 1
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'

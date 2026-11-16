@@ -23,7 +23,7 @@ header=struct.pack('<IIHHIIIII',0x0400006f,0x4b504747,1,0,64,84,1,1,0)+bytes(32)
 body=struct.pack('<5I',0x00052283,0x0002a303,0x00130313,0x0062a023,0x00100073)
 assert blob==header+body and len(blob)==84
 registry=json.loads((ROOT/'config/kernel-registry-v1.json').read_text())
-assert [x['id'] for x in registry['entries']]==[1,2,3,13]
+assert [x['id'] for x in registry['entries']]==[1,2,3,13]+list(range(4,13))
 assert registry['entries'][0]['builtin'] and not registry['entries'][0]['fast']
 fields=json.loads((ROOT/'config/benchmark-fields-v1.json').read_text())['required']
 assert len(set(fields))==len(fields) and 'backend_actual' in fields and 'end_to_end_ns' in fields
@@ -31,7 +31,7 @@ assert len(set(fields))==len(fields) and 'backend_actual' in fields and 'end_to_
 print('5A1_PACKAGE_BYTES=PASS')
 
 for item in registry['entries'][1:]:
-    body=(ROOT/'build/rv32'/('vector-add.bin' if item['id']==13 else 'gemm.bin')).read_bytes()
+    body=(ROOT/'build'/item['body_file']).read_bytes() if 'body_file' in item else (ROOT/'build/rv32'/('vector-add.bin' if item['id']==13 else 'gemm.bin')).read_bytes()
     header=struct.pack('<IIHHIIIII',0x0400006f,0x4b504747,1,0,64,len(body)+64,item['id'],item['schema'],0)+bytes(32)
     assert len(header+body)==item['package_bytes']
     assert hashlib.sha256(header+body).hexdigest()==item['sha256']

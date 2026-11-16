@@ -1,6 +1,6 @@
-# GPGPU算子契约（当前完成5A-1至3）
+# GPGPU算子契约（当前完成5A-1至4）
 
-当前提供计算包、tensor元数据校验、登记表、误差/基准格式和实际builtin样例；已实现最小SoftFloat/数学基础及fast连续FP32 vector/GEMV/GEMM；其余算子仍待后续。详细协议见[计算包ABI](../docs/gpgpu-kernel-abi-v1.md)。
+当前提供计算包、tensor元数据校验、登记表、误差/基准格式和实际builtin样例；已实现最小SoftFloat/数学基础及fast连续FP32 vector/GEMV/GEMM；九个FP32算子已在5A-4补齐，量化/online attention/模型仍待后续。详细协议见[计算包ABI](../docs/gpgpu-kernel-abi-v1.md)。
 
 ```sh
 # host：编译并运行协议/边界单测，生成84B包和hash清单，检查QEMU副本。
@@ -32,3 +32,14 @@ python3 gpgpu-ops/scripts/运行阶段5A23验收.py --backend fast --log /tmp/5a
 ```
 
 [实现与调试记录](../docs/阶段5A2-5A3实现记录.md)包含NaN宿主断言、PTE格式/时钟测试误设、持续快照和K/输出恢复的解释。新产物在`gpgpu-ops/build/`和`gpgpu-accel/build/5a23/`，不会覆写冻结5A1镜像。不要为了只回归旧9题重新覆盖旧镜像；5A23已额外安装兼容的新`/gpgpu-contract-test`。
+
+
+5A-4已增加九个FP32算子和同步`gpgpuOperatorRun()`；native scalar/BO绑定、slot7栈、layout、特殊值及边界见[算子契约](../docs/gpgpu-operators-v1.md)，问题定位见[实现记录](../docs/阶段5A4实现记录.md)。`make check`也构建`build/libgpgpu_ops.a`，应用另链接accel runtime；新接口的legacy路径明确不支持。
+
+```sh
+# host：从软件栈根目录构建/验证新算子与原门禁。
+make -C gpgpu-ops check check-device
+# host：新镜像只写5a4目录，不覆写历史5A23镜像。
+bash gpgpu-ops/scripts/部署阶段5A4镜像.sh
+python3 gpgpu-ops/scripts/运行阶段5A4验收.py --backend fast --log /tmp/5a4-study.log
+```

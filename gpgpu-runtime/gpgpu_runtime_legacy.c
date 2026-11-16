@@ -470,3 +470,11 @@ gpgpu_status gpgpuStorageMap(gpgpu_storage *s, uint64_t o, size_t n, gpgpu_buffe
 { (void)s; (void)o; (void)n; if(out) *out=NULL; return GPGPU_STATUS_INVALID; }
 gpgpu_status gpgpuStorageUnmap(gpgpu_buffer *b)
 { (void)b; return GPGPU_STATUS_INVALID; }
+
+/* 计算包算子库只属于accel/GPUVM路径；legacy显式拒绝，不自动降级。 */
+gpgpu_status gpgpuGetComputeInfo(gpgpu_device *d,gpgpu_compute_info *out)
+{ (void)d;(void)out;return GPGPU_STATUS_INVALID; }
+gpgpu_status gpgpuCheckBufferRange(gpgpu_device *d,gpgpu_buffer *b,size_t off,size_t bytes)
+{ (void)d;(void)b;(void)off;(void)bytes;return GPGPU_STATUS_INVALID; }
+gpgpu_status gpgpuCheckBufferDisjoint(gpgpu_device *d,gpgpu_buffer *a,size_t ao,size_t an,gpgpu_buffer *b,size_t bo,size_t bn)
+{ (void)d;(void)a;(void)ao;(void)an;(void)b;(void)bo;(void)bn;return GPGPU_STATUS_INVALID; }

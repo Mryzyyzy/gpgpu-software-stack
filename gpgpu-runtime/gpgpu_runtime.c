@@ -871,3 +871,41 @@ gpgpu_status gpgpuStorageUnmap(gpgpu_buffer *b)
     }
     pthread_mutex_unlock(&d->lock); return result;
 }
+
+/* 5A-4算子库的元数据入口；没有新增ioctl或暴露内部GPUVA/host映射。
+ * 每次查询沿用同一file，设备丢失仍维持runtime原来的LOST终态。 */
+gpgpu_status gpgpuGetComputeInfo(gpgpu_device *d,gpgpu_compute_info *out)
+{
+    if(!d||!out)return GPGPU_STATUS_INVALID;
+    pthread_mutex_lock(&d->lock);
+    struct drm_gpgpu_compute_info a={INIT(a)};
+    gpgpu_status result=d->lost?GPGPU_STATUS_DEVICE_LOST:GPGPU_STATUS_OK;
+    if(result==GPGPU_STATUS_OK&&ioctl(d->fd,DRM_IOCTL_GPGPU_COMPUTE_INFO,&a))result=status_errno(errno);
+    if(result==GPGPU_STATUS_OK)*out=(gpgpu_compute_info){a.kernel_abi,a.backend,
+        a.builtin_mask,a.fast_mask,a.package_limit,a.scratch_limit,a.step_bytes,a.step_macs};
+    if(result==GPGPU_STATUS_DEVICE_LOST)d->lost=true;
+    pthread_mutex_unlock(&d->lock);return result;
+}
+gpgpu_status gpgpuCheckBufferRange(gpgpu_device *d,gpgpu_buffer *b,size_t off,size_t bytes)
+{
+    if(!d||!b||b->dev!=d||!bytes)return GPGPU_STATUS_INVALID;
+    pthread_mutex_lock(&d->lock);
+    gpgpu_status result=d->lost?GPGPU_STATUS_DEVICE_LOST:
+        (range(b,off,bytes)?GPGPU_STATUS_OK:GPGPU_STATUS_INVALID);
+    pthread_mutex_unlock(&d->lock);return result;
+}
+gpgpu_status gpgpuCheckBufferDisjoint(gpgpu_device *d,gpgpu_buffer *a,size_t ao,size_t an,
+                                     gpgpu_buffer *b,size_t bo,size_t bn)
+{
+    if(!d||!a||!b||a->dev!=d||b->dev!=d||!an||!bn)return GPGPU_STATUS_INVALID;
+    pthread_mutex_lock(&d->lock);
+    gpgpu_status result=d->lost?GPGPU_STATUS_DEVICE_LOST:GPGPU_STATUS_OK;
+    if(result==GPGPU_STATUS_OK&&(!range(a,ao,an)||!range(b,bo,bn)))result=GPGPU_STATUS_INVALID;
+    /* handle按当前device file唯一。storage view借用同一个handle，
+     * storage_offset已经由Map检查，下面两个范围不会溢出。 */
+    if(result==GPGPU_STATUS_OK&&a->handle==b->handle) {
+        uint64_t left=a->storage_offset+ao,right=b->storage_offset+bo;
+        if(left<right+bn&&right<left+an)result=GPGPU_STATUS_INVALID;
+    }
+    pthread_mutex_unlock(&d->lock);return result;
+}

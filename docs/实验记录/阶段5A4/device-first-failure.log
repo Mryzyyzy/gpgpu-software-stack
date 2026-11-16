@@ -1,0 +1,78 @@
+5A4_NUMERIC rmsnorm-stable-extremes builtin system PASS {"max_abs": 5.4741659871737625e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0}
+5A4_NUMERIC rmsnorm-stable-extremes fast system PASS {"max_abs": 5.4741659871737625e-08, "steps": 1, "data_bytes": 560, "object_bytes": 13624}
+5A4_NUMERIC rmsnorm-stable-extremes builtin vram PASS {"max_abs": 5.4741659871737625e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0}
+5A4_NUMERIC rmsnorm-stable-extremes fast vram PASS {"max_abs": 5.4741659871737625e-08, "steps": 1, "data_bytes": 560, "object_bytes": 13624}
+5A4_NUMERIC rope-position-tail builtin system PASS {"max_abs": 4.738821757221956e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0}
+5A4_NUMERIC rope-position-tail fast system PASS {"max_abs": 4.738821757221956e-08, "steps": 1, "data_bytes": 720, "object_bytes": 13624}
+5A4_NUMERIC rope-position-tail builtin vram PASS {"max_abs": 4.738821757221956e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0}
+5A4_NUMERIC rope-position-tail fast vram PASS {"max_abs": 4.738821757221956e-08, "steps": 1, "data_bytes": 720, "object_bytes": 13624}
+5A4_NUMERIC softmax-all-mask-equal-extreme builtin system PASS {"max_abs": 9.031006775739314e-10, "steps": 0, "data_bytes": 0, "object_bytes": 0}
+5A4_NUMERIC softmax-all-mask-equal-extreme fast system PASS {"max_abs": 9.031006775739314e-10, "steps": 2, "data_bytes": 1320, "object_bytes": 13624}
+5A4_NUMERIC softmax-all-mask-equal-extreme builtin vram PASS {"max_abs": 9.031006775739314e-10, "steps": 0, "data_bytes": 0, "object_bytes": 0}
+5A4_NUMERIC softmax-all-mask-equal-extreme fast vram PASS {"max_abs": 9.031006775739314e-10, "steps": 2, "data_bytes": 1320, "object_bytes": 13624}
+5A4_NUMERIC softmax-nan-inf builtin system PASS {"max_abs": 0, "steps": 0, "data_bytes": 0, "object_bytes": 0}
+5A4_NUMERIC softmax-nan-inf fast system PASS {"max_abs": 0, "steps": 1, "data_bytes": 80, "object_bytes": 13624}
+5A4_NUMERIC softmax-nan-inf builtin vram PASS {"max_abs": 0, "steps": 0, "data_bytes": 0, "object_bytes": 0}
+5A4_NUMERIC softmax-nan-inf fast vram PASS {"max_abs": 0, "steps": 1, "data_bytes": 80, "object_bytes": 13624}
+5A4_NUMERIC qk-gqa-causal-decode builtin system PASS {"max_abs": 3.940634962784628e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0}
+5A4_NUMERIC qk-gqa-causal-decode fast system PASS {"max_abs": 3.940634962784628e-08, "steps": 2, "data_bytes": 1728, "object_bytes": 13624}
+5A4_NUMERIC qk-gqa-causal-decode builtin vram PASS {"max_abs": 3.940634962784628e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0}
+5A4_NUMERIC qk-gqa-causal-decode fast vram PASS {"max_abs": 3.940634962784628e-08, "steps": 2, "data_bytes": 1728, "object_bytes": 13624}
+5A4_NUMERIC pv-gqa-tail builtin system PASS {"max_abs": 4.6533672914961244e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0}
+5A4_NUMERIC pv-gqa-tail fast system PASS {"max_abs": 4.6533672914961244e-08, "steps": 3, "data_bytes": 2464, "object_bytes": 13624}
+5A4_NUMERIC pv-gqa-tail builtin vram PASS {"max_abs": 4.6533672914961244e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0}
+5A4_NUMERIC pv-gqa-tail fast vram PASS {"max_abs": 4.6533672914961244e-08, "steps": 3, "data_bytes": 2464, "object_bytes": 13624}
+5A4_NUMERIC mlp-full-projections builtin system PASS {"max_abs": 2.2523722242873134e-07, "steps": 0, "data_bytes": 0, "object_bytes": 0}
+5A4_NUMERIC mlp-full-projections fast system PASS {"max_abs": 2.2523722242873134e-07, "steps": 5, "data_bytes": 4192, "object_bytes": 13624}
+5A4_NUMERIC mlp-full-projections builtin vram PASS {"max_abs": 2.2523722242873134e-07, "steps": 0, "data_bytes": 0, "object_bytes": 0}
+5A4_NUMERIC mlp-full-projections fast vram PASS {"max_abs": 2.2523722242873134e-07, "steps": 5, "data_bytes": 4192, "object_bytes": 13624}
+5A4_NUMERIC embedding-gather-last-token builtin system PASS {"max_abs": 0, "steps": 0, "data_bytes": 0, "object_bytes": 0}
+5A4_NUMERIC embedding-gather-last-token fast system PASS {"max_abs": 0, "steps": 1, "data_bytes": 180, "object_bytes": 13624}
+5A4_NUMERIC embedding-gather-last-token builtin vram PASS {"max_abs": 0, "steps": 0, "data_bytes": 0, "object_bytes": 0}
+5A4_NUMERIC embedding-gather-last-token fast vram PASS {"max_abs": 0, "steps": 1, "data_bytes": 180, "object_bytes": 13624}
+5A4_NUMERIC lm-head-output-major builtin system PASS {"max_abs": 8.43493171975851e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0}
+5A4_NUMERIC lm-head-output-major fast system PASS {"max_abs": 8.43493171975851e-08, "steps": 6, "data_bytes": 5580, "object_bytes": 13624}
+5A4_NUMERIC lm-head-output-major builtin vram PASS {"max_abs": 8.43493171975851e-08, "steps": 0, "data_bytes": 0, "object_bytes": 0}
+5A4_NUMERIC lm-head-output-major fast vram PASS {"max_abs": 8.43493171975851e-08, "steps": 6, "data_bytes": 5580, "object_bytes": 13624}
+5A4_NUMERIC argmax-stable-tie-tail builtin system PASS {"max_abs": 0, "steps": 0, "data_bytes": 0, "object_bytes": 0}
+5A4_NUMERIC argmax-stable-tie-tail fast system PASS {"max_abs": 0, "steps": 1, "data_bytes": 96, "object_bytes": 13624}
+5A4_NUMERIC argmax-stable-tie-tail builtin vram PASS {"max_abs": 0, "steps": 0, "data_bytes": 0, "object_bytes": 0}
+5A4_NUMERIC argmax-stable-tie-tail fast vram PASS {"max_abs": 0, "steps": 1, "data_bytes": 96, "object_bytes": 13624}
+5A4_NUMERIC rmsnorm-stable-extremes fast system PASS {"max_abs": 2.267367584796176e-07, "steps": 81, "data_bytes": 82000, "object_bytes": 13624}
+5A4_NUMERIC rope-position-tail fast system PASS {"max_abs": 5.774093203569919e-08, "steps": 6, "data_bytes": 6120, "object_bytes": 13624}
+5A4_NUMERIC softmax-all-mask-equal-extreme fast system PASS {"max_abs": 9.086073907149661e-13, "steps": 45, "data_bytes": 41000, "object_bytes": 13624}
+5A4_NUMERIC qk-gqa-causal-decode fast system PASS {"max_abs": 5.340188080626973e-08, "steps": 19, "data_bytes": 16032, "object_bytes": 13624}
+5A4_NUMERIC pv-gqa-tail fast system PASS {"max_abs": 3.363191325433945e-08, "steps": 101, "data_bytes": 102816, "object_bytes": 13624}
+5A4_NUMERIC mlp-full-projections fast system PASS {"max_abs": 3.089228864183724e-05, "steps": 771, "data_bytes": 788984, "object_bytes": 13624}
+5A4_NUMERIC embedding-gather-last-token fast system PASS {"max_abs": 0, "steps": 3, "data_bytes": 3060, "object_bytes": 13624}
+5A4_NUMERIC lm-head-output-major fast system PASS {"max_abs": 2.85860874260635e-06, "steps": 768, "data_bytes": 786420, "object_bytes": 13624}
+5A4_NUMERIC argmax-stable-tie-tail fast system PASS {"max_abs": 0, "steps": 13, "data_bytes": 12312, "object_bytes": 13624}
+5A4_NEGATIVE epsilon builtin PASS
+5A4_NEGATIVE odd-rope builtin PASS
+5A4_NEGATIVE gqa builtin PASS
+5A4_NEGATIVE shape-overflow builtin PASS
+5A4_NEGATIVE alias builtin PASS
+5A4_NEGATIVE stack-align builtin PASS
+5A4_NEGATIVE reserved builtin PASS
+5A4_NEGATIVE token builtin PASS
+5A4_NEGATIVE argmax-nan builtin PASS
+5A4_NEGATIVE epsilon fast PASS
+5A4_NEGATIVE odd-rope fast PASS
+5A4_NEGATIVE gqa fast PASS
+5A4_NEGATIVE shape-overflow fast PASS
+5A4_NEGATIVE alias fast PASS
+5A4_NEGATIVE stack-align fast PASS
+5A4_NEGATIVE reserved fast PASS
+5A4_NEGATIVE token fast PASS
+5A4_NEGATIVE argmax-nan fast PASS
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/tests/device_operators.py", line 115, in <module>
+    numeric();negatives();replay();print('5A4_DEVICE=PASS')
+                          ^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/tests/device_operators.py", line 91, in replay
+    d.va_put(p[1],bytes(len(case['expected'][1])*4));d.map(out+4096,0,base.R)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/tests/device_compute.py", line 56, in va_put
+    n=min(len(data),4096-(va&4095));self.put(self.maps[va&~4095]+(va&4095),data[:n]);va+=n;data=data[n:]
+                                             ~~~~~~~~~^^^^^^^^^^
+KeyError: 5509120

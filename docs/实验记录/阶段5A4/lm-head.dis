@@ -1,0 +1,54 @@
+
+/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/build/operators/lm-head.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	03852103          	lw	sp,56(a0)
+   4:	00000097          	auipc	ra,0x0
+   8:	00c080e7          	jalr	ra,12(ra) # 10 <operator_main>
+   c:	00100073          	ebreak
+
+00000010 <operator_main>:
+  10:	01852383          	lw	t2,24(a0)
+  14:	00052883          	lw	a7,0(a0)
+  18:	00852e03          	lw	t3,8(a0)
+  1c:	01052803          	lw	a6,16(a0)
+  20:	02052283          	lw	t0,32(a0)
+  24:	02852303          	lw	t1,40(a0)
+  28:	08038463          	beq	t2,zero,b0 <operator_main+0xa0>
+  2c:	40600533          	sub	a0,zero,t1
+  30:	00251513          	slli	a0,a0,0x2
+  34:	00229f93          	slli	t6,t0,0x2
+  38:	40a88f33          	sub	t5,a7,a0
+  3c:	01f80833          	add	a6,a6,t6
+  40:	411e0e33          	sub	t3,t3,a7
+  44:	000f0613          	addi	a2,t5,0
+  48:	00000e93          	addi	t4,zero,0
+  4c:	04028263          	beq	t0,zero,90 <operator_main+0x80>
+  50:	41f805b3          	sub	a1,a6,t6
+  54:	000e0693          	addi	a3,t3,0
+  58:	f0000753          	fmv.w.x	fa4,zero
+  5c:	00088793          	addi	a5,a7,0
+  60:	02030063          	beq	t1,zero,80 <operator_main+0x70>
+  64:	00d78733          	add	a4,a5,a3
+  68:	0007a687          	flw	fa3,0(a5)
+  6c:	00072787          	flw	fa5,0(a4)
+  70:	00478793          	addi	a5,a5,4
+  74:	10d7f7d3          	fmul.s	fa5,fa5,fa3
+  78:	00f77753          	fadd.s	fa4,fa4,fa5
+  7c:	fec794e3          	bne	a5,a2,64 <operator_main+0x54>
+  80:	00e5a027          	fsw	fa4,0(a1)
+  84:	00458593          	addi	a1,a1,4
+  88:	40a686b3          	sub	a3,a3,a0
+  8c:	fd0596e3          	bne	a1,a6,58 <operator_main+0x48>
+  90:	001e8e93          	addi	t4,t4,1
+  94:	01f80833          	add	a6,a6,t6
+  98:	00ae0e33          	add	t3,t3,a0
+  9c:	000f0893          	addi	a7,t5,0
+  a0:	40a60633          	sub	a2,a2,a0
+  a4:	01d38663          	beq	t2,t4,b0 <operator_main+0xa0>
+  a8:	40af0f33          	sub	t5,t5,a0
+  ac:	fa1ff06f          	jal	zero,4c <operator_main+0x3c>
+  b0:	00008067          	jalr	zero,0(ra)

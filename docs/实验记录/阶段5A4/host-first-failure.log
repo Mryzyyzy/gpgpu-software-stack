@@ -1,0 +1,9 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+cc -std=c11 -O2 -Wall -Wextra -Werror -D_GNU_SOURCE -I../include/uapi tests/runtime-range-test.c -pthread -o build/runtime-range-test
+In file included from tests/runtime-range-test.c:5:
+tests/../../gpgpu-runtime/gpgpu_runtime.c:21:10: fatal error: gpgpu.h: No such file or directory
+   21 | #include "gpgpu.h"
+      |          ^~~~~~~~~
+compilation terminated.
+make: *** [Makefile:18: build/runtime-range-test] Error 1
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'

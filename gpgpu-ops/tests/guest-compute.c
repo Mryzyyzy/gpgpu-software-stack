@@ -30,7 +30,7 @@ static void probe(void)
     int fd=open("/dev/accel/accel0",O_RDWR);
     struct drm_gpgpu_compute_info info={.size=sizeof(info),.version=1};
     REQUIRE(fd>=0 && !ioctl(fd,DRM_IOCTL_GPGPU_COMPUTE_INFO,&info));
-    REQUIRE(info.kernel_abi==0x10000 && info.builtin_mask==0x1007 && info.fast_mask==0x1006);
+    REQUIRE(info.kernel_abi==0x10000 && (info.builtin_mask&0x1007)==0x1007 && (info.fast_mask&0x1006)==0x1006);
     REQUIRE(info.backend==1 || info.backend==2);
     printf("5A23_BACKEND=%u builtin=%llx fast=%llx\n",info.backend,
         (unsigned long long)info.builtin_mask,(unsigned long long)info.fast_mask);

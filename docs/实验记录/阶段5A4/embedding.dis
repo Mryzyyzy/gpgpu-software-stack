@@ -1,0 +1,44 @@
+
+/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/build/operators/embedding.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	03852103          	lw	sp,56(a0)
+   4:	00000097          	auipc	ra,0x0
+   8:	00c080e7          	jalr	ra,12(ra) # 10 <operator_main>
+   c:	00100073          	ebreak
+
+00000010 <operator_main>:
+  10:	01852e03          	lw	t3,24(a0)
+  14:	00052803          	lw	a6,0(a0)
+  18:	00852303          	lw	t1,8(a0)
+  1c:	01052883          	lw	a7,16(a0)
+  20:	02052f03          	lw	t5,32(a0)
+  24:	02852503          	lw	a0,40(a0)
+  28:	040e0e63          	beq	t3,zero,84 <operator_main+0x74>
+  2c:	00251e93          	slli	t4,a0,0x2
+  30:	00000593          	addi	a1,zero,0
+  34:	00082783          	lw	a5,0(a6)
+  38:	05e7f863          	bgeu	a5,t5,88 <operator_main+0x78>
+  3c:	02050c63          	beq	a0,zero,74 <operator_main+0x64>
+  40:	02f507b3          	mul	a5,a0,a5
+  44:	406886b3          	sub	a3,a7,t1
+  48:	00a78633          	add	a2,a5,a0
+  4c:	00279713          	slli	a4,a5,0x2
+  50:	00261613          	slli	a2,a2,0x2
+  54:	00e307b3          	add	a5,t1,a4
+  58:	00660633          	add	a2,a2,t1
+  5c:	40e686b3          	sub	a3,a3,a4
+  60:	0007a787          	flw	fa5,0(a5)
+  64:	00d78733          	add	a4,a5,a3
+  68:	00478793          	addi	a5,a5,4
+  6c:	00f72027          	fsw	fa5,0(a4)
+  70:	fec798e3          	bne	a5,a2,60 <operator_main+0x50>
+  74:	00158593          	addi	a1,a1,1
+  78:	00480813          	addi	a6,a6,4
+  7c:	01d888b3          	add	a7,a7,t4
+  80:	fabe1ae3          	bne	t3,a1,34 <operator_main+0x24>
+  84:	00008067          	jalr	zero,0(ra)
+  88:	00000000          	.word	0x00000000

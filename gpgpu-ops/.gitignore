@@ -1,1 +1,4 @@
 /build/
+
+# Python验证工具的缓存不属于源码。
+__pycache__/

@@ -70,6 +70,20 @@ typedef struct gpgpu_launch_info {
 gpgpu_status gpgpuOpen(gpgpu_device **out);
 /* 返回 gpgpuOpen 时缓存的能力快照，不会再次发起 ioctl。 */
 gpgpu_status gpgpuGetInfo(gpgpu_device *dev, gpgpu_device_info *out);
+/* 5A-4的只读能力查询：使用这个device原fd，不另开默认节点。
+ * Native结构不是设备wire布局；缺能力/legacy明确返回INVALID。 */
+typedef struct gpgpu_compute_info {
+    uint32_t kernel_abi,backend;
+    uint64_t builtin_mask,fast_mask;
+    uint32_t package_limit,scratch_limit,step_bytes,step_macs;
+} gpgpu_compute_info;
+gpgpu_status gpgpuGetComputeInfo(gpgpu_device *,gpgpu_compute_info *);
+/* 校验应用请求范围，不能放宽到BO页对齐后的尾部。Disjoint还识别
+ * 同一storage不同view的物理offset，防止仅比较buffer指针漏掉别名。
+ * 调用者仍须保活buffer，不能与Free/Close并发；这不是悬挂指针防护。 */
+gpgpu_status gpgpuCheckBufferRange(gpgpu_device *,gpgpu_buffer *,size_t offset,size_t bytes);
+gpgpu_status gpgpuCheckBufferDisjoint(gpgpu_device *,gpgpu_buffer *,size_t,size_t,
+                                    gpgpu_buffer *,size_t,size_t);
 /* 收尾所有任务和 D2H CPU copy，再关闭 fd；不能与其他 API 并发调用。 */
 void gpgpuClose(gpgpu_device *dev);
 /* 在 BAR2 VRAM 中创建 BO；size 可不对齐，runtime/KMD 会按页向上取整。 */

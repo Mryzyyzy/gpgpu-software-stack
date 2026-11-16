@@ -1,0 +1,50 @@
+
+/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/build/operators/argmax.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	03852103          	lw	sp,56(a0)
+   4:	00000097          	auipc	ra,0x0
+   8:	00c080e7          	jalr	ra,12(ra) # 10 <operator_main>
+   c:	00100073          	ebreak
+
+00000010 <operator_main>:
+  10:	01052f03          	lw	t5,16(a0)
+  14:	00052f83          	lw	t6,0(a0)
+  18:	00852303          	lw	t1,8(a0)
+  1c:	01852583          	lw	a1,24(a0)
+  20:	00000e93          	addi	t4,zero,0
+  24:	00000e13          	addi	t3,zero,0
+  28:	060f0a63          	beq	t5,zero,9c <operator_main+0x8c>
+  2c:	80000537          	lui	a0,0x80000
+  30:	00000797          	auipc	a5,0x0
+  34:	0747a707          	flw	fa4,116(a5) # a4 <operator_main+0x94>
+  38:	fff50513          	addi	a0,a0,-1 # 7fffffff <operator_main+0x7fffffef>
+  3c:	7f800837          	lui	a6,0x7f800
+  40:	00000893          	addi	a7,zero,0
+  44:	04058263          	beq	a1,zero,88 <operator_main+0x78>
+  48:	20e707d3          	fsgnj.s	fa5,fa4,fa4
+  4c:	002e9693          	slli	a3,t4,0x2
+  50:	01f686b3          	add	a3,a3,t6
+  54:	00000793          	addi	a5,zero,0
+  58:	00000893          	addi	a7,zero,0
+  5c:	0006a703          	lw	a4,0(a3)
+  60:	00a77633          	and	a2,a4,a0
+  64:	02c86e63          	bltu	a6,a2,a0 <operator_main+0x90>
+  68:	f00706d3          	fmv.w.x	fa3,a4
+  6c:	a0d79653          	flt.s	a2,fa5,fa3
+  70:	00060663          	beq	a2,zero,7c <operator_main+0x6c>
+  74:	f00707d3          	fmv.w.x	fa5,a4
+  78:	00078893          	addi	a7,a5,0
+  7c:	00178793          	addi	a5,a5,1
+  80:	00468693          	addi	a3,a3,4
+  84:	fcf59ce3          	bne	a1,a5,5c <operator_main+0x4c>
+  88:	01132023          	sw	a7,0(t1)
+  8c:	001e0e13          	addi	t3,t3,1
+  90:	00430313          	addi	t1,t1,4
+  94:	00be8eb3          	add	t4,t4,a1
+  98:	fbcf14e3          	bne	t5,t3,40 <operator_main+0x30>
+  9c:	00008067          	jalr	zero,0(ra)
+  a0:	00000000          	.word	0x00000000

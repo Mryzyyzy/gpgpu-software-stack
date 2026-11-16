@@ -1,0 +1,92 @@
+
+/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/build/operators/rmsnorm.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	03852103          	lw	sp,56(a0)
+   4:	00000097          	auipc	ra,0x0
+   8:	00c080e7          	jalr	ra,12(ra) # 10 <operator_main>
+   c:	00100073          	ebreak
+
+00000010 <operator_main>:
+  10:	ff010113          	addi	sp,sp,-16
+  14:	00812623          	sw	s0,12(sp)
+  18:	01852403          	lw	s0,24(a0)
+  1c:	00052683          	lw	a3,0(a0)
+  20:	00852303          	lw	t1,8(a0)
+  24:	01052e83          	lw	t4,16(a0)
+  28:	02852587          	flw	fa1,40(a0)
+  2c:	02052383          	lw	t2,32(a0)
+  30:	0e040263          	beq	s0,zero,114 <operator_main+0x104>
+  34:	d003f053          	fcvt.s.w	ft0,t2
+  38:	00239e13          	slli	t3,t2,0x2
+  3c:	00068f93          	addi	t6,a3,0
+  40:	80000537          	lui	a0,0x80000
+  44:	01ce8633          	add	a2,t4,t3
+  48:	41d30333          	sub	t1,t1,t4
+  4c:	01c686b3          	add	a3,a3,t3
+  50:	00000293          	addi	t0,zero,0
+  54:	fff50513          	addi	a0,a0,-1 # 7fffffff <operator_main+0x7fffffef>
+  58:	7f800837          	lui	a6,0x7f800
+  5c:	00000f17          	auipc	t5,0x0
+  60:	0f0f0f13          	addi	t5,t5,240 # 14c <operator_main+0x13c>
+  64:	41df8eb3          	sub	t4,t6,t4
+  68:	58058553          	fsqrt.s	fa0,fa1,rne
+  6c:	20a50753          	fsgnj.s	fa4,fa0,fa0
+  70:	08038663          	beq	t2,zero,fc <operator_main+0xec>
+  74:	000f8713          	addi	a4,t6,0
+  78:	00000593          	addi	a1,zero,0
+  7c:	01c0006f          	jal	zero,98 <operator_main+0x88>
+  80:	f00787d3          	fmv.w.x	fa5,a5
+  84:	a0f718d3          	flt.s	a7,fa4,fa5
+  88:	00088463          	beq	a7,zero,90 <operator_main+0x80>
+  8c:	f0078753          	fmv.w.x	fa4,a5
+  90:	00470713          	addi	a4,a4,4
+  94:	00d70e63          	beq	a4,a3,b0 <operator_main+0xa0>
+  98:	00072783          	lw	a5,0(a4)
+  9c:	00a7f7b3          	and	a5,a5,a0
+  a0:	ff07e0e3          	bltu	a5,a6,80 <operator_main+0x70>
+  a4:	00470713          	addi	a4,a4,4
+  a8:	00100593          	addi	a1,zero,1
+  ac:	fed716e3          	bne	a4,a3,98 <operator_main+0x88>
+  b0:	f00006d3          	fmv.w.x	fa3,zero
+  b4:	000f8793          	addi	a5,t6,0
+  b8:	0007a787          	flw	fa5,0(a5)
+  bc:	00478793          	addi	a5,a5,4
+  c0:	18e7f7d3          	fdiv.s	fa5,fa5,fa4
+  c4:	10f7f7d3          	fmul.s	fa5,fa5,fa5
+  c8:	00f6f6d3          	fadd.s	fa3,fa3,fa5
+  cc:	fed796e3          	bne	a5,a3,b8 <operator_main+0xa8>
+  d0:	18e5f7d3          	fdiv.s	fa5,fa1,fa4
+  d4:	41c607b3          	sub	a5,a2,t3
+  d8:	18e7f7d3          	fdiv.s	fa5,fa5,fa4
+  dc:	1806f6d3          	fdiv.s	fa3,fa3,ft0
+  e0:	00d7f6d3          	fadd.s	fa3,fa5,fa3
+  e4:	580686d3          	fsqrt.s	fa3,fa3,rne
+  e8:	02058c63          	beq	a1,zero,120 <operator_main+0x110>
+  ec:	000f2787          	flw	fa5,0(t5)
+  f0:	00478793          	addi	a5,a5,4
+  f4:	fef7ae27          	fsw	fa5,-4(a5)
+  f8:	fef618e3          	bne	a2,a5,e8 <operator_main+0xd8>
+  fc:	00128293          	addi	t0,t0,1
+ 100:	01c60633          	add	a2,a2,t3
+ 104:	41c30333          	sub	t1,t1,t3
+ 108:	01cf8fb3          	add	t6,t6,t3
+ 10c:	01c686b3          	add	a3,a3,t3
+ 110:	f4541ee3          	bne	s0,t0,6c <operator_main+0x5c>
+ 114:	00c12403          	lw	s0,12(sp)
+ 118:	01010113          	addi	sp,sp,16
+ 11c:	00008067          	jalr	zero,0(ra)
+ 120:	00fe8733          	add	a4,t4,a5
+ 124:	00072787          	flw	fa5,0(a4)
+ 128:	00f30733          	add	a4,t1,a5
+ 12c:	00072607          	flw	fa2,0(a4)
+ 130:	18e7f7d3          	fdiv.s	fa5,fa5,fa4
+ 134:	00478793          	addi	a5,a5,4
+ 138:	18d7f7d3          	fdiv.s	fa5,fa5,fa3
+ 13c:	10c7f7d3          	fmul.s	fa5,fa5,fa2
+ 140:	fef7ae27          	fsw	fa5,-4(a5)
+ 144:	fcf61ee3          	bne	a2,a5,120 <operator_main+0x110>
+ 148:	fb5ff06f          	jal	zero,fc <operator_main+0xec>
