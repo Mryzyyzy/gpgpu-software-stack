@@ -1,0 +1,113 @@
+{
+  "format": "gpgpu-tiny-v1",
+  "seed": 1517813761,
+  "config": {
+    "hidden": 8,
+    "intermediate": 12,
+    "vocab": 17,
+    "heads": 2,
+    "kv_heads": 1,
+    "head_dim": 4,
+    "capacity": 16,
+    "epsilon": 9.999999747378752e-06,
+    "theta": 10000.0
+  },
+  "prompt": [
+    1,
+    4,
+    2
+  ],
+  "kv_sequence": [
+    1,
+    4,
+    2,
+    3,
+    6
+  ],
+  "generation_steps": 8,
+  "assets": {
+    "tiny-1.bin": "6cb0b9f7e9addf19397d7a8fb46be063e10267d9110685b76bfe32b4be2d1bcb",
+    "tiny-1-changed.bin": "a78e2286a61abf4a2ba7e4f6ca559dadacda303bb7882b24ba6f101325b24475",
+    "golden-1.bin": "5a2e178d21865b35a1814a771952603eb0bf8fb7d7e9d1ac727fe30ea2c26c8e",
+    "tiny-2.bin": "ade59966a3c9e8f4ccf1deebcb2e2776c90a040a3aeaea358bf43ac1bb1b8ff1",
+    "tiny-2-changed.bin": "9b959a343ddd3b4786a9d8d9e91ef2ee74a2f38413ddbb7dcc715ee71e0020ba",
+    "golden-2.bin": "70197552d695cd5d4514c9c17dc76cdde87aa052bfeffe2324e038fde22eb609",
+    "tiny-4.bin": "b9bdd1aaaedc8245f20d079327e80ed18ba39b7242c6bab1ba576ae9b1e235f1",
+    "tiny-4-changed.bin": "5a316d21dbf3d70337841a5d340911a28f1d99fbc9a958f76517e057471c742a",
+    "golden-4.bin": "a2a6f9a66beabb85fff4751714962b8ffe5f098cf1dc4ed334660ca4acb926e5"
+  },
+  "cases": {
+    "1": {
+      "names": [
+        "prefill",
+        "input-change",
+        "sequence",
+        "decode-0",
+        "decode-1",
+        "decode-2",
+        "decode-3",
+        "decode-4",
+        "weight-change"
+      ],
+      "greedy": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "trace_tensors": 180
+    },
+    "2": {
+      "names": [
+        "prefill",
+        "input-change",
+        "sequence",
+        "decode-0",
+        "decode-1",
+        "decode-2",
+        "decode-3",
+        "decode-4",
+        "weight-change"
+      ],
+      "greedy": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        1,
+        1
+      ],
+      "trace_tensors": 333
+    },
+    "4": {
+      "names": [
+        "prefill",
+        "input-change",
+        "sequence",
+        "decode-0",
+        "decode-1",
+        "decode-2",
+        "decode-3",
+        "decode-4",
+        "weight-change"
+      ],
+      "greedy": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "trace_tensors": 639
+    }
+  }
+}

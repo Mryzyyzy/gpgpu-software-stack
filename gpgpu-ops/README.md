@@ -49,3 +49,12 @@ python3 gpgpu-ops/scripts/运行阶段5A4验收.py --backend fast --log /tmp/5a4
 [详细契约](../docs/gpgpu-stream-v1.md)、[真实问题与性能负结果](../docs/阶段5A5-5A6实现记录.md)。新ID14..18保留旧包，新增`gpgpu_stream.h`、`quantize.c`、`stream.c`、`chains.c`与可复用session。`make check`含codec/内存计划，`make check-device`含新旧QTest数值和恢复；不是仅编译通过。
 
 应用链接`build/libgpgpu_ops.a`和accel runtime，并链接`-pthread -lm`。Host量化要求FE_TONEAREST；双缓冲/缓存显式选择，默认单缓冲。实际构建与guest带注释命令见实现记录。二进制、镜像在build/，不覆盖旧5A4冻结证据。
+
+## 5A-7/8：层执行器和完整验收
+
+[用户态层执行器](../gpgpu-llm/README.md)复用本库实现QKV bias/GQA/RoPE/KV/残差/MLP/tied head，未新增设备模型ID。tiny与真实Qwen明确分开；[实现记录](../docs/阶段5A7-5A8实现记录.md)含真实失败、修复、参考和性能边界。
+
+```bash
+# host：完整5A门禁，输出目录必须不存在，禁止用skip冒充通过。
+bash gpgpu-ops/scripts/运行阶段5A验收.sh --run-dir /tmp/gpgpu-5a-full-study
+```

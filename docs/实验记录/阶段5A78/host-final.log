@@ -1,0 +1,22 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm'
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror -c llm.c -o build/llm.o
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror -c layout.c -o build/layout.o
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror -c asset.c -o build/asset.o
+ar rcs build/libgpgpu_llm.a build/llm.o build/layout.o build/asset.o
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror tests/asset-test.c layout.c asset.c -lm -o build/asset-test
+make -C ../gpgpu-ops all
+make[1]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror tests/gpgpu-tiny-test.c llm.c layout.c asset.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/build/libgpgpu_ops.a -pthread -lm -o build/gpgpu-tiny-test
+python3 tools/tiny_reference.py
+5A78_REFERENCE=PASS {"1": {"names": ["prefill", "input-change", "sequence", "decode-0", "decode-1", "decode-2", "decode-3", "decode-4", "weight-change"], "greedy": [1, 1, 1, 1, 1, 1, 1, 1], "trace_tensors": 180}, "2": {"names": ["prefill", "input-change", "sequence", "decode-0", "decode-1", "decode-2", "decode-3", "decode-4", "weight-change"], "greedy": [3, 3, 3, 3, 3, 3, 1, 1], "trace_tensors": 333}, "4": {"names": ["prefill", "input-change", "sequence", "decode-0", "decode-1", "decode-2", "decode-3", "decode-4", "weight-change"], "greedy": [3, 3, 3, 3, 3, 3, 3, 3], "trace_tensors": 639}}
+./build/asset-test build/tiny-1.bin
+5A78_ASSET=PASS checks=129
+python3 tests/test_acceptance.py
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.014s
+
+OK
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm'

@@ -1,0 +1,4 @@
+ninja: Entering directory `/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build'
+[1/38] Generating rust_riscv64_softmmu.rs with a custom command (wrapped by meson to capture output)
+[2/37] Generating rust_x86_64_softmmu.rs with a custom command (wrapped by meson to capture output)
+[3/36] Generating qemu-version.h with a custom command (wrapped by meson to capture output)

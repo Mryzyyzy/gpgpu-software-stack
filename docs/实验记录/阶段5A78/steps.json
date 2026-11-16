@@ -1,0 +1,254 @@
+[
+  {
+    "name": "qemu-build",
+    "command": [
+      "ninja",
+      "-C",
+      "/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build",
+      "qemu-system-x86_64",
+      "qemu-system-riscv64"
+    ],
+    "cwd": "/home/yzy/work/gpgpu",
+    "exit_code": 0,
+    "seconds": 0.3403029309993144
+  },
+  {
+    "name": "ops-host",
+    "command": [
+      "make",
+      "-C",
+      "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops",
+      "check"
+    ],
+    "cwd": "/home/yzy/work/gpgpu",
+    "exit_code": 0,
+    "seconds": 2.350018800003454
+  },
+  {
+    "name": "llm-host",
+    "command": [
+      "make",
+      "-C",
+      "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm",
+      "check"
+    ],
+    "cwd": "/home/yzy/work/gpgpu",
+    "exit_code": 0,
+    "seconds": 0.1218816579785198
+  },
+  {
+    "name": "runtime",
+    "command": [
+      "make",
+      "-C",
+      "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-runtime",
+      "check"
+    ],
+    "cwd": "/home/yzy/work/gpgpu",
+    "exit_code": 0,
+    "seconds": 0.00216534998617135
+  },
+  {
+    "name": "old-host",
+    "command": [
+      "make",
+      "-C",
+      "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/tests",
+      "check"
+    ],
+    "cwd": "/home/yzy/work/gpgpu",
+    "exit_code": 0,
+    "seconds": 2.1630422240123153
+  },
+  {
+    "name": "ops-device",
+    "command": [
+      "make",
+      "-C",
+      "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops",
+      "check-device"
+    ],
+    "cwd": "/home/yzy/work/gpgpu",
+    "exit_code": 0,
+    "seconds": 15.536826233001193
+  },
+  {
+    "name": "qtest",
+    "command": [
+      "make",
+      "-f",
+      "Makefile.camp",
+      "test-gpgpu",
+      "test-gpgpu-stage1",
+      "test-gpgpu-gpuvm",
+      "test-gpgpu-replay",
+      "test-gpgpu-maint",
+      "test-gpgpu-access"
+    ],
+    "cwd": "/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy",
+    "exit_code": 0,
+    "seconds": 12.634471427008975
+  },
+  {
+    "name": "deploy",
+    "command": [
+      "bash",
+      "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/部署阶段5A78镜像.sh"
+    ],
+    "cwd": "/home/yzy/work/gpgpu",
+    "exit_code": 0,
+    "seconds": 7.450593754008878
+  },
+  {
+    "name": "deploy-debug",
+    "command": [
+      "env",
+      "DIAGNOSTIC=1",
+      "bash",
+      "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/部署阶段5A78镜像.sh"
+    ],
+    "cwd": "/home/yzy/work/gpgpu",
+    "exit_code": 0,
+    "seconds": 7.721169628988719
+  },
+  {
+    "name": "tiny-fast-runner",
+    "command": [
+      "/usr/bin/python3",
+      "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/运行阶段5A78验收.py",
+      "--backend",
+      "fast",
+      "--size",
+      "64M",
+      "--mode",
+      "tiny",
+      "--log",
+      "/tmp/gpgpu-5a78-final-20261116/tiny-fast.log"
+    ],
+    "cwd": "/home/yzy/work/gpgpu",
+    "exit_code": 0,
+    "seconds": 44.8584046800097
+  },
+  {
+    "name": "tiny-builtin-runner",
+    "command": [
+      "/usr/bin/python3",
+      "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/运行阶段5A78验收.py",
+      "--backend",
+      "builtin",
+      "--size",
+      "64M",
+      "--mode",
+      "tiny",
+      "--log",
+      "/tmp/gpgpu-5a78-final-20261116/tiny-builtin.log"
+    ],
+    "cwd": "/home/yzy/work/gpgpu",
+    "exit_code": 0,
+    "seconds": 51.50353431998519
+  },
+  {
+    "name": "tiny-debug-runner",
+    "command": [
+      "/usr/bin/python3",
+      "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/运行阶段5A78验收.py",
+      "--backend",
+      "fast",
+      "--size",
+      "64M",
+      "--mode",
+      "tiny",
+      "--log",
+      "/tmp/gpgpu-5a78-final-20261116/tiny-debug.log",
+      "--diagnostic"
+    ],
+    "cwd": "/home/yzy/work/gpgpu",
+    "exit_code": 0,
+    "seconds": 667.4163337289938
+  },
+  {
+    "name": "old-ops-runner",
+    "command": [
+      "/usr/bin/python3",
+      "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/运行阶段5A78验收.py",
+      "--backend",
+      "fast",
+      "--size",
+      "64M",
+      "--mode",
+      "old",
+      "--log",
+      "/tmp/gpgpu-5a78-final-20261116/old-ops.log"
+    ],
+    "cwd": "/home/yzy/work/gpgpu",
+    "exit_code": 0,
+    "seconds": 18.718518888985272
+  },
+  {
+    "name": "legacy-runner",
+    "command": [
+      "/usr/bin/python3",
+      "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/运行阶段5A78验收.py",
+      "--backend",
+      "builtin",
+      "--size",
+      "64M",
+      "--mode",
+      "legacy",
+      "--log",
+      "/tmp/gpgpu-5a78-final-20261116/legacy.log"
+    ],
+    "cwd": "/home/yzy/work/gpgpu",
+    "exit_code": 0,
+    "seconds": 6.369361160002882
+  },
+  {
+    "name": "lifecycle-runner",
+    "command": [
+      "/usr/bin/python3",
+      "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/运行阶段5A78验收.py",
+      "--backend",
+      "fast",
+      "--size",
+      "64M",
+      "--mode",
+      "lifecycle",
+      "--log",
+      "/tmp/gpgpu-5a78-final-20261116/lifecycle.log"
+    ],
+    "cwd": "/home/yzy/work/gpgpu",
+    "exit_code": 0,
+    "seconds": 19.533633658022154
+  },
+  {
+    "name": "lifecycle-debug-runner",
+    "command": [
+      "/usr/bin/python3",
+      "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/运行阶段5A78验收.py",
+      "--backend",
+      "fast",
+      "--size",
+      "64M",
+      "--mode",
+      "lifecycle",
+      "--log",
+      "/tmp/gpgpu-5a78-final-20261116/lifecycle-debug.log",
+      "--diagnostic"
+    ],
+    "cwd": "/home/yzy/work/gpgpu",
+    "exit_code": 0,
+    "seconds": 53.281654293998145
+  },
+  {
+    "name": "performance",
+    "command": [
+      "/usr/bin/python3",
+      "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/tools/perf_report.py",
+      "--run-dir",
+      "/tmp/gpgpu-5a78-final-20261116"
+    ],
+    "cwd": "/home/yzy/work/gpgpu",
+    "exit_code": 0,
+    "seconds": 0.08665725600440055
+  }
+]
