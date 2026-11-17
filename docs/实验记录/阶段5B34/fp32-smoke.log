@@ -1,0 +1,1 @@
+qemu-system-x86_64: -device gpgpu,id=gpu,addr=04.0,vram_size=4G,experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on,experimental-access=on,experimental-vram=on,experimental-kernel-abi=on,compute-backend=fast,compute-native-rne=on: PCI: slot 4 function 0 not available for gpgpu, in use by virtio-blk-pci,id=(null)

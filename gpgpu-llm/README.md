@@ -1,6 +1,8 @@
 # GPGPU 层执行器、tiny 与真实 Qwen 验证
 
-5A-7/8保留**固定随机权重 tiny**；5B-1/2新增真实Qwen资产与前1/2/4层验证，详见[资产契约](../docs/gpgpu-qwen-assets-v1.md)和[实现/调试/复现](../docs/阶段5B1-5B2实现记录.md)。真实路径不裁hidden/词表，尚不提供完整24层GPU生成。tiny支持1/2/4层、FP32、batch1、causal GQA、half-rotate RoPE、QKV bias、双残差、gated SiLU、tied embedding/LM head。真实资产路径复用相同层执行顺序，并采用有界FP32权重tile；tiny首版维度限制独立保留。
+阶段5B-3/4限定门禁已完成：[完整契约](../docs/gpgpu-qwen-full-v1.md)、[实现、真实问题与调试](../docs/阶段5B3-5B4实现记录.md)、[冻结证据](../docs/实验记录/阶段5B34/README.md)。完整原24层，主集合160步、362408次fast dispatch、fallback=0；FP32三prompt三轮及teacher、2GiB混合普通/诊断路径通过。64MiB混合流式诊断曾超时，最终诊断采用4GiB显存/512KiB view，失败与中断记录单列。5B-5/6尚未实施，4.5继续跳过。下方较早进度保留为历史。
+
+5A-7/8保留**固定随机权重 tiny**；5B-1/2新增真实Qwen资产与前1/2/4层验证，详见[资产契约](../docs/gpgpu-qwen-assets-v1.md)和[实现/调试/复现](../docs/阶段5B1-5B2实现记录.md)。原prefix接口不裁hidden/词表，用于少层验证；完整24层GPU生成使用顶部的新接口。tiny支持1/2/4层、FP32、batch1、causal GQA、half-rotate RoPE、QKV bias、双残差、gated SiLU、tied embedding/LM head。真实资产路径复用相同层执行顺序，并采用有界FP32权重tile；tiny首版维度限制独立保留。
 
 - [层接口](include/gpgpu_llm.h)：Create/Append/Reset/Destroy与KV失败语义。
 - [执行器](llm.c)：只编排正式GPU算子，模型层号不进入KMD/设备。

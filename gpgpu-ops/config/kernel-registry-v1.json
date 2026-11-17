@@ -265,6 +265,19 @@
       "stack_bytes": 4096,
       "stack_upper": 0,
       "address_mask": 135
+    },
+    {
+      "id": 19,
+      "name": "argmax_merge",
+      "schema": 275,
+      "package_bytes": 296,
+      "sha256": "41532b603bb1398cedf433b392a219e784064a748fe84e13e966386b6ad0eac0",
+      "builtin": true,
+      "fast": true,
+      "body_file": "stream/argmax_merge.bin",
+      "stack_bytes": 4096,
+      "stack_upper": 0,
+      "address_mask": 135
     }
   ],
   "reserved": {},

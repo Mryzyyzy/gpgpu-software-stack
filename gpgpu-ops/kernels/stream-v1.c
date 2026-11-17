@@ -60,6 +60,19 @@ void operator_main(const u64 *p)
         }
         for(u32 z=0;z<d;z++)out[(row*hq+head)*d+z]=denom==0?0:accum[z]/denom;
     }
+#elif OP == 19
+    /* 大词表分层argmax：ID12先对<=4096元素块归约，此处把局部索引
+     * 还原全局索引并读取候选logit。CPU不参与选择；相等时选较小ID。 */
+    const float *logits=(const float *)(u32)p[0];const u32 *local=(const u32 *)(u32)p[1];
+    u32 *out=(u32 *)(u32)p[2],vocab=p[3],chunk=p[4],count=p[5],winner=0xffffffffU;
+    float best=value(0xff800000U);
+    for(u32 i=0;i<count;i++) {
+        u32 index=local[i];if(index>=chunk||i*chunk+index>=vocab)invalid();
+        index+=i*chunk;float x=logits[index];finite(x);
+        if(winner==0xffffffffU||x>best||(x==best&&index<winner)){best=x;winner=index;}
+    }
+    *out=winner;
+
 #else
     /* 保留SiLU与multiply两dispatch基线，gate为它们的局部融合。 */
     const float *a=(const float *)(u32)p[0],*b=(const float *)(u32)p[1];float *c=(float *)(u32)p[2];u32 n=p[3];

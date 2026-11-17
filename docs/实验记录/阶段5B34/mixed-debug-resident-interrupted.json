@@ -1,0 +1,9 @@
+{
+  "status": "INTERRUPTED_NOT_PASS",
+  "time": "2026-11-17T02:28:46.854212+00:00",
+  "reason": "resident diagnostic large window page-table cost; retry same frozen case2 8steps/7200s stream serially without other VMs",
+  "qom": {
+    "native-rne-vectors": 260743168,
+    "softfloat-rne-vectors": 0
+  }
+}

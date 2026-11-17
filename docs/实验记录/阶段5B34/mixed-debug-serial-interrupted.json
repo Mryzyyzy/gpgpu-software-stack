@@ -1,0 +1,10 @@
+{
+  "status": "INTERRUPTED_NOT_PASS",
+  "time": "2026-11-17T03:12:44.844218+00:00",
+  "reason": "same frozen case2; switch to smaller mixed resident window after source and measured prefill/decode cost review; preserve serial stream partial evidence",
+  "qom": {
+    "native-rne-vectors": 427012096,
+    "softfloat-rne-vectors": 0
+  },
+  "completed_steps": 1
+}

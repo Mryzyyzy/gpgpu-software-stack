@@ -1,0 +1,8 @@
+{
+  "utc": "2026-11-17T03:48:19.168653+00:00",
+  "scope": "single readonly live counter snapshot; not final validation",
+  "qom": {
+    "native-rne-vectors": 107577344,
+    "softfloat-rne-vectors": 0
+  }
+}

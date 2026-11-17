@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/运行阶段5B34验收.py", line 159, in <module>
+    finally:
+             
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/运行阶段5B34验收.py", line 122, in main
+    try:
+         
+  File "/usr/lib/python3.12/selectors.py", line 468, in select
+    fd_event_list = self._selector.poll(timeout, max_ev)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

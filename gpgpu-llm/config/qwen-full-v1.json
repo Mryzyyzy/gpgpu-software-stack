@@ -1,0 +1,873 @@
+{
+  "format": "gpgpu-qwen-full-acceptance-v1",
+  "frozen_before_gpu": true,
+  "guest_run_timeout_seconds": 7200,
+  "context": 64,
+  "steps": 8,
+  "greedy_rounds": 3,
+  "teacher_rounds": 1,
+  "guest_mixed_rss_max_kib": 1572864,
+  "guest_mixed_available_min_kib": 131072,
+  "profiles": {
+    "fp32": {
+      "directory": "fp32",
+      "files": {
+        "model.gpq": {
+          "bytes": 1976262208,
+          "sha256": "42ab13f35509fba59d733861d0512bde8cc56d8bfa8463073e6bf9486f1d3d03"
+        },
+        "model.json": {
+          "bytes": 121206,
+          "sha256": "524c32c1db799a52fc8d2094d7dd6a4c48157cb32f6f7d515f72da6f10275a3f"
+        },
+        "reference.bin": {
+          "bytes": 29172032,
+          "sha256": "a6ed0d2e0d59d142ae0877e00c7c8d652a7ec0da07c42be41a4f9cc49d4501b8"
+        },
+        "reference.json": {
+          "bytes": 7481,
+          "sha256": "5e253d1e1957e3f5a3854dc12d9f5b7c95d5af838f81c48436a950ab155fa1df"
+        },
+        "tokenizer.json": {
+          "bytes": 7031645,
+          "sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+        },
+        "tokenizer_config.json": {
+          "bytes": 7228,
+          "sha256": "c91efca15ceff6e9ee9424db58a6f59cd41294e550a86cbd07e3c1fb500b34f9"
+        },
+        "config.json": {
+          "bytes": 681,
+          "sha256": "479dcf0c5286339e41ad3992cd08ae88a467c4187587936248e2b7c96283484b"
+        },
+        "vocab.json": {
+          "bytes": 2776833,
+          "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+        },
+        "merges.txt": {
+          "bytes": 1671839,
+          "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+        },
+        "LICENSE": {
+          "bytes": 11343,
+          "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e"
+        }
+      },
+      "reference": {
+        "format": "gpgpu-qwen-full-reference-v1",
+        "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+        "reference_source": {
+          "tag": "v4.46.3",
+          "commit": "052e652d6d53c2b26ffde87e039b723949a53493",
+          "modeling_qwen2_sha256": "4568d588b45dd28152d97c37300a5e227589bc70b9fef5224af29977ecf6abdc"
+        },
+        "profile": "fp32",
+        "policy": null,
+        "capacity": 64,
+        "steps": 8,
+        "rounds": 3,
+        "eos_acceptance": "固定8步，忽略EOS仅用于数量门禁；普通CLI默认EOS停止",
+        "cpu_reference": "完整24层完整前缀重算；量化reference在host展开FP32，非guest内存",
+        "tolerance": {
+          "atol": 0.01,
+          "rtol": 0.001,
+          "cosine_min": 0.999,
+          "top5_overlap_min": 4,
+          "source": "5A contract-v1 real_fp32; frozen before GPU"
+        },
+        "quality_threshold": {
+          "mean_cosine": 0.98,
+          "mean_top5_overlap": 3
+        },
+        "quality_pass": true,
+        "mean_cosine": 1.0,
+        "mean_top5_overlap": 5.0,
+        "nll_original": [
+          3.5817978382110596,
+          2.559222936630249,
+          5.885601043701172
+        ],
+        "nll_profile": [
+          3.5817978382110596,
+          2.559222936630249,
+          5.885601043701172
+        ],
+        "nll_mean_delta": 0.0,
+        "quality": [
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 0.9074497222900391,
+            "prompt": 0,
+            "step": 0
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 1.881056785583496,
+            "prompt": 0,
+            "step": 1
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 0.017827987670898438,
+            "prompt": 0,
+            "step": 2
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 1.0832147598266602,
+            "prompt": 0,
+            "step": 3
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 6.826770782470703,
+            "prompt": 0,
+            "step": 4
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 0.4874534606933594,
+            "prompt": 0,
+            "step": 5
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 1.9916191101074219,
+            "prompt": 0,
+            "step": 6
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 0.0933837890625,
+            "prompt": 0,
+            "step": 7
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 1.0130329132080078,
+            "prompt": 1,
+            "step": 0
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 0.7442131042480469,
+            "prompt": 1,
+            "step": 1
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 0.13004684448242188,
+            "prompt": 1,
+            "step": 2
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 1.5081520080566406,
+            "prompt": 1,
+            "step": 3
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 1.041036605834961,
+            "prompt": 1,
+            "step": 4
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 0.014047622680664062,
+            "prompt": 1,
+            "step": 5
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 1.7396202087402344,
+            "prompt": 1,
+            "step": 6
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 2.2358150482177734,
+            "prompt": 1,
+            "step": 7
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 0.20024871826171875,
+            "prompt": 2,
+            "step": 0
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 0.7330360412597656,
+            "prompt": 2,
+            "step": 1
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 1.0204620361328125,
+            "prompt": 2,
+            "step": 2
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 0.2838420867919922,
+            "prompt": 2,
+            "step": 3
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 0.030933380126953125,
+            "prompt": 2,
+            "step": 4
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 0.13311004638671875,
+            "prompt": 2,
+            "step": 5
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 3.286439895629883,
+            "prompt": 2,
+            "step": 6
+          },
+          {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rms": 0.0,
+            "cosine": 1.0,
+            "top5_overlap": 5,
+            "top1_margin": 1.1667194366455078,
+            "prompt": 2,
+            "step": 7
+          }
+        ],
+        "cases": [
+          {
+            "id": 0,
+            "prompt_utf8": "Hello",
+            "tokens": [
+              9707
+            ],
+            "generated": [
+              11,
+              358,
+              2776,
+              4460,
+              311,
+              1855,
+              264,
+              729
+            ],
+            "generated_text": ", I'm trying to create a function",
+            "teacher_tokens": [
+              11,
+              358,
+              2776,
+              4460,
+              311,
+              1855,
+              264,
+              729
+            ]
+          },
+          {
+            "id": 1,
+            "prompt_utf8": "The capital of France is",
+            "tokens": [
+              785,
+              6722,
+              315,
+              9625,
+              374
+            ],
+            "generated": [
+              12095,
+              13,
+              1084,
+              374,
+              279,
+              7772,
+              3283,
+              304
+            ],
+            "generated_text": " Paris. It is the largest city in",
+            "teacher_tokens": [
+              12095,
+              13,
+              1084,
+              374,
+              279,
+              7772,
+              3283,
+              304
+            ]
+          },
+          {
+            "id": 2,
+            "prompt_utf8": "你好，GPU！",
+            "tokens": [
+              108386,
+              3837,
+              49891,
+              6313
+            ],
+            "generated": [
+              198,
+              108386,
+              6313,
+              112169,
+              26232,
+              100364,
+              56568,
+              1773
+            ],
+            "generated_text": "\n你好！很高兴能帮助你。",
+            "teacher_tokens": [
+              198,
+              108386,
+              6313,
+              112169,
+              26232,
+              100364,
+              56568,
+              1773
+            ]
+          }
+        ],
+        "fixture": {
+          "bytes": 29172032,
+          "sha256": "a6ed0d2e0d59d142ae0877e00c7c8d652a7ec0da07c42be41a4f9cc49d4501b8"
+        }
+      },
+      "container": {
+        "name": "model.gpq",
+        "bytes": 1976262208,
+        "sha256": "42ab13f35509fba59d733861d0512bde8cc56d8bfa8463073e6bf9486f1d3d03"
+      }
+    },
+    "mixed": {
+      "directory": "mixed-ranked40",
+      "files": {
+        "model.gpq": {
+          "bytes": 748641856,
+          "sha256": "de2323bcd3eaad2df5b243169a8d163c711f6e20df3bd0ca2583b45599c9a6aa"
+        },
+        "model.json": {
+          "bytes": 136495,
+          "sha256": "b4d5684892743f757f2b7473c60f9c83c148e5c7a48e07c9e927ced9bc2d6564"
+        },
+        "reference.bin": {
+          "bytes": 29172032,
+          "sha256": "4d4e741535166b5de093da84a4a0245000baf17292e822060f6e627ca9502465"
+        },
+        "reference.json": {
+          "bytes": 8947,
+          "sha256": "2ee2bbf9c623c7a825b02f47e00c0cfbdbc863137abc25e2587f316a5d3c5c09"
+        },
+        "tokenizer.json": {
+          "bytes": 7031645,
+          "sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+        },
+        "tokenizer_config.json": {
+          "bytes": 7228,
+          "sha256": "c91efca15ceff6e9ee9424db58a6f59cd41294e550a86cbd07e3c1fb500b34f9"
+        },
+        "config.json": {
+          "bytes": 681,
+          "sha256": "479dcf0c5286339e41ad3992cd08ae88a467c4187587936248e2b7c96283484b"
+        },
+        "vocab.json": {
+          "bytes": 2776833,
+          "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+        },
+        "merges.txt": {
+          "bytes": 1671839,
+          "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+        },
+        "LICENSE": {
+          "bytes": 11343,
+          "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e"
+        }
+      },
+      "reference": {
+        "format": "gpgpu-qwen-full-reference-v1",
+        "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+        "reference_source": {
+          "tag": "v4.46.3",
+          "commit": "052e652d6d53c2b26ffde87e039b723949a53493",
+          "modeling_qwen2_sha256": "4568d588b45dd28152d97c37300a5e227589bc70b9fef5224af29977ecf6abdc"
+        },
+        "profile": "mixed-int4-bf16",
+        "policy": "ranked",
+        "capacity": 64,
+        "steps": 8,
+        "rounds": 3,
+        "eos_acceptance": "固定8步，忽略EOS仅用于数量门禁；普通CLI默认EOS停止",
+        "cpu_reference": "完整24层完整前缀重算；量化reference在host展开FP32，非guest内存",
+        "tolerance": {
+          "atol": 0.01,
+          "rtol": 0.001,
+          "cosine_min": 0.999,
+          "top5_overlap_min": 4,
+          "source": "5A contract-v1 real_fp32; frozen before GPU"
+        },
+        "quality_threshold": {
+          "mean_cosine": 0.98,
+          "mean_top5_overlap": 3
+        },
+        "quality_pass": true,
+        "mean_cosine": 0.992863645255011,
+        "mean_top5_overlap": 4.208333333333333,
+        "nll_original": [
+          3.5817978382110596,
+          2.559222936630249,
+          5.885601043701172
+        ],
+        "nll_profile": [
+          3.5189497470855713,
+          2.5613303184509277,
+          5.706847667694092
+        ],
+        "nll_mean_delta": -0.07983136177062988,
+        "quality": [
+          {
+            "max_abs": 5.339698791503906,
+            "max_rel": 93551.65217391304,
+            "rms": 1.0865131477991372,
+            "cosine": 0.9482549013740532,
+            "top5_overlap": 3,
+            "top1_margin": 0.9074497222900391,
+            "prompt": 0,
+            "step": 0
+          },
+          {
+            "max_abs": 1.4621821641921997,
+            "max_rel": 3145.79180887372,
+            "rms": 0.3255441663652721,
+            "cosine": 0.9945788919247853,
+            "top5_overlap": 4,
+            "top1_margin": 1.881056785583496,
+            "prompt": 0,
+            "step": 1
+          },
+          {
+            "max_abs": 1.4761347770690918,
+            "max_rel": 31046.0261627907,
+            "rms": 0.3385964320138994,
+            "cosine": 0.9933886489741647,
+            "top5_overlap": 4,
+            "top1_margin": 0.017827987670898438,
+            "prompt": 0,
+            "step": 2
+          },
+          {
+            "max_abs": 1.3467284440994263,
+            "max_rel": 12127.980093676815,
+            "rms": 0.30072992287629147,
+            "cosine": 0.9968196532807858,
+            "top5_overlap": 4,
+            "top1_margin": 1.0832147598266602,
+            "prompt": 0,
+            "step": 3
+          },
+          {
+            "max_abs": 1.2981185913085938,
+            "max_rel": 2001.4495441685006,
+            "rms": 0.25577473273088136,
+            "cosine": 0.9963349364612182,
+            "top5_overlap": 5,
+            "top1_margin": 6.826770782470703,
+            "prompt": 0,
+            "step": 4
+          },
+          {
+            "max_abs": 1.0449061393737793,
+            "max_rel": 17640.93301435407,
+            "rms": 0.20522746244054257,
+            "cosine": 0.997840071536012,
+            "top5_overlap": 3,
+            "top1_margin": 0.4874534606933594,
+            "prompt": 0,
+            "step": 5
+          },
+          {
+            "max_abs": 0.8476972579956055,
+            "max_rel": 6807.275303643724,
+            "rms": 0.1757743165642191,
+            "cosine": 0.9980591015981638,
+            "top5_overlap": 5,
+            "top1_margin": 1.9916191101074219,
+            "prompt": 0,
+            "step": 6
+          },
+          {
+            "max_abs": 1.107177734375,
+            "max_rel": 3486.7021276595747,
+            "rms": 0.261831006417127,
+            "cosine": 0.9968784908858566,
+            "top5_overlap": 4,
+            "top1_margin": 0.0933837890625,
+            "prompt": 0,
+            "step": 7
+          },
+          {
+            "max_abs": 1.9524750113487244,
+            "max_rel": 6858.473451327433,
+            "rms": 0.3944044435072743,
+            "cosine": 0.9946679360611416,
+            "top5_overlap": 3,
+            "top1_margin": 1.0130329132080078,
+            "prompt": 1,
+            "step": 0
+          },
+          {
+            "max_abs": 1.4205693006515503,
+            "max_rel": 20772.75,
+            "rms": 0.2946576257000859,
+            "cosine": 0.9948098920532819,
+            "top5_overlap": 5,
+            "top1_margin": 0.7442131042480469,
+            "prompt": 1,
+            "step": 1
+          },
+          {
+            "max_abs": 1.8934082984924316,
+            "max_rel": 82164.45454545454,
+            "rms": 0.3409542068024086,
+            "cosine": 0.995286786802515,
+            "top5_overlap": 5,
+            "top1_margin": 0.13004684448242188,
+            "prompt": 1,
+            "step": 2
+          },
+          {
+            "max_abs": 1.6110234260559082,
+            "max_rel": 16183.451923076924,
+            "rms": 0.32656471651455254,
+            "cosine": 0.994832729693541,
+            "top5_overlap": 4,
+            "top1_margin": 1.5081520080566406,
+            "prompt": 1,
+            "step": 3
+          },
+          {
+            "max_abs": 1.6222338676452637,
+            "max_rel": 16144.685444234405,
+            "rms": 0.3491190610261539,
+            "cosine": 0.9961178846306427,
+            "top5_overlap": 4,
+            "top1_margin": 1.041036605834961,
+            "prompt": 1,
+            "step": 4
+          },
+          {
+            "max_abs": 1.9356517791748047,
+            "max_rel": 18637.528368794327,
+            "rms": 0.41165268479303996,
+            "cosine": 0.9955382934497616,
+            "top5_overlap": 4,
+            "top1_margin": 0.014047622680664062,
+            "prompt": 1,
+            "step": 5
+          },
+          {
+            "max_abs": 1.62880277633667,
+            "max_rel": 4536.308531746032,
+            "rms": 0.35685863271463225,
+            "cosine": 0.9970340514601927,
+            "top5_overlap": 5,
+            "top1_margin": 1.7396202087402344,
+            "prompt": 1,
+            "step": 6
+          },
+          {
+            "max_abs": 2.797325015068054,
+            "max_rel": 23497.907692307694,
+            "rms": 0.5349676449342669,
+            "cosine": 0.9887933335892268,
+            "top5_overlap": 5,
+            "top1_margin": 2.2358150482177734,
+            "prompt": 1,
+            "step": 7
+          },
+          {
+            "max_abs": 1.1685791015625,
+            "max_rel": 12882.169590643274,
+            "rms": 0.22326785299859137,
+            "cosine": 0.9975490829394492,
+            "top5_overlap": 5,
+            "top1_margin": 0.20024871826171875,
+            "prompt": 2,
+            "step": 0
+          },
+          {
+            "max_abs": 1.6091265678405762,
+            "max_rel": 7229.538461538462,
+            "rms": 0.3554099669173735,
+            "cosine": 0.9924972647547667,
+            "top5_overlap": 3,
+            "top1_margin": 0.7330360412597656,
+            "prompt": 2,
+            "step": 1
+          },
+          {
+            "max_abs": 2.5321513414382935,
+            "max_rel": 33538.179487179485,
+            "rms": 0.4573757145313906,
+            "cosine": 0.9948360305364198,
+            "top5_overlap": 5,
+            "top1_margin": 1.0204620361328125,
+            "prompt": 2,
+            "step": 2
+          },
+          {
+            "max_abs": 1.9593749046325684,
+            "max_rel": 23304.119266055044,
+            "rms": 0.3974649128483014,
+            "cosine": 0.9939127199101419,
+            "top5_overlap": 5,
+            "top1_margin": 0.2838420867919922,
+            "prompt": 2,
+            "step": 3
+          },
+          {
+            "max_abs": 2.3382389545440674,
+            "max_rel": 443392.78571428574,
+            "rms": 0.4717286907496148,
+            "cosine": 0.9912337869627378,
+            "top5_overlap": 4,
+            "top1_margin": 0.030933380126953125,
+            "prompt": 2,
+            "step": 4
+          },
+          {
+            "max_abs": 2.2759881019592285,
+            "max_rel": 68473.61904761905,
+            "rms": 0.4557192434077468,
+            "cosine": 0.9919184592999919,
+            "top5_overlap": 4,
+            "top1_margin": 0.13311004638671875,
+            "prompt": 2,
+            "step": 5
+          },
+          {
+            "max_abs": 2.019554853439331,
+            "max_rel": 755824.1486549377,
+            "rms": 0.4332101275847563,
+            "cosine": 0.9937540049480619,
+            "top5_overlap": 4,
+            "top1_margin": 3.286439895629883,
+            "prompt": 2,
+            "step": 6
+          },
+          {
+            "max_abs": 1.9024314880371094,
+            "max_rel": 4735.776662484316,
+            "rms": 0.39194452132591706,
+            "cosine": 0.9937905329933544,
+            "top5_overlap": 4,
+            "top1_margin": 1.1667194366455078,
+            "prompt": 2,
+            "step": 7
+          }
+        ],
+        "cases": [
+          {
+            "id": 0,
+            "prompt_utf8": "Hello",
+            "tokens": [
+              9707
+            ],
+            "generated": [
+              11,
+              358,
+              1079,
+              4460,
+              311,
+              1855,
+              264,
+              729
+            ],
+            "generated_text": ", I am trying to create a function",
+            "teacher_tokens": [
+              11,
+              358,
+              2776,
+              4460,
+              311,
+              1855,
+              264,
+              729
+            ]
+          },
+          {
+            "id": 1,
+            "prompt_utf8": "The capital of France is",
+            "tokens": [
+              785,
+              6722,
+              315,
+              9625,
+              374
+            ],
+            "generated": [
+              12095,
+              13,
+              1084,
+              374,
+              279,
+              10723,
+              315,
+              279
+            ],
+            "generated_text": " Paris. It is the seat of the",
+            "teacher_tokens": [
+              12095,
+              13,
+              1084,
+              374,
+              279,
+              7772,
+              3283,
+              304
+            ]
+          },
+          {
+            "id": 2,
+            "prompt_utf8": "你好，GPU！",
+            "tokens": [
+              108386,
+              3837,
+              49891,
+              6313
+            ],
+            "generated": [
+              198,
+              108386,
+              6313,
+              112169,
+              104639,
+              56568,
+              1773,
+              56568
+            ],
+            "generated_text": "\n你好！很高兴见到你。你",
+            "teacher_tokens": [
+              198,
+              108386,
+              6313,
+              112169,
+              26232,
+              100364,
+              56568,
+              1773
+            ]
+          }
+        ],
+        "fixture": {
+          "bytes": 29172032,
+          "sha256": "4d4e741535166b5de093da84a4a0245000baf17292e822060f6e627ca9502465"
+        }
+      },
+      "container": {
+        "name": "model.gpq",
+        "bytes": 748641856,
+        "sha256": "de2323bcd3eaad2df5b243169a8d163c711f6e20df3bd0ca2583b45599c9a6aa"
+      }
+    }
+  }
+}

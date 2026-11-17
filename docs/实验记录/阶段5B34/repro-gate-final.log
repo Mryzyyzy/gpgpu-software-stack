@@ -1,0 +1,7 @@
+2026-11-17T02:23:58.819260+00:00 开始导出 fp32: /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/reference-venv/bin/python -B -u /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/tools/qwen_full_assets.py --source /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/qwen-source --output /tmp/gpgpu-5b34-repro-gate-final/fp32/model.gpq --profile fp32 --capacity 256 --policy mlp
+2026-11-17T02:24:04.651402+00:00 fp32 导出完成，开始流式核对模型长度与 SHA256
+2026-11-17T02:24:05.868094+00:00 fp32 原始 manifest 字节及模型长度/SHA256 均与正式 config 一致
+2026-11-17T02:24:05.869295+00:00 开始导出 mixed: /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/reference-venv/bin/python -B -u /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/tools/qwen_full_assets.py --source /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/qwen-source --output /tmp/gpgpu-5b34-repro-gate-final/mixed-ranked40/model.gpq --profile mixed --capacity 256 --policy ranked --int4-count 40 --ranking /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/config/qwen-full-precision-v1.json
+2026-11-17T02:24:10.344185+00:00 mixed 导出完成，开始流式核对模型长度与 SHA256
+2026-11-17T02:24:10.773475+00:00 mixed 原始 manifest 字节及模型长度/SHA256 均与正式 config 一致
+2026-11-17T02:24:10.775127+00:00 5B34_FULL_REPRO=PASS profiles=2 report=/tmp/gpgpu-5b34-repro-gate-final/report.json

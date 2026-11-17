@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/收集阶段5B34证据.py", line 119, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/收集阶段5B34证据.py", line 46, in main
+    manifest=json.loads(path.with_suffix('.json').read_text())
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/gpgpu-5b34-fp32-stream-debug-final.json'

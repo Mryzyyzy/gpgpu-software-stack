@@ -1,0 +1,22 @@
+{
+  "gpgpu-qwen-full": {
+    "bytes": 109496,
+    "sha256": "3b41b290b4e962d245b54899445fdf752df80da01e52f250420ff90a1c9f8ab4",
+    "preserved_path": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/pre-window-artifacts/gpgpu-qwen-full"
+  },
+  "gpgpu-qwen-full-debug": {
+    "bytes": 109496,
+    "sha256": "3b41b290b4e962d245b54899445fdf752df80da01e52f250420ff90a1c9f8ab4",
+    "preserved_path": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/pre-window-artifacts/gpgpu-qwen-full-debug"
+  },
+  "rootfs.ext2": {
+    "bytes": 100663296,
+    "sha256": "b08a4a485fc6bef44a1137d24173fced362f252dc584064415d61eb1feba8968",
+    "preserved_path": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/pre-window-artifacts/rootfs.ext2"
+  },
+  "rootfs-debug.ext2": {
+    "bytes": 100663296,
+    "sha256": "11e706aaeb9e02ee0b0b187304982a64cbf5b97fde9a07a36fe61d222cc410cf",
+    "preserved_path": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/pre-window-artifacts/rootfs-debug.ext2"
+  }
+}

@@ -1,5 +1,7 @@
 # GPGPU 低精度与有界执行契约 v1
 
+5B-3/4新增ID19 `ARGMAX_MERGE`（schema `0x113`），bit18表示支持；旧ID及包字节保持。[完整词表归约与数值/预算契约](gpgpu-qwen-full-v1.md)。
+
 日期：2026-11-16。覆盖5A-5/6；PCI ABI仍为1.3、计算包仍为1.0。旧ID1..13的正文和参数不变，新功能使用新ID/schema。正本见[计算头](../include/compute/gpgpu_kernel_abi.h)、[增量布局](../include/compute/gpgpu_stream_abi.h)、[登记表](../gpgpu-ops/config/kernel-registry-v1.json)，QEMU同目录镜像逐字节检查。
 
 小目录：[格式](#1-存储和数值) · [参数](#2-计算包参数) · [分块](#3-native分块接口) · [恢复](#4-状态与恢复) · [测量](#5-测量边界)
@@ -26,7 +28,7 @@
 
 所有表中slot均为小端u64。Native调用地址槽的scalar必须0，用BO+offset绑定，由原runtime重定位；offset需4字节对齐，packed数据长度允许奇数字节。slot7由库提供栈顶，下面4KiB为真实栈，绑定8KiB BO内部offset4096。
 
-当前BUILTIN_MASK=0x3ffff、FAST_MASK=0x3fffe，bit=id-1；新包只在experimental-kernel-abi开启时生效。
+当前BUILTIN_MASK=0x7ffff、FAST_MASK=0x7fffe，bit=id-1；新包只在experimental-kernel-abi开启时生效。
 
 |ID / schema|slot0|slot1|slot2|slot3|slot4|slot5|slot6|
 |---|---|---|---|---|---|---|---|

@@ -68,6 +68,10 @@ typedef struct gpgpu_llm_stats {
     uint64_t kv_bytes_written; /* 完成K/V配对追加的逻辑字节，不含失败job部分写。 */
     uint64_t arena_bytes;      /* 静态激活布局高水位；不是含权重的总VRAM。 */
     uint32_t valid_tokens,poisoned;
+    /* Native诊断追加字段，不是wire ABI。weight_storage_bytes是resident
+     * 所需物理字节；stream模式只占当前tile，必须结合residency理解。 */
+    uint64_t weight_storage_bytes;
+    uint32_t residency,layers,context,profile;
 } gpgpu_llm_stats;
 
 /* 纯配置/权重范围推导，不发ioctl。先验证维度再乘，拒绝零维、溢出、

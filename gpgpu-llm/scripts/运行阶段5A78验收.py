@@ -20,6 +20,7 @@ p.add_argument('--diagnostic', action='store_true')
 p.add_argument('--mode',choices=('tiny','old','legacy','lifecycle'),default='tiny')
 p.add_argument('--layers',choices=('1','2','4','all'),default='all')
 p.add_argument('--log', type=pathlib.Path, required=True)
+p.add_argument('--rootfs',type=pathlib.Path,help='兼容回归时使用独立新根盘，默认仍用原5A78镜像')
 a = p.parse_args()
 prefix='modprobe gpu-sched sched_policy=0 && modprobe drm_exec && modprobe drm_gpuvm && insmod /gpgpu_accel.ko && '
 a.command=prefix+'/gpgpu-tiny-test'
@@ -33,6 +34,7 @@ if a.layers!='all'  and a.command.endswith('/gpgpu-tiny-test'):a.command+=' --la
 suffix = '-debug' if a.diagnostic else ''
 build = 'build-gpgpu-4b0' + suffix
 image = ROOT / ('gpgpu-software-stack/gpgpu-accel/build/5a78/rootfs' + suffix + '.ext2')
+if a.rootfs:image=a.rootfs.resolve()
 cmd = [str(ROOT / 'qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64'),
        '-M', 'q35,hpet=off', '-global', 'q35-pcihost.pci-hole64-size=64G',
        '-m', '2G', '-smp', '2', '-nographic', '-monitor', 'none', '-no-reboot', '-snapshot',

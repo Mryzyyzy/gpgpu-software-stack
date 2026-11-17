@@ -1,0 +1,9 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm'
+make -C ../gpgpu-ops all
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror tests/qwen-asset-test.c qwen_asset.c hash.c -lm -o build/qwen-asset-test
+make[1]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror tests/gpgpu-qwen-test.c llm.c layout.c asset.c qwen_asset.c hash.c qwen_storage.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/build/libgpgpu_ops.a -pthread -lm -o build/gpgpu-qwen-test
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror tests/gpgpu-qwen-full.c llm.c layout.c asset.c qwen_asset.c hash.c qwen_storage.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/build/libgpgpu_ops.a -pthread -lm -o build/gpgpu-qwen-full
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm'

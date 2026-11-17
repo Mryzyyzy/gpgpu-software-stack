@@ -4,6 +4,7 @@
 /* 5A-5/6增量计算包，不重新解释旧ID。所有矩阵权重output-major[N,K]。
  * 格式1/2无scale；格式3..6每输出行沿K按32值一组，scale为正有限FP32。
  * nibble低位在先，每行独立补零；INT4的-8保留，FP4负零仍是合法编码8。 */
+#define GPGPU_KERNEL_ARGMAX_MERGE 19U
 #define GPGPU_KERNEL_QMAT 14U
 #define GPGPU_KERNEL_ONLINE 15U
 #define GPGPU_KERNEL_GATE 16U
@@ -46,6 +47,13 @@ static inline enum gpgpu_contract_status gpgpu_stream_layout(uint32_t id,
         bytes[0]=m*k*4;bytes[1]=n*gpgpu_weight_row_bytes(format,k);bytes[3]=m*n*4;
         if(format>=3)bytes[2]=n*((k+31)/32)*4;else if(v[2])return GPGPU_CONTRACT_RESERVED;
         *writes=1U<<3;work=m*n*k;
+    } else if(id==GPGPU_KERNEL_ARGMAX_MERGE) {
+        /* logits[V],局部u32索引[count],输出u32,V,chunk,count,0,stack。
+         * 只扩大词表归约，不改变旧ID12的4096元素契约。 */
+        if(!v[3]||v[3]>262144||!v[4]||v[4]>4096||!v[5]||v[5]>64||
+            v[5]!=(v[3]+v[4]-1)/v[4])return GPGPU_CONTRACT_SHAPE;
+        if(v[6])return GPGPU_CONTRACT_RESERVED;
+        bytes[0]=v[3]*4;bytes[1]=v[5]*4;bytes[2]=4;*writes=1U<<2;work=v[5];
     } else if(id==GPGPU_KERNEL_ONLINE) {
         /* Q,K,V,O,(Tk<<32)|Tq,(D<<32)|(Hkv<<16)|Hq,
          * scale_bits | (causal<<32) | (allmask<<33) | (position<<34),stack。
@@ -87,7 +95,7 @@ static inline const uint32_t *gpgpu_stream_body(uint32_t id,uint32_t *bytes)
     switch(id){
     STREAM_CASE(GPGPU_KERNEL_QMAT,qmat);STREAM_CASE(GPGPU_KERNEL_ONLINE,online);
     STREAM_CASE(GPGPU_KERNEL_GATE,gate);STREAM_CASE(GPGPU_KERNEL_SILU,silu);
-    STREAM_CASE(GPGPU_KERNEL_MULTIPLY,multiply);
+    STREAM_CASE(GPGPU_KERNEL_MULTIPLY,multiply);STREAM_CASE(GPGPU_KERNEL_ARGMAX_MERGE,argmax_merge);
     default:*bytes=0;return NULL;}
 #undef STREAM_CASE
 }

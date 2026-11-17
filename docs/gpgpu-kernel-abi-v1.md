@@ -1,6 +1,8 @@
 # GPGPU计算包契约 v1.0（5A-1至5A-4）
 
-日期：2026-11-15。公共正本：[gpgpu_kernel_abi.h](../include/compute/gpgpu_kernel_abi.h)，QEMU同目录副本由测试逐字节cmp。当前ID1..18已登记，新增低精度/在线包见[5A-5/6契约](gpgpu-stream-v1.md)，旧ID1..13语义不变。5A-4的RMSNorm/RoPE/Softmax/attention/MLP/embedding/head/argmax详见[算子契约](gpgpu-operators-v1.md)。
+5B-3/4新增ID19 `ARGMAX_MERGE`（schema `0x113`），bit18表示支持；旧ID及包字节保持。[完整词表归约与数值/预算契约](gpgpu-qwen-full-v1.md)。
+
+日期：2026-11-15。公共正本：[gpgpu_kernel_abi.h](../include/compute/gpgpu_kernel_abi.h)，QEMU同目录副本由测试逐字节cmp。当前ID1..19已登记，新增低精度/在线包见[5A-5/6契约](gpgpu-stream-v1.md)，旧ID1..13语义不变。5A-4的RMSNorm/RoPE/Softmax/attention/MLP/embedding/head/argmax详见[算子契约](gpgpu-operators-v1.md)。
 
 ## 目录
 
@@ -24,8 +26,8 @@ QEMU属性：`experimental-kernel-abi=on`要求`experimental-vram=on`及其repla
 | 偏移 | 名称 | 当前值 |
 | --- | --- | --- |
 | 0x08c0 | KERNEL_ABI | 0x00010000，计算包1.0 |
-| 0x08c4 / 0x08c8 | BUILTIN_MASK低/高 | 0x3ffff / 0，ID1..18 |
-| 0x08cc / 0x08d0 | FAST_MASK低/高 | 0x3fffe / 0，ID2..18 |
+| 0x08c4 / 0x08c8 | BUILTIN_MASK低/高 | 0x7ffff / 0，ID1..19 |
+| 0x08cc / 0x08d0 | FAST_MASK低/高 | 0x7fffe / 0，ID2..19 |
 | 0x08d4 | PACKAGE_LIMIT | 4096字节，契约总预算，不意味着任意此长度的包都已登记 |
 | 0x08d8 | SCRATCH_LIMIT | 262144字节，fast每job固定上限；对象和临时校验空间有编译期上界 |
 | 0x08dc | BACKEND | 1=builtin；2=fast |

@@ -1,0 +1,2077 @@
+{
+  "format": "gpgpu-5b34-evidence-v1",
+  "created_utc": "2026-11-17T07:00:04.750986+00:00",
+  "parent_heads": {
+    "GPU-guide": "a935150cffa7530a53648c8447bf5e057867bd4a",
+    "gpgpu-software-stack": "edd913c01157240054629e1d38cc24a2a21ef0ae",
+    "qemu-camp-2026-exper-Mryzyyzy": "d4bcb1dbb7993a73c38f5a4cc7acd5edb4d303fc"
+  },
+  "runs": [
+    {
+      "name": "fp32-case0",
+      "checked": {
+        "sequences": 4,
+        "steps": 32,
+        "fast_dispatches": 49216,
+        "fallback": 0
+      },
+      "run": {
+        "sequences": 4,
+        "steps": 32,
+        "fast_dispatches": 49216,
+        "fallback": 0,
+        "profile": "fp32",
+        "residency": "resident",
+        "guest_ram": "4G",
+        "vram": "4G",
+        "diagnostic": false,
+        "seconds": 2022.5744257460174,
+        "qom": {
+          "native-rne-vectors": 3951689728,
+          "softfloat-rne-vectors": 0
+        },
+        "qemu_command": [
+          "/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64",
+          "-M",
+          "q35,hpet=off",
+          "-global",
+          "q35-pcihost.pci-hole64-size=64G",
+          "-m",
+          "4G",
+          "-smp",
+          "2",
+          "-nographic",
+          "-monitor",
+          "none",
+          "-no-reboot",
+          "-snapshot",
+          "-qmp",
+          "unix:/tmp/g5full-kv_ya5u9/qmp,server=on,wait=off",
+          "-kernel",
+          "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage",
+          "-append",
+          "console=ttyS0 root=/dev/vda rw nokaslr",
+          "-drive",
+          "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs.ext2,format=raw,if=none,id=rootfs",
+          "-device",
+          "virtio-blk-pci,drive=rootfs",
+          "-drive",
+          "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/model-fp32.ext2,format=raw,if=none,id=model,readonly=on",
+          "-device",
+          "virtio-blk-pci,drive=model,addr=05.0",
+          "-device",
+          "gpgpu,id=gpu,addr=04.0,vram_size=4G,experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on,experimental-access=on,experimental-vram=on,experimental-kernel-abi=on,compute-backend=fast,compute-native-rne=on"
+        ],
+        "lock_sha256": "c877432f4385da1244dbbf1c366e261c7252fb2103bfc5d475df359acd7db424",
+        "log_sha256": "9cc259d2308c36199b492277227f1b10d4884a6944b715fc28b558868e3bb178"
+      },
+      "memory": {
+        "profile": 0,
+        "maxrss_kib": 1935220,
+        "min_available_kib": 3729152,
+        "peak_vram": 1989828608,
+        "peak_system": 2097152,
+        "h2d": 1986434468,
+        "d2h": 19447936
+      },
+      "errors": {
+        "max_abs": 0.0003657341,
+        "max_rel": 8.41168478,
+        "max_rms": 8.02093077e-05,
+        "min_cosine": 0.999999999753,
+        "min_top5_overlap": 5,
+        "min_top1_margin": 0.0178279877
+      },
+      "clocksource_events": [
+        "[ 1046.510045] clocksource: Watchdog remote CPU 1 read timed out",
+        "[ 1751.008221] clocksource: Marking clocksource tsc unstable due to frequency skew",
+        "[ 1751.026721] clocksource: Switched to clocksource acpi_pm"
+      ],
+      "selection": {
+        "case": 0,
+        "mode": "both",
+        "rounds": 3
+      }
+    },
+    {
+      "name": "fp32-resident-case1",
+      "checked": {
+        "sequences": 4,
+        "steps": 32,
+        "fast_dispatches": 64864,
+        "fallback": 0
+      },
+      "run": {
+        "sequences": 4,
+        "steps": 32,
+        "fast_dispatches": 64864,
+        "fallback": 0,
+        "profile": "fp32",
+        "residency": "resident",
+        "guest_ram": "4G",
+        "vram": "4G",
+        "diagnostic": false,
+        "seconds": 2646.175710033014,
+        "qom": {
+          "native-rne-vectors": 5382995968,
+          "softfloat-rne-vectors": 0
+        },
+        "qemu_command": [
+          "/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64",
+          "-M",
+          "q35,hpet=off",
+          "-global",
+          "q35-pcihost.pci-hole64-size=64G",
+          "-m",
+          "4G",
+          "-smp",
+          "2",
+          "-nographic",
+          "-monitor",
+          "none",
+          "-no-reboot",
+          "-snapshot",
+          "-qmp",
+          "unix:/tmp/g5full-jxtpylhf/qmp,server=on,wait=off",
+          "-kernel",
+          "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage",
+          "-append",
+          "console=ttyS0 root=/dev/vda rw nokaslr",
+          "-drive",
+          "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs.ext2,format=raw,if=none,id=rootfs",
+          "-device",
+          "virtio-blk-pci,drive=rootfs",
+          "-drive",
+          "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/model-fp32.ext2,format=raw,if=none,id=model,readonly=on",
+          "-device",
+          "virtio-blk-pci,drive=model,addr=05.0",
+          "-device",
+          "gpgpu,id=gpu,addr=04.0,vram_size=4G,experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on,experimental-access=on,experimental-vram=on,experimental-kernel-abi=on,compute-backend=fast,compute-native-rne=on"
+        ],
+        "performance_scope": "共享宿主上的功能验收，非5B-5模型性能报告",
+        "artifacts": {
+          "gpgpu-software-stack/gpgpu-accel/build/5b34/gpgpu-qwen-full": {
+            "bytes": 109496,
+            "sha256": "3b41b290b4e962d245b54899445fdf752df80da01e52f250420ff90a1c9f8ab4"
+          },
+          "gpgpu-software-stack/gpgpu-accel/build/5b34/module/gpgpu_accel.ko": {
+            "bytes": 338304,
+            "sha256": "573a51c58e7241d0216fe3d9a48aae3437ec557cf3ee00f1d8ba301ae6ed3f16"
+          },
+          "gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs.ext2": {
+            "bytes": 100663296,
+            "sha256": "b08a4a485fc6bef44a1137d24173fced362f252dc584064415d61eb1feba8968"
+          },
+          "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64": {
+            "bytes": 72722672,
+            "sha256": "d656f7e042a44939451e2ba7db8188a4013dc82bc53656d585a6722191fad547"
+          },
+          "linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage": {
+            "bytes": 14980096,
+            "sha256": "65963d01ecd94b5712984b5ec71473bab867d51f8252fbba66bcca3b947827a5"
+          }
+        },
+        "lock_sha256": "c877432f4385da1244dbbf1c366e261c7252fb2103bfc5d475df359acd7db424",
+        "log_sha256": "dd1f7e31ee5efa7c01a8366bf34fd03a6e59e028e9c626bdbd0fbc1a8a385d68"
+      },
+      "memory": {
+        "profile": 0,
+        "maxrss_kib": 1935156,
+        "min_available_kib": 3732608,
+        "peak_vram": 1989828608,
+        "peak_system": 2097152,
+        "h2d": 1987493348,
+        "d2h": 19447936
+      },
+      "errors": {
+        "max_abs": 5.34057617e-05,
+        "max_rel": 3.34552557,
+        "max_rms": 1.17428998e-05,
+        "min_cosine": 0.999999999995,
+        "min_top5_overlap": 5,
+        "min_top1_margin": 0.0140476227
+      },
+      "clocksource_events": [],
+      "selection": {
+        "case": 1,
+        "mode": "both",
+        "rounds": 3
+      }
+    },
+    {
+      "name": "fp32-resident-case2",
+      "checked": {
+        "sequences": 4,
+        "steps": 32,
+        "fast_dispatches": 60736,
+        "fallback": 0
+      },
+      "run": {
+        "sequences": 4,
+        "steps": 32,
+        "fast_dispatches": 60736,
+        "fallback": 0,
+        "profile": "fp32",
+        "residency": "resident",
+        "guest_ram": "4G",
+        "vram": "4G",
+        "diagnostic": false,
+        "seconds": 2498.4235842989874,
+        "qom": {
+          "native-rne-vectors": 5025169408,
+          "softfloat-rne-vectors": 0
+        },
+        "qemu_command": [
+          "/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64",
+          "-M",
+          "q35,hpet=off",
+          "-global",
+          "q35-pcihost.pci-hole64-size=64G",
+          "-m",
+          "4G",
+          "-smp",
+          "2",
+          "-nographic",
+          "-monitor",
+          "none",
+          "-no-reboot",
+          "-snapshot",
+          "-qmp",
+          "unix:/tmp/g5full-_u2n6_4r/qmp,server=on,wait=off",
+          "-kernel",
+          "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage",
+          "-append",
+          "console=ttyS0 root=/dev/vda rw nokaslr",
+          "-drive",
+          "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs.ext2,format=raw,if=none,id=rootfs",
+          "-device",
+          "virtio-blk-pci,drive=rootfs",
+          "-drive",
+          "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/model-fp32.ext2,format=raw,if=none,id=model,readonly=on",
+          "-device",
+          "virtio-blk-pci,drive=model,addr=05.0",
+          "-device",
+          "gpgpu,id=gpu,addr=04.0,vram_size=4G,experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on,experimental-access=on,experimental-vram=on,experimental-kernel-abi=on,compute-backend=fast,compute-native-rne=on"
+        ],
+        "performance_scope": "共享宿主上的功能验收，非5B-5模型性能报告",
+        "artifacts": {
+          "gpgpu-software-stack/gpgpu-accel/build/5b34/gpgpu-qwen-full": {
+            "bytes": 109496,
+            "sha256": "3b41b290b4e962d245b54899445fdf752df80da01e52f250420ff90a1c9f8ab4"
+          },
+          "gpgpu-software-stack/gpgpu-accel/build/5b34/module/gpgpu_accel.ko": {
+            "bytes": 338304,
+            "sha256": "573a51c58e7241d0216fe3d9a48aae3437ec557cf3ee00f1d8ba301ae6ed3f16"
+          },
+          "gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs.ext2": {
+            "bytes": 100663296,
+            "sha256": "b08a4a485fc6bef44a1137d24173fced362f252dc584064415d61eb1feba8968"
+          },
+          "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64": {
+            "bytes": 72722672,
+            "sha256": "d656f7e042a44939451e2ba7db8188a4013dc82bc53656d585a6722191fad547"
+          },
+          "linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage": {
+            "bytes": 14980096,
+            "sha256": "65963d01ecd94b5712984b5ec71473bab867d51f8252fbba66bcca3b947827a5"
+          }
+        },
+        "lock_sha256": "c877432f4385da1244dbbf1c366e261c7252fb2103bfc5d475df359acd7db424",
+        "log_sha256": "3471c2a90606dca31cc9331241bc13eb6b97a39d8a78c1f07528f897243a89af"
+      },
+      "memory": {
+        "profile": 0,
+        "maxrss_kib": 1935224,
+        "min_available_kib": 3724532,
+        "peak_vram": 1989828608,
+        "peak_system": 2097152,
+        "h2d": 1987214804,
+        "d2h": 19447936
+      },
+      "errors": {
+        "max_abs": 8.29696655e-05,
+        "max_rel": 10.9532848,
+        "max_rms": 1.79140031e-05,
+        "min_cosine": 0.999999999984,
+        "min_top5_overlap": 5,
+        "min_top1_margin": 0.0309333801
+      },
+      "clocksource_events": [],
+      "selection": {
+        "case": 2,
+        "mode": "both",
+        "rounds": 3
+      }
+    },
+    {
+      "name": "mixed-cost-case0",
+      "checked": {
+        "sequences": 2,
+        "steps": 16,
+        "fast_dispatches": 41648,
+        "fallback": 0
+      },
+      "run": {
+        "sequences": 2,
+        "steps": 16,
+        "fast_dispatches": 41648,
+        "fallback": 0,
+        "profile": "mixed",
+        "residency": "stream",
+        "guest_ram": "2G",
+        "vram": "64M",
+        "diagnostic": false,
+        "seconds": 2668.649742305017,
+        "qom": {
+          "native-rne-vectors": 1975844864,
+          "softfloat-rne-vectors": 0
+        },
+        "qemu_command": [
+          "/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64",
+          "-M",
+          "q35,hpet=off",
+          "-global",
+          "q35-pcihost.pci-hole64-size=64G",
+          "-m",
+          "2G",
+          "-smp",
+          "2",
+          "-nographic",
+          "-monitor",
+          "none",
+          "-no-reboot",
+          "-snapshot",
+          "-qmp",
+          "unix:/tmp/g5full-188pe_fs/qmp,server=on,wait=off",
+          "-kernel",
+          "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage",
+          "-append",
+          "console=ttyS0 root=/dev/vda rw nokaslr",
+          "-drive",
+          "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs.ext2,format=raw,if=none,id=rootfs",
+          "-device",
+          "virtio-blk-pci,drive=rootfs",
+          "-drive",
+          "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/model-mixed.ext2,format=raw,if=none,id=model,readonly=on",
+          "-device",
+          "virtio-blk-pci,drive=model,addr=05.0",
+          "-device",
+          "gpgpu,id=gpu,addr=04.0,vram_size=64M,experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on,experimental-access=on,experimental-vram=on,experimental-kernel-abi=on,compute-backend=fast,compute-native-rne=on"
+        ],
+        "artifacts": {
+          "gpgpu-software-stack/gpgpu-accel/build/5b34/gpgpu-qwen-full": {
+            "bytes": 109496,
+            "sha256": "45f8b856fd307ee6c351a8cb203b444c91c24ab131f5f234498a620053bdf463"
+          },
+          "gpgpu-software-stack/gpgpu-accel/build/5b34/module/gpgpu_accel.ko": {
+            "bytes": 338304,
+            "sha256": "573a51c58e7241d0216fe3d9a48aae3437ec557cf3ee00f1d8ba301ae6ed3f16"
+          },
+          "gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs.ext2": {
+            "bytes": 100663296,
+            "sha256": "4f420056523dbcae9916775df9e7b8d230874baf996cbb233e16aad763b7aca0"
+          },
+          "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64": {
+            "bytes": 72722672,
+            "sha256": "0c754837fb84b844857a12ac94ab2895e04d676e89f7d7b1c4958c8f6620c58f"
+          },
+          "linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage": {
+            "bytes": 14980096,
+            "sha256": "65963d01ecd94b5712984b5ec71473bab867d51f8252fbba66bcca3b947827a5"
+          }
+        },
+        "lock_sha256": "c877432f4385da1244dbbf1c366e261c7252fb2103bfc5d475df359acd7db424",
+        "log_sha256": "44edc943af846e6078bb54ecca0d0c0b86f0bcd5cc3947513c36a1ba8b0bb56b"
+      },
+      "memory": {
+        "profile": 1,
+        "maxrss_kib": 734928,
+        "min_available_kib": 1829304,
+        "peak_vram": 16080896,
+        "peak_system": 610304,
+        "h2d": 11981640036,
+        "d2h": 9723968
+      },
+      "errors": {
+        "max_abs": 0.00083386898,
+        "max_rel": 12.9037445,
+        "max_rms": 0.000182049381,
+        "min_cosine": 0.999999998598,
+        "min_top5_overlap": 5,
+        "min_top1_margin": 0.12437439
+      },
+      "clocksource_events": [
+        "[ 1246.005535] clocksource: Marking clocksource tsc unstable due to frequency skew",
+        "[ 1246.019360] clocksource: Switched to clocksource acpi_pm"
+      ],
+      "selection": {
+        "case": 0,
+        "mode": "both",
+        "rounds": 1
+      }
+    },
+    {
+      "name": "mixed-cost-case1",
+      "checked": {
+        "sequences": 2,
+        "steps": 16,
+        "fast_dispatches": 55616,
+        "fallback": 0
+      },
+      "run": {
+        "sequences": 2,
+        "steps": 16,
+        "fast_dispatches": 55616,
+        "fallback": 0,
+        "profile": "mixed",
+        "residency": "stream",
+        "guest_ram": "2G",
+        "vram": "64M",
+        "diagnostic": false,
+        "seconds": 3046.9035704940034,
+        "qom": {
+          "native-rne-vectors": 2691497984,
+          "softfloat-rne-vectors": 0
+        },
+        "qemu_command": [
+          "/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64",
+          "-M",
+          "q35,hpet=off",
+          "-global",
+          "q35-pcihost.pci-hole64-size=64G",
+          "-m",
+          "2G",
+          "-smp",
+          "2",
+          "-nographic",
+          "-monitor",
+          "none",
+          "-no-reboot",
+          "-snapshot",
+          "-qmp",
+          "unix:/tmp/g5full-umtr2_d1/qmp,server=on,wait=off",
+          "-kernel",
+          "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage",
+          "-append",
+          "console=ttyS0 root=/dev/vda rw nokaslr",
+          "-drive",
+          "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs.ext2,format=raw,if=none,id=rootfs",
+          "-device",
+          "virtio-blk-pci,drive=rootfs",
+          "-drive",
+          "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/model-mixed.ext2,format=raw,if=none,id=model,readonly=on",
+          "-device",
+          "virtio-blk-pci,drive=model,addr=05.0",
+          "-device",
+          "gpgpu,id=gpu,addr=04.0,vram_size=64M,experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on,experimental-access=on,experimental-vram=on,experimental-kernel-abi=on,compute-backend=fast,compute-native-rne=on"
+        ],
+        "performance_scope": "共享宿主上的功能验收，非5B-5模型性能报告",
+        "artifacts": {
+          "gpgpu-software-stack/gpgpu-accel/build/5b34/gpgpu-qwen-full": {
+            "bytes": 109496,
+            "sha256": "3b41b290b4e962d245b54899445fdf752df80da01e52f250420ff90a1c9f8ab4"
+          },
+          "gpgpu-software-stack/gpgpu-accel/build/5b34/module/gpgpu_accel.ko": {
+            "bytes": 338304,
+            "sha256": "573a51c58e7241d0216fe3d9a48aae3437ec557cf3ee00f1d8ba301ae6ed3f16"
+          },
+          "gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs.ext2": {
+            "bytes": 100663296,
+            "sha256": "b08a4a485fc6bef44a1137d24173fced362f252dc584064415d61eb1feba8968"
+          },
+          "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64": {
+            "bytes": 72722672,
+            "sha256": "d656f7e042a44939451e2ba7db8188a4013dc82bc53656d585a6722191fad547"
+          },
+          "linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage": {
+            "bytes": 14980096,
+            "sha256": "65963d01ecd94b5712984b5ec71473bab867d51f8252fbba66bcca3b947827a5"
+          }
+        },
+        "lock_sha256": "c877432f4385da1244dbbf1c366e261c7252fb2103bfc5d475df359acd7db424",
+        "log_sha256": "35f8a3f36efe80ee8bece590acba6be404c7c3e502f2bcfe0cd3d9dc207b1736"
+      },
+      "memory": {
+        "profile": 1,
+        "maxrss_kib": 734800,
+        "min_available_kib": 1829840,
+        "peak_vram": 16080896,
+        "peak_system": 610304,
+        "h2d": 11982562692,
+        "d2h": 9723968
+      },
+      "errors": {
+        "max_abs": 8.34465027e-05,
+        "max_rel": 1.40985577,
+        "max_rms": 1.19027133e-05,
+        "min_cosine": 0.999999999993,
+        "min_top5_overlap": 5,
+        "min_top1_margin": 0.285779953
+      },
+      "clocksource_events": [],
+      "selection": {
+        "case": 1,
+        "mode": "both",
+        "rounds": 1
+      }
+    },
+    {
+      "name": "mixed-cost-case2",
+      "checked": {
+        "sequences": 2,
+        "steps": 16,
+        "fast_dispatches": 52016,
+        "fallback": 0
+      },
+      "run": {
+        "sequences": 2,
+        "steps": 16,
+        "fast_dispatches": 52016,
+        "fallback": 0,
+        "profile": "mixed",
+        "residency": "stream",
+        "guest_ram": "2G",
+        "vram": "64M",
+        "diagnostic": false,
+        "seconds": 2960.6423791499983,
+        "qom": {
+          "native-rne-vectors": 2512584704,
+          "softfloat-rne-vectors": 0
+        },
+        "qemu_command": [
+          "/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64",
+          "-M",
+          "q35,hpet=off",
+          "-global",
+          "q35-pcihost.pci-hole64-size=64G",
+          "-m",
+          "2G",
+          "-smp",
+          "2",
+          "-nographic",
+          "-monitor",
+          "none",
+          "-no-reboot",
+          "-snapshot",
+          "-qmp",
+          "unix:/tmp/g5full-wzjtwr3p/qmp,server=on,wait=off",
+          "-kernel",
+          "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage",
+          "-append",
+          "console=ttyS0 root=/dev/vda rw nokaslr",
+          "-drive",
+          "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs.ext2,format=raw,if=none,id=rootfs",
+          "-device",
+          "virtio-blk-pci,drive=rootfs",
+          "-drive",
+          "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/model-mixed.ext2,format=raw,if=none,id=model,readonly=on",
+          "-device",
+          "virtio-blk-pci,drive=model,addr=05.0",
+          "-device",
+          "gpgpu,id=gpu,addr=04.0,vram_size=64M,experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on,experimental-access=on,experimental-vram=on,experimental-kernel-abi=on,compute-backend=fast,compute-native-rne=on"
+        ],
+        "performance_scope": "共享宿主上的功能验收，非5B-5模型性能报告",
+        "artifacts": {
+          "gpgpu-software-stack/gpgpu-accel/build/5b34/gpgpu-qwen-full": {
+            "bytes": 109496,
+            "sha256": "3b41b290b4e962d245b54899445fdf752df80da01e52f250420ff90a1c9f8ab4"
+          },
+          "gpgpu-software-stack/gpgpu-accel/build/5b34/module/gpgpu_accel.ko": {
+            "bytes": 338304,
+            "sha256": "573a51c58e7241d0216fe3d9a48aae3437ec557cf3ee00f1d8ba301ae6ed3f16"
+          },
+          "gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs.ext2": {
+            "bytes": 100663296,
+            "sha256": "b08a4a485fc6bef44a1137d24173fced362f252dc584064415d61eb1feba8968"
+          },
+          "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64": {
+            "bytes": 72722672,
+            "sha256": "d656f7e042a44939451e2ba7db8188a4013dc82bc53656d585a6722191fad547"
+          },
+          "linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage": {
+            "bytes": 14980096,
+            "sha256": "65963d01ecd94b5712984b5ec71473bab867d51f8252fbba66bcca3b947827a5"
+          }
+        },
+        "lock_sha256": "c877432f4385da1244dbbf1c366e261c7252fb2103bfc5d475df359acd7db424",
+        "log_sha256": "bec1113f9c517376292d792d33a91ee9465f67681e5aba15452f526fcbe31d2a"
+      },
+      "memory": {
+        "profile": 1,
+        "maxrss_kib": 734928,
+        "min_available_kib": 1825388,
+        "peak_vram": 16080896,
+        "peak_system": 610304,
+        "h2d": 11982325116,
+        "d2h": 9723968
+      },
+      "errors": {
+        "max_abs": 6.32107258e-05,
+        "max_rel": 14.88626,
+        "max_rms": 1.53255814e-05,
+        "min_cosine": 0.999999999992,
+        "min_top5_overlap": 5,
+        "min_top1_margin": 0.0510978699
+      },
+      "clocksource_events": [
+        "[ 1949.514214] clocksource: Watchdog remote CPU 1 read timed out"
+      ],
+      "selection": {
+        "case": 2,
+        "mode": "both",
+        "rounds": 1
+      }
+    },
+    {
+      "name": "fp32-stream-debug-final",
+      "checked": {
+        "sequences": 1,
+        "steps": 8,
+        "fast_dispatches": 12304,
+        "fallback": 0
+      },
+      "run": {
+        "sequences": 1,
+        "steps": 8,
+        "fast_dispatches": 12304,
+        "fallback": 0,
+        "profile": "fp32",
+        "residency": "stream",
+        "guest_ram": "4G",
+        "vram": "64M",
+        "diagnostic": true,
+        "seconds": 6649.01501779299,
+        "qom": {
+          "native-rne-vectors": 987922432,
+          "softfloat-rne-vectors": 0
+        },
+        "qemu_command": [
+          "/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64",
+          "-M",
+          "q35,hpet=off",
+          "-global",
+          "q35-pcihost.pci-hole64-size=64G",
+          "-m",
+          "4G",
+          "-smp",
+          "2",
+          "-nographic",
+          "-monitor",
+          "none",
+          "-no-reboot",
+          "-snapshot",
+          "-qmp",
+          "unix:/tmp/g5full-z7pfv67h/qmp,server=on,wait=off",
+          "-kernel",
+          "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug/arch/x86/boot/bzImage",
+          "-append",
+          "console=ttyS0 root=/dev/vda rw nokaslr",
+          "-drive",
+          "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs-debug.ext2,format=raw,if=none,id=rootfs",
+          "-device",
+          "virtio-blk-pci,drive=rootfs",
+          "-drive",
+          "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/model-fp32.ext2,format=raw,if=none,id=model,readonly=on",
+          "-device",
+          "virtio-blk-pci,drive=model,addr=05.0",
+          "-device",
+          "gpgpu,id=gpu,addr=04.0,vram_size=64M,experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on,experimental-access=on,experimental-vram=on,experimental-kernel-abi=on,compute-backend=fast,compute-native-rne=on"
+        ],
+        "performance_scope": "共享宿主上的功能验收，非5B-5模型性能报告",
+        "artifacts": {
+          "gpgpu-software-stack/gpgpu-accel/build/5b34/gpgpu-qwen-full-debug": {
+            "bytes": 109496,
+            "sha256": "3b41b290b4e962d245b54899445fdf752df80da01e52f250420ff90a1c9f8ab4"
+          },
+          "gpgpu-software-stack/gpgpu-accel/build/5b34/module-debug/gpgpu_accel.ko": {
+            "bytes": 819696,
+            "sha256": "9d71d1cce323952d34ebfa154c6d6df39d749f7c785da0e84cd9e7a30e6492d0"
+          },
+          "gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs-debug.ext2": {
+            "bytes": 100663296,
+            "sha256": "11e706aaeb9e02ee0b0b187304982a64cbf5b97fde9a07a36fe61d222cc410cf"
+          },
+          "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64": {
+            "bytes": 72722688,
+            "sha256": "9deae5156349504d7325963ade002a3f5e28f23e40a8f18603dc70d6b2246373"
+          },
+          "linux-7.2/build-gpgpu-4b0-debug/arch/x86/boot/bzImage": {
+            "bytes": 32990208,
+            "sha256": "0620b4f240112704aaf14eaf870031e55b816472c98871a7ab0c99df0e5aff57"
+          }
+        },
+        "lock_sha256": "c877432f4385da1244dbbf1c366e261c7252fb2103bfc5d475df359acd7db424",
+        "log_sha256": "f98cab9cea022ac20027ae90a4aef0547b106b2e0f9be64259a9c29c1a8ca4fc"
+      },
+      "memory": {
+        "profile": 0,
+        "maxrss_kib": 1935224,
+        "min_available_kib": 2891500,
+        "peak_vram": 16080896,
+        "peak_system": 2097152,
+        "h2d": 15814900036,
+        "d2h": 4861984
+      },
+      "errors": {
+        "max_abs": 0.0003657341,
+        "max_rel": 8.41168478,
+        "max_rms": 8.02093077e-05,
+        "min_cosine": 0.999999999753,
+        "min_top5_overlap": 5,
+        "min_top1_margin": 0.0178279877
+      },
+      "clocksource_events": [
+        "[   32.011139] clocksource: Watchdog remote CPU 1 read timed out"
+      ],
+      "selection": {
+        "case": 0,
+        "mode": "greedy",
+        "rounds": 1
+      }
+    },
+    {
+      "name": "mixed-debug-window-final",
+      "checked": {
+        "sequences": 1,
+        "steps": 8,
+        "fast_dispatches": 26008,
+        "fallback": 0
+      },
+      "run": {
+        "sequences": 1,
+        "steps": 8,
+        "fast_dispatches": 26008,
+        "fallback": 0,
+        "profile": "mixed",
+        "residency": "resident",
+        "guest_ram": "2G",
+        "vram": "4G",
+        "diagnostic": true,
+        "seconds": 6924.458306130953,
+        "qom": {
+          "native-rne-vectors": 1256292352,
+          "softfloat-rne-vectors": 0
+        },
+        "qemu_command": [
+          "/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64",
+          "-M",
+          "q35,hpet=off",
+          "-global",
+          "q35-pcihost.pci-hole64-size=64G",
+          "-m",
+          "2G",
+          "-smp",
+          "2",
+          "-nographic",
+          "-monitor",
+          "none",
+          "-no-reboot",
+          "-snapshot",
+          "-qmp",
+          "unix:/tmp/g5full-3ewkjdfk/qmp,server=on,wait=off",
+          "-kernel",
+          "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug/arch/x86/boot/bzImage",
+          "-append",
+          "console=ttyS0 root=/dev/vda rw nokaslr",
+          "-drive",
+          "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs-debug.ext2,format=raw,if=none,id=rootfs",
+          "-device",
+          "virtio-blk-pci,drive=rootfs",
+          "-drive",
+          "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/model-mixed.ext2,format=raw,if=none,id=model,readonly=on",
+          "-device",
+          "virtio-blk-pci,drive=model,addr=05.0",
+          "-device",
+          "gpgpu,id=gpu,addr=04.0,vram_size=4G,experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on,experimental-access=on,experimental-vram=on,experimental-kernel-abi=on,compute-backend=fast,compute-native-rne=on"
+        ],
+        "host_maxrss_kib": 2963968,
+        "host_user_seconds": 9265.226137,
+        "host_system_seconds": 384.294906,
+        "performance_scope": "共享宿主上的功能验收，非5B-5模型性能报告",
+        "artifacts": {
+          "gpgpu-software-stack/gpgpu-accel/build/5b34/gpgpu-qwen-full-debug": {
+            "bytes": 109496,
+            "sha256": "f36150e93e968afd042f8673718da8bb853b53b11c3df192b0970b80d82d7a11"
+          },
+          "gpgpu-software-stack/gpgpu-accel/build/5b34/module-debug/gpgpu_accel.ko": {
+            "bytes": 819696,
+            "sha256": "9d71d1cce323952d34ebfa154c6d6df39d749f7c785da0e84cd9e7a30e6492d0"
+          },
+          "gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs-debug.ext2": {
+            "bytes": 100663296,
+            "sha256": "9a8659e9fa076d5f3829fc34bcff6704684a43c1a79326e81e51eb3400d4d641"
+          },
+          "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64": {
+            "bytes": 72722688,
+            "sha256": "9deae5156349504d7325963ade002a3f5e28f23e40a8f18603dc70d6b2246373"
+          },
+          "linux-7.2/build-gpgpu-4b0-debug/arch/x86/boot/bzImage": {
+            "bytes": 32990208,
+            "sha256": "0620b4f240112704aaf14eaf870031e55b816472c98871a7ab0c99df0e5aff57"
+          }
+        },
+        "lock_sha256": "c877432f4385da1244dbbf1c366e261c7252fb2103bfc5d475df359acd7db424",
+        "log_sha256": "96a95d56cce8c110293cf34a362c4279041d1522773382fd8d3bb70f9adb3c96"
+      },
+      "memory": {
+        "profile": 1,
+        "maxrss_kib": 734928,
+        "min_available_kib": 822660,
+        "peak_vram": 762208256,
+        "peak_system": 610304,
+        "h2d": 757253456,
+        "d2h": 4861984
+      },
+      "errors": {
+        "max_abs": 6.32107258e-05,
+        "max_rel": 1.92545573,
+        "max_rms": 1.53255814e-05,
+        "min_cosine": 0.999999999992,
+        "min_top5_overlap": 5,
+        "min_top1_margin": 0.0642910004
+      },
+      "clocksource_events": [
+        "[   18.014840] clocksource: Watchdog remote CPU 1 read timed out"
+      ],
+      "selection": {
+        "case": 2,
+        "mode": "greedy",
+        "rounds": 1
+      }
+    }
+  ],
+  "steps": 160,
+  "fast_dispatches": 362408,
+  "fallback": 0,
+  "host_resource_supplement": {
+    "fp32_qemu_wait4": {
+      "measurement": "本轮QEMU PID的os.wait4最终rusage",
+      "excluded_from_primary_totals": true,
+      "result": {
+        "name": "fp32-host-memory-window-final",
+        "checked": {
+          "sequences": 1,
+          "steps": 8,
+          "fast_dispatches": 12304,
+          "fallback": 0
+        },
+        "run": {
+          "sequences": 1,
+          "steps": 8,
+          "fast_dispatches": 12304,
+          "fallback": 0,
+          "profile": "fp32",
+          "residency": "resident",
+          "guest_ram": "4G",
+          "vram": "4G",
+          "diagnostic": false,
+          "seconds": 830.3817567079677,
+          "qom": {
+            "native-rne-vectors": 987922432,
+            "softfloat-rne-vectors": 0
+          },
+          "qemu_command": [
+            "/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64",
+            "-M",
+            "q35,hpet=off",
+            "-global",
+            "q35-pcihost.pci-hole64-size=64G",
+            "-m",
+            "4G",
+            "-smp",
+            "2",
+            "-nographic",
+            "-monitor",
+            "none",
+            "-no-reboot",
+            "-snapshot",
+            "-qmp",
+            "unix:/tmp/g5full-w_ud9zu0/qmp,server=on,wait=off",
+            "-kernel",
+            "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage",
+            "-append",
+            "console=ttyS0 root=/dev/vda rw nokaslr",
+            "-drive",
+            "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs.ext2,format=raw,if=none,id=rootfs",
+            "-device",
+            "virtio-blk-pci,drive=rootfs",
+            "-drive",
+            "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/model-fp32.ext2,format=raw,if=none,id=model,readonly=on",
+            "-device",
+            "virtio-blk-pci,drive=model,addr=05.0",
+            "-device",
+            "gpgpu,id=gpu,addr=04.0,vram_size=4G,experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on,experimental-access=on,experimental-vram=on,experimental-kernel-abi=on,compute-backend=fast,compute-native-rne=on"
+          ],
+          "host_maxrss_kib": 4350892,
+          "host_user_seconds": 492.275515,
+          "host_system_seconds": 108.696441,
+          "performance_scope": "共享宿主上的功能验收，非5B-5模型性能报告",
+          "artifacts": {
+            "gpgpu-software-stack/gpgpu-accel/build/5b34/gpgpu-qwen-full": {
+              "bytes": 109496,
+              "sha256": "f36150e93e968afd042f8673718da8bb853b53b11c3df192b0970b80d82d7a11"
+            },
+            "gpgpu-software-stack/gpgpu-accel/build/5b34/module/gpgpu_accel.ko": {
+              "bytes": 338304,
+              "sha256": "573a51c58e7241d0216fe3d9a48aae3437ec557cf3ee00f1d8ba301ae6ed3f16"
+            },
+            "gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs.ext2": {
+              "bytes": 100663296,
+              "sha256": "577ee4ff7e9745a4ddbcab73acc8eabb7e5cb0f3705742c7acd4055dce62b3e4"
+            },
+            "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64": {
+              "bytes": 72722688,
+              "sha256": "9deae5156349504d7325963ade002a3f5e28f23e40a8f18603dc70d6b2246373"
+            },
+            "linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage": {
+              "bytes": 14980096,
+              "sha256": "65963d01ecd94b5712984b5ec71473bab867d51f8252fbba66bcca3b947827a5"
+            }
+          },
+          "lock_sha256": "c877432f4385da1244dbbf1c366e261c7252fb2103bfc5d475df359acd7db424",
+          "log_sha256": "1f46fb6b74b7d60d1c221f326b2298cee05bac06e7138cbadec4e008eb80ac19"
+        },
+        "memory": {
+          "profile": 0,
+          "maxrss_kib": 1935028,
+          "min_available_kib": 3734772,
+          "peak_vram": 1989828608,
+          "peak_system": 2097152,
+          "h2d": 1983985988,
+          "d2h": 4861984
+        },
+        "errors": {
+          "max_abs": 0.0003657341,
+          "max_rel": 8.41168478,
+          "max_rms": 8.02093077e-05,
+          "min_cosine": 0.999999999753,
+          "min_top5_overlap": 5,
+          "min_top1_margin": 0.0178279877
+        },
+        "clocksource_events": [],
+        "selection": {
+          "case": 0,
+          "mode": "greedy",
+          "rounds": 1
+        }
+      }
+    },
+    "fp32_qemu_wait4_history": {
+      "measurement": "历史QEMU PID的os.wait4最终rusage",
+      "excluded_from_primary_totals": true,
+      "result": {
+        "name": "fp32-host-memory-final",
+        "checked": {
+          "sequences": 1,
+          "steps": 8,
+          "fast_dispatches": 12304,
+          "fallback": 0
+        },
+        "run": {
+          "sequences": 1,
+          "steps": 8,
+          "fast_dispatches": 12304,
+          "fallback": 0,
+          "profile": "fp32",
+          "residency": "resident",
+          "guest_ram": "4G",
+          "vram": "4G",
+          "diagnostic": false,
+          "seconds": 805.6899813630152,
+          "qom": {
+            "native-rne-vectors": 987922432,
+            "softfloat-rne-vectors": 0
+          },
+          "qemu_command": [
+            "/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64",
+            "-M",
+            "q35,hpet=off",
+            "-global",
+            "q35-pcihost.pci-hole64-size=64G",
+            "-m",
+            "4G",
+            "-smp",
+            "2",
+            "-nographic",
+            "-monitor",
+            "none",
+            "-no-reboot",
+            "-snapshot",
+            "-qmp",
+            "unix:/tmp/g5full-_9zw7ays/qmp,server=on,wait=off",
+            "-kernel",
+            "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage",
+            "-append",
+            "console=ttyS0 root=/dev/vda rw nokaslr",
+            "-drive",
+            "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs.ext2,format=raw,if=none,id=rootfs",
+            "-device",
+            "virtio-blk-pci,drive=rootfs",
+            "-drive",
+            "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/model-fp32.ext2,format=raw,if=none,id=model,readonly=on",
+            "-device",
+            "virtio-blk-pci,drive=model,addr=05.0",
+            "-device",
+            "gpgpu,id=gpu,addr=04.0,vram_size=4G,experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on,experimental-access=on,experimental-vram=on,experimental-kernel-abi=on,compute-backend=fast,compute-native-rne=on"
+          ],
+          "host_maxrss_kib": 4367900,
+          "host_user_seconds": 517.486952,
+          "host_system_seconds": 30.124609,
+          "performance_scope": "共享宿主上的功能验收，非5B-5模型性能报告",
+          "artifacts": {
+            "gpgpu-software-stack/gpgpu-accel/build/5b34/gpgpu-qwen-full": {
+              "bytes": 109496,
+              "sha256": "3b41b290b4e962d245b54899445fdf752df80da01e52f250420ff90a1c9f8ab4"
+            },
+            "gpgpu-software-stack/gpgpu-accel/build/5b34/module/gpgpu_accel.ko": {
+              "bytes": 338304,
+              "sha256": "573a51c58e7241d0216fe3d9a48aae3437ec557cf3ee00f1d8ba301ae6ed3f16"
+            },
+            "gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs.ext2": {
+              "bytes": 100663296,
+              "sha256": "b08a4a485fc6bef44a1137d24173fced362f252dc584064415d61eb1feba8968"
+            },
+            "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64": {
+              "bytes": 72722688,
+              "sha256": "9deae5156349504d7325963ade002a3f5e28f23e40a8f18603dc70d6b2246373"
+            },
+            "linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage": {
+              "bytes": 14980096,
+              "sha256": "65963d01ecd94b5712984b5ec71473bab867d51f8252fbba66bcca3b947827a5"
+            }
+          },
+          "lock_sha256": "c877432f4385da1244dbbf1c366e261c7252fb2103bfc5d475df359acd7db424",
+          "log_sha256": "79a49a36e6ccec690c79af91d9755b35e4585cb84959e002cb2a0d70e1fe9067"
+        },
+        "memory": {
+          "profile": 0,
+          "maxrss_kib": 1935140,
+          "min_available_kib": 3732268,
+          "peak_vram": 1989828608,
+          "peak_system": 2097152,
+          "h2d": 1983985988,
+          "d2h": 4861984
+        },
+        "errors": {
+          "max_abs": 0.0003657341,
+          "max_rel": 8.41168478,
+          "max_rms": 8.02093077e-05,
+          "min_cosine": 0.999999999753,
+          "min_top5_overlap": 5,
+          "min_top1_margin": 0.0178279877
+        },
+        "clocksource_events": [],
+        "selection": {
+          "case": 0,
+          "mode": "greedy",
+          "rounds": 1
+        }
+      }
+    },
+    "cpu_reference_time": {
+      "status": "PASS",
+      "measurement": "GNU time -v进程退出峰值",
+      "exit_status": 0,
+      "maxrss_kib": 3214208,
+      "command": [
+        "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/reference-venv/bin/python",
+        "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/tools/qwen_full_reference.py",
+        "--assets",
+        "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/5b34-reproduce-fixed/fp32",
+        "--original",
+        "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/5b34-reference-memory-original"
+      ],
+      "reference_files": {
+        "reference.json": {
+          "bytes": 7481,
+          "sha256": "5e253d1e1957e3f5a3854dc12d9f5b7c95d5af838f81c48436a950ab155fa1df"
+        },
+        "reference.bin": {
+          "bytes": 29172032,
+          "sha256": "a6ed0d2e0d59d142ae0877e00c7c8d652a7ec0da07c42be41a4f9cc49d4501b8"
+        }
+      },
+      "runner_log": "reference-memory-runner.log",
+      "time_log": "reference-memory-time.log"
+    },
+    "mixed_diagnostic_window_wait4": {
+      "run": "mixed-debug-window-final",
+      "measurement": "本轮QEMU PID的os.wait4最终rusage",
+      "host_maxrss_kib": 2963968,
+      "host_user_seconds": 9265.226137,
+      "host_system_seconds": 384.294906
+    },
+    "mixed_resident_small_window": {
+      "excluded_from_primary_totals": true,
+      "result": {
+        "name": "mixed-resident-small-window",
+        "checked": {
+          "sequences": 1,
+          "steps": 8,
+          "fast_dispatches": 26008,
+          "fallback": 0
+        },
+        "run": {
+          "sequences": 1,
+          "steps": 8,
+          "fast_dispatches": 26008,
+          "fallback": 0,
+          "profile": "mixed",
+          "residency": "resident",
+          "guest_ram": "2G",
+          "vram": "4G",
+          "diagnostic": false,
+          "seconds": 716.3846390909748,
+          "qom": {
+            "native-rne-vectors": 1256292352,
+            "softfloat-rne-vectors": 0
+          },
+          "qemu_command": [
+            "/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64",
+            "-M",
+            "q35,hpet=off",
+            "-global",
+            "q35-pcihost.pci-hole64-size=64G",
+            "-m",
+            "2G",
+            "-smp",
+            "2",
+            "-nographic",
+            "-monitor",
+            "none",
+            "-no-reboot",
+            "-snapshot",
+            "-qmp",
+            "unix:/tmp/g5full-kmia31hz/qmp,server=on,wait=off",
+            "-kernel",
+            "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage",
+            "-append",
+            "console=ttyS0 root=/dev/vda rw nokaslr",
+            "-drive",
+            "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs.ext2,format=raw,if=none,id=rootfs",
+            "-device",
+            "virtio-blk-pci,drive=rootfs",
+            "-drive",
+            "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/model-mixed.ext2,format=raw,if=none,id=model,readonly=on",
+            "-device",
+            "virtio-blk-pci,drive=model,addr=05.0",
+            "-device",
+            "gpgpu,id=gpu,addr=04.0,vram_size=4G,experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on,experimental-access=on,experimental-vram=on,experimental-kernel-abi=on,compute-backend=fast,compute-native-rne=on"
+          ],
+          "host_maxrss_kib": 1815348,
+          "host_user_seconds": 498.165316,
+          "host_system_seconds": 166.063866,
+          "performance_scope": "共享宿主上的功能验收，非5B-5模型性能报告",
+          "artifacts": {
+            "gpgpu-software-stack/gpgpu-accel/build/5b34/gpgpu-qwen-full": {
+              "bytes": 109496,
+              "sha256": "f36150e93e968afd042f8673718da8bb853b53b11c3df192b0970b80d82d7a11"
+            },
+            "gpgpu-software-stack/gpgpu-accel/build/5b34/module/gpgpu_accel.ko": {
+              "bytes": 338304,
+              "sha256": "573a51c58e7241d0216fe3d9a48aae3437ec557cf3ee00f1d8ba301ae6ed3f16"
+            },
+            "gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs.ext2": {
+              "bytes": 100663296,
+              "sha256": "577ee4ff7e9745a4ddbcab73acc8eabb7e5cb0f3705742c7acd4055dce62b3e4"
+            },
+            "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64": {
+              "bytes": 72722688,
+              "sha256": "9deae5156349504d7325963ade002a3f5e28f23e40a8f18603dc70d6b2246373"
+            },
+            "linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage": {
+              "bytes": 14980096,
+              "sha256": "65963d01ecd94b5712984b5ec71473bab867d51f8252fbba66bcca3b947827a5"
+            }
+          },
+          "lock_sha256": "c877432f4385da1244dbbf1c366e261c7252fb2103bfc5d475df359acd7db424",
+          "log_sha256": "65e79c01f185260927689033621951bce580a410b7303bd0000cd092cfc63611"
+        },
+        "memory": {
+          "profile": 1,
+          "maxrss_kib": 734792,
+          "min_available_kib": 1831936,
+          "peak_vram": 762208256,
+          "peak_system": 610304,
+          "h2d": 757253456,
+          "d2h": 4861984
+        },
+        "errors": {
+          "max_abs": 6.32107258e-05,
+          "max_rel": 1.92545573,
+          "max_rms": 1.53255814e-05,
+          "min_cosine": 0.999999999992,
+          "min_top5_overlap": 5,
+          "min_top1_margin": 0.0642910004
+        },
+        "clocksource_events": [],
+        "selection": {
+          "case": 2,
+          "mode": "greedy",
+          "rounds": 1
+        }
+      }
+    },
+    "accounting": "新旧FP32各8步/12304 dispatch及普通mixed small-window的8步/26008 dispatch均不加入primary的160步/362408 dispatch；旁路采样不冒充wait4峰值",
+    "mixed_cpu_reference_time": {
+      "status": "PASS",
+      "measurement": "独立mixed CPU reference的GNU time -v进程退出峰值",
+      "excluded_from_primary_totals": true,
+      "exit_status": 0,
+      "maxrss_kib": 3214816,
+      "command": [
+        "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/reference-venv/bin/python",
+        "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/tools/qwen_full_reference.py",
+        "--assets",
+        "/tmp/gpgpu-5b34-repro-gate-final/mixed-ranked40",
+        "--original",
+        "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/5b34-reference-mixed-memory-original"
+      ],
+      "metrics": {
+        "mean_cosine": 0.992863645255011,
+        "mean_top5_overlap": 4.208333333333333,
+        "nll_mean_delta": -0.07983136177062988
+      },
+      "reference_files": {
+        "reference.json": {
+          "bytes": 8947,
+          "sha256": "2ee2bbf9c623c7a825b02f47e00c0cfbdbc863137abc25e2587f316a5d3c5c09"
+        },
+        "reference.bin": {
+          "bytes": 29172032,
+          "sha256": "4d4e741535166b5de093da84a4a0245000baf17292e822060f6e627ca9502465"
+        }
+      },
+      "runner_log": "reference-mixed-memory-runner.log",
+      "time_log": "reference-mixed-memory-time.log",
+      "raw_log": "reference-mixed-memory.log"
+    }
+  },
+  "export_reproduction": {
+    "status": "PASS",
+    "profiles": {
+      "fp32": {
+        "bytes": 1976262208,
+        "sha256": "42ab13f35509fba59d733861d0512bde8cc56d8bfa8463073e6bf9486f1d3d03",
+        "manifest_equal": true,
+        "manifest_byte_equal": true
+      },
+      "mixed": {
+        "bytes": 748641856,
+        "sha256": "de2323bcd3eaad2df5b243169a8d163c711f6e20df3bd0ca2583b45599c9a6aa",
+        "manifest_equal": true,
+        "manifest_byte_equal": true
+      }
+    },
+    "log": "export-reproduce-final.log",
+    "report": "export-reproduce.json"
+  },
+  "export_reproduction_gate": {
+    "format": "gpgpu-qwen-full-repro-v1",
+    "status": "PASS",
+    "started_utc": "2026-11-17T02:23:58.815998+00:00",
+    "run_dir": "/tmp/gpgpu-5b34-repro-gate-final",
+    "source": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/qwen-source",
+    "profiles": [
+      {
+        "profile": "fp32",
+        "status": "PASS",
+        "started_utc": "2026-11-17T02:23:58.818664+00:00",
+        "errors": [],
+        "command": [
+          "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/reference-venv/bin/python",
+          "-B",
+          "-u",
+          "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/tools/qwen_full_assets.py",
+          "--source",
+          "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/qwen-source",
+          "--output",
+          "/tmp/gpgpu-5b34-repro-gate-final/fp32/model.gpq",
+          "--profile",
+          "fp32",
+          "--capacity",
+          "256",
+          "--policy",
+          "mlp"
+        ],
+        "export_log": "/tmp/gpgpu-5b34-repro-gate-final/fp32/export.log",
+        "output": "/tmp/gpgpu-5b34-repro-gate-final/fp32/model.gpq",
+        "manifest_expected": {
+          "path": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/config/qwen-full-fp32-assets-v1.json",
+          "bytes": 121206,
+          "sha256": "524c32c1db799a52fc8d2094d7dd6a4c48157cb32f6f7d515f72da6f10275a3f"
+        },
+        "container_expected": {
+          "name": "model.gpq",
+          "bytes": 1976262208,
+          "sha256": "42ab13f35509fba59d733861d0512bde8cc56d8bfa8463073e6bf9486f1d3d03"
+        },
+        "export_returncode": 0,
+        "manifest_actual": {
+          "bytes": 121206,
+          "sha256": "524c32c1db799a52fc8d2094d7dd6a4c48157cb32f6f7d515f72da6f10275a3f"
+        },
+        "manifest_bytes_equal": true,
+        "container_actual": {
+          "bytes": 1976262208,
+          "sha256": "42ab13f35509fba59d733861d0512bde8cc56d8bfa8463073e6bf9486f1d3d03"
+        },
+        "container_bytes_equal": true,
+        "container_sha256_equal": true,
+        "finished_utc": "2026-11-17T02:24:05.868162+00:00",
+        "elapsed_seconds": 7.049
+      },
+      {
+        "profile": "mixed",
+        "status": "PASS",
+        "started_utc": "2026-11-17T02:24:05.868583+00:00",
+        "errors": [],
+        "command": [
+          "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/reference-venv/bin/python",
+          "-B",
+          "-u",
+          "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/tools/qwen_full_assets.py",
+          "--source",
+          "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/qwen-source",
+          "--output",
+          "/tmp/gpgpu-5b34-repro-gate-final/mixed-ranked40/model.gpq",
+          "--profile",
+          "mixed",
+          "--capacity",
+          "256",
+          "--policy",
+          "ranked",
+          "--int4-count",
+          "40",
+          "--ranking",
+          "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/config/qwen-full-precision-v1.json"
+        ],
+        "export_log": "/tmp/gpgpu-5b34-repro-gate-final/mixed-ranked40/export.log",
+        "output": "/tmp/gpgpu-5b34-repro-gate-final/mixed-ranked40/model.gpq",
+        "manifest_expected": {
+          "path": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/config/qwen-full-mixed-assets-v1.json",
+          "bytes": 136495,
+          "sha256": "b4d5684892743f757f2b7473c60f9c83c148e5c7a48e07c9e927ced9bc2d6564"
+        },
+        "container_expected": {
+          "name": "model.gpq",
+          "bytes": 748641856,
+          "sha256": "de2323bcd3eaad2df5b243169a8d163c711f6e20df3bd0ca2583b45599c9a6aa"
+        },
+        "export_returncode": 0,
+        "manifest_actual": {
+          "bytes": 136495,
+          "sha256": "b4d5684892743f757f2b7473c60f9c83c148e5c7a48e07c9e927ced9bc2d6564"
+        },
+        "manifest_bytes_equal": true,
+        "container_actual": {
+          "bytes": 748641856,
+          "sha256": "de2323bcd3eaad2df5b243169a8d163c711f6e20df3bd0ca2583b45599c9a6aa"
+        },
+        "container_bytes_equal": true,
+        "container_sha256_equal": true,
+        "finished_utc": "2026-11-17T02:24:10.773519+00:00",
+        "elapsed_seconds": 4.905
+      }
+    ],
+    "errors": [],
+    "producer": {
+      "python": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/reference-venv/bin/python",
+      "exporter": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/tools/qwen_full_assets.py",
+      "ranking": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/config/qwen-full-precision-v1.json"
+    },
+    "producer_inputs": {
+      "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/tools/qwen_full_assets.py": {
+        "bytes": 8820,
+        "sha256": "909fcff98b89ce9f79f6613d45cf5577ef25f406edca18298545ad910d5b10c4"
+      },
+      "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/tools/qwen_assets.py": {
+        "bytes": 10021,
+        "sha256": "7d64d0dd421c24e98495b8ad2f4d16dd9174393407a9999dfadb0504f551bd63"
+      },
+      "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/config/qwen-full-precision-v1.json": {
+        "bytes": 11568,
+        "sha256": "be81a83305b7151a1365c8eaad40f7d8f9db77a793348363f9db25a8ccbd60e4"
+      }
+    },
+    "finished_utc": "2026-11-17T02:24:10.773810+00:00"
+  },
+  "repro_gate_report": "repro-gate-report.json",
+  "configuration_matrix": [
+    {
+      "name": "fp32-case0",
+      "status": "PASS",
+      "profile": "fp32",
+      "diagnostic": false,
+      "residency": "resident",
+      "vram": "4G",
+      "selection": {
+        "case": 0,
+        "mode": "both",
+        "rounds": 3
+      },
+      "steps": 32
+    },
+    {
+      "name": "fp32-resident-case1",
+      "status": "PASS",
+      "profile": "fp32",
+      "diagnostic": false,
+      "residency": "resident",
+      "vram": "4G",
+      "selection": {
+        "case": 1,
+        "mode": "both",
+        "rounds": 3
+      },
+      "steps": 32
+    },
+    {
+      "name": "fp32-resident-case2",
+      "status": "PASS",
+      "profile": "fp32",
+      "diagnostic": false,
+      "residency": "resident",
+      "vram": "4G",
+      "selection": {
+        "case": 2,
+        "mode": "both",
+        "rounds": 3
+      },
+      "steps": 32
+    },
+    {
+      "name": "mixed-cost-case0",
+      "status": "PASS",
+      "profile": "mixed",
+      "diagnostic": false,
+      "residency": "stream",
+      "vram": "64M",
+      "selection": {
+        "case": 0,
+        "mode": "both",
+        "rounds": 1
+      },
+      "steps": 16
+    },
+    {
+      "name": "mixed-cost-case1",
+      "status": "PASS",
+      "profile": "mixed",
+      "diagnostic": false,
+      "residency": "stream",
+      "vram": "64M",
+      "selection": {
+        "case": 1,
+        "mode": "both",
+        "rounds": 1
+      },
+      "steps": 16
+    },
+    {
+      "name": "mixed-cost-case2",
+      "status": "PASS",
+      "profile": "mixed",
+      "diagnostic": false,
+      "residency": "stream",
+      "vram": "64M",
+      "selection": {
+        "case": 2,
+        "mode": "both",
+        "rounds": 1
+      },
+      "steps": 16
+    },
+    {
+      "name": "fp32-stream-debug-final",
+      "status": "PASS",
+      "profile": "fp32",
+      "diagnostic": true,
+      "residency": "stream",
+      "vram": "64M",
+      "selection": {
+        "case": 0,
+        "mode": "greedy",
+        "rounds": 1
+      },
+      "steps": 8
+    },
+    {
+      "name": "mixed-debug-window-final",
+      "status": "PASS",
+      "profile": "mixed",
+      "diagnostic": true,
+      "residency": "resident",
+      "vram": "4G",
+      "selection": {
+        "case": 2,
+        "mode": "greedy",
+        "rounds": 1
+      },
+      "steps": 8
+    },
+    {
+      "name": "mixed-debug-final",
+      "status": "FAILED",
+      "profile": "mixed",
+      "case": 2,
+      "mode": "greedy",
+      "rounds": 1,
+      "diagnostic": true,
+      "residency": "stream",
+      "vram": "64M",
+      "budget_seconds": 7200,
+      "completed_steps": 6,
+      "expected_steps": 8,
+      "failure": "冻结7200秒预算内未完成",
+      "included_in_primary_totals": false,
+      "raw_log": "mixed-debug-final.log",
+      "runner_log": "mixed-debug-final-runner.log",
+      "artifact_note": "失败raw日志原样保留；没有成功manifest时不事后补入当前ELF或artifact hash"
+    },
+    {
+      "name": "mixed-debug-resident-final",
+      "status": "INTERRUPTED_NOT_PASS",
+      "profile": "mixed",
+      "diagnostic": true,
+      "residency": "resident",
+      "vram": "4G",
+      "case": 2,
+      "mode": "greedy",
+      "rounds": 1,
+      "completed_steps": 0,
+      "expected_steps": 8,
+      "included_in_primary_totals": false,
+      "interruption_record": {
+        "status": "INTERRUPTED_NOT_PASS",
+        "time": "2026-11-17T02:28:46.854212+00:00",
+        "reason": "resident diagnostic large window page-table cost; retry same frozen case2 8steps/7200s stream serially without other VMs",
+        "qom": {
+          "native-rne-vectors": 260743168,
+          "softfloat-rne-vectors": 0
+        }
+      },
+      "raw_log": "mixed-debug-resident-final.log",
+      "runner_log": "mixed-debug-resident-final-runner.log",
+      "annotation": "主控QMP quit停止；不补造成功manifest或退出wait4值",
+      "host_observation": {
+        "status": "OBSERVATION_COMPLETE",
+        "primary_gate_required": false,
+        "measurement": "live /proc VmRSS/VmHWM采样，非最终wait4 rusage",
+        "observation": {
+          "format": "gpgpu-qemu-memory-observation-v1",
+          "pid": 1625961,
+          "start_ticks": "26769323",
+          "scope": "live /proc VmRSS/VmHWM samples; not final wait4 rusage",
+          "unit": "KiB",
+          "interval_seconds": 1,
+          "samples": 1003,
+          "max_sampled_rss_kib": 2934620,
+          "max_observed_kernel_hwm_kib": 2941940,
+          "elapsed_seconds": 1003.3533041459741,
+          "complete": true,
+          "stop_reason": "process_exited"
+        },
+        "raw_samples": "mixed-debug-resident-hostmem.csv"
+      }
+    },
+    {
+      "name": "mixed-debug-serial-final",
+      "status": "INTERRUPTED_NOT_PASS",
+      "profile": "mixed",
+      "diagnostic": true,
+      "residency": "stream",
+      "vram": "64M",
+      "case": 2,
+      "mode": "greedy",
+      "rounds": 1,
+      "completed_steps": 1,
+      "expected_steps": 8,
+      "budget_seconds": 7200,
+      "included_in_primary_totals": false,
+      "interruption_record": {
+        "status": "INTERRUPTED_NOT_PASS",
+        "time": "2026-11-17T03:12:44.844218+00:00",
+        "reason": "same frozen case2; switch to smaller mixed resident window after source and measured prefill/decode cost review; preserve serial stream partial evidence",
+        "qom": {
+          "native-rne-vectors": 427012096,
+          "softfloat-rne-vectors": 0
+        },
+        "completed_steps": 1
+      },
+      "raw_log": "mixed-debug-serial-final.log",
+      "runner_log": "mixed-debug-serial-final-runner.log",
+      "progress_csv": "serial-progress.csv",
+      "sampling_status": "STOPPED_ON_INTERRUPTION",
+      "measurement_note": "CSV为退出前进度采样；不是完整wait4或成功生成的资源报告，不补填退出峰值"
+    },
+    {
+      "name": "mixed-resident-small-window",
+      "status": "PASS",
+      "profile": "mixed",
+      "diagnostic": false,
+      "residency": "resident",
+      "vram": "4G",
+      "selection": {
+        "case": 2,
+        "mode": "greedy",
+        "rounds": 1
+      },
+      "steps": 8,
+      "fast_dispatches": 26008,
+      "included_in_primary_totals": false
+    }
+  ],
+  "failed_or_interrupted_experiments": [
+    {
+      "name": "mixed-debug-final",
+      "status": "FAILED",
+      "profile": "mixed",
+      "case": 2,
+      "mode": "greedy",
+      "rounds": 1,
+      "diagnostic": true,
+      "residency": "stream",
+      "vram": "64M",
+      "budget_seconds": 7200,
+      "completed_steps": 6,
+      "expected_steps": 8,
+      "failure": "冻结7200秒预算内未完成",
+      "included_in_primary_totals": false,
+      "raw_log": "mixed-debug-final.log",
+      "runner_log": "mixed-debug-final-runner.log",
+      "artifact_note": "失败raw日志原样保留；没有成功manifest时不事后补入当前ELF或artifact hash"
+    },
+    {
+      "name": "mixed-debug-resident-final",
+      "status": "INTERRUPTED_NOT_PASS",
+      "profile": "mixed",
+      "diagnostic": true,
+      "residency": "resident",
+      "vram": "4G",
+      "case": 2,
+      "mode": "greedy",
+      "rounds": 1,
+      "completed_steps": 0,
+      "expected_steps": 8,
+      "included_in_primary_totals": false,
+      "interruption_record": {
+        "status": "INTERRUPTED_NOT_PASS",
+        "time": "2026-11-17T02:28:46.854212+00:00",
+        "reason": "resident diagnostic large window page-table cost; retry same frozen case2 8steps/7200s stream serially without other VMs",
+        "qom": {
+          "native-rne-vectors": 260743168,
+          "softfloat-rne-vectors": 0
+        }
+      },
+      "raw_log": "mixed-debug-resident-final.log",
+      "runner_log": "mixed-debug-resident-final-runner.log",
+      "annotation": "主控QMP quit停止；不补造成功manifest或退出wait4值",
+      "host_observation": {
+        "status": "OBSERVATION_COMPLETE",
+        "primary_gate_required": false,
+        "measurement": "live /proc VmRSS/VmHWM采样，非最终wait4 rusage",
+        "observation": {
+          "format": "gpgpu-qemu-memory-observation-v1",
+          "pid": 1625961,
+          "start_ticks": "26769323",
+          "scope": "live /proc VmRSS/VmHWM samples; not final wait4 rusage",
+          "unit": "KiB",
+          "interval_seconds": 1,
+          "samples": 1003,
+          "max_sampled_rss_kib": 2934620,
+          "max_observed_kernel_hwm_kib": 2941940,
+          "elapsed_seconds": 1003.3533041459741,
+          "complete": true,
+          "stop_reason": "process_exited"
+        },
+        "raw_samples": "mixed-debug-resident-hostmem.csv"
+      }
+    },
+    {
+      "name": "mixed-debug-serial-final",
+      "status": "INTERRUPTED_NOT_PASS",
+      "profile": "mixed",
+      "diagnostic": true,
+      "residency": "stream",
+      "vram": "64M",
+      "case": 2,
+      "mode": "greedy",
+      "rounds": 1,
+      "completed_steps": 1,
+      "expected_steps": 8,
+      "budget_seconds": 7200,
+      "included_in_primary_totals": false,
+      "interruption_record": {
+        "status": "INTERRUPTED_NOT_PASS",
+        "time": "2026-11-17T03:12:44.844218+00:00",
+        "reason": "same frozen case2; switch to smaller mixed resident window after source and measured prefill/decode cost review; preserve serial stream partial evidence",
+        "qom": {
+          "native-rne-vectors": 427012096,
+          "softfloat-rne-vectors": 0
+        },
+        "completed_steps": 1
+      },
+      "raw_log": "mixed-debug-serial-final.log",
+      "runner_log": "mixed-debug-serial-final-runner.log",
+      "progress_csv": "serial-progress.csv",
+      "sampling_status": "STOPPED_ON_INTERRUPTION",
+      "measurement_note": "CSV为退出前进度采样；不是完整wait4或成功生成的资源报告，不补填退出峰值"
+    }
+  ],
+  "scope": "完整24层、原hidden/词表；FP32三prompt各三轮8token和teacher；2GiB混合三prompt及teacher；诊断与64MiB回归",
+  "attempts_note": "旧mixed并发stream诊断6/8步为FAILED，旧resident的0/8步、serial的1/8步均为INTERRUPTED_NOT_PASS。primary window诊断须同case同7200秒预算本轮真实通过。新旧FP32及普通mixed small-window补测不重复计数。不回填旧artifact或HEAD。",
+  "performance_note": "共享宿主下功能验收，微基准为局部A/B，非5B-5受控模型性能报告",
+  "sources_sha256": {
+    "gpgpu-software-stack/gpgpu-ops/tests/device_full_qwen.py": "8d9ca990b860efc61367315c1b64ea362cf133bfe4f924601030c0dbf2aaebbe",
+    "gpgpu-software-stack/include/compute/gpgpu_stream_bodies.h": "421788f67bae9ed6f77b64a3b312b1ee50a3d82d42c956acf069d2b87680db8f",
+    "gpgpu-software-stack/gpgpu-llm/Makefile": "de3d743adcd6d5445c3d3f6c67c6672ed955a3ec0dc285d54e982bab7bddc4f7",
+    "gpgpu-software-stack/gpgpu-runtime/.gitignore": "a8aeafe4e60a8541b51d0e18c4433bed3a6351e3f9e7dc0e717e56a94bcc1a47",
+    "gpgpu-software-stack/gpgpu-ops/contract.c": "3001cc693b429e610596b594d8b73a32b37bb440052a684be5faaa357ecf33a4",
+    "gpgpu-software-stack/gpgpu-ops/scripts/运行阶段5A1验收.py": "2dd7b6c51dbd34db85c0650e2ea1eb3d9d68024a3583921f6ed95ec2c9921f0a",
+    "gpgpu-software-stack/gpgpu-llm/tests/acceptance.py": "cd3329815d8de5f8358ca1535a3e40fade61f4a7d75ca2142dd6f874c15a65fa",
+    "gpgpu-software-stack/gpgpu-llm/tests/gpgpu-qwen-test.c": "5ab3ae4206204e25ee299007511eb7b8103ea13f64407158f0b5029d23c9d4c0",
+    "gpgpu-software-stack/gpgpu-llm/config/qwen2.5-0.5b-reference-v1.json": "1f90d3cd2d106a316eb4c8a91ab9d17698137c23ec86af37db78ea599a6002ed",
+    "gpgpu-software-stack/gpgpu-ops/scripts/保存阶段5A1证据.py": "920be6e4d27af2f4f0158e03db873fffc5b020caa2d4d92baed4515c3e1a5b8c",
+    "gpgpu-software-stack/gpgpu-ops/config/contract-v1.json": "2f0b3ee9f795999a9e3bdad61e48e2394a831fde886b4553c3daa523e68c0f0e",
+    "gpgpu-software-stack/gpgpu-ops/tests/check_formats.py": "dc1ad68c392751ddc31b5e845f3b1540627df10ab2c9a49e3924cb74932b2cb8",
+    "gpgpu-software-stack/gpgpu-llm/scripts/部署阶段5B12镜像.sh": "cc52a99c12e159c20c4024cf8d434fe695b9b68cb5d1863ea08574be2472558f",
+    "gpgpu-software-stack/gpgpu-ops/tests/math-contract-test.c": "88907c68b8ce61d0a7e2681cee1660633a3d658b683320a761fec87b613e79d7",
+    "gpgpu-software-stack/gpgpu-llm/tests/qwen-asset-test.c": "d347917d4241875af447deeb1bc18a9e0bc8ea5dadd84805a2c0517457c4223e",
+    "gpgpu-software-stack/gpgpu-llm/scripts/运行阶段5B34验收.py": "0cca145f84be9e251a721fa04fcd9dd3e8da17362204a6334d5bdf9721e50535",
+    "gpgpu-software-stack/gpgpu-ops/config/benchmark-fields-v1.json": "3e7e53420467450461c172574c5b0cc95999c9b0b996f33f55809a34a147647e",
+    "gpgpu-software-stack/gpgpu-runtime/tests/gpgpu-fd-pressure-test.c": "fba120526055146af9f1e3db955b2f0703177e36e2fff7bf9e72acf5ded19d85",
+    "gpgpu-software-stack/gpgpu-llm/tests/test_qwen_lifetime.py": "c9253ab72170686aa6195b46d8b12461dde75e1523d58c62ed72dc4e9e97ab1e",
+    "gpgpu-software-stack/gpgpu-ops/tests/add1-vector-v1.json": "ac206baf5164428defb16d8019f56fe8ba0362877eaef3000dc67b2585b2878c",
+    "gpgpu-software-stack/gpgpu-llm/tools/perf_report.py": "3945e139019147874e4969d075287ec1a0a1583a5387346328be890eb2438f48",
+    "gpgpu-software-stack/gpgpu-ops/tests/emit_stream_vectors.py": "a4434942c17e3203c9e3163651109968c77c6dbec54eb030d4ec47f31f6d4333",
+    "gpgpu-software-stack/gpgpu-llm/tools/qwen_text.py": "6714a90ecefa8cd7d6bcf480038ed12a6e19b233b7d0b4ed39c71bb5dc073921",
+    "gpgpu-software-stack/gpgpu-llm/tools/qwen_full_assets.py": "909fcff98b89ce9f79f6613d45cf5577ef25f406edca18298545ad910d5b10c4",
+    "gpgpu-software-stack/gpgpu-ops/include/gpgpu_ops.h": "035659dfb642b2d62c55fe365bfe750d92415bb6d0433a819790762fd655fa7d",
+    "gpgpu-software-stack/gpgpu-ops/kernels/operator-entry.S": "2d3771fb94a1761390f88c98329ed629d9955a2385c7032c8be1dd66d1ff0803",
+    "gpgpu-software-stack/gpgpu-llm/tests/test_qwen_acceptance.py": "c1f321d67a1722f9f8a01595d7657eee1874a4385a113faca90683a8096d7909",
+    "gpgpu-software-stack/gpgpu-llm/tests/qwen_acceptance.py": "58bb2bebdccb0f653d450d69351b062fff34ac5b7ffe61bf79017231c78b2428",
+    "gpgpu-software-stack/gpgpu-ops/tests/build_kernels.py": "1d06fdcaa6ab79d4f84507c4149008454978b63bd769e1e9ae95994c11aecb49",
+    "gpgpu-software-stack/gpgpu-llm/tests/gpgpu-qwen-full.c": "3c439de1734c4f715ed7c9509004c2472df0e2840a63d6e277191f8d0da1ead1",
+    "gpgpu-software-stack/gpgpu-llm/tests/test_qwen_assets.py": "c8bcfb66c9017bfca48c079d489246db54f4c2e841d20f01e48e94000a504076",
+    "gpgpu-software-stack/gpgpu-ops/README.md": "35e37f9e9d2019ec47049ba3fc2d36cc08ddf3d8d8169cb9a5a654547ea2ac93",
+    "gpgpu-software-stack/gpgpu-llm/tests/test_qwen_full_acceptance.py": "127ea049ac946f303a017fe69bfbe6d19e61460578811f45a954c5e935d0b8ea",
+    "gpgpu-software-stack/gpgpu-runtime/tests/gpgpu-completion-test.c": "e2c34fcabe9a05644e7fb246dd16108d2756bf5454b8d49405260315ecb7f1f5",
+    "gpgpu-software-stack/gpgpu-ops/kernels/vector-add.S": "33750c387aa955005ad6d96a967dd85476d707560e3b994f1d3c14bb2f7594ff",
+    "gpgpu-software-stack/gpgpu-llm/hash.c": "6be44794e20848c833feb0ee68e742cb4de7475618769616820950411640a752",
+    "gpgpu-software-stack/gpgpu-ops/operators.c": "eb66f602bdbb40b5aa4fa16e409e0442aee974eb3f170971b4d787b77615f334",
+    "gpgpu-software-stack/gpgpu-ops/stream.c": "2c27b61372f9b2269ae1a3fd02417f0f20e049285cc7517caff3ed9c5579a884",
+    "gpgpu-software-stack/gpgpu-llm/tools/freeze_evidence.py": "ff2569f2dbc496222a857340fcab9bce2727f5f0bd49bc4f90b565ececb851c6",
+    "gpgpu-software-stack/gpgpu-ops/tests/guest-stream.c": "a859b3f2ce44fb08b726cb64b5da682254cc0a34826987eb69acd3ed03618f77",
+    "gpgpu-software-stack/gpgpu-runtime/gpgpu_runtime.c": "a83811f63e9d2db2e0cd62bb724d858620ac13cc52eb354a9e14cd8a239311cf",
+    "gpgpu-software-stack/gpgpu-llm/tests/qwen-unmap-test.c": "9478fd9d80f5a52d0f87e7682d3ea59650e9c98c9b16560dec5c3877e1642177",
+    "gpgpu-software-stack/gpgpu-llm/tools/tiny_reference.py": "a506ffb729146f9db3f3b0535326a7ad93a4386fcdb32ed3ea86ab676aed7faa",
+    "gpgpu-software-stack/gpgpu-runtime/tests/gpgpu-managed-api-test.c": "899af108dad928c806d17577a31b716163cc17d36cdec35378989da55505d202",
+    "gpgpu-software-stack/gpgpu-ops/include/gpgpu_operator.h": "ceb67345546d574bf3419345f87bfc8819943f7aaed4c353bcd58f955c8854ea",
+    "gpgpu-software-stack/gpgpu-llm/tests/gpgpu-tiny-test.c": "972a0742e204669639734aa759d764ad49df80a5800bd05048b65fd9f0a7f194",
+    "gpgpu-software-stack/gpgpu-llm/tests/test_acceptance.py": "37df1fc19c2470f156bb17229a5eaff2fa2d2018f1a3c0bfa09d1fa0927268ab",
+    "gpgpu-software-stack/gpgpu-llm/scripts/运行阶段5A78验收.py": "b0ee9d7031c79f6b083a583eee9dbe28d689ee3ab87b34ec85f487d1ddb1604f",
+    "gpgpu-software-stack/gpgpu-ops/kernels/math.ld": "890b3c584cfc6e20d4e9b0d97792fd1f3ed71a45d71e43d35917575b92e4b06a",
+    "gpgpu-software-stack/gpgpu-llm/tests/asset-test.c": "3466ee5af55ec7e6bb3fd183a0ccddbcfcbf52f77902b2912c11a4af3c8f70c6",
+    "gpgpu-software-stack/gpgpu-ops/config/rv32-toolchain-v1.json": "a1fc6725f8e7edf1999bd97a3960e30d5b1fd5c88be1f1318087c368718924fd",
+    "gpgpu-software-stack/gpgpu-llm/scripts/观测QEMU宿主内存.py": "f4638433026cf7be3b9a7ff900d1c02602e7e34b9a492efa75447bcc89faecdf",
+    "gpgpu-software-stack/gpgpu-llm/scripts/部署阶段5A78镜像.sh": "74de32ee7b5a5a67c4ccb58f2d4d825337fa9c5a3a0bfd855a94a4acde8fa001",
+    "gpgpu-software-stack/gpgpu-llm/tests/test_qwen_full_fixture.py": "0c654170bdf184549e60590453346ccfed0b0ceef00e7438a568ef4d523795d3",
+    "gpgpu-software-stack/gpgpu-ops/tests/runtime-range-test.c": "3121084a3dd6b24a029ff08d2630a7c608b98d1861b9e5ce3c3a0fe6b4e4c964",
+    "gpgpu-software-stack/gpgpu-llm/config/qwen2.5-0.5b-assets-v1.json": "865b6977a60372cd4860158bd16ae632e17e5b1680acfa4f637b03b7429b1d85",
+    "gpgpu-software-stack/gpgpu-ops/tests/check_device.py": "d7b5ae7d87fa644ac9effd40285dcea396a4c57f5d4ca262e3e569bfd748da14",
+    "gpgpu-software-stack/gpgpu-llm/tests/qwen-plan-test.c": "f10123382b9b7bcc5f4be6860b1fcaee7ec45f550e9c40317e998d1defd5f090",
+    "gpgpu-software-stack/gpgpu-llm/layout.c": "7b880d7964c34807361b1b2d484787e888e89729caed9b5ba769c748e26646f2",
+    "gpgpu-software-stack/gpgpu-ops/tests/check_stream.py": "ecf2696b2d359bf1c1c3a4fea50e3ac2128f4ba168f7dbc7207ddba9a02d189b",
+    "gpgpu-software-stack/gpgpu-llm/qwen_storage.h": "93eb585a88d6c02c5e020218219f555c01a5e1813124b8b81c4a79812ee1308a",
+    "gpgpu-software-stack/gpgpu-ops/tests/guest-operators.c": "6b8b3f5e361e42d3b99c243730b6520627b3210e4f4c28e1cedeb67d3b001115",
+    "gpgpu-software-stack/gpgpu-ops/tests/build_stream.py": "781b2c3608840e450c03aa983f2f23dbb6a9f42ef8e4545ce033d24e903220b5",
+    "gpgpu-software-stack/gpgpu-ops/scripts/保存阶段5A23证据.py": "8ca554eaca61dce632f6ef13b12291e0bb720f18b94630d31dcc0f81e1c32579",
+    "gpgpu-software-stack/gpgpu-ops/config/kernel-registry-v1.json": "10bf4a1837595a4298dce9b9e6105bc2e8c69c4218aede612e005a73cf2f492d",
+    "gpgpu-software-stack/gpgpu-runtime/include/gpgpu.h": "33aefdaac1aa17c12ba4752b195c90227be798d66765d88d9cd69dae41e61352",
+    "gpgpu-software-stack/gpgpu-llm/README.md": "77846dd234bd1f49c62f1279da412612968e172c566b4e85136c566a218e130a",
+    "gpgpu-software-stack/gpgpu-ops/scripts/运行阶段5A验收.sh": "3ba1f1a3d1ed5dc72b8591014b63e23d0772dfa57843c8529be277a5b16aef3e",
+    "gpgpu-software-stack/gpgpu-ops/quantize.c": "2df99ea71d9dff4bc4165d13fcbeb146f38f7d4ed4736f7192ed1079a97ac80b",
+    "gpgpu-software-stack/gpgpu-runtime/tests/gpgpu-managed-test.c": "0d583dc8ad2479e0dc4fafb9c61604d298e1bd654066d8bcea865792b7ab090b",
+    "gpgpu-software-stack/include/compute/gpgpu_operator_abi.h": "77e7ecadaeeeb0881cf531ecd54b057e11b8160ee612e440f444414e5d029798",
+    "gpgpu-software-stack/gpgpu-ops/kernels/math-entry.S": "faa6133eb4fcd2cd553ad281d0637c838230ecf8bee312ac4d7b59ebe7096768",
+    "gpgpu-software-stack/gpgpu-llm/include/gpgpu_llm.h": "e953e50f37e3d6dc6f191dbc5524081c246bef67e6e774e3697a8e18b5e239e1",
+    "gpgpu-software-stack/gpgpu-llm/include/gpgpu_tiny_asset.h": "6060640a3f41c1badc3b7cbb8d86b5af6684609073d460015645939488afb888",
+    "gpgpu-software-stack/gpgpu-llm/config/qwen-full-precision-v1.json": "be81a83305b7151a1365c8eaad40f7d8f9db77a793348363f9db25a8ccbd60e4",
+    "gpgpu-software-stack/gpgpu-llm/tests/qwen-fixture-test.c": "61f9fb23e92f344e23d7171da7cadf71ffbeffa9c34e054aa245ff2e2c5b8e79",
+    "gpgpu-software-stack/gpgpu-llm/tools/qwen_full_reference.py": "39ee7f6357bd691ec5033656ae2e840a67f963d4881630ccfb69bc77164b9dd9",
+    "gpgpu-software-stack/gpgpu-llm/config/reference-requirements.txt": "10757c6c42d5704c88b4ff08fbc14af857d8db5e8435f965b596ac2b2625b48e",
+    "gpgpu-software-stack/gpgpu-llm/scripts/部署阶段5B34镜像.sh": "61ae0fe04136cd12c1bdb7ac74eb98df4557c1c4f0807ae9ad6f5913ff49e024",
+    "gpgpu-software-stack/gpgpu-runtime/tests/gpgpu-smoke.c": "e00195c3fbd6700cc90768cbbb6d830466881efa754308fbc55e266f9da71eb5",
+    "gpgpu-software-stack/gpgpu-ops/scripts/部署阶段5A1镜像.sh": "cd3324b85ff738dceee541586fa43e381fd7057a73ff06257895f40592462bba",
+    "gpgpu-software-stack/gpgpu-ops/tests/stream_vectors.py": "2b6ac004df30e9c05a577eec2dd86842c2cc15b3e8ca117d3b10e140b085e041",
+    "gpgpu-software-stack/gpgpu-ops/.gitignore": "3b660aa7d0831ad843af8d8d6aa65919c81a3b63c281784cb7f152d35c2f3de8",
+    "gpgpu-software-stack/gpgpu-ops/kernels/math-v1.h": "e3f8a0024152826045d64c49afc78726a6a3569581686b657253be58cb2c1106",
+    "gpgpu-software-stack/gpgpu-llm/tests/test_qwen_full_repro.py": "7a274484864841f2b7dcf021eb2aedea66881b48af215e18c0914b02b7b2462a",
+    "gpgpu-software-stack/gpgpu-ops/kernels/stream-v1.c": "7a8960ad7764147cc35623099ed8ae06abd5ea6f434b37e50b025450f2e898f6",
+    "gpgpu-software-stack/gpgpu-ops/scripts/部署阶段5A4镜像.sh": "f1e9a7611ff3319180ed9688d3e3b61ef1067c7d21eba30b773a6af1f35c06e2",
+    "gpgpu-software-stack/gpgpu-llm/tools/qwen_assets.py": "7d64d0dd421c24e98495b8ad2f4d16dd9174393407a9999dfadb0504f551bd63",
+    "gpgpu-software-stack/gpgpu-ops/scripts/保存阶段5A4证据.py": "365539838ab87a905222c6319be1d4d07f529e95c9e3f621d575f69156ca9a01",
+    "gpgpu-software-stack/gpgpu-ops/kernels/math-v1.c": "713fd53b33f312074524efcf8178518fd9cd396ef3c4bf0108252ca4a7bce1e1",
+    "gpgpu-software-stack/gpgpu-llm/config/qwen-full-mixed-assets-v1.json": "b4d5684892743f757f2b7473c60f9c83c148e5c7a48e07c9e927ced9bc2d6564",
+    "gpgpu-software-stack/include/compute/gpgpu_kernel_bodies.h": "47247e6e9c4874812bbf897a0e0bbd2d545bb9fe37b3eec86fc307860f2f6911",
+    "gpgpu-software-stack/gpgpu-llm/config/qwen-full-v1.json": "c877432f4385da1244dbbf1c366e261c7252fb2103bfc5d475df359acd7db424",
+    "gpgpu-software-stack/gpgpu-ops/tests/build_operators.py": "10ad633237328eda8a0ee6321e216242e3982e56afab74628068bff48465a622",
+    "gpgpu-software-stack/gpgpu-llm/config/qwen-full-fp32-assets-v1.json": "524c32c1db799a52fc8d2094d7dd6a4c48157cb32f6f7d515f72da6f10275a3f",
+    "gpgpu-software-stack/gpgpu-llm/qwen_asset.c": "e8d26d181163930085fe6a0db892a5133010cd90145f39f9c20735e598da50da",
+    "gpgpu-software-stack/gpgpu-llm/.gitignore": "84fc43d5a4c0a60c5752c9719c8049d310699d222749abc31579aabe35d8aa14",
+    "gpgpu-software-stack/gpgpu-llm/config/qwen2.5-0.5b-v1.json": "97c0f614752f84c44a37de5a773e9b3e10f3481263c9007e07c2054eda39e7d6",
+    "gpgpu-software-stack/gpgpu-ops/tests/export_stream_bench.py": "742cd94a6c6a38669acd14f771b4d0b18308baac52bb77139ed09df499b3a576",
+    "gpgpu-software-stack/gpgpu-ops/tests/guest-contract.c": "e59199464a21918122ff243eed82169f16f7eab1cce8c547196e271d949a1029",
+    "gpgpu-software-stack/gpgpu-ops/tests/emit-package.c": "d527967bc5a38870821262fb95fb9b8f17c00ab09d4b6c0990d9c482b2a2ebd3",
+    "gpgpu-software-stack/gpgpu-ops/scripts/运行阶段5A23验收.py": "b63fcbaa7dbea509b23991ddfc2a0eab2c7e97d0a0afb6006353dfb5b2f457c2",
+    "gpgpu-software-stack/gpgpu-ops/tests/operator_vectors.py": "a8eeeb49d772434fbb6395110d15eae3e210c63280daef766f3456cb99c46f66",
+    "gpgpu-software-stack/gpgpu-ops/tests/stream-plan-test.c": "ffdf8aad57f6b150d97de6b992967eb201368c01e45342a913744c5089cae72a",
+    "gpgpu-software-stack/gpgpu-llm/include/gpgpu_qwen.h": "1284dce7f5192bc2fc9dd2d10562310a42bf8ceb769c8bbb150398bc9c4dafb5",
+    "gpgpu-software-stack/gpgpu-ops/scripts/保存阶段5A56证据.py": "8cb07987c767f9b3b000dc264707d03162e957eadf8171eb5c30f725d161c4fc",
+    "gpgpu-software-stack/gpgpu-ops/tests/emit_operator_vectors.py": "d14d477bfc5f85461aa10b46476cbb45cd5a8c4119995993d4bb917b671da4ac",
+    "gpgpu-software-stack/gpgpu-ops/scripts/部署阶段5A23镜像.sh": "1de0945bb5527c4e36fcd3df10c586c2f597253d766e42e4c6797e860626e121",
+    "gpgpu-software-stack/gpgpu-llm/asset.c": "b14af24546fe4f3a274db55929a35ad6530fefc440b80e4c477cc74f13b0142b",
+    "gpgpu-software-stack/gpgpu-llm/tools/full_gate.py": "119040fad11ce2ae4c0680cae83a0aa8520fb662c62f5ccc5fcec273366a0bc9",
+    "gpgpu-software-stack/gpgpu-llm/tools/qwen_calibrate.py": "49ad8eb24a0fb3010507d1788824e6ba95f39bf14371cef8ac448e1a2102db5e",
+    "gpgpu-software-stack/gpgpu-ops/tests/contract-test.c": "82decd735a2b9fee4aec536c29af55b77589decdae97665bf4662429f60ae870",
+    "gpgpu-software-stack/gpgpu-llm/include/gpgpu_sha256.h": "c568b58d83ab2f949800a17e8afc15c4085f7589f0792afe55c0755c33b291a6",
+    "gpgpu-software-stack/gpgpu-llm/tools/qwen_reference.py": "8b2d82a9f0d6c56eaf06320d08b0ad627ccf67ad9a4e0d28f7a2972100973ff6",
+    "gpgpu-software-stack/gpgpu-llm/tests/test_qwen_full_assets.py": "e747a739894707cc3e7e636789a47e886c699577fd07ce2dc72699c649407ee2",
+    "gpgpu-software-stack/gpgpu-ops/scripts/部署阶段5A56镜像.sh": "67c951586dc2e7457b290c926773d053ce970e20d23b4b804e6e99e8307997fa",
+    "gpgpu-software-stack/gpgpu-ops/tests/guest-compute.c": "83fc59eadf3759e997ade2514a4b89d74fff24741143960ceabc58d9e87fd113",
+    "gpgpu-software-stack/gpgpu-llm/qwen_storage.c": "b04befbb951b1ae49d9cf22bba14053d684cb716b727ea381edeea589f94c006",
+    "gpgpu-software-stack/gpgpu-runtime/Makefile": "c57c23c25f0a99324e95e3db614f39b1c3c9614e8125ddddd16c7d9a9eccdc09",
+    "gpgpu-software-stack/gpgpu-llm/tools/qwen_precision.py": "e3f38242b74a6dac789b54e566f670a31c5ce47f387efb3d44991f8f71286723",
+    "gpgpu-software-stack/include/compute/gpgpu_kernel_abi.h": "dd0377f75241a0695961452c1b987236c4b8069e7a641424e40a804560bb424a",
+    "gpgpu-software-stack/gpgpu-ops/tests/device_qwen_stripe.py": "1fff5ab63b93b63a40b7b8f345f58b1f23f6619e442217b7bd212d7b81facaa8",
+    "gpgpu-software-stack/include/compute/gpgpu_stream_abi.h": "90df8ec6e0d4202de544afd436718ae380508dc40c967fe63ec50bf97be02044",
+    "gpgpu-software-stack/gpgpu-ops/kernels/gemm.S": "dbd3e55ea513f4f5251a8e442423a1e340e9eebce99734793dfda5ecc281e949",
+    "gpgpu-software-stack/gpgpu-runtime/gpgpu_runtime_legacy.c": "41bcbf7e54f9840585e0505805ff342ef937101571cccea09163770d753e8f21",
+    "gpgpu-software-stack/gpgpu-runtime/README.md": "844d54539531302fcfbc2cea224bd9296e482833172fa9c9fbc307f89845f766",
+    "gpgpu-software-stack/gpgpu-ops/include/gpgpu_stream.h": "443ad298dd9bdc11e57781bf1e9d6620e24b05a048dabf87a1adbce30401aac3",
+    "gpgpu-software-stack/gpgpu-ops/tests/device_operators.py": "9b74422d91162ed1bed69f81e20d7ea4c99adb9a784e8f309126a7f6e24a6c3b",
+    "gpgpu-software-stack/gpgpu-ops/tests/device_compute.py": "683a8200dcb492e5b463f4e9b5d579ed3f1ff0d03488ee4ba70e0a6d711edc4c",
+    "gpgpu-software-stack/gpgpu-llm/scripts/收集阶段5B34证据.py": "e77ec07920f6fecefa4056fcddba83ecd44cd375c4a1a92b43c5a8f86778f523",
+    "gpgpu-software-stack/gpgpu-llm/llm.c": "bd27f515ccb26646874cdeeb74c117f8127c20827dbd2c36d2792ef433ae7439",
+    "gpgpu-software-stack/gpgpu-ops/scripts/运行阶段5A4验收.py": "df672f9c6a0617f7153840e0efd2b13d7efdf45f2cdeff56342c2bd1d59361f9",
+    "gpgpu-software-stack/gpgpu-ops/Makefile": "0c6f7676a9f2d70d22876e5089acd53dbd3f6c47f3cda4a3f93dc377e1cd0bf0",
+    "gpgpu-software-stack/gpgpu-ops/kernels/operators-v1.c": "ff2a7594593b85e5783cfec8199f048efc8dac7f8b71353754c84e81fb452025",
+    "gpgpu-software-stack/gpgpu-llm/scripts/运行阶段5B12验收.py": "6ea3c7efc18176477ef343e0af519f7be7e426f8267d750e8e2438ee70b30a7e",
+    "gpgpu-software-stack/gpgpu-llm/tests/qwen-storage-test.c": "318272eec7062b9a2c0aa237caddc9ee7c95128024a0b69fbf2e2763a3b23d67",
+    "gpgpu-software-stack/gpgpu-ops/tests/device_stream.py": "cab7229943b5cd051557e39bad32c3fe6d65eaa2d92129cfe86c81e68a4ca1d9",
+    "gpgpu-software-stack/gpgpu-ops/scripts/运行阶段5A56验收.py": "bcee5d5d6c646cc8e47026b0869e9c3718a459c86ea2fd631c505cbe6846968c",
+    "gpgpu-software-stack/include/compute/gpgpu_operator_bodies.h": "01f43179effa7c472f1d0fd6688139638c17069eaf2124f2f034a09ff23af876",
+    "gpgpu-software-stack/gpgpu-llm/scripts/准备阶段5B参考环境.sh": "a9be0b16153e86c1e24f27addadf5cd5fba95f90d967ca55c824a389bf4dbf99",
+    "gpgpu-software-stack/gpgpu-ops/chains.c": "e25f94a4d92d53839bb32a5c8ab1be4e1d374d57db2286f60703a916c9d71dfb",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi.h": "edf57ffbaf2354d483255fec2af2ade19c3106b0a488f7df22abe561d69ce07e",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_vram.h": "32f8b1996f90d79e9399bec8368a186979f25e492600d2200b2942693d268b4f",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_maint.c": "d874a2484a915c785679aa22039f800f68fd6a19ffd4599ad4fffe0fe02bc44a",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi_v5.h": "6fc9b235d33487660f9f6b56cc360f2156c1586e16d8d08342499e8311b9d895",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_vm.c": "4a3026f78cc962447ef63275dae4e2c8ac97d21b04d75a750cb3c5ab990dd62f",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/meson.build": "78223be41c940a316c5e56791ae2d42daa364820b9e1a1b0e63e97f58181dcc4",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_operator_bodies.h": "01f43179effa7c472f1d0fd6688139638c17069eaf2124f2f034a09ff23af876",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi_v7.h": "31004ed33dcec75cc58c5436ad9944170699a30583fae34843e2c80d17c903f6",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_replay.c": "81e5dc92112d35e393b2be729be73ef53f0ae90f1f9d6b9e42163eff3b1cb689",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_stream_abi.h": "90df8ec6e0d4202de544afd436718ae380508dc40c967fe63ec50bf97be02044",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_operators.c": "fa61b24a3d2205ff869cfd0ada7b06b6e8bdec995730ce40ce5da2028069fa28",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi_v4.h": "96f4488c98f25106d9528a9c7bde9239fe88c947eac60aafca10cc0ecb248152",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_replay.h": "a1e994f873cf91402b9a8fabc8b489df93401e8aa86b5dc9968a3b15cf60b18e",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_stream.c": "526f39fd870ed36b1d0d70f02b807809e0f29e0ec453c4476d1b983a7dc8c47a",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi_v2.h": "4aadda2cab703a65d8b79667356ef24048c0f2bbc6b01db86d907c0743f7ae6e",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_fast.c": "7f9d05405e2a5e4e14c27af38f9d2fc274208a73d28079fe2021600fad14f363",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_operator_abi.h": "77e7ecadaeeeb0881cf531ecd54b057e11b8160ee612e440f444414e5d029798",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_backend.h": "ab53677be393906f3282f49dd24ed03ce5bc50a97672d663389805120c949715",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_core.h": "f00aa02d8fb0afa11029cc6a5938313d62a493b19d6336f2403f2ef5253940f3",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/Kconfig": "b455300cafdf6ab88a0ea6e1dcc92dc764b9ee2803c0dc61ae26c5aa254f3e2a",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_vram.c": "baadcf9a51ba759b8216bf2a60f641c159b572c638a8a8e1c19c1468bda5308d",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_core.c": "2c2e78b735d996b132fe60c17040c93e87b4b0dcd8a6a545452937235bc704f0",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_kernel_abi.h": "dd0377f75241a0695961452c1b987236c4b8069e7a641424e40a804560bb424a",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_kernel_bodies.h": "47247e6e9c4874812bbf897a0e0bbd2d545bb9fe37b3eec86fc307860f2f6911",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_stream_bodies.h": "421788f67bae9ed6f77b64a3b312b1ee50a3d82d42c956acf069d2b87680db8f",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.c": "7d12970ed1dfd9575bcd9727ceb86f78a1396363c3b1d68fc48c249a9afdaaa4",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_vm.h": "37723d5754cf57f24a51d253227edcb9067f6e8be2c624f159551a5704eb9962",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi_v6.h": "ff20a58e9978be1ae3bf5383b97b30d55a1a6eca393dc9caacac12c6f07f4406",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.h": "534f3ea8b212953900c8137733bcb7a3ac5582b25fb9da4181a4ed644d87f9fc",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_maint.h": "a4da9259a8e82e1d87a8dd7f3776d5c0962f8dac103a1bcbbd6ad1f853caa5eb",
+    "qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi_v3.h": "503d7978a1c402bca0b547c2d83980d973c3bbceb42e2092b226ce988104cbb0"
+  },
+  "evidence_sha256": {
+    "freeze-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-multirow.log": "db860edcb292431159d78ede696472ca11a1f5c91fef919e9e5db78f0fc33839",
+    "fp32-smoke.log": "b93df8e0243249cd6f2d74f3f7e36c711d24b3b98672b2de94f1452013ffa11a",
+    "fp32-host-memory-final-runner.log": "4cacd9822353f6e4ae9943584c96f57d938cc588ea3d442da14430b36bcee55a",
+    "fp32-host-memory-window-final.json": "844bbe51a91f2ea782322c8901504cc1eb21ef45189d096ccad66796ab127178",
+    "tokenizer.log": "00dcb3ea2f4d08885db86b7b6b42fbb31516b2df16276863a5139d82e5b5834f",
+    "mixed-smoke-runner.log": "19de532328053670528c33ced6fe5b5e54c39a76901381bf1cfcf7b44597729a",
+    "host-final.log": "1484cacacb984536f312f342da10595be162e2bdabb9558a83c07f2f98f0b56f",
+    "mixed-debug-final.log": "c574ad58ad575454242092c932d5e18ea1c4066759fba4d2739ed34227912751",
+    "fp32-case1-runner.log": "7be16768ff3a4a6202911ea025f71ec9c61f14040e49bc69339ffa17169d8743",
+    "fp32-host-memory-final.log": "79a49a36e6ccec690c79af91d9755b35e4585cb84959e002cb2a0d70e1fe9067",
+    "parser-build.log": "65465766e8ac4a7c69bed8c6685a8e16792239ea26d526a5b5da6bedc83b273a",
+    "acceptance-final.log": "0d6653413f55f7cf64dbfab59b6b29c640ade8e63585414ab2a44a0892a5ed0a",
+    "export-fp32.log": "1acf03820c264c6ed2f631438face75f8018187df3b2ca24231d627e2ac1d086",
+    "export-reproduce.json": "0024af07236295f3cc1586fd2a2b003bab349772306bfb56b0a2a3cce1e863b3",
+    "device-budget-final.json": "651037f3a40f00793dd7bd83891f2cd6068c21695d2e8ddce28d6168fac2594b",
+    "export-reproduce-diff.json": "e1c0e96ba24e4a266c749e2d72ea0b268a74f7785cff0fc0ec2586e1ac2b4b56",
+    "tiny-regression.log": "862cf521b15cdc57c4061437faa86cfb0f41137a57d301f20ad29029a8353ac8",
+    "deploy-debug-final.log": "893bccef885a56f13cd87cda04c772b844b5d364043458ca6788bb1d1c0ce4f7",
+    "export-ranked40.log": "8b07a56fdbb2445368e597511ddb5380d381fb7585ccfd6d39e67be0b004562b",
+    "deploy-debug.log": "de54e81042bab3a1417587298d7068f28cf84ec79bfb84cb724cd70b2a8d9598",
+    "debug-progress.json": "eb4ab1393bee7d4fcfde5646704cb3ec821a8bb3be134742acd4254f5d8cccdf",
+    "fp32-host-memory-window-final-runner.log": "5174afb2e50713ab4b7256e83337e11d0be182cea163db11ea777f4a082f70bb",
+    "device-cache-final.log": "3bac96edf44cea28f733c9adbefeae05502de7d8b194d2218ec35dc5224f26f4",
+    "mixed-debug-resident-final-runner.log": "7071427cca0c7e5ceb2c76d34f16e39b7362b147e80443ca5ecf3ef981233404",
+    "window-liveness-once.json": "c358ecde4903b5657a91569d882576179b78a96e4dc11036963d65f54887ff28",
+    "fixture-final.log": "4e06fd497ac92639b1215bc655bec0045f1cd9d6b6162ecd012b12420811987d",
+    "mixed-debug-window-final.json": "3296968f7aca2913b89d4fbd7498f3c7cf1f68ba25686a598f9e1e4a464ff968",
+    "export-mixed.log": "26df7edcce6e898f592ba9024a1cbc87ecd061baaa2efab6cd0ac59e34827836",
+    "reference-mixed-memory-time.log": "313ef0dc5830ec4424935dff370e1db250c08fbdc55f8a1a3d4a66aae740435a",
+    "export-gate-up.log": "893da8c759baec898934caa2fa6b9914df80ee086d0f6d2eaf6cc3df516553eb",
+    "reference-fp32.log": "a4e85191f531f84c391131983e57b25146477c49f1b10c913336cac6d7d51325",
+    "device-expanded.json": "15a4e26edbf4ab1da12aa7a8dbdb9ba78482ce6196ab9c229409aab227a2501e",
+    "llm-build.log": "e8b8f1f79b1e229aea848e2dcbb0b5144602eb3acdbc87a561afce136560861e",
+    "acceptance.log": "0d6653413f55f7cf64dbfab59b6b29c640ade8e63585414ab2a44a0892a5ed0a",
+    "fp32-host-memory-final.json": "eb0901c701611333817e9e66889cd95233bd631705828cf889103f3552438e33",
+    "mixed-smoke.log": "2d01dac621cc10882dcddfe42f03b6eda29abbd4f24796fc394efb83a84fd7f2",
+    "final-host.log": "e8f895840d8465efbb0b149698f16e09e83f845a2c2e4af0e160e94f17a542f9",
+    "reference-mixed.log": "f43a039fa54fb856888bc327cb42504a5246fde8da8dc4c61e342eb4fd8e1b74",
+    "freeze-early.log": "a1095423b9826d786246b7c99c901e184be6757011eb63a09f3cda058d20c2f5",
+    "pre-window-artifacts.json": "415309777857ce73aa166c5b591cdb65b5f5ac70adbb613ce07d98d761ada90c",
+    "device-cache-final.json": "f9853bf98887c2d4b77c9c309bb6046d32d63b06ef624b099b026518c3bba6a5",
+    "native-multirow-cache.log": "eda3c0a5f0009064f971d819573419db4b554db7149689ba58f1e3bc760ff0f6",
+    "deploy-window-debug-final.log": "dcdbe5d93cefa416fd59a210a4ff148ab0a186cc1c092f8547fdb7d865c0bd44",
+    "mixed-cost-case2.log": "bec1113f9c517376292d792d33a91ee9465f67681e5aba15452f526fcbe31d2a",
+    "build.log": "814dd524cd46f9950e27a177cb7b7cbe4c92720cbce5db4d3801fb13eeec3ff4",
+    "mixed-debug-window-final-runner.log": "e977f27939c2b50ffdf5ba20567531ab8abffbc539d20d0850e7038a3aa81d3d",
+    "reference-memory-time.log": "543cc6b79f81057098745fcd7d0ec17040d2ab9f1ee1eadcc8a54c5029afd9a2",
+    "mixed-cost-case2-runner.log": "a52c78675532bd3cf81ce2b29ac16e1221ba69877b94f0429222b815b7c5cea6",
+    "export-reproduce-check.log": "84f4324764f9f308142b2ad7ebb42f83650db2938696697af2f30b7ecca24d79",
+    "qtest-final.log": "c1f2ca0bdc6e26c3b5f9ca22a290cfbe4454ff3b276be4e3a41aabe80f7dc8b5",
+    "mixed-smoke.json": "59b941399a8aa73b5952d6683188fa2b22ad3253e45df56ad96f8809c2171db6",
+    "deploy-window-final.log": "991114079eb387b9ffa74f9c4c3d4348261958efe6835255891ffeaae5808771",
+    "mixed-resident-small-window.json": "5c221b9128f0f45ad55616936082f876156a561e35a5de34b32c3f20528442df",
+    "native128-device.log": "dcf1e53c5d964a2712171b4a8f383fa2663a6e4466d0207dc343132e0cc887ed",
+    "native-verified.log": "eac0a63480a9423775e19dde76c8bb2cfd5de730c186a055a5be44a8944b6e0e",
+    "ops-check2.log": "2919dd16935ca6bd10a2a37b351d290e568adaa4d354a312041bf3c9e5f7dfff",
+    "export-fp32-reproduce-fixed.log": "1acf03820c264c6ed2f631438face75f8018187df3b2ca24231d627e2ac1d086",
+    "ops-final.log": "2919dd16935ca6bd10a2a37b351d290e568adaa4d354a312041bf3c9e5f7dfff",
+    "mixed-debug-resident-interrupted.json": "dbdf45533d3dcb3f6a099d6b692f789e89fe96d0a86261e96c3cc3c4b6d17fcc",
+    "mixed-debug-final-runner.log": "8e5c331468c9297c4c95ca0d31ecfa0e8f626ba61620792de60d05110a4eeae6",
+    "cache-gate-build.log": "50d974f53e4d336ef8494b9d12e8ca5df9817580b5d1dfe670de4e42a43ca2be",
+    "fp32-resident-case1.json": "11070f72a75fddd922736d289fdbb0f88884e25e58014be6cd26965254791a88",
+    "fp32-case2-runner.log": "7be16768ff3a4a6202911ea025f71ec9c61f14040e49bc69339ffa17169d8743",
+    "qwen-full-precision-v1.json": "be81a83305b7151a1365c8eaad40f7d8f9db77a793348363f9db25a8ccbd60e4",
+    "fp32-stream-debug-runner.log": "a0473c854fa8857dbb5fe94067e70544d1e2a3cc08e00caba014087077a35149",
+    "export-fp32-reproduce.log": "1acf03820c264c6ed2f631438face75f8018187df3b2ca24231d627e2ac1d086",
+    "old-device.log": "898d5bd0c6f271aa50f8f70c609a457b05f6f556c7336961b4c3d41d61372a57",
+    "fp32-resident-case2-runner.log": "d324f9ba0e6295731576e2231d0a36ba77020864b11f27c9e7b38dd4aabcc7b6",
+    "export-reproduce-final.log": "2a1119820b2121110ca0f56af4cb4d8a67a8659f660f1f83e6e4da1283da4a68",
+    "parser-fp32.log": "0fbb599cce8c1f437fd35050686a2dd60b1aa76af085de543180d948d4256c44",
+    "prefix-regression.json": "f02355953942d933e1550d775c545a6c6d21a07da97456a21432fcdea2fcea16",
+    "mixed-debug-serial-final-runner.log": "ed1f93994a44b2f29e627ee7c85abc4cc53e95f7d08df54f6fc94e7845771644",
+    "qwen-full-mixed-assets-v1.json": "b4d5684892743f757f2b7473c60f9c83c148e5c7a48e07c9e927ced9bc2d6564",
+    ".gitattributes": "5fa85cf355d19712ee18b111269fdca7fd5e4926c699207da54f6d655d1b8a84",
+    "fp32-resident-case1.log": "dd1f7e31ee5efa7c01a8366bf34fd03a6e59e028e9c626bdbd0fbc1a8a385d68",
+    "fp32-case2.log": "f5e4c4d5dcfb24bf1fb18a09333ff4e78c331acd767f3a07bdd7288b6b420f0a",
+    "deploy-normal-final.log": "2446cae5183a2a18638fd7242b82da0748f20b4fc65d50cec239e0593644c54f",
+    "mixed-debug-serial-interrupted.json": "7dffceff65bd429ebde638fe2301a80a2f717f7aadf11c7abe8f911f952a3e25",
+    "fp32-stream-debug-final.json": "08b5b9eb6d62d89e08a40781ede245480a69889e109d8cac8e2f00d2670de988",
+    "mixed-debug-resident-final.log": "7083ac37b03441e8de6bcbb495261c0e340007b34ebf91cf0a2ed25348fca90c",
+    "fp32-case0-runner.log": "5e943690aa39ddfcc3204eaa094109f917a803fdeb02e6afd870d4003ae731e5",
+    "fp32-resident-case2.json": "c89c585cb4ed776ae0afb8784a684ff984a8c48e041e80a90c08ba7c098f2cff",
+    "fp32-smoke2.json": "ab9ce800bf3ec52f20ef4dbf04db3fb8eb63a09f3004f3482137237359ac5063",
+    "cost-deploy.log": "3e56bb427e3305cb2a94e76921f1eecdd0cce70ffcc03e9742e023526cd1746a",
+    "mixed-debug-resident-hostmem.csv": "db8238fa20091d9da42ea542d80297852c43f411496ca80f40090c5e94173a2e",
+    "device-expanded.log": "f4bc7a64aef1f02a97295f5965457c4914f3b03dc01a9df7b9395d7f2d7bfd87",
+    "native-device.log": "6def8f8d786bace520dc240366c0157a2eedc0cd35e5a4f9958ac2df5e8cad2f",
+    "reference-up.log": "21ee9eb5f4c7461c0994c1263ce812f27ae3aede8da54a8464dfa3bec05a96f4",
+    "native-cost-build.log": "50d974f53e4d336ef8494b9d12e8ca5df9817580b5d1dfe670de4e42a43ca2be",
+    "mixed-resident-small-window.log": "65e79c01f185260927689033621951bce580a410b7303bd0000cd092cfc63611",
+    "reference-ranked40.log": "7d4524a98486ffca580dfc82d2f217e6ee697ee8f77209159339bcbdf065813c",
+    "host-check.log": "778c53aa42e10659e9b62fca0dabdee67cdb183102361e9033c23963abb4262c",
+    "fp32-stream-debug.log": "bcfc108af35a1e7d833b03fdeb93f641e3d194bf28c087b8e1eadee412105a49",
+    "serial-progress.csv": "22ab089ff373e845ceabd07fa85cba6ed49b6688ed0cd34e1c0b34e23a933d05",
+    "repro-gate-report.json": "51054aa190d9eb0d5f990bf0d9287dcf4d038b76150eb1398976f7a172417361",
+    "export-up.log": "39e8d147e27c7f475b3f02d24ac5e7b269b75347b6db7e7abe305ba75b273b79",
+    "fp32-resident-case2.log": "3471c2a90606dca31cc9331241bc13eb6b97a39d8a78c1f07528f897243a89af",
+    "device-budget-final-first-attempt.log": "e45df0e7c941af7d228d9021c015a54b428564f4caa95842c34aa8b19f55df5e",
+    "mixed-cost-case1.json": "87d786a22a3734fb3fc018eddda01acc1b38cf00833e87a9f0a053cb5c37aacc",
+    "lifetime-unsandboxed-final.log": "35a9bab9ba6f459cc72cbdbc2ce652eeec1ba34cbf39051b9b645a57ba12de09",
+    "rv32.log": "7986314acfcce6a5960a78e9daeb63bd07e886d776f4fc43a4b3619466a662f9",
+    "fp32-case0.log": "9cc259d2308c36199b492277227f1b10d4884a6944b715fc28b558868e3bb178",
+    "mixed-case0-runner.log": "8596a906adecad710855a808765694005e52ebb9b11351005fd148883d40a136",
+    "lifetime.log": "7014e868ebf6f1de322de92df050c90b46400e4bf9f3463a0d5065a35f82115a",
+    "parser-mixed.log": "0fbb599cce8c1f437fd35050686a2dd60b1aa76af085de543180d948d4256c44",
+    "fp32-case1.log": "678f1a25e36b9101c02df570b38be0c6e275ef4880127befa2753cf8d0a2edd7",
+    "qtest.log": "acedf71933eb7d4bf46436a3c378ac7964d27c22d7ffff9dffc3c8fc5d96bae4",
+    "window-remaining.log": "c7a8814a0c79a9e0aff25e03c3615b0f9df0f7af4a1f7db8ce9f43b34dc1b69e",
+    "fp32-host-memory-window-final.log": "1f46fb6b74b7d60d1c221f326b2298cee05bac06e7138cbadec4e008eb80ac19",
+    "ops-check.log": "4b5d7292e6233ce69a94deb9d2724f3f1be6f9223b46c97a443dd8a65f174f03",
+    "deploy-legacy.log": "8a4dba6b568e6be3bee43a2f58e21d8ef314502beeb7ecfd04b2f35832704a74",
+    "remaining.log": "f8dedd7301a2cbcefe89cd54d61db666dd7182635be83b3df0bccbc1f11f50ef",
+    "full-assets-final.log": "472de61ccb73ece66352e999a39b13f4268c85de4fc395e3c4f0a0f8e1dace60",
+    "fp32-stream-debug-final-runner.log": "df51215d1ca75f3a65b2a2788f759de5713482c3f3cfb9e0416c9252ad739438",
+    "mixed-debug-window-final.log": "96a95d56cce8c110293cf34a362c4279041d1522773382fd8d3bb70f9adb3c96",
+    "mixed-cost-case0.log": "44edc943af846e6078bb54ecca0d0c0b86f0bcd5cc3947513c36a1ba8b0bb56b",
+    "build-reviewed.log": "ad786deafd5bcfce1b6f7592a178551df8dd5f1beab4b2ee118d4c4a96e4c684",
+    "mixed-cost-case1.log": "35f8a3f36efe80ee8bece590acba6be404c7c3e502f2bcfe0cd3d9dc207b1736",
+    "acceptance-qmp-window-final.log": "fc23540c8545d4075fe2f0420accd022e74e5566176c3bd4c597964ff02c2e14",
+    "precision.log": "6be5b465f3e6d8f9237af48415cd11cc515629358441a21b793cf74052eb0940",
+    "deploy-reviewed.log": "c91ca5064130910472de349e3068e69f3ff56dca578f0048fc88444ecfda139e",
+    "export-mixed-reproduce.log": "8b07a56fdbb2445368e597511ddb5380d381fb7585ccfd6d39e67be0b004562b",
+    "prefix-regression.log": "8d252cefc0fde7540aaec2adc19d98ba0fa7c9a781974705cb91d1f4c3a53368",
+    "acceptance-current.log": "637ad693971420b70a01476cd5d51065ecc3c7af270c41cfe91899ec8c2db4bd",
+    "host-window-final.log": "498fe0b16a72f2ee29fd55679be8adbf4c2456b2fd44903a8aa92ebc0ef2a8b5",
+    "mixed-resident-small-window-runner.log": "f4204cc6a89d54e1b0d0713d26138f5a97294eb5e7522e5fc97c45d883c664d2",
+    "reference-mixed-memory-runner.log": "eb46e296603c41bfb57c4c64ccc0531369c71a75d66bb4015cc8db964e96961d",
+    "reference-gate-up.log": "2d767ad4e1f9f31ae2c86aaa98eb153ce93f8a9363715c3f883217badba09783",
+    "cost-llm-build.log": "62e5502679cb2de603d16c124ead6a49475b032a5a54aec28faecc78b198ead7",
+    "mixed-debug-resident-hostmem.json": "08ea86cfeba7ccd4235a5b1f1c923dc8df2897ddbce5873f7bdb2221ab08d4db",
+    "mixed-case0.log": "33d4cce3bc90a0a1e6f828de1d9575d001ded33ae18d505245841c5b9caf5f07",
+    "llm-build-fixed.log": "a8e05efb62cb5ca4e063092855b3b693f6d079cfed6d37c024add4ba6fd6069d",
+    "fp32-smoke2-runner.log": "3075691ff0b29d63612253b81c712a6f58e1d9476d25fb9fbd69b9b869fa273f",
+    "qtest-cache-final.log": "ce536838ac2204efdfc449df34150c208dc40f148bc870aad487f5c51bc5e542",
+    "device-cache-final.csv": "07cd170164d0d17124693020888e0753d74c89a042ca4c5d78c42ae2a6404adb",
+    "qemu-build.log": "a1d77d2d7c423a6bee72b13b61247ea82416c939f320fc42ffbd5ae600f2365b",
+    "deploy.log": "cb5c148815be73d535639c75d6c66e9bc37ccb281e0561f1644d435ad89e15bd",
+    "tiny-regression-runner.log": "3482179cd229cd0bb3c815a7d02cd503fd1e002e2c43b94e10a216c6bf72de51",
+    "lifetime-window-unsandboxed-final.log": "8320d94a7405655332c133b2f874f55caa6a2067e638bd764deb392054aa0179",
+    "device-expanded.csv": "72626fd6fd6f2458db14b618c0cb3699c03676ea2419380602b0046f02820049",
+    "fp32-smoke2.log": "270a5019c5603278e8f15bcb3dd30f8093d6da7519b112678eb29b752bd3c754",
+    "reference-memory.log": "a4e85191f531f84c391131983e57b25146477c49f1b10c913336cac6d7d51325",
+    "reference-mixed-memory.log": "c54b9a5ccda9ed52347973f814701f857c26ae9b2c19d3bc43ff39a96cb50e02",
+    "acceptance-rusage-final.log": "637ad693971420b70a01476cd5d51065ecc3c7af270c41cfe91899ec8c2db4bd",
+    "caps.log": "02892bf8493e6a5b0dd73c68bd47b244ff1b393713a8f20e73918ee7e93344c9",
+    "provider-window-final.log": "243242e1edbeae520b7ff151368eec633d2cfba023faaeb2f2154aa3f228ab32",
+    "native-budget-build.log": "50d974f53e4d336ef8494b9d12e8ca5df9817580b5d1dfe670de4e42a43ca2be",
+    "qwen-full-v1.json": "c877432f4385da1244dbbf1c366e261c7252fb2103bfc5d475df359acd7db424",
+    "window-liveness-second.json": "074cbecbc6abf327f2a8e670b1343e59ca6a90a79d9cff2302cd3f7f5dd5f62c",
+    "repro-gate-final.log": "6b7e91f69175a43553141a6484bc26d248aaf16242c0d55f3fe947b9a04732b1",
+    "mixed-cost-case0-runner.log": "31cd825b4788c547e07d48b9bf4a448bb11a87132063f8d5fc34a5698a5c8b93",
+    "mixed-cost-case1-runner.log": "9b0d2d07e5d4f26814d1373ffc297e2db3d4b194d4733f3cfa6777d69e416e66",
+    "fp32-stream-debug-final.log": "f98cab9cea022ac20027ae90a4aef0547b106b2e0f9be64259a9c29c1a8ca4fc",
+    "qwen-full-fp32-assets-v1.json": "524c32c1db799a52fc8d2094d7dd6a4c48157cb32f6f7d515f72da6f10275a3f",
+    "mixed-cost-case2.json": "2759f34fdcc8db05d2dd2279ad94f5a55a045b4a62309348207917e65d0f96cc",
+    "mixed-debug-serial-final.log": "c266f774180618dc27048b7fc45339dc9fc88530ba6d59648af8dcbd79b47148",
+    "lifetime-unsandboxed.log": "173370ab21c61e1f845922a2d78b295b26797a68eff4cc460d2e4e926f951aa3",
+    "llm-check-final.log": "16625d0f41f0efcc16a2bd97b3a1c12010583f5b9efb70cb3d5d0f3762dcecf5",
+    "native-test.log": "6def8f8d786bace520dc240366c0157a2eedc0cd35e5a4f9958ac2df5e8cad2f",
+    "reference-memory-runner.log": "2a7f80adea0d0dab4f93588b95c2703abfab2496c35faa4f62a08168a28fe0e8",
+    "fp32-case0.json": "84525cf3b2acdbcd5e65587b788486f01993ca57c6f7043160dc00a1fa14cccd",
+    "device.log": "6def8f8d786bace520dc240366c0157a2eedc0cd35e5a4f9958ac2df5e8cad2f",
+    "runtime-final.log": "ec020f5499fb4b80a51c0208ecaaa4a51b3ddb188f0f559108a7e5f8cbe02fb1",
+    "runtime-check.log": "ec020f5499fb4b80a51c0208ecaaa4a51b3ddb188f0f559108a7e5f8cbe02fb1",
+    "README.md": "0d56bc363b87037646ead162b4d220943ef013662a3a37ce9813ee73367a9b2f",
+    "native128-build.log": "99fb8a4469bdc8094e8c1e29e9c9e814ee70ce4185002fbe5497d8633a70b38a",
+    "qemu-build-final.log": "6d345b66a25d9924091992856f4c9eb5c0a5f852456297b297907e429ec9c2a9",
+    "fp32-resident-case1-runner.log": "61af96b49b37743700db77701071ab99342ec3e215a199fdb104fd7fe0c2f241",
+    "device-budget-final.csv": "0d0679d768ff56c3144d7fcb522e835b0f75134993e91e9933589f9b748fef3f",
+    "prefix-regression-runner.log": "4c57932c6e086d401b84fb0b15804430f447f58e6e459b7571dab491a17dea64",
+    "check-ops-current.log": "2919dd16935ca6bd10a2a37b351d290e568adaa4d354a312041bf3c9e5f7dfff",
+    "mixed-cost-case0.json": "fa45faf00cdbc73d86cee2126a1df2169b54f89eaa104da7cf20f237fc6bd8f2",
+    "fp32-smoke-runner.log": "7cba20a9c534fdcbfc1066454f541d7355c8f0ee131893ec1388a955332ec39e",
+    "full-build.log": "b1e0b48b9d69a33761fbc48b11fffa4662249822f6101a2552a64f67aacbe032",
+    "device-budget-final.log": "a5067851a525dffb7d467642686e66086d24b5815ffa7c8bc465b29e0e32a65b"
+  }
+}

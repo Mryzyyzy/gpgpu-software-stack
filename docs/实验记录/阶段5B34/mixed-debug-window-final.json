@@ -1,0 +1,76 @@
+{
+  "sequences": 1,
+  "steps": 8,
+  "fast_dispatches": 26008,
+  "fallback": 0,
+  "profile": "mixed",
+  "residency": "resident",
+  "guest_ram": "2G",
+  "vram": "4G",
+  "diagnostic": true,
+  "seconds": 6924.458306130953,
+  "qom": {
+    "native-rne-vectors": 1256292352,
+    "softfloat-rne-vectors": 0
+  },
+  "qemu_command": [
+    "/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64",
+    "-M",
+    "q35,hpet=off",
+    "-global",
+    "q35-pcihost.pci-hole64-size=64G",
+    "-m",
+    "2G",
+    "-smp",
+    "2",
+    "-nographic",
+    "-monitor",
+    "none",
+    "-no-reboot",
+    "-snapshot",
+    "-qmp",
+    "unix:/tmp/g5full-3ewkjdfk/qmp,server=on,wait=off",
+    "-kernel",
+    "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug/arch/x86/boot/bzImage",
+    "-append",
+    "console=ttyS0 root=/dev/vda rw nokaslr",
+    "-drive",
+    "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs-debug.ext2,format=raw,if=none,id=rootfs",
+    "-device",
+    "virtio-blk-pci,drive=rootfs",
+    "-drive",
+    "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/model-mixed.ext2,format=raw,if=none,id=model,readonly=on",
+    "-device",
+    "virtio-blk-pci,drive=model,addr=05.0",
+    "-device",
+    "gpgpu,id=gpu,addr=04.0,vram_size=4G,experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on,experimental-access=on,experimental-vram=on,experimental-kernel-abi=on,compute-backend=fast,compute-native-rne=on"
+  ],
+  "host_maxrss_kib": 2963968,
+  "host_user_seconds": 9265.226137,
+  "host_system_seconds": 384.294906,
+  "performance_scope": "共享宿主上的功能验收，非5B-5模型性能报告",
+  "artifacts": {
+    "gpgpu-software-stack/gpgpu-accel/build/5b34/gpgpu-qwen-full-debug": {
+      "bytes": 109496,
+      "sha256": "f36150e93e968afd042f8673718da8bb853b53b11c3df192b0970b80d82d7a11"
+    },
+    "gpgpu-software-stack/gpgpu-accel/build/5b34/module-debug/gpgpu_accel.ko": {
+      "bytes": 819696,
+      "sha256": "9d71d1cce323952d34ebfa154c6d6df39d749f7c785da0e84cd9e7a30e6492d0"
+    },
+    "gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs-debug.ext2": {
+      "bytes": 100663296,
+      "sha256": "9a8659e9fa076d5f3829fc34bcff6704684a43c1a79326e81e51eb3400d4d641"
+    },
+    "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64": {
+      "bytes": 72722688,
+      "sha256": "9deae5156349504d7325963ade002a3f5e28f23e40a8f18603dc70d6b2246373"
+    },
+    "linux-7.2/build-gpgpu-4b0-debug/arch/x86/boot/bzImage": {
+      "bytes": 32990208,
+      "sha256": "0620b4f240112704aaf14eaf870031e55b816472c98871a7ab0c99df0e5aff57"
+    }
+  },
+  "lock_sha256": "c877432f4385da1244dbbf1c366e261c7252fb2103bfc5d475df359acd7db424",
+  "log_sha256": "96a95d56cce8c110293cf34a362c4279041d1522773382fd8d3bb70f9adb3c96"
+}

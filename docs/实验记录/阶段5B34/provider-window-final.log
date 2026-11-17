@@ -1,0 +1,13 @@
+host 构建/日志目录：/tmp/build/qwen-lifetime-w0ao1zao
+ASan=on UBSan=on LSan=off（显式参数）
+test_actual_plan_and_cross_query_writes (__main__.QwenLifetime.test_actual_plan_and_cross_query_writes) ... QWEN_PLAN_HOST=PASS simulations=17 legacy_plan=1
+ok
+test_real_runtime_unmap_error_ownership (__main__.QwenLifetime.test_real_runtime_unmap_error_ownership) ... QWEN_UNMAP_HOST=PASS cases=4 real_runtime=1
+ok
+test_storage_policy_typed_tiles_and_windows (__main__.QwenLifetime.test_storage_policy_typed_tiles_and_windows) ... QWEN_STORAGE_HOST=PASS cases=30 typed_formats=3 window_caps=64MiB,512KiB,2MiB
+ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 12.388s
+
+OK

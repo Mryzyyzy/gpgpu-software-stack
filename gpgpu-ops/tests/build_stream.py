@@ -13,7 +13,7 @@ p=argparse.ArgumentParser();p.add_argument('--update',action='store_true');a=p.p
 lock=json.loads((OPS/'config/rv32-toolchain-v1.json').read_text())
 for cmd,key in (('riscv64-linux-gnu-gcc','gcc'),('riscv64-linux-gnu-objdump','objdump')):
     assert subprocess.check_output([cmd,'--version'],text=True).splitlines()[0]==lock[key]
-names={14:'qmat',15:'online',16:'gate',17:'silu',18:'multiply'}
+names={14:'qmat',15:'online',16:'gate',17:'silu',18:'multiply',19:'argmax_merge'}
 allowed=set('lw sw lb lbu lh lhu sb sh lui auipc add sub addi slt sltu slti sltiu xor xori or ori and andi sll slli srl srli sra srai mul divu remu beq bne blt bge bltu bgeu jal jalr flw fsw fadd.s fsub.s fmul.s fdiv.s fsqrt.s fmv.w.x fmv.x.w fsgnj.s fsgnjn.s fsgnjx.s feq.s flt.s fle.s fcvt.w.s fcvt.s.w'.split())
 text='/* 自动生成：build_stream.py；固定工具链产生的5A-5/6正文+只读常量。 */\n'
 manifest={}

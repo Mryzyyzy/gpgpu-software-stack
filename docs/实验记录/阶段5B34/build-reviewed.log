@@ -1,0 +1,12 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm'
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror -c llm.c -o build/llm.o
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror -c qwen_storage.c -o build/qwen_storage.o
+ar rcs build/libgpgpu_llm.a build/llm.o build/layout.o build/asset.o build/qwen_asset.o build/hash.o build/qwen_storage.o
+make -C ../gpgpu-ops all
+make[1]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror tests/gpgpu-tiny-test.c llm.c layout.c asset.c qwen_asset.c hash.c qwen_storage.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/build/libgpgpu_ops.a -pthread -lm -o build/gpgpu-tiny-test
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror tests/gpgpu-qwen-test.c llm.c layout.c asset.c qwen_asset.c hash.c qwen_storage.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/build/libgpgpu_ops.a -pthread -lm -o build/gpgpu-qwen-test
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror tests/gpgpu-qwen-full.c llm.c layout.c asset.c qwen_asset.c hash.c qwen_storage.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/build/libgpgpu_ops.a -pthread -lm -o build/gpgpu-qwen-full
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm'

@@ -1,0 +1,42 @@
+5B34_NATIVE_NUMERIC 1 32 1 system bit-exact PASS
+5B34_NATIVE_NUMERIC 1 32 1 vram bit-exact PASS
+5B34_NATIVE_NUMERIC 1 64 3 system bit-exact PASS
+5B34_NATIVE_NUMERIC 1 64 3 vram bit-exact PASS
+5B34_NATIVE_NUMERIC 1 96 4 system bit-exact PASS
+5B34_NATIVE_NUMERIC 1 96 4 vram bit-exact PASS
+5B34_NATIVE_NUMERIC 1 128 7 system bit-exact PASS
+5B34_NATIVE_NUMERIC 1 128 7 vram bit-exact PASS
+5B34_NATIVE_NUMERIC 2 32 1 system bit-exact PASS
+5B34_NATIVE_NUMERIC 2 32 1 vram bit-exact PASS
+5B34_NATIVE_NUMERIC 2 64 3 system bit-exact PASS
+5B34_NATIVE_NUMERIC 2 64 3 vram bit-exact PASS
+5B34_NATIVE_NUMERIC 2 96 4 system bit-exact PASS
+5B34_NATIVE_NUMERIC 2 96 4 vram bit-exact PASS
+5B34_NATIVE_NUMERIC 2 128 7 system bit-exact PASS
+5B34_NATIVE_NUMERIC 2 128 7 vram bit-exact PASS
+5B34_NATIVE_NUMERIC 6 32 1 system bit-exact PASS
+5B34_NATIVE_NUMERIC 6 32 1 vram bit-exact PASS
+5B34_NATIVE_NUMERIC 6 64 3 system bit-exact PASS
+5B34_NATIVE_NUMERIC 6 64 3 vram bit-exact PASS
+5B34_NATIVE_NUMERIC 6 96 4 system bit-exact PASS
+5B34_NATIVE_NUMERIC 6 96 4 vram bit-exact PASS
+5B34_NATIVE_NUMERIC 6 128 7 system bit-exact PASS
+5B34_NATIVE_NUMERIC 6 128 7 vram bit-exact PASS
+5B34_NATIVE_IEEE non-FMA/subnormal/Inf/NaN/negative-zero PASS
+5B34_NATIVE_REPLAY system accepted-W/A-values survive scale fault PASS
+5B34_NATIVE_REPLAY vram accepted-W/A-values survive scale fault PASS
+5B34_NATIVE_REPLAY partial-C-prefix is not replayed PASS
+5B34_NATIVE_LIFETIME cycles PASS
+5B34_NATIVE_LIFETIME abort PASS
+5B34_NATIVE_LIFETIME reset PASS
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/tests/device_full_qwen.py", line 97, in <module>
+    rows=numeric();replay();merge();print('5B34_DEVICE=PASS',json.dumps(rows),flush=True)
+                            ^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/tests/device_full_qwen.py", line 93, in merge
+    p,r=prepare(d,case,'system');d.launch(package(19),p);d.done();assert d.va_get(p[2],4)==base.words([min(7,n-1)])
+                                          ^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/tests/device_stream.py", line 7, in package
+    body=(base.OPS/'build/stream'/(NAMES[id]+'.bin')).read_bytes()
+                                   ~~~~~^^^^
+KeyError: 19

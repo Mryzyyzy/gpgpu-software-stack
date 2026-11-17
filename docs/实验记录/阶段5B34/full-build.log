@@ -1,0 +1,28 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm'
+make -C ../gpgpu-ops all
+make[1]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror tests/gpgpu-qwen-full.c llm.c layout.c asset.c qwen_asset.c hash.c qwen_storage.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/build/libgpgpu_ops.a -pthread -lm -o build/gpgpu-qwen-full
+tests/gpgpu-qwen-full.c: In function ‘main’:
+tests/gpgpu-qwen-full.c:140:17: error: this ‘if’ clause does not guard... [-Werror=misleading-indentation]
+  140 |                 if(!kind)REQUIRE(next==s->greedy[step]);generated[step]=next;
+      |                 ^~
+tests/gpgpu-qwen-full.c:140:57: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  140 |                 if(!kind)REQUIRE(next==s->greedy[step]);generated[step]=next;
+      |                                                         ^~~~~~~~~
+tests/gpgpu-qwen-full.c:145:13: error: this ‘for’ clause does not guard... [-Werror=misleading-indentation]
+  145 |             for(unsigned step=0;step<STEPS;step++)printf("%s%u",step?",":"",generated[step]);puts(" PASS");sequences++;
+      |             ^~~
+tests/gpgpu-qwen-full.c:145:94: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+  145 |             for(unsigned step=0;step<STEPS;step++)printf("%s%u",step?",":"",generated[step]);puts(" PASS");sequences++;
+      |                                                                                              ^~~~
+tests/gpgpu-qwen-full.c:148:5: error: this ‘if’ clause does not guard... [-Werror=misleading-indentation]
+  148 |     if(fixture)fclose(fixture);gpgpu_memory_stats memory;OK(gpgpuGetMemoryStats(d,&memory,0));
+      |     ^~
+tests/gpgpu-qwen-full.c:148:32: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  148 |     if(fixture)fclose(fixture);gpgpu_memory_stats memory;OK(gpgpuGetMemoryStats(d,&memory,0));
+      |                                ^~~~~~~~~~~~~~~~~~
+cc1: all warnings being treated as errors
+make: *** [Makefile:43: build/gpgpu-qwen-full] Error 1
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm'

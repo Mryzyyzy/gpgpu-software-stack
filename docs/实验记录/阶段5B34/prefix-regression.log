@@ -1,0 +1,1275 @@
+c[?7l[2J[0mSeaBIOS (version rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org)
+
+
+iPXE (http://ipxe.org) 00:02.0 CA00 PCI2.10 PnP PMM+7EFD1930+7EF31930 CA00
+Press Ctrl-B to configure iPXE (PCI 00:02.0)...                                                                               
+
+
+Booting from ROM...
+c[?7l[2J[    0.000000] Linux version 7.2.0-gpgpu-4b0 (yzy@DESKTOP-EO73S8O) (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #1 SMP PREEMPT_DYNAMIC Sat Nov 14 10:47:00 CST 2026
+[    0.000000] Command line: console=ttyS0 root=/dev/vda rw nokaslr
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000000a0000-0x00000000000effff]
+[    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff]  device reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000007ffd8fff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000007ffd9000-0x000000007fffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x0000000080000000-0x00000000afffffff]
+[    0.000000] BIOS-e820: [mem 0x00000000b0000000-0x00000000bfffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000c0000000-0x00000000fed1bfff]
+[    0.000000] BIOS-e820: [mem 0x00000000fed1c000-0x00000000fed1ffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000fed20000-0x00000000fffbffff]
+[    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff]  device reserved
+[    0.000000] BIOS-e820: [mem 0x0000000100000000-0x000000017fffffff]  System RAM
+[    0.000000] BIOS-e820: [gap 0x0000000180000000-0x000000fcffffffff]
+[    0.000000] BIOS-e820: [mem 0x000000fd00000000-0x000000ffffffffff]  device reserved
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] APIC: Static calls initialized
+[    0.000000] DMI: SMBIOS 2.8 present.
+[    0.000000] DMI: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+[    0.000000] DMI: Memory slots populated: 1/1
+[    0.000000] last_pfn = 0x180000 max_arch_pfn = 0x400000000
+[    0.000000] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
+[    0.000000] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+[    0.000000] last_pfn = 0x7ffd9 max_arch_pfn = 0x400000000
+[    0.000000] found SMP MP-table at [mem 0x000f54a0-0x000f54af]
+[    0.000000] ACPI: Early table checksum verification disabled
+[    0.000000] ACPI: RSDP 0x00000000000F52A0 000014 (v00 BOCHS )
+[    0.000000] ACPI: RSDT 0x000000007FFE230C 000034 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: FACP 0x000000007FFE2134 0000F4 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: DSDT 0x000000007FFE0040 0020F4 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: FACS 0x000000007FFE0000 000040
+[    0.000000] ACPI: APIC 0x000000007FFE2228 000080 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: MCFG 0x000000007FFE22A8 00003C (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: WAET 0x000000007FFE22E4 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: Reserving FACP table memory at [mem 0x7ffe2134-0x7ffe2227]
+[    0.000000] ACPI: Reserving DSDT table memory at [mem 0x7ffe0040-0x7ffe2133]
+[    0.000000] ACPI: Reserving FACS table memory at [mem 0x7ffe0000-0x7ffe003f]
+[    0.000000] ACPI: Reserving APIC table memory at [mem 0x7ffe2228-0x7ffe22a7]
+[    0.000000] ACPI: Reserving MCFG table memory at [mem 0x7ffe22a8-0x7ffe22e3]
+[    0.000000] ACPI: Reserving WAET table memory at [mem 0x7ffe22e4-0x7ffe230b]
+[    0.000000] No NUMA configuration found
+[    0.000000] Faking a node at [mem 0x0000000000000000-0x000000017fffffff]
+[    0.000000] NODE_DATA(0) allocated [mem 0x17fff9440-0x17fffdfff]
+[    0.000000] ACPI: PM-Timer IO Port: 0x608
+[    0.000000] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.000000] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[    0.000000] ACPI: Using ACPI (MADT) for SMP configuration information
+[    0.000000] CPU topo: Max. logical packages:   1
+[    0.000000] CPU topo: Max. logical nodes:      1
+[    0.000000] CPU topo: Num. nodes per package:  1
+[    0.000000] CPU topo: Max. logical dies:       1
+[    0.000000] CPU topo: Max. dies per package:   1
+[    0.000000] CPU topo: Max. threads per core:   1
+[    0.000000] CPU topo: Num. cores per package:     2
+[    0.000000] CPU topo: Num. threads per package:   2
+[    0.000000] CPU topo: Allowing 2 present CPUs plus 0 hotplug CPUs
+[    0.000000] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+[    0.000000] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+[    0.000000] PM: hibernation: Registered nosave memory: [mem 0x7ffd9000-0xffffffff]
+[    0.000000] [gap 0xc0000000-0xfed1bfff] available for PCI devices
+[    0.000000] Booting paravirtualized kernel on bare hardware
+[    0.000000] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+[    0.000000]   DMA32    [mem 0x0000000001000000-0x00000000ffffffff]
+[    0.000000]   Normal   [mem 0x0000000100000000-0x000000017fffffff]
+[    0.000000]   Device   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.000000]   node   0: [mem 0x0000000000100000-0x000000007ffd8fff]
+[    0.000000]   node   0: [mem 0x0000000100000000-0x000000017fffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000000001000-0x000000017fffffff]
+[    0.000000] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.000000] On node 0, zone DMA: 97 pages in unavailable ranges
+[    0.000000] On node 0, zone Normal: 39 pages in unavailable ranges
+[    0.000000] setup_percpu: NR_CPUS:64 nr_cpumask_bits:2 nr_cpu_ids:2 nr_node_ids:1
+[    0.000000] percpu: Embedded 53 pages/cpu s177752 r8192 d31144 u1048576
+[    0.000000] Kernel command line: console=ttyS0 root=/dev/vda rw nokaslr
+[    0.000000] Unknown kernel command line parameters "nokaslr", will be passed to user space.
+[    0.000000] printk: log buffer data + meta data: 262144 + 917504 = 1179648 bytes
+[    0.000000] Dentry cache hash table entries: 524288 (order: 10, 4194304 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+[    0.000000] software IO TLB: area num 2.
+[    0.000000] Fallback order for Node 0: 0 
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 1048439
+[    0.000000] Policy zone: Normal
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+[    0.000000] Dynamic Preempt: lazy
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU event tracing is enabled.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=64 to nr_cpu_ids=2.
+[    0.000000] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+[    0.000000] RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.000000] NR_IRQS: 4352, nr_irqs: 440, preallocated irqs: 16
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.000000] Console: colour VGA+ 80x25
+[    0.000000] printk: legacy console [ttyS0] enabled
+[    0.000000] ACPI: Core revision 20260408
+[    0.005000] APIC: Switch to symmetric I/O mode setup
+[    0.021000] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    0.031000] tsc: Unable to calibrate against PIT
+[    0.031000] tsc: using PMTIMER reference calibration
+[    0.031000] tsc: Detected 3686.392 MHz processor
+[    0.001898] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x6a463fe1f60, max_idle_ns: 881590874847 ns
+[    0.004131] Calibrating delay loop (skipped), value calculated using timer frequency.. 7372.78 BogoMIPS (lpj=3686392)
+[    0.014493] Last level iTLB entries: 4KB 512, 2MB 255, 4MB 127
+[    0.014687] Last level dTLB entries: 4KB 512, 2MB 255, 4MB 127, 1GB 0
+[    0.015713] mitigations: Enabled attack vectors: user_kernel, user_user, SMT mitigations: auto
+[    0.017111] Spectre V2 : Mitigation: Retpolines
+[    0.017664] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+[    0.018161] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+[    0.025105] x86/fpu: x87 FPU will use FXSAVE
+[    0.389938] pid_max: default: 32768 minimum: 301
+[    0.420905] SELinux:  Initializing.
+[    0.437251] Mount-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.438015] Mountpoint-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.472258] VFS: Finished mounting rootfs on nullfs
+[    0.655610] smpboot: CPU0: AMD QEMU Virtual CPU version 2.5+ (family: 0xf, model: 0x6b, stepping: 0x1)
+[    0.683070] Performance Events: PMU not available due to virtualization, using software events only.
+[    0.691138] signal: max sigframe size: 1440
+[    0.695990] rcu: Hierarchical SRCU implementation.
+[    0.696205] rcu: 	Max phase no-delay instances is 400.
+[    0.700189] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.714809] smp: Bringing up secondary CPUs ...
+[    0.738026] smpboot: x86: Booting SMP configuration:
+[    0.738281] .... node  #0, CPUs:      #1
+[    0.847993] smp: Brought up 1 node, 2 CPUs
+[    0.849288] smpboot: Total of 2 processors activated (14751.29 BogoMIPS)
+[    0.879132] Memory: 4008980K/4193756K available (19444K kernel code, 3024K rwdata, 8084K rodata, 2972K init, 612K bss, 180620K reserved, 0K cma-reserved)
+[    0.918183] devtmpfs: initialized
+[    0.931739] x86/mm: Memory block size: 128MB
+[    0.964964] posixtimers hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[    0.966128] futex hash table entries: 512 (32768 bytes on 1 NUMA nodes, total 32 KiB, linear).
+[    0.979233] PM: RTC time: 12:14:35, date: 2026-11-16
+[    1.000069] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    1.011815] audit: initializing netlink subsys (disabled)
+[    1.018873] audit: type=2000 audit(1794831274.048:1): state=initialized audit_enabled=0 res=1
+[    1.034691] thermal_sys: Registered thermal governor 'step_wise'
+[    1.035882] cpuidle: using governor menu
+[    1.043112] Freeing SMP alternatives memory: 56K
+[    1.052431] PCI: ECAM [mem 0xb0000000-0xbfffffff] (base 0xb0000000) for domain 0000 [bus 00-ff]
+[    1.054913] PCI: ECAM [mem 0xb0000000-0xbfffffff] reserved as E820 entry
+[    1.060111] PCI: Using configuration type 1 for base access
+[    1.061379] mtrr: your CPUs had inconsistent fixed MTRR settings
+[    1.061654] mtrr: your CPUs had inconsistent variable MTRR settings
+[    1.061833] mtrr: your CPUs had inconsistent MTRRdefType settings
+[    1.062289] mtrr: probably your BIOS does not setup all CPUs.
+[    1.062550] mtrr: corrected configuration.
+[    1.069211] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[    1.083902] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    1.084184] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+[    1.106910] ACPI: Added _OSI(Module Device)
+[    1.107318] ACPI: Added _OSI(Processor Device)
+[    1.107509] ACPI: Added _OSI(Processor Aggregator Device)
+[    1.184771] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    1.222323] ACPI: \_SB_: platform _OSC: OS support mask [002a7eee]
+[    1.243392] ACPI: Interpreter enabled
+[    1.246999] ACPI: PM: (supports S0 S3 S4 S5)
+[    1.247250] ACPI: Using IOAPIC for interrupt routing
+[    1.258443] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    1.258739] PCI: Using E820 reservations for host bridge windows
+[    1.263094] ACPI: Enabled 2 GPEs in block 00 to 3F
+[    1.366681] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    1.368382] acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI HPX-Type3]
+[    1.372979] acpi PNP0A08:00: _OSC: platform does not support [LTR]
+[    1.376738] acpi PNP0A08:00: _OSC: OS now controls [PME PCIeCapability]
+[    1.387419] PCI host bridge to bus 0000:00
+[    1.388253] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    1.388754] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    1.389679] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    1.389978] pci_bus 0000:00: root bus resource [mem 0x80000000-0xafffffff window]
+[    1.390647] pci_bus 0000:00: root bus resource [mem 0xc0000000-0xfebfffff window]
+[    1.390810] pci_bus 0000:00: root bus resource [mem 0xc000000000-0xcfffffffff window]
+[    1.391377] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    1.396395] pci 0000:00:00.0: [8086:29c0] type 00 class 0x060000 conventional PCI endpoint
+[    1.411805] pci 0000:00:01.0: [1234:1111] type 00 class 0x030000 conventional PCI endpoint
+[    1.414266] pci 0000:00:01.0: BAR 0 [mem 0xfd000000-0xfdffffff pref]
+[    1.414973] pci 0000:00:01.0: BAR 2 [mem 0xfebe4000-0xfebe4fff]
+[    1.415256] pci 0000:00:01.0: ROM [mem 0xfebc0000-0xfebcffff pref]
+[    1.416670] pci 0000:00:01.0: Video device with shadowed ROM at [mem 0x000c0000-0x000dffff]
+[    1.420337] pci 0000:00:02.0: [8086:10d3] type 00 class 0x020000 PCIe Root Complex Integrated Endpoint
+[    1.423667] pci 0000:00:02.0: BAR 0 [mem 0xfeb80000-0xfeb9ffff]
+[    1.423896] pci 0000:00:02.0: BAR 1 [mem 0xfeba0000-0xfebbffff]
+[    1.424066] pci 0000:00:02.0: BAR 2 [io  0xc140-0xc15f]
+[    1.424363] pci 0000:00:02.0: BAR 3 [mem 0xfebe0000-0xfebe3fff]
+[    1.424647] pci 0000:00:02.0: ROM [mem 0xfeb40000-0xfeb7ffff pref]
+[    1.425854] pci 0000:00:02.0: enabling Extended Tags
+[    1.429465] pci 0000:00:03.0: [1af4:1001] type 00 class 0x010000 conventional PCI endpoint
+[    1.432683] pci 0000:00:03.0: BAR 0 [io  0xc000-0xc07f]
+[    1.432921] pci 0000:00:03.0: BAR 1 [mem 0xfebe5000-0xfebe5fff]
+[    1.433364] pci 0000:00:03.0: BAR 4 [mem 0xc044000000-0xc044003fff 64bit pref]
+[    1.435314] pci 0000:00:04.0: [1234:1337] type 00 class 0x030200 conventional PCI endpoint
+[    1.437773] pci 0000:00:04.0: BAR 0 [mem 0xc000000000-0xc0000fffff 64bit]
+[    1.438647] pci 0000:00:04.0: BAR 2 [mem 0xc040000000-0xc043ffffff 64bit pref]
+[    1.438803] pci 0000:00:04.0: BAR 4 [mem 0xfebd0000-0xfebdffff]
+[    1.440365] pci 0000:00:05.0: [1af4:1001] type 00 class 0x010000 conventional PCI endpoint
+[    1.443771] pci 0000:00:05.0: BAR 0 [io  0xc080-0xc0ff]
+[    1.443796] pci 0000:00:05.0: BAR 1 [mem 0xfebe6000-0xfebe6fff]
+[    1.443917] pci 0000:00:05.0: BAR 4 [mem 0xc044004000-0xc044007fff 64bit pref]
+[    1.445803] pci 0000:00:1f.0: [8086:2918] type 00 class 0x060100 conventional PCI endpoint
+[    1.447139] pci 0000:00:1f.0: quirk: [io  0x0600-0x067f] claimed by ICH6 ACPI/GPIO/TCO
+[    1.449000] pci 0000:00:1f.2: [8086:2922] type 00 class 0x010601 conventional PCI endpoint
+[    1.451691] pci 0000:00:1f.2: BAR 4 [io  0xc160-0xc17f]
+[    1.452077] pci 0000:00:1f.2: BAR 5 [mem 0xfebe7000-0xfebe7fff]
+[    1.454066] pci 0000:00:1f.3: [8086:2930] type 00 class 0x0c0500 conventional PCI endpoint
+[    1.455715] pci 0000:00:1f.3: BAR 4 [io  0x0700-0x073f]
+[    1.471776] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    1.473923] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    1.475791] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    1.477754] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    1.479215] ACPI: PCI: Interrupt link LNKE configured for IRQ 10
+[    1.480959] ACPI: PCI: Interrupt link LNKF configured for IRQ 10
+[    1.482451] ACPI: PCI: Interrupt link LNKG configured for IRQ 11
+[    1.485106] ACPI: PCI: Interrupt link LNKH configured for IRQ 11
+[    1.486045] ACPI: PCI: Interrupt link GSIA configured for IRQ 16
+[    1.486736] ACPI: PCI: Interrupt link GSIB configured for IRQ 17
+[    1.487100] ACPI: PCI: Interrupt link GSIC configured for IRQ 18
+[    1.487988] ACPI: PCI: Interrupt link GSID configured for IRQ 19
+[    1.488942] ACPI: PCI: Interrupt link GSIE configured for IRQ 20
+[    1.489450] ACPI: PCI: Interrupt link GSIF configured for IRQ 21
+[    1.489790] ACPI: PCI: Interrupt link GSIG configured for IRQ 22
+[    1.490082] ACPI: PCI: Interrupt link GSIH configured for IRQ 23
+[    1.499822] iommu: Default domain type: Translated
+[    1.500281] iommu: DMA domain TLB invalidation policy: lazy mode
+[    1.506040] SCSI subsystem initialized
+[    1.510706] ACPI: bus type USB registered
+[    1.511811] usbcore: registered new interface driver usbfs
+[    1.512787] usbcore: registered new interface driver hub
+[    1.513227] usbcore: registered new device driver usb
+[    1.514471] pps_core: LinuxPPS API ver. 1 registered
+[    1.514656] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    1.515102] PTP clock support registered
+[    1.521491] Advanced Linux Sound Architecture Driver Initialized.
+[    1.555333] NetLabel: Initializing
+[    1.555650] NetLabel:  domain hash size = 128
+[    1.555859] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    1.558956] NetLabel:  unlabeled traffic allowed by default
+[    1.574142] PCI: Using ACPI for IRQ routing
+[    1.586059] e820: register RAM buffer resource [mem 0x0009fc00-0x0009ffff]
+[    1.586984] e820: register RAM buffer resource [mem 0x7ffd9000-0x7fffffff]
+[    1.592610] pci 0000:00:01.0: vgaarb: setting as boot VGA device
+[    1.592610] pci 0000:00:01.0: vgaarb: bridge control possible
+[    1.592610] pci 0000:00:01.0: vgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none
+[    1.593777] vgaarb: loaded
+[    1.598470] clocksource: Switched to clocksource tsc-early
+[    1.606157] VFS: Disk quotas dquot_6.6.0
+[    1.606590] VFS: Dquot-cache hash table entries: 512 (4096 bytes)
+[    1.614613] acpi PNP0C01:00: Reserved [mem 0xb0000000-0xbfffffff]
+[    1.615534] pnp: PnP ACPI init
+[    1.626875] pnp: PnP ACPI: found 4 devices
+[    1.686810] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[    1.689612] NET: Registered PF_INET protocol family
+[    1.694034] IP idents hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    1.718602] tcp_listen_portaddr_hash hash table entries: 2048 (order: 3, 32768 bytes, linear)
+[    1.719109] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    1.719420] TCP established hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    1.721024] TCP bind hash table entries: 32768 (order: 8, 1048576 bytes, linear)
+[    1.722636] TCP: Hash tables configured (established 32768 bind 32768)
+[    1.725184] UDP hash table entries: 2048 (order: 5, 131072 bytes, linear)
+[    1.729528] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    1.740263] RPC: Registered named UNIX socket transport module.
+[    1.740543] RPC: Registered udp transport module.
+[    1.740872] RPC: Registered tcp transport module.
+[    1.741287] RPC: Registered tcp-with-tls transport module.
+[    1.741634] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    1.752245] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    1.752459] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    1.752688] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    1.752833] pci_bus 0000:00: resource 7 [mem 0x80000000-0xafffffff window]
+[    1.752962] pci_bus 0000:00: resource 8 [mem 0xc0000000-0xfebfffff window]
+[    1.753193] pci_bus 0000:00: resource 9 [mem 0xc000000000-0xcfffffffff window]
+[    1.754823] PCI: CLS 0 bytes, default 64
+[    1.756727] PCI-DMA: Using software bounce buffering for IO (SWIOTLB)
+[    1.757069] software IO TLB: mapped [mem 0x000000007bfd9000-0x000000007ffd9000] (64MB)
+[    1.783147] Initialise system trusted keyrings
+[    1.788687] workingset: timestamp_bits=56 (anon: 51) max_order=20 bucket_order=0 (anon: 0)
+[    1.802919] NFS: Registering the id_resolver key type
+[    1.803917] Key type id_resolver registered
+[    1.804234] Key type id_legacy registered
+[    1.804606] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    1.805561] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    1.807452] 9p: Installing v9fs 9p2000 file system support
+[    1.830103] Key type asymmetric registered
+[    1.830464] Asymmetric key parser 'x509' registered
+[    1.831820] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 251)
+[    1.833769] io scheduler mq-deadline registered
+[    1.834335] io scheduler kyber registered
+[    1.845616] input: Power Button as /devices/platform/LNXPWRBN:00/input/input0
+[    1.850042] ACPI: button: Power Button [PWRF]
+[    1.885465] ACPI: \_SB_.GSIH: Enabled at IRQ 23
+[    1.904780] ACPI: \_SB_.GSIF: Enabled at IRQ 21
+[    1.910771] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    1.925346] 00:03: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    1.937092] Non-volatile memory driver v1.3
+[    1.945511] ACPI: bus type drm_connector registered
+[    1.998516] loop: module loaded
+[    2.002706] virtio_blk virtio0: 2/0/0 default/read/poll queues
+[    2.033358] virtio_blk virtio0: [vda] 196608 512-byte logical blocks (101 MB/96.0 MiB)
+[    2.068324] virtio_blk virtio1: 2/0/0 default/read/poll queues
+[    2.075124] virtio_blk virtio1: [vdb] 8388608 512-byte logical blocks (4.29 GB/4.00 GiB)
+[    2.086748] ACPI: \_SB_.GSIA: Enabled at IRQ 16
+[    2.112965] ahci 0000:00:1f.2: AHCI vers 0001.0000, 32 command slots, 1.5 Gbps, SATA mode
+[    2.113528] ahci 0000:00:1f.2: 6/6 ports implemented (port mask 0x3f)
+[    2.114171] ahci 0000:00:1f.2: flags: 64bit ncq only 
+[    2.141276] scsi host0: ahci
+[    2.147427] scsi host1: ahci
+[    2.149811] scsi host2: ahci
+[    2.152910] scsi host3: ahci
+[    2.155469] scsi host4: ahci
+[    2.157378] scsi host5: ahci
+[    2.159181] ata1: SATA max UDMA/133 abar m4096@0xfebe7000 port 0xfebe7100 irq 30 lpm-pol 1
+[    2.159497] ata2: SATA max UDMA/133 abar m4096@0xfebe7000 port 0xfebe7180 irq 30 lpm-pol 1
+[    2.159978] ata3: SATA max UDMA/133 abar m4096@0xfebe7000 port 0xfebe7200 irq 30 lpm-pol 1
+[    2.160333] ata4: SATA max UDMA/133 abar m4096@0xfebe7000 port 0xfebe7280 irq 30 lpm-pol 1
+[    2.160531] ata5: SATA max UDMA/133 abar m4096@0xfebe7000 port 0xfebe7300 irq 30 lpm-pol 1
+[    2.160834] ata6: SATA max UDMA/133 abar m4096@0xfebe7000 port 0xfebe7380 irq 30 lpm-pol 1
+[    2.168997] e100: Intel(R) PRO/100 Network Driver
+[    2.169176] e100: Copyright(c) 1999-2006 Intel Corporation
+[    2.169532] e1000: Intel(R) PRO/1000 Network Driver
+[    2.169752] e1000: Copyright (c) 1999-2006 Intel Corporation.
+[    2.170087] e1000e: Intel(R) PRO/1000 Network Driver
+[    2.170229] e1000e: Copyright(c) 1999 - 2015 Intel Corporation.
+[    2.178309] ACPI: \_SB_.GSIG: Enabled at IRQ 22
+[    2.182008] e1000e 0000:00:02.0: Interrupt Throttling Rate (ints/sec) set to dynamic conservative mode
+[    2.234631] e1000e 0000:00:02.0 0000:00:02.0 (uninitialized): registered PHC clock
+[    2.304752] e1000e 0000:00:02.0 eth0: (PCI Express:2.5GT/s:Width x1) 52:54:00:12:34:56
+[    2.305347] e1000e 0000:00:02.0 eth0: Intel(R) PRO/1000 Network Connection
+[    2.306029] e1000e 0000:00:02.0 eth0: MAC: 3, PHY: 8, PBA No: 000000-000
+[    2.306947] sky2: driver version 1.30
+[    2.313388] usbcore: registered new interface driver usblp
+[    2.313917] usbcore: registered new interface driver usb-storage
+[    2.316889] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[    2.327685] serio: i8042 KBD port at 0x60,0x64 irq 1
+[    2.328432] serio: i8042 AUX port at 0x60,0x64 irq 12
+[    2.340168] rtc_cmos PNP0B00:00: RTC can wake from S4
+[    2.341177] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+[    2.348352] rtc_cmos PNP0B00:00: registered as rtc0
+[    2.351368] rtc_cmos PNP0B00:00: alarms up to one day, y3k, 242 bytes nvram
+[    2.361162] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[    2.361898] i801_smbus 0000:00:1f.3: SMBus using PCI interrupt
+[    2.363076] hid: raw HID events driver (C) Jiri Kosina
+[    2.365258] usbcore: registered new interface driver usbhid
+[    2.366069] usbhid: USB HID core driver
+[    2.370249] i2c i2c-0: Memory type 0x07 not supported yet, not instantiating SPD
+[    2.389434] nf_conntrack_irc: The irc conntrack helper is scheduled for removal.
+[    2.389434] Please contact the netfilter-devel mailing list if you still need this.
+[    2.394285] Initializing XFRM netlink socket
+[    2.395482] NET: Registered PF_INET6 protocol family
+[    2.421209] Segment Routing with IPv6
+[    2.422127] In-situ OAM (IOAM) with IPv6
+[    2.427136] NET: Registered PF_PACKET protocol family
+[    2.433570] 9pnet: Installing 9P2000 support
+[    2.435021] Key type dns_resolver registered
+[    2.443269] IPI shorthand broadcast: enabled
+[    2.491337] ata6: SATA link down (SStatus 0 SControl 300)
+[    2.497888] ata5: SATA link down (SStatus 0 SControl 300)
+[    2.498457] ata2: SATA link down (SStatus 0 SControl 300)
+[    2.501487] ata3: SATA link up 1.5 Gbps (SStatus 113 SControl 300)
+[    2.507525] ata4: SATA link down (SStatus 0 SControl 300)
+[    2.512566] ata3.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+[    2.513346] ata3.00: applying bridge limits
+[    2.515916] ata1: SATA link down (SStatus 0 SControl 300)
+[    2.518581] ata3.00: configured for UDMA/100
+[    2.548156] sched_clock: Marking stable (2579118856, -31389945)->(2603140988, -55412077)
+[    2.570303] scsi 2:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+[    2.570938] registered taskstats version 1
+[    2.571454] Loading compiled-in X.509 certificates
+[    2.624326] sr 2:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+[    2.642688] Demotion targets for Node 0: null
+[    2.654306] cdrom: Uniform CD-ROM driver Revision: 3.20
+[    2.658626] PM:   Magic number: 2:673:228
+[    2.660026] vc vcsu: hash matches
+[    2.661339] netconsole: network logging started
+[    2.665856] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    2.679988] sr 2:0:0:0: Attached scsi generic sg0 type 5
+[    2.699561] kworker/u8:5 (73) used greatest stack depth: 14312 bytes left
+[    2.732954] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    2.734568] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    2.741087] ALSA device list:
+[    2.743397]   No soundcards found.
+[    2.745886] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    2.748506] cfg80211: failed to load regulatory.db
+[    2.756571] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input3
+[    2.768434] md: Waiting for all devices to be available before autodetect
+[    2.769197] md: If you don't use raid, use raid=noautodetect
+[    2.769501] md: Autodetecting RAID arrays.
+[    2.769672] md: autorun ...
+[    2.770025] md: ... autorun DONE.
+[    2.801396] EXT4-fs (vda): mounting ext2 file system using the ext4 subsystem
+[    2.818637] tsc: Refined TSC clocksource calibration: 3686.372 MHz
+[    2.822335] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x6a461685a9f, max_idle_ns: 881590427782 ns
+[    2.827628] EXT4-fs (vda): warning: mounting unchecked fs, running e2fsck is recommended
+[    2.831455] clocksource: Switched to clocksource tsc
+[    2.843451] EXT4-fs (vda): mounted filesystem 1d64ee6d-978c-48ad-81b6-9d070da163a4 r/w without journal. Quota mode: none.
+[    2.853696] VFS: Mounted root (ext2 filesystem) on device 253:0.
+[    2.861297] devtmpfs: mounted
+[    2.868092] VFS: Pivoted into new rootfs
+[    3.049232] Freeing unused kernel image (initmem) memory: 2972K
+[    3.050297] Write protecting the kernel read-only data: 28672k
+[    3.055177] Freeing unused kernel image (text/rodata gap) memory: 1032K
+[    3.056036] Freeing unused kernel image (rodata/data gap) memory: 108K
+[    3.335698] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[    3.336572] Run /sbin/init as init process
+[    3.745998] mount (78) used greatest stack depth: 13224 bytes left
+[    3.815056] EXT4-fs (vda): re-mounted 1d64ee6d-978c-48ad-81b6-9d070da163a4.
+[    3.880664] mount (81) used greatest stack depth: 13112 bytes left
+Seeding 256 bits without crediting
+Saving 256 bits of non-creditable seed for next boot
+Starting syslogd: OK
+Starting klogd: OK
+Running sysctl: OK
+Starting network: OK
+Starting crond: OK
+
+Welcome to Buildroot
+buildroot login: root
+# mount -t debugfs none /sys/kernel/debug 2>/dev/null || true; lspci -vv -s 00:0
+4.0; cat /sys/bus/pci/devices/0000:00:04.0/resource; modprobe gpu-sched sched_po
+licy=0 && modprobe drm_exec && modprobe drm_gpuvm && insmod /gpgpu_accel.ko && m
+kdir -p /model && mount -o ro /dev/vdb /model && /gpgpu-qwen-test /model /model/
+qwen-1-0.gold /model/qwen-2-0.gold /model/qwen-4-0.gold /model/qwen-1-1.gold /mo
+del/qwen-1-1-incremental.gold /model/qwen-2-1.gold /model/qwen-2-1-incremental.g
+old /model/qwen-4-1.gold /model/qwen-4-1-incremental.gold /model/qwen-1-2.gold /
+model/qwen-2-2.gold /model/qwen-4-2.gold; rc=$?; echo 5B12_GUEST_RESULT=$rc; rea
+d bar0 barend barflags < /sys/bus/pci/devices/0000:00:04.0/resource; fast=$(devm
+em $((bar0+0x8e0)) 32); fallback=$(devmem $((bar0+0x8e8)) 32); echo 5B12_COUNTS=
+$fast,$fallback; cat /proc/interrupts | grep gpgpu; cat /sys/kernel/debug/accel/
+0000:00:04.0/gpgpu/stats; poweroff -f
+00:04.0 3D controller: Device 1234:1337 (rev 01)
+	Subsystem: Red Hat, Inc. Device 1100
+	Control: I/O+ Mem+ BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Interrupt: pin A routed to IRQ 10
+	Region 0: Memory at c000000000 (64-bit, non-prefetchable) [size=1M]
+	Region 2: Memory at c040000000 (64-bit, prefetchable) [size=64M]
+	Region 4: Memory at febd0000 (32-bit, non-prefetchable) [size=64K]
+	Capabilities: [4c] MSI: Enable- Count=1/1 Maskable- 64bit+
+		Address: 0000000000000000  Data: 0000
+	Capabilities: [40] MSI-X: Enable- Count=4 Masked-
+		Vector table: BAR=0 offset=000fe000
+		PBA: BAR=0 offset=000ff000
+
+[    5.419696] lspci (123) used greatest stack depth: 12968 bytes left
+0x000000c000000000 0x000000c0000fffff 0x0000000000140204
+0x0000000000000000 0x0000000000000000 0x0000000000000000
+0x000000c040000000 0x000000c043ffffff 0x000000000014220c
+0x0000000000000000 0x0000000000000000 0x0000000000000000
+0x00000000febd0000 0x00000000febdffff 0x0000000000040200
+0x0000000000000000 0x0000000000000000 0x0000000000000000
+0x0000000000000000 0x0000000000000000 0x0000000000000000
+[    5.538360] modprobe (125) used greatest stack depth: 12816 bytes left
+[    5.628403] gpgpu_accel: loading out-of-tree module taints kernel.
+[    5.660140] ACPI: \_SB_.GSIE: Enabled at IRQ 20
+[    5.677188] [drm] Initialized gpgpu_accel 0.1.0 for 0000:00:04.0 on minor 0
+[    5.677980] gpgpu_accel 0000:00:04.0: DRM/accel BO/PRIME/scheduler 可用，设备 ABI 1.3
+[    5.682460] insmod (128) used greatest stack depth: 12632 bytes left
+[    5.728366] EXT4-fs (vdb): mounting ext2 file system using the ext4 subsystem
+[    5.734154] EXT4-fs (vdb): mounted filesystem 7b2a5897-ddc2-487c-bfe4-9246db3e98cd ro without journal. Quota mode: none.
+5B12_CASE file=/model/qwen-1-0.gold original_layers=24 selected_layers=1 H=896 F=4864 V=151936 TRUNCATED_REAL_MODEL
+5B12_TENSOR layer=4294967295 stage=0 count=896 max_abs=0 max_rel=0 rms=0 worst=0 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=1 count=896 max_abs=1.1920929e-07 max_rel=3.50521711e-07 rms=1.44635702e-08 worst=53 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=2 count=896 max_abs=3.33786011e-06 max_rel=1.42347741e-05 rms=3.01338903e-07 worst=124 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=3 count=128 max_abs=1.90734863e-06 max_rel=3.83190701e-05 rms=2.77722018e-07 worst=18 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=4 count=128 max_abs=9.31322575e-08 max_rel=0.000852139163 rms=1.82799237e-08 worst=91 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=5 count=896 max_abs=3.33786011e-06 max_rel=1.42347741e-05 rms=3.01338903e-07 worst=124 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=6 count=128 max_abs=1.90734863e-06 max_rel=3.83190701e-05 rms=2.77722018e-07 worst=18 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=7 count=14 max_abs=3.05175781e-05 max_rel=1.01469975e-07 rms=1.48794152e-05 worst=3 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=8 count=14 max_abs=0 max_rel=0 rms=0 worst=0 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=9 count=896 max_abs=9.31322575e-08 max_rel=0.000852139163 rms=1.82799237e-08 worst=475 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=10 count=896 max_abs=1.1920929e-07 max_rel=0.000352554025 rms=8.48433715e-09 worst=674 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=11 count=896 max_abs=1.1920929e-07 max_rel=0.000218197687 rms=8.5087797e-09 worst=674 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=12 count=896 max_abs=1.09672546e-05 max_rel=0.000218499806 rms=5.06486582e-07 worst=674 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=13 count=4864 max_abs=5.24520874e-06 max_rel=0.00815765117 rms=6.73361376e-07 worst=4066 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=14 count=4864 max_abs=2.02655792e-06 max_rel=0.00341275578 rms=2.88608182e-07 worst=1085 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=15 count=4864 max_abs=1.14440918e-05 max_rel=0.00815405703 rms=2.74497296e-07 worst=298 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=16 count=896 max_abs=1.23977661e-05 max_rel=0.000597344306 rms=6.76720097e-07 worst=490 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=17 count=896 max_abs=1.23977661e-05 max_rel=0.011486168 rms=6.7732823e-07 worst=490 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=4294967295 stage=18 count=896 max_abs=0.000118255615 max_rel=0.0114877082 rms=1.52382241e-05 worst=53 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TOP5 overlap=5 actual=112468,50048,794,42875,115714 reference=112468,50048,794,42875,115714
+5B12_TENSOR layer=4294967295 stage=19 count=151936 max_abs=3.81469727e-05 max_rel=0.288009404 rms=7.92171062e-06 worst=41978 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_CALL pos=0 t=1 dispatches=349 arena=1163264 PASS
+5B12_RESOURCE vram=0 system=0 peak_vram=3571712 peak_system=2097152 h2d=604296240 d2h=1314928 PASS
+5B12_CASE file=/model/qwen-2-0.gold original_layers=24 selected_layers=2 H=896 F=4864 V=151936 TRUNCATED_REAL_MODEL
+5B12_TENSOR layer=4294967295 stage=0 count=896 max_abs=0 max_rel=0 rms=0 worst=0 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=1 count=896 max_abs=1.1920929e-07 max_rel=3.50521711e-07 rms=1.44635702e-08 worst=53 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=2 count=896 max_abs=3.33786011e-06 max_rel=1.42347741e-05 rms=3.01338903e-07 worst=124 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=3 count=128 max_abs=1.90734863e-06 max_rel=3.83190701e-05 rms=2.77722018e-07 worst=18 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=4 count=128 max_abs=9.31322575e-08 max_rel=0.000852139163 rms=1.82799237e-08 worst=91 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=5 count=896 max_abs=3.33786011e-06 max_rel=1.42347741e-05 rms=3.01338903e-07 worst=124 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=6 count=128 max_abs=1.90734863e-06 max_rel=3.83190701e-05 rms=2.77722018e-07 worst=18 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=7 count=14 max_abs=3.05175781e-05 max_rel=1.01469975e-07 rms=1.48794152e-05 worst=3 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=8 count=14 max_abs=0 max_rel=0 rms=0 worst=0 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=9 count=896 max_abs=9.31322575e-08 max_rel=0.000852139163 rms=1.82799237e-08 worst=475 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=10 count=896 max_abs=1.1920929e-07 max_rel=0.000352554025 rms=8.48433715e-09 worst=674 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=11 count=896 max_abs=1.1920929e-07 max_rel=0.000218197687 rms=8.5087797e-09 worst=674 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=12 count=896 max_abs=1.09672546e-05 max_rel=0.000218499806 rms=5.06486582e-07 worst=674 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=13 count=4864 max_abs=5.24520874e-06 max_rel=0.00815765117 rms=6.73361376e-07 worst=4066 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=14 count=4864 max_abs=2.02655792e-06 max_rel=0.00341275578 rms=2.88608182e-07 worst=1085 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=15 count=4864 max_abs=1.14440918e-05 max_rel=0.00815405703 rms=2.74497296e-07 worst=298 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=16 count=896 max_abs=1.23977661e-05 max_rel=0.000597344306 rms=6.76720097e-07 worst=490 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=17 count=896 max_abs=1.23977661e-05 max_rel=0.011486168 rms=6.7732823e-07 worst=490 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=1 count=896 max_abs=1.21593475e-05 max_rel=0.0114877157 rms=1.42869942e-06 worst=285 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=2 count=896 max_abs=1.14440918e-05 max_rel=0.000710610841 rms=2.13433663e-06 worst=888 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=3 count=128 max_abs=1.52587891e-05 max_rel=0.000199304751 rms=2.73728087e-06 worst=127 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=4 count=128 max_abs=2.62260437e-06 max_rel=6.59260968e-05 rms=5.30869472e-07 worst=109 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=5 count=896 max_abs=1.14440918e-05 max_rel=0.000710610841 rms=2.13433663e-06 worst=888 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=6 count=128 max_abs=1.52587891e-05 max_rel=0.000199304751 rms=2.73728087e-06 worst=127 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=7 count=14 max_abs=0.000228881836 max_rel=1.47591146e-05 rms=8.23265208e-05 worst=9 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=8 count=14 max_abs=0 max_rel=0 rms=0 worst=0 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=9 count=896 max_abs=2.62260437e-06 max_rel=6.59260968e-05 rms=5.30869472e-07 worst=493 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=10 count=896 max_abs=1.84774399e-06 max_rel=0.0037231311 rms=2.59054282e-07 worst=570 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=11 count=896 max_abs=1.33514404e-05 max_rel=0.000473250101 rms=7.04466974e-07 worst=490 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=12 count=896 max_abs=1.34706497e-05 max_rel=0.000472273262 rms=1.6501466e-06 worst=53 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=13 count=4864 max_abs=1.23977661e-05 max_rel=0.00922963499 rms=1.35674469e-06 worst=671 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=14 count=4864 max_abs=7.51018524e-06 max_rel=0.00209467951 rms=8.89392709e-07 worst=671 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=15 count=4864 max_abs=2.7179718e-05 max_rel=0.00923116283 rms=5.37199181e-07 worst=671 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=16 count=896 max_abs=5.96046448e-06 max_rel=0.00240174357 rms=7.01188989e-07 worst=62 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=17 count=896 max_abs=9.05990601e-06 max_rel=0.0143603133 rms=8.35368061e-07 worst=490 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=4294967295 stage=18 count=896 max_abs=0.000113964081 max_rel=0.0143602057 rms=1.61648699e-05 worst=53 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+[  241.682963] random: crng init done
+5B12_TOP5 overlap=5 actual=112468,34886,96658,55726,24253 reference=112468,34886,96658,55726,24253
+5B12_TENSOR layer=4294967295 stage=19 count=151936 max_abs=3.81469727e-05 max_rel=0.676621835 rms=6.92228155e-06 worst=96975 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_CALL pos=0 t=1 dispatches=399 arena=1163264 PASS
+5B12_RESOURCE vram=0 system=0 peak_vram=3670016 peak_system=2097152 h2d=1268314336 d2h=2722128 PASS
+5B12_CASE file=/model/qwen-4-0.gold original_layers=24 selected_layers=4 H=896 F=4864 V=151936 TRUNCATED_REAL_MODEL
+5B12_TENSOR layer=4294967295 stage=0 count=896 max_abs=0 max_rel=0 rms=0 worst=0 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=1 count=896 max_abs=1.1920929e-07 max_rel=3.50521711e-07 rms=1.44635702e-08 worst=53 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=2 count=896 max_abs=3.33786011e-06 max_rel=1.42347741e-05 rms=3.01338903e-07 worst=124 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=3 count=128 max_abs=1.90734863e-06 max_rel=3.83190701e-05 rms=2.77722018e-07 worst=18 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=4 count=128 max_abs=9.31322575e-08 max_rel=0.000852139163 rms=1.82799237e-08 worst=91 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=5 count=896 max_abs=3.33786011e-06 max_rel=1.42347741e-05 rms=3.01338903e-07 worst=124 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=6 count=128 max_abs=1.90734863e-06 max_rel=3.83190701e-05 rms=2.77722018e-07 worst=18 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=7 count=14 max_abs=3.05175781e-05 max_rel=1.01469975e-07 rms=1.48794152e-05 worst=3 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=8 count=14 max_abs=0 max_rel=0 rms=0 worst=0 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=9 count=896 max_abs=9.31322575e-08 max_rel=0.000852139163 rms=1.82799237e-08 worst=475 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=10 count=896 max_abs=1.1920929e-07 max_rel=0.000352554025 rms=8.48433715e-09 worst=674 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=11 count=896 max_abs=1.1920929e-07 max_rel=0.000218197687 rms=8.5087797e-09 worst=674 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=12 count=896 max_abs=1.09672546e-05 max_rel=0.000218499806 rms=5.06486582e-07 worst=674 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=13 count=4864 max_abs=5.24520874e-06 max_rel=0.00815765117 rms=6.73361376e-07 worst=4066 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=14 count=4864 max_abs=2.02655792e-06 max_rel=0.00341275578 rms=2.88608182e-07 worst=1085 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=15 count=4864 max_abs=1.14440918e-05 max_rel=0.00815405703 rms=2.74497296e-07 worst=298 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=16 count=896 max_abs=1.23977661e-05 max_rel=0.000597344306 rms=6.76720097e-07 worst=490 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=17 count=896 max_abs=1.23977661e-05 max_rel=0.011486168 rms=6.7732823e-07 worst=490 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=1 count=896 max_abs=1.21593475e-05 max_rel=0.0114877157 rms=1.42869942e-06 worst=285 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=2 count=896 max_abs=1.14440918e-05 max_rel=0.000710610841 rms=2.13433663e-06 worst=888 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=3 count=128 max_abs=1.52587891e-05 max_rel=0.000199304751 rms=2.73728087e-06 worst=127 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=4 count=128 max_abs=2.62260437e-06 max_rel=6.59260968e-05 rms=5.30869472e-07 worst=109 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=5 count=896 max_abs=1.14440918e-05 max_rel=0.000710610841 rms=2.13433663e-06 worst=888 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=6 count=128 max_abs=1.52587891e-05 max_rel=0.000199304751 rms=2.73728087e-06 worst=127 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=7 count=14 max_abs=0.000228881836 max_rel=1.47591146e-05 rms=8.23265208e-05 worst=9 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=8 count=14 max_abs=0 max_rel=0 rms=0 worst=0 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=9 count=896 max_abs=2.62260437e-06 max_rel=6.59260968e-05 rms=5.30869472e-07 worst=493 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=10 count=896 max_abs=1.84774399e-06 max_rel=0.0037231311 rms=2.59054282e-07 worst=570 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=11 count=896 max_abs=1.33514404e-05 max_rel=0.000473250101 rms=7.04466974e-07 worst=490 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=12 count=896 max_abs=1.34706497e-05 max_rel=0.000472273262 rms=1.6501466e-06 worst=53 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=13 count=4864 max_abs=1.23977661e-05 max_rel=0.00922963499 rms=1.35674469e-06 worst=671 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=14 count=4864 max_abs=7.51018524e-06 max_rel=0.00209467951 rms=8.89392709e-07 worst=671 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=15 count=4864 max_abs=2.7179718e-05 max_rel=0.00923116283 rms=5.37199181e-07 worst=671 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=16 count=896 max_abs=5.96046448e-06 max_rel=0.00240174357 rms=7.01188989e-07 worst=62 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=17 count=896 max_abs=9.05990601e-06 max_rel=0.0143603133 rms=8.35368061e-07 worst=490 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=1 count=896 max_abs=1.9967556e-05 max_rel=0.0143601521 rms=2.43272064e-06 worst=146 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=2 count=896 max_abs=1.38282776e-05 max_rel=0.00900029033 rms=2.33695239e-06 worst=383 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=3 count=128 max_abs=1.14440918e-05 max_rel=0.000916099557 rms=3.08525284e-06 worst=28 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=4 count=128 max_abs=3.4570694e-06 max_rel=0.000439538638 rms=9.17089427e-07 worst=13 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=5 count=896 max_abs=1.38282776e-05 max_rel=0.00900029033 rms=2.33695239e-06 worst=383 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=6 count=128 max_abs=1.14440918e-05 max_rel=0.000916099557 rms=3.08525284e-06 worst=28 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=7 count=14 max_abs=0.000102996826 max_rel=3.07143805e-06 rms=4.45289611e-05 worst=5 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=8 count=14 max_abs=0 max_rel=0 rms=0 worst=0 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=9 count=896 max_abs=3.4570694e-06 max_rel=0.000439538638 rms=9.17089427e-07 worst=13 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=10 count=896 max_abs=2.86102295e-06 max_rel=0.00152037643 rms=3.58375232e-07 worst=483 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=11 count=896 max_abs=7.62939453e-06 max_rel=0.00141476067 rms=8.48701722e-07 worst=490 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=12 count=896 max_abs=1.52587891e-05 max_rel=0.00141530472 rms=2.46448496e-06 worst=62 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=13 count=4864 max_abs=1.33514404e-05 max_rel=0.00162141944 rms=2.09316673e-06 worst=2998 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=14 count=4864 max_abs=7.62939453e-05 max_rel=0.00498029652 rms=1.72965076e-06 worst=813 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=15 count=4864 max_abs=0.000610351562 max_rel=0.00498038151 rms=8.84282961e-06 worst=813 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=16 count=896 max_abs=0.000183105469 max_rel=0.00093524151 rms=9.87083403e-06 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=17 count=896 max_abs=0.000183105469 max_rel=0.00166238477 rms=9.88823993e-06 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=1 count=896 max_abs=1.52587891e-05 max_rel=0.00166315206 rms=6.09284141e-07 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=2 count=896 max_abs=6.19888306e-06 max_rel=0.000157517524 rms=1.12080211e-06 worst=482 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=3 count=128 max_abs=2.62260437e-06 max_rel=0.00049089124 rms=6.8104599e-07 worst=44 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=4 count=128 max_abs=2.14576721e-06 max_rel=0.0012371134 rms=2.94727377e-07 worst=61 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=5 count=896 max_abs=6.19888306e-06 max_rel=0.000157517524 rms=1.12080211e-06 worst=482 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=6 count=128 max_abs=2.62260437e-06 max_rel=0.00049089124 rms=6.8104599e-07 worst=44 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=7 count=14 max_abs=2.28881836e-05 max_rel=5.63214397e-06 rms=9.36333764e-06 worst=10 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=8 count=14 max_abs=0 max_rel=0 rms=0 worst=0 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=9 count=896 max_abs=2.14576721e-06 max_rel=0.0012371134 rms=2.94727377e-07 worst=61 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=10 count=896 max_abs=1.02818012e-06 max_rel=0.00154371746 rms=1.21581877e-07 worst=490 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=11 count=896 max_abs=0.000183105469 max_rel=0.000909487167 rms=9.87763125e-06 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=12 count=896 max_abs=0.000122070312 max_rel=0.000909547792 rms=4.09533045e-06 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=13 count=4864 max_abs=2.28881836e-05 max_rel=0.000407638945 rms=4.28520538e-06 worst=3016 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=14 count=4864 max_abs=1.90734863e-05 max_rel=0.000489195841 rms=1.18329422e-06 worst=2247 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=15 count=4864 max_abs=0.00134277344 max_rel=0.000489228283 rms=2.11494835e-05 worst=2247 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=16 count=896 max_abs=0.00177001953 max_rel=0.00100633033 rms=5.9886411e-05 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=17 count=896 max_abs=0.001953125 max_rel=0.00417159146 rms=6.64478548e-05 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=4294967295 stage=18 count=896 max_abs=3.05175781e-05 max_rel=0.00417059853 rms=1.76973578e-06 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TOP5 overlap=5 actual=52643,145375,137823,100578,69376 reference=52643,145375,137823,100578,69376
+5B12_TENSOR layer=4294967295 stage=19 count=151936 max_abs=2.76565552e-05 max_rel=0.0235653832 rms=2.21156432e-06 worst=32703 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_CALL pos=0 t=1 dispatches=499 arena=1163264 PASS
+5B12_RESOURCE vram=0 system=0 peak_vram=3866624 peak_system=2097152 h2d=2051776144 d2h=4313872 PASS
+5B12_CASE file=/model/qwen-1-1.gold original_layers=24 selected_layers=1 H=896 F=4864 V=151936 TRUNCATED_REAL_MODEL
+5B12_TENSOR layer=4294967295 stage=0 count=4480 max_abs=0 max_rel=0 rms=0 worst=0 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=1 count=4480 max_abs=5.96046448e-07 max_rel=5.0775886e-07 rms=1.96086406e-08 worst=3178 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=2 count=4480 max_abs=7.62939453e-06 max_rel=0.000108082575 rms=6.21815072e-07 worst=559 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=3 count=640 max_abs=1.52587891e-05 max_rel=2.96337804e-05 rms=1.66036595e-06 worst=446 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=4 count=640 max_abs=8.56816769e-08 max_rel=0.0072655218 rms=1.5987588e-08 worst=453 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=5 count=4480 max_abs=7.62939453e-06 max_rel=0.00455195046 rms=6.23958901e-07 worst=559 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=6 count=640 max_abs=1.52587891e-05 max_rel=3.23709909e-05 rms=1.69308436e-06 worst=446 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=7 count=350 max_abs=0.000366210938 max_rel=4.29650619e-07 rms=4.76093257e-05 worst=35 cosine=1 nan=0 unexpected_inf=0 masked_inf=140 PASS
+5B12_TENSOR layer=0 stage=8 count=350 max_abs=2.44379044e-05 max_rel=0.000365526738 rms=3.49437084e-06 worst=92 cosine=0.999999999954 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=9 count=4480 max_abs=3.21492553e-06 max_rel=0.0184550418 rms=1.6159481e-07 worst=2910 cosine=0.999999999969 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=10 count=4480 max_abs=5.51342964e-07 max_rel=0.0722864115 rms=5.97556963e-08 worst=1738 cosine=0.99999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=11 count=4480 max_abs=5.51342964e-07 max_rel=0.0073254531 rms=5.97614481e-08 worst=1738 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=12 count=4480 max_abs=1.91926956e-05 max_rel=0.00732496316 rms=2.33747388e-06 worst=4175 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=13 count=24320 max_abs=4.19616699e-05 max_rel=0.191461113 rms=2.58526344e-06 worst=8930 cosine=0.999999999991 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=14 count=24320 max_abs=1.70506537e-05 max_rel=0.0282901982 rms=1.0349413e-06 worst=17138 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=15 count=24320 max_abs=3.439188e-05 max_rel=0.191459402 rms=4.88928176e-07 worst=19060 cosine=0.99999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=16 count=4480 max_abs=2.02655792e-05 max_rel=0.0594193976 rms=7.90013783e-07 worst=3178 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=17 count=4480 max_abs=2.02655792e-05 max_rel=0.00275643725 rms=7.91362624e-07 worst=3178 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=4294967295 stage=18 count=4480 max_abs=0.000250816345 max_rel=0.0027558736 rms=2.17389415e-05 worst=3171 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TOP5 overlap=5 actual=98964,123788,29788,50682,6826 reference=98964,123788,29788,50682,6826
+5B12_TENSOR layer=4294967295 stage=19 count=151936 max_abs=5.41210175e-05 max_rel=0.96339779 rms=1.1211681e-05 worst=33005 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_CALL pos=0 t=5 dispatches=500 arena=1163264 PASS
+5B12_RESOURCE vram=0 system=0 peak_vram=3866624 peak_system=2097152 h2d=2656096400 d2h=6028800 PASS
+5B12_CASE file=/model/qwen-1-1-incremental.gold original_layers=24 selected_layers=1 H=896 F=4864 V=151936 TRUNCATED_REAL_MODEL
+5B12_TENSOR layer=4294967295 stage=0 count=3584 max_abs=0 max_rel=0 rms=0 worst=0 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=1 count=3584 max_abs=5.96046448e-07 max_rel=5.0775886e-07 rms=2.08588156e-08 worst=3178 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=2 count=3584 max_abs=7.62939453e-06 max_rel=0.000108082575 rms=6.07200604e-07 worst=559 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=3 count=512 max_abs=1.52587891e-05 max_rel=2.96337804e-05 rms=1.63806022e-06 worst=446 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=4 count=512 max_abs=8.56816769e-08 max_rel=0.0072655218 rms=1.59956074e-08 worst=453 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=5 count=3584 max_abs=7.62939453e-06 max_rel=0.00455195046 rms=6.09225886e-07 worst=559 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=6 count=512 max_abs=1.52587891e-05 max_rel=3.23709909e-05 rms=1.65036178e-06 worst=446 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=7 count=224 max_abs=0.000366210938 max_rel=4.29650619e-07 rms=4.41355045e-05 worst=24 cosine=1 nan=0 unexpected_inf=0 masked_inf=84 PASS
+5B12_TENSOR layer=0 stage=8 count=224 max_abs=2.44379044e-05 max_rel=0.000244520223 rms=3.99890076e-06 worst=62 cosine=0.999999999955 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=9 count=3584 max_abs=3.21492553e-06 max_rel=0.00222209721 rms=1.65297073e-07 worst=2910 cosine=0.999999999969 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=10 count=3584 max_abs=5.51342964e-07 max_rel=0.0459258445 rms=5.45536099e-08 worst=1738 cosine=0.999999999991 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=11 count=3584 max_abs=5.51342964e-07 max_rel=0.0073254531 rms=5.45685578e-08 worst=1738 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=12 count=3584 max_abs=1.62124634e-05 max_rel=0.00732496316 rms=2.1875766e-06 worst=1738 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=13 count=19456 max_abs=4.19616699e-05 max_rel=0.0354562802 rms=2.01088208e-06 worst=8930 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=14 count=19456 max_abs=1.70506537e-05 max_rel=0.0233110358 rms=9.49734189e-07 worst=17138 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=15 count=19456 max_abs=3.439188e-05 max_rel=0.0354508557 rms=4.88238167e-07 worst=19060 cosine=0.999999999991 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=16 count=3584 max_abs=2.02655792e-05 max_rel=0.00982252379 rms=8.07711562e-07 worst=3178 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=17 count=3584 max_abs=2.02655792e-05 max_rel=0.00275643725 rms=8.09528511e-07 worst=3178 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=4294967295 stage=18 count=3584 max_abs=0.000250816345 max_rel=0.0027558736 rms=2.04610082e-05 worst=3171 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TOP5 overlap=5 actual=144671,80580,127414,24224,133682 reference=144671,80580,127414,24224,133682
+5B12_TENSOR layer=4294967295 stage=19 count=151936 max_abs=6.29425049e-05 max_rel=0.335908987 rms=1.26436662e-05 worst=85521 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_CALL pos=0 t=4 dispatches=460 arena=1163264 PASS
+5B12_TENSOR layer=4294967295 stage=0 count=896 max_abs=0 max_rel=0 rms=0 worst=0 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=1 count=896 max_abs=2.38418579e-07 max_rel=2.30749333e-07 rms=1.34956725e-08 worst=56 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=2 count=896 max_abs=7.62939453e-06 max_rel=2.49079296e-05 rms=6.77126002e-07 worst=95 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=3 count=128 max_abs=7.62939453e-06 max_rel=4.64520505e-06 rms=1.74674275e-06 worst=29 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=4 count=128 max_abs=6.42612576e-08 max_rel=4.80365505e-05 rms=1.595547e-08 worst=76 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=5 count=896 max_abs=7.62939453e-06 max_rel=2.49902884e-05 rms=6.79704957e-07 worst=95 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=6 count=128 max_abs=7.62939453e-06 max_rel=6.51975486e-06 rms=1.85415674e-06 worst=29 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=7 count=70 max_abs=0.000366210938 max_rel=4.01949132e-07 rms=7.14130425e-05 worst=5 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=8 count=70 max_abs=1.03712082e-05 max_rel=0.000365526738 rms=3.14344946e-06 worst=59 cosine=0.999999999949 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=9 count=896 max_abs=9.34116542e-07 max_rel=0.0184550418 rms=1.45848976e-07 worst=562 cosine=0.99999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=10 count=896 max_abs=4.60073352e-07 max_rel=0.0722864115 rms=7.71319051e-08 worst=591 cosine=0.999999999986 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=11 count=896 max_abs=4.60073352e-07 max_rel=0.00680457267 rms=7.71118887e-08 worst=591 cosine=0.999999999992 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=12 count=896 max_abs=1.91926956e-05 max_rel=0.00680411561 rms=2.85953757e-06 worst=591 cosine=0.999999999989 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=13 count=4864 max_abs=3.29017639e-05 max_rel=0.191461113 rms=4.1525111e-06 worst=4066 cosine=0.999999999972 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=14 count=4864 max_abs=1.68979168e-05 max_rel=0.0282901982 rms=1.32194454e-06 worst=4066 cosine=0.999999999984 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=15 count=4864 max_abs=1.24573708e-05 max_rel=0.191459402 rms=4.91678531e-07 worst=1285 cosine=0.999999999981 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=16 count=896 max_abs=7.62939453e-06 max_rel=0.0594193976 rms=7.14854541e-07 worst=490 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=17 count=896 max_abs=7.62939453e-06 max_rel=0.00125746392 rms=7.1409269e-07 worst=490 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=4294967295 stage=18 count=896 max_abs=0.00012588501 max_rel=0.00126001544 rms=2.62354047e-05 worst=842 cosine=0.999999999992 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TOP5 overlap=5 actual=98964,123788,29788,50682,6826 reference=98964,123788,29788,50682,6826
+5B12_TENSOR layer=4294967295 stage=19 count=151936 max_abs=5.41210175e-05 max_rel=0.96339779 rms=1.1211681e-05 worst=33005 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_CALL pos=4 t=1 dispatches=809 arena=1163264 PASS
+5B12_RESOURCE vram=0 system=0 peak_vram=3866624 peak_system=2097152 h2d=3864612816 d2h=8958768 PASS
+5B12_CASE file=/model/qwen-2-1.gold original_layers=24 selected_layers=2 H=896 F=4864 V=151936 TRUNCATED_REAL_MODEL
+5B12_TENSOR layer=4294967295 stage=0 count=4480 max_abs=0 max_rel=0 rms=0 worst=0 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=1 count=4480 max_abs=5.96046448e-07 max_rel=5.0775886e-07 rms=1.96086406e-08 worst=3178 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=2 count=4480 max_abs=7.62939453e-06 max_rel=0.000108082575 rms=6.21815072e-07 worst=559 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=3 count=640 max_abs=1.52587891e-05 max_rel=2.96337804e-05 rms=1.66036595e-06 worst=446 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=4 count=640 max_abs=8.56816769e-08 max_rel=0.0072655218 rms=1.5987588e-08 worst=453 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=5 count=4480 max_abs=7.62939453e-06 max_rel=0.00455195046 rms=6.23958901e-07 worst=559 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=6 count=640 max_abs=1.52587891e-05 max_rel=3.23709909e-05 rms=1.69308436e-06 worst=446 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=7 count=350 max_abs=0.000366210938 max_rel=4.29650619e-07 rms=4.76093257e-05 worst=35 cosine=1 nan=0 unexpected_inf=0 masked_inf=140 PASS
+5B12_TENSOR layer=0 stage=8 count=350 max_abs=2.44379044e-05 max_rel=0.000365526738 rms=3.49437084e-06 worst=92 cosine=0.999999999954 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=9 count=4480 max_abs=3.21492553e-06 max_rel=0.0184550418 rms=1.6159481e-07 worst=2910 cosine=0.999999999969 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=10 count=4480 max_abs=5.51342964e-07 max_rel=0.0722864115 rms=5.97556963e-08 worst=1738 cosine=0.99999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=11 count=4480 max_abs=5.51342964e-07 max_rel=0.0073254531 rms=5.97614481e-08 worst=1738 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=12 count=4480 max_abs=1.91926956e-05 max_rel=0.00732496316 rms=2.33747388e-06 worst=4175 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=13 count=24320 max_abs=4.19616699e-05 max_rel=0.191461113 rms=2.58526344e-06 worst=8930 cosine=0.999999999991 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=14 count=24320 max_abs=1.70506537e-05 max_rel=0.0282901982 rms=1.0349413e-06 worst=17138 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=15 count=24320 max_abs=3.439188e-05 max_rel=0.191459402 rms=4.88928176e-07 worst=19060 cosine=0.99999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=16 count=4480 max_abs=2.02655792e-05 max_rel=0.0594193976 rms=7.90013783e-07 worst=3178 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=17 count=4480 max_abs=2.02655792e-05 max_rel=0.00275643725 rms=7.91362624e-07 worst=3178 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=1 count=4480 max_abs=9.64403152e-05 max_rel=0.00275583348 rms=3.02664523e-06 worst=3171 cosine=0.999999999985 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=2 count=4480 max_abs=4.50611115e-05 max_rel=0.0125889436 rms=4.64505416e-06 worst=3550 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=3 count=640 max_abs=3.33786011e-05 max_rel=0.0028771671 rms=5.76281106e-06 worst=410 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=4 count=640 max_abs=3.2261014e-06 max_rel=0.0219458669 rms=7.66708796e-07 worst=195 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=5 count=4480 max_abs=4.50611115e-05 max_rel=0.0125889436 rms=4.64477804e-06 worst=3550 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=6 count=640 max_abs=3.33786011e-05 max_rel=0.00293651966 rms=5.76658776e-06 worst=410 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=7 count=350 max_abs=0.00204467773 max_rel=0.000305464689 rms=0.000382121752 worst=317 cosine=0.999999999984 nan=0 unexpected_inf=0 masked_inf=140 PASS
+5B12_TENSOR layer=1 stage=8 count=350 max_abs=7.33137131e-06 max_rel=4.23494342e-05 rms=1.15766849e-06 worst=320 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=9 count=4480 max_abs=6.70552254e-06 max_rel=0.382308103 rms=7.17812007e-07 worst=4471 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=10 count=4480 max_abs=1.90734863e-06 max_rel=0.0545206592 rms=2.96061169e-07 worst=4074 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=11 count=4480 max_abs=1.83582306e-05 max_rel=0.011519945 rms=8.22066922e-07 worst=3178 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=12 count=4480 max_abs=3.12924385e-05 max_rel=0.011520828 rms=2.93105077e-06 worst=3171 cosine=0.999999999992 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=13 count=24320 max_abs=2.11000443e-05 max_rel=0.0964613505 rms=2.23036226e-06 worst=21710 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=14 count=24320 max_abs=1.18613243e-05 max_rel=0.106390449 rms=1.47689057e-06 worst=17479 cosine=0.999999999991 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=15 count=24320 max_abs=9.50694084e-06 max_rel=0.0964408016 rms=4.5033421e-07 worst=23264 cosine=0.999999999987 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=16 count=4480 max_abs=6.67572021e-06 max_rel=0.0435902759 rms=5.94930552e-07 worst=1386 cosine=0.999999999988 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=17 count=4480 max_abs=1.40666962e-05 max_rel=0.0260015408 rms=8.61584893e-07 worst=3178 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=4294967295 stage=18 count=4480 max_abs=0.000240325928 max_rel=0.0260029413 rms=1.92432872e-05 worst=3171 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TOP5 overlap=5 actual=70982,98964,79895,54136,71471 reference=70982,98964,79895,54136,71471
+5B12_TENSOR layer=4294967295 stage=19 count=151936 max_abs=4.67896461e-05 max_rel=0.252562642 rms=1.0056937e-05 worst=127711 cosine=0.999999999992 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_CALL pos=0 t=5 dispatches=701 arena=1163264 PASS
+5B12_RESOURCE vram=0 system=0 peak_vram=3866624 peak_system=2097152 h2d=4528664592 d2h=11137296 PASS
+5B12_CASE file=/model/qwen-2-1-incremental.gold original_layers=24 selected_layers=2 H=896 F=4864 V=151936 TRUNCATED_REAL_MODEL
+5B12_TENSOR layer=4294967295 stage=0 count=3584 max_abs=0 max_rel=0 rms=0 worst=0 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=1 count=3584 max_abs=5.96046448e-07 max_rel=5.0775886e-07 rms=2.08588156e-08 worst=3178 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=2 count=3584 max_abs=7.62939453e-06 max_rel=0.000108082575 rms=6.07200604e-07 worst=559 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=3 count=512 max_abs=1.52587891e-05 max_rel=2.96337804e-05 rms=1.63806022e-06 worst=446 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=4 count=512 max_abs=8.56816769e-08 max_rel=0.0072655218 rms=1.59956074e-08 worst=453 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=5 count=3584 max_abs=7.62939453e-06 max_rel=0.00455195046 rms=6.09225886e-07 worst=559 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=6 count=512 max_abs=1.52587891e-05 max_rel=3.23709909e-05 rms=1.65036178e-06 worst=446 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=7 count=224 max_abs=0.000366210938 max_rel=4.29650619e-07 rms=4.41355045e-05 worst=24 cosine=1 nan=0 unexpected_inf=0 masked_inf=84 PASS
+5B12_TENSOR layer=0 stage=8 count=224 max_abs=2.44379044e-05 max_rel=0.000244520223 rms=3.99890076e-06 worst=62 cosine=0.999999999955 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=9 count=3584 max_abs=3.21492553e-06 max_rel=0.00222209721 rms=1.65297073e-07 worst=2910 cosine=0.999999999969 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=10 count=3584 max_abs=5.51342964e-07 max_rel=0.0459258445 rms=5.45536099e-08 worst=1738 cosine=0.999999999991 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=11 count=3584 max_abs=5.51342964e-07 max_rel=0.0073254531 rms=5.45685578e-08 worst=1738 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=12 count=3584 max_abs=1.62124634e-05 max_rel=0.00732496316 rms=2.1875766e-06 worst=1738 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=13 count=19456 max_abs=4.19616699e-05 max_rel=0.0354562802 rms=2.01088208e-06 worst=8930 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=14 count=19456 max_abs=1.70506537e-05 max_rel=0.0233110358 rms=9.49734189e-07 worst=17138 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=15 count=19456 max_abs=3.439188e-05 max_rel=0.0354508557 rms=4.88238167e-07 worst=19060 cosine=0.999999999991 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=16 count=3584 max_abs=2.02655792e-05 max_rel=0.00982252379 rms=8.07711562e-07 worst=3178 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=17 count=3584 max_abs=2.02655792e-05 max_rel=0.00275643725 rms=8.09528511e-07 worst=3178 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=1 count=3584 max_abs=9.64403152e-05 max_rel=0.00275583348 rms=3.05547736e-06 worst=3171 cosine=0.999999999985 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=2 count=3584 max_abs=4.50611115e-05 max_rel=0.0125889436 rms=4.85241767e-06 worst=3550 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=3 count=512 max_abs=3.33786011e-05 max_rel=0.000713821517 rms=6.17200637e-06 worst=410 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=4 count=512 max_abs=3.2261014e-06 max_rel=0.0219458669 rms=7.5293453e-07 worst=195 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=5 count=3584 max_abs=4.50611115e-05 max_rel=0.0125889436 rms=4.85283683e-06 worst=3550 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=6 count=512 max_abs=3.33786011e-05 max_rel=0.00185360016 rms=6.17593464e-06 worst=410 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=7 count=224 max_abs=0.00204467773 max_rel=0.000305464689 rms=0.000460508075 worst=206 cosine=0.999999999976 nan=0 unexpected_inf=0 masked_inf=84 PASS
+5B12_TENSOR layer=1 stage=8 count=224 max_abs=3.88920307e-06 max_rel=4.23494342e-05 rms=1.07309742e-06 worst=213 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=9 count=3584 max_abs=5.48362732e-06 max_rel=0.382308103 rms=6.36333282e-07 worst=2932 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=10 count=3584 max_abs=1.84774399e-06 max_rel=0.0545206592 rms=2.69529934e-07 worst=3178 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=11 count=3584 max_abs=1.83582306e-05 max_rel=0.011519945 rms=8.34111051e-07 worst=3178 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=12 count=3584 max_abs=3.12924385e-05 max_rel=0.011520828 rms=2.74242185e-06 worst=3171 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=13 count=19456 max_abs=1.8119812e-05 max_rel=0.0964613505 rms=2.05366149e-06 worst=5535 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+[  912.504968] clocksource: Marking clocksource tsc unstable due to frequency skew
+[  912.505354] clocksource: Watchdog                 acpi_pm interval:        496101040ns
+[  912.505587] clocksource: Clocksource                  tsc interval:        495473938ns
+[  912.505928] tsc: Marking TSC unstable due to clocksource watchdog
+[  912.506430] TSC found unstable after boot, most likely due to broken BIOS. Use 'tsc=unstable'.
+[  912.506607] sched_clock: Marking unstable (912537539678, -31318963)<-(912561650076, -55412077)
+[  912.517127] clocksource: Switched to clocksource acpi_pm
+5B12_TENSOR layer=1 stage=14 count=19456 max_abs=1.18613243e-05 max_rel=0.106390449 rms=1.36682163e-06 worst=17479 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=15 count=19456 max_abs=7.9870224e-06 max_rel=0.0964408016 rms=4.43382557e-07 worst=18301 cosine=0.999999999989 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=16 count=3584 max_abs=6.67572021e-06 max_rel=0.0435902759 rms=5.94803228e-07 worst=1386 cosine=0.999999999989 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=17 count=3584 max_abs=1.40666962e-05 max_rel=0.00920665083 rms=8.75614604e-07 worst=3178 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=4294967295 stage=18 count=3584 max_abs=0.000240325928 max_rel=0.00920608365 rms=1.90748507e-05 worst=3171 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TOP5 overlap=5 actual=133682,140937,126700,24224,731 reference=133682,140937,126700,24224,731
+5B12_TENSOR layer=4294967295 stage=19 count=151936 max_abs=5.24520874e-05 max_rel=1.07940155 rms=1.1815128e-05 worst=55803 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_CALL pos=0 t=4 dispatches=621 arena=1163264 PASS
+5B12_TENSOR layer=4294967295 stage=0 count=896 max_abs=0 max_rel=0 rms=0 worst=0 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=1 count=896 max_abs=2.38418579e-07 max_rel=2.30749333e-07 rms=1.34956725e-08 worst=56 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=2 count=896 max_abs=7.62939453e-06 max_rel=2.49079296e-05 rms=6.77126002e-07 worst=95 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=3 count=128 max_abs=7.62939453e-06 max_rel=4.64520505e-06 rms=1.74674275e-06 worst=29 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=4 count=128 max_abs=6.42612576e-08 max_rel=4.80365505e-05 rms=1.595547e-08 worst=76 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=5 count=896 max_abs=7.62939453e-06 max_rel=2.49902884e-05 rms=6.79704957e-07 worst=95 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=6 count=128 max_abs=7.62939453e-06 max_rel=6.51975486e-06 rms=1.85415674e-06 worst=29 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=7 count=70 max_abs=0.000366210938 max_rel=4.01949132e-07 rms=7.14130425e-05 worst=5 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=8 count=70 max_abs=1.03712082e-05 max_rel=0.000365526738 rms=3.14344946e-06 worst=59 cosine=0.999999999949 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=9 count=896 max_abs=9.34116542e-07 max_rel=0.0184550418 rms=1.45848976e-07 worst=562 cosine=0.99999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=10 count=896 max_abs=4.60073352e-07 max_rel=0.0722864115 rms=7.71319051e-08 worst=591 cosine=0.999999999986 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=11 count=896 max_abs=4.60073352e-07 max_rel=0.00680457267 rms=7.71118887e-08 worst=591 cosine=0.999999999992 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=12 count=896 max_abs=1.91926956e-05 max_rel=0.00680411561 rms=2.85953757e-06 worst=591 cosine=0.999999999989 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=13 count=4864 max_abs=3.29017639e-05 max_rel=0.191461113 rms=4.1525111e-06 worst=4066 cosine=0.999999999972 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=14 count=4864 max_abs=1.68979168e-05 max_rel=0.0282901982 rms=1.32194454e-06 worst=4066 cosine=0.999999999984 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=15 count=4864 max_abs=1.24573708e-05 max_rel=0.191459402 rms=4.91678531e-07 worst=1285 cosine=0.999999999981 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=16 count=896 max_abs=7.62939453e-06 max_rel=0.0594193976 rms=7.14854541e-07 worst=490 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=17 count=896 max_abs=7.62939453e-06 max_rel=0.00125746392 rms=7.1409269e-07 worst=490 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=1 count=896 max_abs=2.70605087e-05 max_rel=0.00126003731 rms=2.90845994e-06 worst=591 cosine=0.999999999984 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=2 count=896 max_abs=1.66893005e-05 max_rel=0.000512730362 rms=3.70119062e-06 worst=798 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=3 count=128 max_abs=1.31130219e-05 max_rel=0.0028771671 rms=3.69801375e-06 worst=80 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=4 count=128 max_abs=2.31061131e-06 max_rel=0.00115792972 rms=8.19493906e-07 worst=85 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=5 count=896 max_abs=1.66893005e-05 max_rel=0.0024903015 rms=3.69725765e-06 worst=798 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=6 count=128 max_abs=1.31130219e-05 max_rel=0.00293651966 rms=3.70121566e-06 worst=80 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=7 count=70 max_abs=0.000549316406 max_rel=9.2521983e-05 rms=0.000226866847 worst=39 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=8 count=70 max_abs=7.33137131e-06 max_rel=3.44286641e-05 rms=1.73668071e-06 worst=60 cosine=0.999999999982 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=9 count=896 max_abs=6.70552254e-06 max_rel=0.0017031044 rms=9.78054295e-07 worst=887 cosine=0.999999999989 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=10 count=896 max_abs=1.90734863e-06 max_rel=0.000932448192 rms=3.84285749e-07 worst=490 cosine=0.999999999992 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=11 count=896 max_abs=5.7220459e-06 max_rel=0.00944632454 rms=7.72013694e-07 worst=490 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=12 count=896 max_abs=1.96695328e-05 max_rel=0.00944462896 rms=3.58772668e-06 worst=450 cosine=0.999999999984 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=13 count=4864 max_abs=2.11000443e-05 max_rel=0.00951352216 rms=2.82886498e-06 worst=2254 cosine=0.999999999992 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=14 count=4864 max_abs=7.62939453e-06 max_rel=0.00742830589 rms=1.85289593e-06 worst=1114 cosine=0.99999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=15 count=4864 max_abs=9.50694084e-06 max_rel=0.00950918111 rms=4.77129055e-07 worst=3808 cosine=0.999999999968 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=16 count=896 max_abs=2.5331974e-06 max_rel=0.00685144553 rms=5.9543958e-07 worst=634 cosine=0.999999999982 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=17 count=896 max_abs=6.67572021e-06 max_rel=0.0260015408 rms=8.03018618e-07 worst=490 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=4294967295 stage=18 count=896 max_abs=9.15527344e-05 max_rel=0.0260029413 rms=1.99027834e-05 worst=53 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TOP5 overlap=5 actual=70982,98964,79895,54136,71471 reference=70982,98964,79895,54136,71471
+5B12_TENSOR layer=4294967295 stage=19 count=151936 max_abs=4.67896461e-05 max_rel=0.252562642 rms=1.0056937e-05 worst=127711 cosine=0.999999999992 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_CALL pos=4 t=1 dispatches=1020 arena=1163264 PASS
+5B12_RESOURCE vram=0 system=0 peak_vram=3866624 peak_system=2097152 h2d=5856550928 d2h=14530416 PASS
+5B12_CASE file=/model/qwen-4-1.gold original_layers=24 selected_layers=4 H=896 F=4864 V=151936 TRUNCATED_REAL_MODEL
+5B12_TENSOR layer=4294967295 stage=0 count=4480 max_abs=0 max_rel=0 rms=0 worst=0 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=1 count=4480 max_abs=5.96046448e-07 max_rel=5.0775886e-07 rms=1.96086406e-08 worst=3178 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=2 count=4480 max_abs=7.62939453e-06 max_rel=0.000108082575 rms=6.21815072e-07 worst=559 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=3 count=640 max_abs=1.52587891e-05 max_rel=2.96337804e-05 rms=1.66036595e-06 worst=446 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=4 count=640 max_abs=8.56816769e-08 max_rel=0.0072655218 rms=1.5987588e-08 worst=453 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=5 count=4480 max_abs=7.62939453e-06 max_rel=0.00455195046 rms=6.23958901e-07 worst=559 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=6 count=640 max_abs=1.52587891e-05 max_rel=3.23709909e-05 rms=1.69308436e-06 worst=446 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=7 count=350 max_abs=0.000366210938 max_rel=4.29650619e-07 rms=4.76093257e-05 worst=35 cosine=1 nan=0 unexpected_inf=0 masked_inf=140 PASS
+5B12_TENSOR layer=0 stage=8 count=350 max_abs=2.44379044e-05 max_rel=0.000365526738 rms=3.49437084e-06 worst=92 cosine=0.999999999954 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=9 count=4480 max_abs=3.21492553e-06 max_rel=0.0184550418 rms=1.6159481e-07 worst=2910 cosine=0.999999999969 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=10 count=4480 max_abs=5.51342964e-07 max_rel=0.0722864115 rms=5.97556963e-08 worst=1738 cosine=0.99999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=11 count=4480 max_abs=5.51342964e-07 max_rel=0.0073254531 rms=5.97614481e-08 worst=1738 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=12 count=4480 max_abs=1.91926956e-05 max_rel=0.00732496316 rms=2.33747388e-06 worst=4175 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=13 count=24320 max_abs=4.19616699e-05 max_rel=0.191461113 rms=2.58526344e-06 worst=8930 cosine=0.999999999991 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=14 count=24320 max_abs=1.70506537e-05 max_rel=0.0282901982 rms=1.0349413e-06 worst=17138 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=15 count=24320 max_abs=3.439188e-05 max_rel=0.191459402 rms=4.88928176e-07 worst=19060 cosine=0.99999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=16 count=4480 max_abs=2.02655792e-05 max_rel=0.0594193976 rms=7.90013783e-07 worst=3178 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=17 count=4480 max_abs=2.02655792e-05 max_rel=0.00275643725 rms=7.91362624e-07 worst=3178 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=1 count=4480 max_abs=9.64403152e-05 max_rel=0.00275583348 rms=3.02664523e-06 worst=3171 cosine=0.999999999985 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=2 count=4480 max_abs=4.50611115e-05 max_rel=0.0125889436 rms=4.64505416e-06 worst=3550 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=3 count=640 max_abs=3.33786011e-05 max_rel=0.0028771671 rms=5.76281106e-06 worst=410 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=4 count=640 max_abs=3.2261014e-06 max_rel=0.0219458669 rms=7.66708796e-07 worst=195 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=5 count=4480 max_abs=4.50611115e-05 max_rel=0.0125889436 rms=4.64477804e-06 worst=3550 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=6 count=640 max_abs=3.33786011e-05 max_rel=0.00293651966 rms=5.76658776e-06 worst=410 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=7 count=350 max_abs=0.00204467773 max_rel=0.000305464689 rms=0.000382121752 worst=317 cosine=0.999999999984 nan=0 unexpected_inf=0 masked_inf=140 PASS
+5B12_TENSOR layer=1 stage=8 count=350 max_abs=7.33137131e-06 max_rel=4.23494342e-05 rms=1.15766849e-06 worst=320 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=9 count=4480 max_abs=6.70552254e-06 max_rel=0.382308103 rms=7.17812007e-07 worst=4471 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=10 count=4480 max_abs=1.90734863e-06 max_rel=0.0545206592 rms=2.96061169e-07 worst=4074 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=11 count=4480 max_abs=1.83582306e-05 max_rel=0.011519945 rms=8.22066922e-07 worst=3178 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=12 count=4480 max_abs=3.12924385e-05 max_rel=0.011520828 rms=2.93105077e-06 worst=3171 cosine=0.999999999992 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=13 count=24320 max_abs=2.11000443e-05 max_rel=0.0964613505 rms=2.23036226e-06 worst=21710 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=14 count=24320 max_abs=1.18613243e-05 max_rel=0.106390449 rms=1.47689057e-06 worst=17479 cosine=0.999999999991 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=15 count=24320 max_abs=9.50694084e-06 max_rel=0.0964408016 rms=4.5033421e-07 worst=23264 cosine=0.999999999987 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=16 count=4480 max_abs=6.67572021e-06 max_rel=0.0435902759 rms=5.94930552e-07 worst=1386 cosine=0.999999999988 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=17 count=4480 max_abs=1.40666962e-05 max_rel=0.0260015408 rms=8.61584893e-07 worst=3178 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=1 count=4480 max_abs=7.74860382e-05 max_rel=0.0260029429 rms=3.0377543e-06 worst=3171 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=2 count=4480 max_abs=2.00271606e-05 max_rel=0.00402156952 rms=2.90755363e-06 worst=3208 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=3 count=640 max_abs=1.71661377e-05 max_rel=0.000329244608 rms=3.78357036e-06 worst=408 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=4 count=640 max_abs=3.88920307e-06 max_rel=0.00608974359 rms=8.7056728e-07 worst=388 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=5 count=4480 max_abs=1.97887421e-05 max_rel=0.0179572229 rms=2.90927674e-06 worst=3208 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=6 count=640 max_abs=1.71661377e-05 max_rel=0.000352348263 rms=3.78206238e-06 worst=408 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=7 count=350 max_abs=8.39233398e-05 max_rel=3.41962471e-06 rms=2.44902588e-05 worst=330 cosine=1 nan=0 unexpected_inf=0 masked_inf=140 PASS
+5B12_TENSOR layer=2 stage=8 count=350 max_abs=5.36441803e-06 max_rel=3.66551398e-05 rms=8.71886671e-07 worst=191 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=9 count=4480 max_abs=1.40666962e-05 max_rel=0.0177339727 rms=7.71653322e-07 worst=3198 cosine=0.999999999992 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=10 count=4480 max_abs=5.12599945e-06 max_rel=0.01570227 rms=3.32776464e-07 worst=2282 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=11 count=4480 max_abs=1.45435333e-05 max_rel=0.00930232558 rms=8.92257132e-07 worst=3178 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=12 count=4480 max_abs=2.81333923e-05 max_rel=0.00930149965 rms=3.10895522e-06 worst=3171 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=13 count=24320 max_abs=3.05175781e-05 max_rel=0.0192801397 rms=2.28930643e-06 worst=15405 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=14 count=24320 max_abs=4.99486923e-05 max_rel=0.0496840415 rms=1.6427389e-06 worst=15405 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=15 count=24320 max_abs=0.000244140625 max_rel=0.0496803402 rms=1.69648949e-06 worst=813 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=16 count=4480 max_abs=0.00152587891 max_rel=0.195331205 rms=2.29987697e-05 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=17 count=4480 max_abs=0.00152587891 max_rel=0.0110935024 rms=2.30095944e-05 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=1 count=4480 max_abs=6.50882721e-05 max_rel=0.0110939484 rms=3.37422141e-06 worst=3171 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=2 count=4480 max_abs=2.00271606e-05 max_rel=0.00220954582 rms=2.60540605e-06 worst=3154 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=3 count=640 max_abs=1.93715096e-05 max_rel=0.0827423168 rms=3.56587426e-06 worst=61 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=4 count=640 max_abs=1.18017197e-05 max_rel=0.00263845066 rms=1.608508e-06 worst=422 cosine=0.999999999992 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=5 count=4480 max_abs=2.00271606e-05 max_rel=0.0460104834 rms=2.60578196e-06 worst=3154 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=6 count=640 max_abs=1.93715096e-05 max_rel=0.0827423168 rms=3.56426988e-06 worst=61 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=7 count=350 max_abs=5.91278076e-05 max_rel=5.81533365e-05 rms=1.47482375e-05 worst=318 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=140 PASS
+5B12_TENSOR layer=3 stage=8 count=350 max_abs=7.92741776e-06 max_rel=5.74020159e-05 rms=1.06214469e-06 worst=285 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=9 count=4480 max_abs=1.83582306e-05 max_rel=0.0415697192 rms=9.88140352e-07 worst=2507 cosine=0.999999999971 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=10 count=4480 max_abs=3.01003456e-06 max_rel=0.0139338354 rms=4.51938583e-07 worst=4074 cosine=0.999999999973 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=11 count=4480 max_abs=0.00152587891 max_rel=0.0129804021 rms=2.30147123e-05 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=12 count=4480 max_abs=0.000183105469 max_rel=0.0129805418 rms=4.76224744e-06 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=13 count=24320 max_abs=3.24249268e-05 max_rel=0.290562749 rms=3.42138909e-06 worst=2951 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=14 count=24320 max_abs=4.57763672e-05 max_rel=0.136223229 rms=2.15366216e-06 worst=3016 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=15 count=24320 max_abs=0.001953125 max_rel=0.290562045 rms=1.66566227e-05 worst=3016 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=16 count=4480 max_abs=0.00152587891 max_rel=0.338704427 rms=2.33587998e-05 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=17 count=4480 max_abs=0.000190734863 max_rel=0.00698529787 rms=5.9431559e-06 worst=591 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=4294967295 stage=18 count=4480 max_abs=0.000158309937 max_rel=0.00698483304 rms=2.14329715e-05 worst=3171 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TOP5 overlap=5 actual=70982,98964,230,79895,68354 reference=70982,98964,230,79895,68354
+5B12_TENSOR layer=4294967295 stage=19 count=151936 max_abs=4.95910645e-05 max_rel=1.79185268 rms=1.01310544e-05 worst=95792 cosine=0.999999999992 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_CALL pos=0 t=5 dispatches=1103 arena=1163264 PASS
+5B12_RESOURCE vram=0 system=0 peak_vram=3866624 peak_system=2097152 h2d=6640065744 d2h=17636144 PASS
+5B12_CASE file=/model/qwen-4-1-incremental.gold original_layers=24 selected_layers=4 H=896 F=4864 V=151936 TRUNCATED_REAL_MODEL
+5B12_TENSOR layer=4294967295 stage=0 count=3584 max_abs=0 max_rel=0 rms=0 worst=0 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=1 count=3584 max_abs=5.96046448e-07 max_rel=5.0775886e-07 rms=2.08588156e-08 worst=3178 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=2 count=3584 max_abs=7.62939453e-06 max_rel=0.000108082575 rms=6.07200604e-07 worst=559 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=3 count=512 max_abs=1.52587891e-05 max_rel=2.96337804e-05 rms=1.63806022e-06 worst=446 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=4 count=512 max_abs=8.56816769e-08 max_rel=0.0072655218 rms=1.59956074e-08 worst=453 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=5 count=3584 max_abs=7.62939453e-06 max_rel=0.00455195046 rms=6.09225886e-07 worst=559 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=6 count=512 max_abs=1.52587891e-05 max_rel=3.23709909e-05 rms=1.65036178e-06 worst=446 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=7 count=224 max_abs=0.000366210938 max_rel=4.29650619e-07 rms=4.41355045e-05 worst=24 cosine=1 nan=0 unexpected_inf=0 masked_inf=84 PASS
+5B12_TENSOR layer=0 stage=8 count=224 max_abs=2.44379044e-05 max_rel=0.000244520223 rms=3.99890076e-06 worst=62 cosine=0.999999999955 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=9 count=3584 max_abs=3.21492553e-06 max_rel=0.00222209721 rms=1.65297073e-07 worst=2910 cosine=0.999999999969 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=10 count=3584 max_abs=5.51342964e-07 max_rel=0.0459258445 rms=5.45536099e-08 worst=1738 cosine=0.999999999991 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=11 count=3584 max_abs=5.51342964e-07 max_rel=0.0073254531 rms=5.45685578e-08 worst=1738 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=12 count=3584 max_abs=1.62124634e-05 max_rel=0.00732496316 rms=2.1875766e-06 worst=1738 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=13 count=19456 max_abs=4.19616699e-05 max_rel=0.0354562802 rms=2.01088208e-06 worst=8930 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=14 count=19456 max_abs=1.70506537e-05 max_rel=0.0233110358 rms=9.49734189e-07 worst=17138 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=15 count=19456 max_abs=3.439188e-05 max_rel=0.0354508557 rms=4.88238167e-07 worst=19060 cosine=0.999999999991 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=16 count=3584 max_abs=2.02655792e-05 max_rel=0.00982252379 rms=8.07711562e-07 worst=3178 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=17 count=3584 max_abs=2.02655792e-05 max_rel=0.00275643725 rms=8.09528511e-07 worst=3178 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=1 count=3584 max_abs=9.64403152e-05 max_rel=0.00275583348 rms=3.05547736e-06 worst=3171 cosine=0.999999999985 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=2 count=3584 max_abs=4.50611115e-05 max_rel=0.0125889436 rms=4.85241767e-06 worst=3550 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=3 count=512 max_abs=3.33786011e-05 max_rel=0.000713821517 rms=6.17200637e-06 worst=410 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=4 count=512 max_abs=3.2261014e-06 max_rel=0.0219458669 rms=7.5293453e-07 worst=195 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=5 count=3584 max_abs=4.50611115e-05 max_rel=0.0125889436 rms=4.85283683e-06 worst=3550 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=6 count=512 max_abs=3.33786011e-05 max_rel=0.00185360016 rms=6.17593464e-06 worst=410 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=7 count=224 max_abs=0.00204467773 max_rel=0.000305464689 rms=0.000460508075 worst=206 cosine=0.999999999976 nan=0 unexpected_inf=0 masked_inf=84 PASS
+5B12_TENSOR layer=1 stage=8 count=224 max_abs=3.88920307e-06 max_rel=4.23494342e-05 rms=1.07309742e-06 worst=213 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=9 count=3584 max_abs=5.48362732e-06 max_rel=0.382308103 rms=6.36333282e-07 worst=2932 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=10 count=3584 max_abs=1.84774399e-06 max_rel=0.0545206592 rms=2.69529934e-07 worst=3178 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=11 count=3584 max_abs=1.83582306e-05 max_rel=0.011519945 rms=8.34111051e-07 worst=3178 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=12 count=3584 max_abs=3.12924385e-05 max_rel=0.011520828 rms=2.74242185e-06 worst=3171 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=13 count=19456 max_abs=1.8119812e-05 max_rel=0.0964613505 rms=2.05366149e-06 worst=5535 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=14 count=19456 max_abs=1.18613243e-05 max_rel=0.106390449 rms=1.36682163e-06 worst=17479 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=15 count=19456 max_abs=7.9870224e-06 max_rel=0.0964408016 rms=4.43382557e-07 worst=18301 cosine=0.999999999989 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=16 count=3584 max_abs=6.67572021e-06 max_rel=0.0435902759 rms=5.94803228e-07 worst=1386 cosine=0.999999999989 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=17 count=3584 max_abs=1.40666962e-05 max_rel=0.00920665083 rms=8.75614604e-07 worst=3178 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=1 count=3584 max_abs=7.74860382e-05 max_rel=0.00920613199 rms=3.08389486e-06 worst=3171 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=2 count=3584 max_abs=2.00271606e-05 max_rel=0.00402156952 rms=2.94476767e-06 worst=3208 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=3 count=512 max_abs=1.71661377e-05 max_rel=0.000101175076 rms=3.85327857e-06 worst=408 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=4 count=512 max_abs=3.88920307e-06 max_rel=0.00608974359 rms=8.94187352e-07 worst=388 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=5 count=3584 max_abs=1.97887421e-05 max_rel=0.0179572229 rms=2.94613349e-06 worst=3208 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=6 count=512 max_abs=1.71661377e-05 max_rel=0.000352348263 rms=3.85092445e-06 worst=408 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=7 count=224 max_abs=8.39233398e-05 max_rel=3.41962471e-06 rms=2.54954246e-05 worst=212 cosine=1 nan=0 unexpected_inf=0 masked_inf=84 PASS
+5B12_TENSOR layer=2 stage=8 count=224 max_abs=5.36441803e-06 max_rel=3.66551398e-05 rms=9.89091487e-07 worst=125 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=9 count=3584 max_abs=1.40666962e-05 max_rel=0.0177339727 rms=8.12644368e-07 worst=3198 cosine=0.999999999992 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=10 count=3584 max_abs=5.12599945e-06 max_rel=0.0088565319 rms=3.46656387e-07 worst=2282 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=11 count=3584 max_abs=1.45435333e-05 max_rel=0.00930232558 rms=9.16378394e-07 worst=3178 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=12 count=3584 max_abs=2.81333923e-05 max_rel=0.00930149965 rms=3.09440455e-06 worst=3171 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=13 count=19456 max_abs=3.05175781e-05 max_rel=0.0192801397 rms=2.30132413e-06 worst=15405 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=14 count=19456 max_abs=4.99486923e-05 max_rel=0.0496840415 rms=1.63984335e-06 worst=15405 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=15 count=19456 max_abs=0.000244140625 max_rel=0.0496803402 rms=1.8823557e-06 worst=813 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=16 count=3584 max_abs=0.00152587891 max_rel=0.195331205 rms=2.57116125e-05 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=17 count=3584 max_abs=0.00152587891 max_rel=0.0110935024 rms=2.57222878e-05 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=1 count=3584 max_abs=6.50882721e-05 max_rel=0.0110939484 rms=3.44202306e-06 worst=3171 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=2 count=3584 max_abs=2.00271606e-05 max_rel=0.00220954582 rms=2.71204059e-06 worst=3154 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=3 count=512 max_abs=1.93715096e-05 max_rel=0.0827423168 rms=3.7114656e-06 worst=61 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=4 count=512 max_abs=1.18017197e-05 max_rel=0.00263845066 rms=1.6336962e-06 worst=422 cosine=0.999999999992 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=5 count=3584 max_abs=2.00271606e-05 max_rel=0.00172714551 rms=2.71267205e-06 worst=3154 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=6 count=512 max_abs=1.93715096e-05 max_rel=0.0827423168 rms=3.70996485e-06 worst=61 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=7 count=224 max_abs=5.91278076e-05 max_rel=5.81533365e-05 rms=1.73112811e-05 worst=207 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=84 PASS
+5B12_TENSOR layer=3 stage=8 count=224 max_abs=7.92741776e-06 max_rel=5.74020159e-05 rms=1.13916414e-06 worst=184 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=9 count=3584 max_abs=1.83582306e-05 max_rel=0.00624411602 rms=9.4311533e-07 worst=2507 cosine=0.999999999969 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=10 count=3584 max_abs=2.72504985e-06 max_rel=0.0139338354 rms=4.38560075e-07 worst=1605 cosine=0.999999999968 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=11 count=3584 max_abs=0.00152587891 max_rel=0.0129804021 rms=2.57267166e-05 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=12 count=3584 max_abs=0.000183105469 max_rel=0.0129805418 rms=4.95113813e-06 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=13 count=19456 max_abs=3.24249268e-05 max_rel=0.290562749 rms=3.57074144e-06 worst=2951 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=14 count=19456 max_abs=4.57763672e-05 max_rel=0.0587401918 rms=2.16610038e-06 worst=3016 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=15 count=19456 max_abs=0.001953125 max_rel=0.290562045 rms=1.86194515e-05 worst=3016 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=16 count=3584 max_abs=0.00152587891 max_rel=0.338704427 rms=2.61118307e-05 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=17 count=3584 max_abs=0.000190734863 max_rel=0.00698529787 rms=6.62339977e-06 worst=591 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=4294967295 stage=18 count=3584 max_abs=0.000158309937 max_rel=0.00698483304 rms=2.11525776e-05 worst=3171 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TOP5 overlap=5 actual=133682,140937,15717,93161,92165 reference=133682,140937,15717,93161,92165
+5B12_TENSOR layer=4294967295 stage=19 count=151936 max_abs=5.24520874e-05 max_rel=0.21153291 rms=1.08505363e-05 worst=141136 cosine=0.999999999992 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_CALL pos=0 t=4 dispatches=943 arena=1163264 PASS
+5B12_TENSOR layer=4294967295 stage=0 count=896 max_abs=0 max_rel=0 rms=0 worst=0 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=1 count=896 max_abs=2.38418579e-07 max_rel=2.30749333e-07 rms=1.34956725e-08 worst=56 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=2 count=896 max_abs=7.62939453e-06 max_rel=2.49079296e-05 rms=6.77126002e-07 worst=95 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=3 count=128 max_abs=7.62939453e-06 max_rel=4.64520505e-06 rms=1.74674275e-06 worst=29 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=4 count=128 max_abs=6.42612576e-08 max_rel=4.80365505e-05 rms=1.595547e-08 worst=76 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=5 count=896 max_abs=7.62939453e-06 max_rel=2.49902884e-05 rms=6.79704957e-07 worst=95 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=6 count=128 max_abs=7.62939453e-06 max_rel=6.51975486e-06 rms=1.85415674e-06 worst=29 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=7 count=70 max_abs=0.000366210938 max_rel=4.01949132e-07 rms=7.14130425e-05 worst=5 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=8 count=70 max_abs=1.03712082e-05 max_rel=0.000365526738 rms=3.14344946e-06 worst=59 cosine=0.999999999949 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=9 count=896 max_abs=9.34116542e-07 max_rel=0.0184550418 rms=1.45848976e-07 worst=562 cosine=0.99999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=10 count=896 max_abs=4.60073352e-07 max_rel=0.0722864115 rms=7.71319051e-08 worst=591 cosine=0.999999999986 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=11 count=896 max_abs=4.60073352e-07 max_rel=0.00680457267 rms=7.71118887e-08 worst=591 cosine=0.999999999992 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=12 count=896 max_abs=1.91926956e-05 max_rel=0.00680411561 rms=2.85953757e-06 worst=591 cosine=0.999999999989 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=13 count=4864 max_abs=3.29017639e-05 max_rel=0.191461113 rms=4.1525111e-06 worst=4066 cosine=0.999999999972 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=14 count=4864 max_abs=1.68979168e-05 max_rel=0.0282901982 rms=1.32194454e-06 worst=4066 cosine=0.999999999984 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=15 count=4864 max_abs=1.24573708e-05 max_rel=0.191459402 rms=4.91678531e-07 worst=1285 cosine=0.999999999981 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=16 count=896 max_abs=7.62939453e-06 max_rel=0.0594193976 rms=7.14854541e-07 worst=490 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=17 count=896 max_abs=7.62939453e-06 max_rel=0.00125746392 rms=7.1409269e-07 worst=490 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=1 count=896 max_abs=2.70605087e-05 max_rel=0.00126003731 rms=2.90845994e-06 worst=591 cosine=0.999999999984 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=2 count=896 max_abs=1.66893005e-05 max_rel=0.000512730362 rms=3.70119062e-06 worst=798 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=3 count=128 max_abs=1.31130219e-05 max_rel=0.0028771671 rms=3.69801375e-06 worst=80 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=4 count=128 max_abs=2.31061131e-06 max_rel=0.00115792972 rms=8.19493906e-07 worst=85 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=5 count=896 max_abs=1.66893005e-05 max_rel=0.0024903015 rms=3.69725765e-06 worst=798 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=6 count=128 max_abs=1.31130219e-05 max_rel=0.00293651966 rms=3.70121566e-06 worst=80 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=7 count=70 max_abs=0.000549316406 max_rel=9.2521983e-05 rms=0.000226866847 worst=39 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=8 count=70 max_abs=7.33137131e-06 max_rel=3.44286641e-05 rms=1.73668071e-06 worst=60 cosine=0.999999999982 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=9 count=896 max_abs=6.70552254e-06 max_rel=0.0017031044 rms=9.78054295e-07 worst=887 cosine=0.999999999989 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=10 count=896 max_abs=1.90734863e-06 max_rel=0.000932448192 rms=3.84285749e-07 worst=490 cosine=0.999999999992 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=11 count=896 max_abs=5.7220459e-06 max_rel=0.00944632454 rms=7.72013694e-07 worst=490 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=12 count=896 max_abs=1.96695328e-05 max_rel=0.00944462896 rms=3.58772668e-06 worst=450 cosine=0.999999999984 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=13 count=4864 max_abs=2.11000443e-05 max_rel=0.00951352216 rms=2.82886498e-06 worst=2254 cosine=0.999999999992 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=14 count=4864 max_abs=7.62939453e-06 max_rel=0.00742830589 rms=1.85289593e-06 worst=1114 cosine=0.99999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=15 count=4864 max_abs=9.50694084e-06 max_rel=0.00950918111 rms=4.77129055e-07 worst=3808 cosine=0.999999999968 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=16 count=896 max_abs=2.5331974e-06 max_rel=0.00685144553 rms=5.9543958e-07 worst=634 cosine=0.999999999982 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=17 count=896 max_abs=6.67572021e-06 max_rel=0.0260015408 rms=8.03018618e-07 worst=490 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=1 count=896 max_abs=1.8030405e-05 max_rel=0.0260029429 rms=2.84572065e-06 worst=285 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=2 count=896 max_abs=1.56164169e-05 max_rel=0.00117211167 rms=2.75367285e-06 worst=173 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=3 count=128 max_abs=1.14440918e-05 max_rel=0.000329244608 rms=3.49084524e-06 worst=28 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=4 count=128 max_abs=2.20537186e-06 max_rel=0.000191145692 rms=7.6886466e-07 worst=53 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=5 count=896 max_abs=1.56164169e-05 max_rel=0.00116955127 rms=2.75692684e-06 worst=173 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=6 count=128 max_abs=1.14440918e-05 max_rel=0.000330736433 rms=3.49306493e-06 worst=28 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=7 count=70 max_abs=8.01086426e-05 max_rel=1.98251984e-06 rms=3.03118875e-05 worst=37 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=8 count=70 max_abs=2.2649765e-06 max_rel=2.04735062e-05 rms=8.18758534e-07 worst=45 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=9 count=896 max_abs=2.8014183e-06 max_rel=0.00204621134 rms=5.79379647e-07 worst=182 cosine=0.999999999991 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=10 count=896 max_abs=2.65985727e-06 max_rel=0.01570227 rms=2.70218936e-07 worst=490 cosine=0.999999999989 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=11 count=896 max_abs=3.81469727e-06 max_rel=0.000854916684 rms=7.88426601e-07 worst=490 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=12 count=896 max_abs=1.51395798e-05 max_rel=0.000854102334 rms=3.16648935e-06 worst=62 cosine=0.99999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=13 count=4864 max_abs=2.00271606e-05 max_rel=0.0189882421 rms=2.24059113e-06 worst=813 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=14 count=4864 max_abs=8.04662704e-06 max_rel=0.0171629406 rms=1.65427045e-06 worst=2822 cosine=0.999999999987 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=15 count=4864 max_abs=6.94394112e-06 max_rel=0.0172512577 rms=4.66187877e-07 worst=2385 cosine=0.999999999982 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=16 count=896 max_abs=3.81469727e-06 max_rel=0.0419079737 rms=6.07418063e-07 worst=490 cosine=0.999999999981 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=17 count=896 max_abs=3.57627869e-06 max_rel=0.00483859819 rms=8.14139157e-07 worst=32 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=1 count=896 max_abs=2.41994858e-05 max_rel=0.00483924181 rms=3.08816447e-06 worst=591 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=2 count=896 max_abs=1.18017197e-05 max_rel=0.000590616329 rms=2.12604018e-06 worst=383 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=3 count=128 max_abs=1.04904175e-05 max_rel=0.000237152909 rms=2.91159552e-06 worst=29 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=4 count=128 max_abs=3.63588333e-06 max_rel=0.000338860835 rms=1.50354142e-06 worst=51 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=5 count=896 max_abs=1.18017197e-05 max_rel=0.0460104834 rms=2.1251211e-06 worst=383 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=6 count=128 max_abs=1.04904175e-05 max_rel=0.000234967673 rms=2.90942302e-06 worst=29 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=7 count=70 max_abs=4.04119492e-05 max_rel=3.91929173e-05 rms=1.13390958e-05 worst=25 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=8 count=70 max_abs=6.37769699e-06 max_rel=4.86711581e-05 rms=1.21989053e-06 worst=35 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=9 count=896 max_abs=8.82148743e-06 max_rel=0.0415697192 rms=1.15075657e-06 worst=490 cosine=0.999999999976 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=10 count=896 max_abs=3.01003456e-06 max_rel=0.0073265812 rms=5.0189905e-07 worst=490 cosine=0.999999999982 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=11 count=896 max_abs=3.69548798e-06 max_rel=0.00294843956 rms=9.63909185e-07 worst=32 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=12 count=896 max_abs=1.40666962e-05 max_rel=0.0029481731 rms=3.91662207e-06 worst=652 cosine=0.99999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=13 count=4864 max_abs=1.45435333e-05 max_rel=0.011313632 rms=2.74385477e-06 worst=3747 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=14 count=4864 max_abs=8.70227814e-06 max_rel=0.136223229 rms=2.10317377e-06 worst=349 cosine=0.999999999986 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=15 count=4864 max_abs=8.70227814e-06 max_rel=0.136222861 rms=6.92461937e-07 worst=2951 cosine=0.999999999974 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=16 count=896 max_abs=6.61611557e-06 max_rel=0.00155084295 rms=9.25653167e-07 worst=490 cosine=0.999999999974 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=17 count=896 max_abs=4.05311584e-06 max_rel=0.0021637216 rms=1.06198495e-06 worst=32 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=4294967295 stage=18 count=896 max_abs=6.86645508e-05 max_rel=0.00216442697 rms=2.25196623e-05 worst=32 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TOP5 overlap=5 actual=70982,98964,230,79895,68354 reference=70982,98964,230,79895,68354
+5B12_TENSOR layer=4294967295 stage=19 count=151936 max_abs=4.95910645e-05 max_rel=1.79185268 rms=1.01310544e-05 worst=95792 cosine=0.999999999992 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_CALL pos=4 t=1 dispatches=1442 arena=1163264 PASS
+5B12_RESOURCE vram=0 system=0 peak_vram=3866624 peak_system=2097152 h2d=8206691920 d2h=21955568 PASS
+5B12_CASE file=/model/qwen-1-2.gold original_layers=24 selected_layers=1 H=896 F=4864 V=151936 TRUNCATED_REAL_MODEL
+5B12_TENSOR layer=4294967295 stage=0 count=3584 max_abs=0 max_rel=0 rms=0 worst=0 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=1 count=3584 max_abs=5.96046448e-07 max_rel=5.56684646e-07 rms=2.65665053e-08 worst=2282 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=2 count=3584 max_abs=7.62939453e-06 max_rel=0.000750660303 rms=6.37381929e-07 worst=3247 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=3 count=512 max_abs=1.52587891e-05 max_rel=0.00038525748 rms=1.71909955e-06 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=4 count=512 max_abs=8.94069672e-08 max_rel=0.000123200972 rms=1.59327499e-08 worst=288 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=5 count=3584 max_abs=7.62939453e-06 max_rel=0.00112198746 rms=6.45390297e-07 worst=3247 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=6 count=512 max_abs=1.52587891e-05 max_rel=0.000325957456 rms=1.73296441e-06 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=7 count=224 max_abs=0.000305175781 max_rel=1.63762878e-06 rms=4.6823092e-05 worst=25 cosine=1 nan=0 unexpected_inf=0 masked_inf=84 PASS
+5B12_TENSOR layer=0 stage=8 count=224 max_abs=2.1725893e-05 max_rel=0.000244725754 rms=3.55329165e-06 worst=106 cosine=0.999999999965 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=9 count=3584 max_abs=1.31130219e-06 max_rel=0.00362691369 rms=1.4291092e-07 worst=2846 cosine=0.999999999977 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=10 count=3584 max_abs=7.4505806e-07 max_rel=0.0210585845 rms=4.93916767e-08 worst=3530 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=11 count=3584 max_abs=7.4505806e-07 max_rel=0.034948605 rms=4.93994796e-08 worst=3530 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=12 count=3584 max_abs=3.0040741e-05 max_rel=0.034948578 rms=1.96305728e-06 worst=2466 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=13 count=19456 max_abs=2.37710774e-05 max_rel=0.221225827 rms=2.15673616e-06 worst=12428 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=14 count=19456 max_abs=1.42157078e-05 max_rel=0.0204412603 rms=9.07318354e-07 worst=12274 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=15 count=19456 max_abs=2.13384628e-05 max_rel=0.0784231133 rms=4.64453741e-07 worst=14196 cosine=0.999999999991 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=16 count=3584 max_abs=1.12056732e-05 max_rel=0.0151942869 rms=6.82587182e-07 worst=1386 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=17 count=3584 max_abs=1.12056732e-05 max_rel=0.0157952466 rms=6.84295949e-07 worst=1386 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=4294967295 stage=18 count=3584 max_abs=0.000175476074 max_rel=0.0157957318 rms=2.0794311e-05 worst=2896 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TOP5 overlap=5 actual=94303,61586,90277,90982,100151 reference=94303,61586,90277,90982,100151
+5B12_TENSOR layer=4294967295 stage=19 count=151936 max_abs=6.75916672e-05 max_rel=0.889747191 rms=1.31864101e-05 worst=28096 cosine=0.99999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_CALL pos=0 t=4 dispatches=460 arena=1163264 PASS
+5B12_RESOURCE vram=0 system=0 peak_vram=3866624 peak_system=2097152 h2d=8811006028 d2h=23570160 PASS
+5B12_CASE file=/model/qwen-2-2.gold original_layers=24 selected_layers=2 H=896 F=4864 V=151936 TRUNCATED_REAL_MODEL
+5B12_TENSOR layer=4294967295 stage=0 count=3584 max_abs=0 max_rel=0 rms=0 worst=0 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=1 count=3584 max_abs=5.96046448e-07 max_rel=5.56684646e-07 rms=2.65665053e-08 worst=2282 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=2 count=3584 max_abs=7.62939453e-06 max_rel=0.000750660303 rms=6.37381929e-07 worst=3247 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=3 count=512 max_abs=1.52587891e-05 max_rel=0.00038525748 rms=1.71909955e-06 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=4 count=512 max_abs=8.94069672e-08 max_rel=0.000123200972 rms=1.59327499e-08 worst=288 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=5 count=3584 max_abs=7.62939453e-06 max_rel=0.00112198746 rms=6.45390297e-07 worst=3247 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=6 count=512 max_abs=1.52587891e-05 max_rel=0.000325957456 rms=1.73296441e-06 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=7 count=224 max_abs=0.000305175781 max_rel=1.63762878e-06 rms=4.6823092e-05 worst=25 cosine=1 nan=0 unexpected_inf=0 masked_inf=84 PASS
+5B12_TENSOR layer=0 stage=8 count=224 max_abs=2.1725893e-05 max_rel=0.000244725754 rms=3.55329165e-06 worst=106 cosine=0.999999999965 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=9 count=3584 max_abs=1.31130219e-06 max_rel=0.00362691369 rms=1.4291092e-07 worst=2846 cosine=0.999999999977 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=10 count=3584 max_abs=7.4505806e-07 max_rel=0.0210585845 rms=4.93916767e-08 worst=3530 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=11 count=3584 max_abs=7.4505806e-07 max_rel=0.034948605 rms=4.93994796e-08 worst=3530 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=12 count=3584 max_abs=3.0040741e-05 max_rel=0.034948578 rms=1.96305728e-06 worst=2466 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=13 count=19456 max_abs=2.37710774e-05 max_rel=0.221225827 rms=2.15673616e-06 worst=12428 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=14 count=19456 max_abs=1.42157078e-05 max_rel=0.0204412603 rms=9.07318354e-07 worst=12274 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=15 count=19456 max_abs=2.13384628e-05 max_rel=0.0784231133 rms=4.64453741e-07 worst=14196 cosine=0.999999999991 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=16 count=3584 max_abs=1.12056732e-05 max_rel=0.0151942869 rms=6.82587182e-07 worst=1386 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=17 count=3584 max_abs=1.12056732e-05 max_rel=0.0157952466 rms=6.84295949e-07 worst=1386 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=1 count=3584 max_abs=3.26633453e-05 max_rel=0.0157956799 rms=2.40743224e-06 worst=2077 cosine=0.999999999992 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=2 count=3584 max_abs=4.67300415e-05 max_rel=0.0540966387 rms=3.76154356e-06 worst=2720 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=3 count=512 max_abs=1.71661377e-05 max_rel=0.000122968925 rms=4.14248481e-06 worst=314 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=4 count=512 max_abs=3.33786011e-06 max_rel=0.00353824882 rms=7.55752222e-07 worst=504 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=5 count=3584 max_abs=4.67300415e-05 max_rel=0.0185505972 rms=3.76071802e-06 worst=2720 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=6 count=512 max_abs=1.71661377e-05 max_rel=0.000122968925 rms=4.14062288e-06 worst=314 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=7 count=224 max_abs=0.000999450684 max_rel=7.73475295e-05 rms=0.000198809134 worst=200 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=84 PASS
+5B12_TENSOR layer=1 stage=8 count=224 max_abs=9.35792923e-06 max_rel=3.82043842e-05 rms=1.84730613e-06 worst=196 cosine=0.999999999989 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=9 count=3584 max_abs=1.20699406e-05 max_rel=0.00296235555 rms=8.90095478e-07 worst=1687 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=10 count=3584 max_abs=1.90734863e-06 max_rel=0.00369267823 rms=3.32182969e-07 worst=1697 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=11 count=3584 max_abs=1.14440918e-05 max_rel=0.0180770445 rms=7.44233481e-07 worst=1386 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=12 count=3584 max_abs=1.43051147e-05 max_rel=0.0180776252 rms=2.75674756e-06 worst=2896 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=13 count=19456 max_abs=1.95503235e-05 max_rel=0.0221705409 rms=2.1147208e-06 worst=5535 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=14 count=19456 max_abs=1.3589859e-05 max_rel=0.309305374 rms=1.43037642e-06 worst=18108 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=15 count=19456 max_abs=1.83582306e-05 max_rel=0.287158741 rms=4.83317198e-07 worst=17644 cosine=0.99999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=16 count=3584 max_abs=7.86781311e-06 max_rel=0.0627505522 rms=6.47803854e-07 worst=3178 cosine=0.999999999991 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=17 count=3584 max_abs=1.1920929e-05 max_rel=0.00544549243 rms=8.90158758e-07 worst=3178 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=4294967295 stage=18 count=3584 max_abs=0.000137329102 max_rel=0.00544627302 rms=1.89727578e-05 worst=2896 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TOP5 overlap=5 actual=94303,78938,67549,89180,85993 reference=94303,78938,67549,89180,85993
+5B12_TENSOR layer=4294967295 stage=19 count=151936 max_abs=6.05583191e-05 max_rel=0.566820988 rms=1.47884946e-05 worst=101404 cosine=0.999999999989 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_CALL pos=0 t=4 dispatches=621 arena=1163264 PASS
+5B12_RESOURCE vram=0 system=0 peak_vram=3866624 peak_system=2097152 h2d=9475049096 d2h=25555184 PASS
+5B12_CASE file=/model/qwen-4-2.gold original_layers=24 selected_layers=4 H=896 F=4864 V=151936 TRUNCATED_REAL_MODEL
+5B12_TENSOR layer=4294967295 stage=0 count=3584 max_abs=0 max_rel=0 rms=0 worst=0 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=1 count=3584 max_abs=5.96046448e-07 max_rel=5.56684646e-07 rms=2.65665053e-08 worst=2282 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=2 count=3584 max_abs=7.62939453e-06 max_rel=0.000750660303 rms=6.37381929e-07 worst=3247 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=3 count=512 max_abs=1.52587891e-05 max_rel=0.00038525748 rms=1.71909955e-06 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=4 count=512 max_abs=8.94069672e-08 max_rel=0.000123200972 rms=1.59327499e-08 worst=288 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=5 count=3584 max_abs=7.62939453e-06 max_rel=0.00112198746 rms=6.45390297e-07 worst=3247 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=6 count=512 max_abs=1.52587891e-05 max_rel=0.000325957456 rms=1.73296441e-06 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=7 count=224 max_abs=0.000305175781 max_rel=1.63762878e-06 rms=4.6823092e-05 worst=25 cosine=1 nan=0 unexpected_inf=0 masked_inf=84 PASS
+5B12_TENSOR layer=0 stage=8 count=224 max_abs=2.1725893e-05 max_rel=0.000244725754 rms=3.55329165e-06 worst=106 cosine=0.999999999965 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=9 count=3584 max_abs=1.31130219e-06 max_rel=0.00362691369 rms=1.4291092e-07 worst=2846 cosine=0.999999999977 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=10 count=3584 max_abs=7.4505806e-07 max_rel=0.0210585845 rms=4.93916767e-08 worst=3530 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=11 count=3584 max_abs=7.4505806e-07 max_rel=0.034948605 rms=4.93994796e-08 worst=3530 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=12 count=3584 max_abs=3.0040741e-05 max_rel=0.034948578 rms=1.96305728e-06 worst=2466 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=13 count=19456 max_abs=2.37710774e-05 max_rel=0.221225827 rms=2.15673616e-06 worst=12428 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=14 count=19456 max_abs=1.42157078e-05 max_rel=0.0204412603 rms=9.07318354e-07 worst=12274 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=15 count=19456 max_abs=2.13384628e-05 max_rel=0.0784231133 rms=4.64453741e-07 worst=14196 cosine=0.999999999991 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=16 count=3584 max_abs=1.12056732e-05 max_rel=0.0151942869 rms=6.82587182e-07 worst=1386 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=0 stage=17 count=3584 max_abs=1.12056732e-05 max_rel=0.0157952466 rms=6.84295949e-07 worst=1386 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=1 count=3584 max_abs=3.26633453e-05 max_rel=0.0157956799 rms=2.40743224e-06 worst=2077 cosine=0.999999999992 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=2 count=3584 max_abs=4.67300415e-05 max_rel=0.0540966387 rms=3.76154356e-06 worst=2720 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=3 count=512 max_abs=1.71661377e-05 max_rel=0.000122968925 rms=4.14248481e-06 worst=314 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=4 count=512 max_abs=3.33786011e-06 max_rel=0.00353824882 rms=7.55752222e-07 worst=504 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=5 count=3584 max_abs=4.67300415e-05 max_rel=0.0185505972 rms=3.76071802e-06 worst=2720 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=6 count=512 max_abs=1.71661377e-05 max_rel=0.000122968925 rms=4.14062288e-06 worst=314 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=7 count=224 max_abs=0.000999450684 max_rel=7.73475295e-05 rms=0.000198809134 worst=200 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=84 PASS
+5B12_TENSOR layer=1 stage=8 count=224 max_abs=9.35792923e-06 max_rel=3.82043842e-05 rms=1.84730613e-06 worst=196 cosine=0.999999999989 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=9 count=3584 max_abs=1.20699406e-05 max_rel=0.00296235555 rms=8.90095478e-07 worst=1687 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=10 count=3584 max_abs=1.90734863e-06 max_rel=0.00369267823 rms=3.32182969e-07 worst=1697 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=11 count=3584 max_abs=1.14440918e-05 max_rel=0.0180770445 rms=7.44233481e-07 worst=1386 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=12 count=3584 max_abs=1.43051147e-05 max_rel=0.0180776252 rms=2.75674756e-06 worst=2896 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=13 count=19456 max_abs=1.95503235e-05 max_rel=0.0221705409 rms=2.1147208e-06 worst=5535 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=14 count=19456 max_abs=1.3589859e-05 max_rel=0.309305374 rms=1.43037642e-06 worst=18108 cosine=0.999999999993 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=15 count=19456 max_abs=1.83582306e-05 max_rel=0.287158741 rms=4.83317198e-07 worst=17644 cosine=0.99999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=16 count=3584 max_abs=7.86781311e-06 max_rel=0.0627505522 rms=6.47803854e-07 worst=3178 cosine=0.999999999991 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=1 stage=17 count=3584 max_abs=1.1920929e-05 max_rel=0.00544549243 rms=8.90158758e-07 worst=3178 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=1 count=3584 max_abs=3.29017639e-05 max_rel=0.00544626598 rms=2.76922112e-06 worst=3279 cosine=0.999999999995 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=2 count=3584 max_abs=1.65700912e-05 max_rel=0.004365876 rms=2.57927047e-06 worst=3296 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=3 count=512 max_abs=2.28881836e-05 max_rel=0.000678666706 rms=3.87881939e-06 worst=408 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=4 count=512 max_abs=3.15904617e-06 max_rel=0.00560107006 rms=8.05607661e-07 worst=461 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=5 count=3584 max_abs=1.71661377e-05 max_rel=0.0265293793 rms=2.57810153e-06 worst=3296 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=6 count=512 max_abs=2.28881836e-05 max_rel=0.00185049976 rms=3.87882188e-06 worst=408 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=7 count=224 max_abs=9.15527344e-05 max_rel=4.43563636e-06 rms=2.5238367e-05 worst=141 cosine=1 nan=0 unexpected_inf=0 masked_inf=84 PASS
+5B12_TENSOR layer=2 stage=8 count=224 max_abs=4.55975533e-06 max_rel=2.80517571e-05 rms=1.03627154e-06 worst=205 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=9 count=3584 max_abs=4.11272049e-06 max_rel=0.0114587544 rms=7.24885879e-07 worst=2102 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=10 count=3584 max_abs=2.32458115e-06 max_rel=0.111873472 rms=3.15035292e-07 worst=3178 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=11 count=3584 max_abs=9.53674316e-06 max_rel=0.00832558346 rms=9.25602364e-07 worst=3178 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=12 count=3584 max_abs=2.41994858e-05 max_rel=0.0083254197 rms=3.01140526e-06 worst=958 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=13 count=19456 max_abs=5.62667847e-05 max_rel=0.0406329463 rms=2.29472111e-06 worst=5677 cosine=0.999999999997 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=14 count=19456 max_abs=0.000129699707 max_rel=0.11835443 rms=1.88976179e-06 worst=813 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=15 count=19456 max_abs=0.00378417969 max_rel=0.118354974 rms=2.7146985e-05 worst=813 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=16 count=3584 max_abs=0.00170898438 max_rel=0.00971439674 rms=2.93629246e-05 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=2 stage=17 count=3584 max_abs=0.00170898438 max_rel=0.00895984071 rms=2.93690107e-05 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=1 count=3584 max_abs=2.57492065e-05 max_rel=0.00896020883 rms=2.89014686e-06 worst=3293 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=2 count=3584 max_abs=2.0980835e-05 max_rel=0.00181919436 rms=2.35937459e-06 worst=3069 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=3 count=512 max_abs=2.0980835e-05 max_rel=0.000749528314 rms=3.3677007e-06 worst=413 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=4 count=512 max_abs=6.10947609e-06 max_rel=0.00342774015 rms=1.35947231e-06 worst=459 cosine=0.999999999994 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=5 count=3584 max_abs=2.0980835e-05 max_rel=0.00280549735 rms=2.35941457e-06 worst=3069 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=6 count=512 max_abs=2.0980835e-05 max_rel=0.000749528314 rms=3.36923025e-06 worst=413 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=7 count=224 max_abs=3.33786011e-05 max_rel=0.000146209151 rms=8.51679551e-06 worst=93 cosine=1 nan=0 unexpected_inf=0 masked_inf=84 PASS
+5B12_TENSOR layer=3 stage=8 count=224 max_abs=3.09944153e-06 max_rel=2.80459547e-05 rms=5.02985912e-07 worst=104 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=9 count=3584 max_abs=7.21216202e-06 max_rel=0.0120757932 rms=4.51187666e-07 worst=2237 cosine=0.999999999988 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=10 count=3584 max_abs=2.02655792e-06 max_rel=0.00358687003 rms=2.00422906e-07 worst=1965 cosine=0.999999999989 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=11 count=3584 max_abs=0.00170898438 max_rel=0.0198267309 rms=2.93775343e-05 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=12 count=3584 max_abs=9.15527344e-05 max_rel=0.0198272674 rms=3.52293326e-06 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=13 count=19456 max_abs=3.81469727e-05 max_rel=0.0611102688 rms=2.91516843e-06 worst=3016 cosine=0.999999999999 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=14 count=19456 max_abs=1.32322311e-05 max_rel=1.82625786 rms=1.77180838e-06 worst=18091 cosine=0.999999999998 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=15 count=19456 max_abs=0.00109863281 max_rel=1.20488357 rms=7.94633214e-06 worst=3016 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=16 count=3584 max_abs=0.000427246094 max_rel=0.00207713397 rms=8.02131139e-06 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=3 stage=17 count=3584 max_abs=0.00122070312 max_rel=0.00156326133 rms=2.14096985e-05 worst=62 cosine=1 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TENSOR layer=4294967295 stage=18 count=3584 max_abs=0.000152587891 max_rel=0.00156313134 rms=1.88579159e-05 worst=62 cosine=0.999999999996 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_TOP5 overlap=5 actual=78938,71257,94303,84999,58324 reference=78938,71257,94303,84999,58324
+5B12_TENSOR layer=4294967295 stage=19 count=151936 max_abs=6.95735216e-05 max_rel=2.80791592 rms=1.39432058e-05 worst=95266 cosine=0.999999999989 nan=0 unexpected_inf=0 masked_inf=0 PASS
+5B12_CALL pos=0 t=4 dispatches=943 arena=1163264 PASS
+5B12_RESOURCE vram=0 system=0 peak_vram=3866624 peak_system=2097152 h2d=10258550084 d2h=28281072 PASS
+5B12_GUEST=PASS cases=12 tensors=640
+5B12_GUEST_RESULT=0
+5B12_COUNTS=0x0000228E,0x00000000
+  34:          0          0  PCI-MSIX-0000:00:04.0    0-edge      gpgpu-accel-compute
+  35:          0      83158  PCI-MSIX-0000:00:04.0    1-edge      gpgpu-accel-dma
+  36:          0          0  PCI-MSIX-0000:00:04.0    2-edge      gpgpu-accel-error
+  37:          0          0  PCI-MSIX-0000:00:04.0    3-edge      gpgpu-accel-fault
+migration_pools 0
+migration_quarantined 0
+contexts 0
+jobs 0
+images 0
+mappings 0
+system_bos 0
+vram_bos 0
+vram_bytes 0
+attachments 0
+dma_maps 0
+submitted 83158
+run 83158
+finished 83158
+errors 0
+irq 83158
+poll 584574
+resets 0
+full_resets 0
+vm_reuse 33222
+vm_replace 49935
+vm_switch 1
+descriptors 199538
+doorbells 83158
+copy_bytes 10287397300
+run_ns 1777590644906
+total_ns 1795433586476
+pt_allocs 105566
+cpu_syncs 24376
+userptr_ranges 0
+userptr_pins 0
+userptr_dma_maps 0
+userptr_hmm 0
+userptr_invalidations 0
+userptr_retries 0
+fault_received 0
+fault_repaired 0
+fault_stale 0
+fault_fatal 0
+userptr_revoked 0
+userptr_resumed 0
+userptr_rebased 0
+userptr_nonblock_retry 0
+fault_workers 0
+userptr_ack_failures 0
+userptr_mm_released 0
+pt_copied_bytes 0
+pt_l2_shared 0
+userptr_private_refs 0
+private_pte_installs 0
+private_fault_attempts 0
+peak_userptr_pins 0
+pt_bytes 0
+system_bytes 0
+peak_contexts 1
+peak_jobs 2
+peak_images 3
+peak_mappings 124
+peak_system_bos 2
+peak_vram_bos 61
+peak_vram_bytes 3866624
+peak_attachments 0
+peak_dma_maps 0
+peak_pt_bytes 40960
+peak_system_bytes 2097152
+epoch 0
+content_epoch 0
+stopping 0
+pending 0
+last_context 0
+last_gpuva 0
+last_seqno 0
+last_reason 0
+last_error 0
+fault_gate 0
+fault_gate_reached 0
+fault_inject 0
+tlb_hits 131767850
+tlb_misses 8670279
+pte_reads 17340558
+tlb_evictions 3564230
+fault_records_pending 0
+replay_status 0
+[ 2003.362255] e1000e: EEE TX LPI TIMER: 00000000
+[ 2003.373338] ACPI: PM: Preparing to enter system sleep state S5
+[ 2003.376070] reboot: Power down

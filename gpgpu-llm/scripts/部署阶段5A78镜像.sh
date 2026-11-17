@@ -42,7 +42,7 @@ python3 "$LLM/tools/tiny_reference.py"
 "$CC" -std=c11 -O2 -Wall -Wextra -Werror -D_GNU_SOURCE -pthread \
   -I"$STACK/gpgpu-runtime/include" -I"$STACK/include/uapi" \
   "$STACK/gpgpu-runtime/gpgpu_runtime.c" "$OPS/operators.c" "$OPS/stream.c" "$OPS/quantize.c" \
-  "$LLM/llm.c" "$LLM/layout.c" "$LLM/asset.c" "$LLM/qwen_asset.c" "$LLM/hash.c" "$LLM/tests/gpgpu-tiny-test.c" \
+  "$LLM/llm.c" "$LLM/layout.c" "$LLM/asset.c" "$LLM/qwen_asset.c" "$LLM/hash.c" "$LLM/qwen_storage.c" "$LLM/tests/gpgpu-tiny-test.c" \
   -lm -o "$DEST/gpgpu-tiny-test$suffix"
 # 旧cdev/KMD使用独立模块，普通/诊断各自构建，不与accel同时绑定。
 make -C "$STACK/gpgpu-kmd" KDIR="$OUT" BUILD_DIR="$DEST/legacy-module$suffix" W=1 -j4

@@ -1,6 +1,8 @@
-# GPGPU算子契约（当前完成5A-1至4）
+# GPGPU算子与计算包
 
-当前提供计算包、tensor元数据校验、登记表、误差/基准格式和实际builtin样例；已实现最小SoftFloat/数学基础及fast连续FP32 vector/GEMV/GEMM；九个FP32算子已在5A-4补齐，5A-5/6现已增加量化、分块与online attention，tiny/真实模型待后续。详细协议见[计算包ABI](../docs/gpgpu-kernel-abi-v1.md)。
+5B-3/4新增ID19全词表候选归约，以及可选native RNE的三路/IEEE/重放/单步预算测试，见[完整契约](../docs/gpgpu-qwen-full-v1.md)。
+
+当前提供计算包、tensor元数据校验、登记表、误差/基准格式和实际builtin样例；已实现最小SoftFloat/数学基础及fast连续FP32 vector/GEMV/GEMM；九个FP32算子已在5A-4补齐，5A-5/6现已增加量化、分块与online attention，tiny、真实少层和完整Qwen执行器位于[gpgpu-llm](../gpgpu-llm/README.md)。详细协议见[计算包ABI](../docs/gpgpu-kernel-abi-v1.md)。
 
 ```sh
 # host：编译并运行协议/边界单测，生成84B包和hash清单，检查QEMU副本。

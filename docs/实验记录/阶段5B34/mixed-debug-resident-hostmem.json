@@ -1,0 +1,14 @@
+{
+  "format": "gpgpu-qemu-memory-observation-v1",
+  "pid": 1625961,
+  "start_ticks": "26769323",
+  "scope": "live /proc VmRSS/VmHWM samples; not final wait4 rusage",
+  "unit": "KiB",
+  "interval_seconds": 1,
+  "samples": 1003,
+  "max_sampled_rss_kib": 2934620,
+  "max_observed_kernel_hwm_kib": 2941940,
+  "elapsed_seconds": 1003.3533041459741,
+  "complete": true,
+  "stop_reason": "process_exited"
+}

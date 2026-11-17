@@ -21,14 +21,14 @@ def package(id):
     return struct.pack('<IIHHIIIII',0x0400006f,0x4b504747,1,0,64,64+len(body),id,schema,0)+bytes(32)+body
 
 class Compute(Device):
-    def __init__(self, backend='fast', vram=False):
+    def __init__(self, backend='fast', vram=False, native=False):
         # qtest加速器本身不会跑guest指令；不加-S，否则虚拟时钟被暂停，
         # clock_step虽递增数值却不执行watchdog，无法测试真实期限。
         self.p=subprocess.Popen([str(QEMU),'-M','q35,hpet=off','-accel','qtest',
             '-display','none','-nodefaults','-qtest','stdio','-device',
             'gpgpu,addr=04.0,vram_size=64M,experimental-gpuvm=on,experimental-replay=on,'
             'experimental-maintenance=on,experimental-access=on,experimental-vram=on,'
-            f'experimental-kernel-abi=on,compute-backend={backend}'],
+            f'experimental-kernel-abi=on,compute-backend={backend},compute-native-rne='+('on' if native else 'off')],
             stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
         for reg,value in ((0x10,0xfea00004),(0x14,0),(0x18,12),(0x1c,8),(0x20,DOORBELL),(4,6)):
             self.cmd(f'outl 0xcf8 {0x80002000+reg:#x}');self.cmd(f'outl 0xcfc {value:#x}')

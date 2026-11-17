@@ -1,0 +1,9 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'
+make -C "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0" M="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel" MO="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/module" modules
+make[1]: Entering directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0'
+make[2]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/module'
+make[2]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/module'
+make[1]: Leaving directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0'
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'
+a9b4abddb2a6371129bc9238b9c8cf680534e14fe382f1e29f5c46b179f1286e  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/gpgpu-qwen-full
+2fb8c433558127f0f8d876d5f45e6f29608e71979fd30b3298dc60464eacb2be  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b34/rootfs.ext2

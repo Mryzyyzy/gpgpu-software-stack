@@ -17,6 +17,7 @@ p = argparse.ArgumentParser(description='host：真实Qwen前1/2/4层逐阶段�
 p.add_argument('--diagnostic',action='store_true')
 p.add_argument('--log',type=pathlib.Path,required=True)
 p.add_argument('--case',default='all',help='all或reference.json中的具体golden文件')
+p.add_argument('--rootfs',type=pathlib.Path,help='兼容回归时使用独立新根盘；原5B12模型盘保持只读')
 a=p.parse_args();a.size='64M';a.backend='fast'
 assets=ROOT/'gpgpu-software-stack/gpgpu-llm/build/qwen-assets'
 import json,hashlib
@@ -30,6 +31,7 @@ a.command=prefix+'mkdir -p /model && mount -o ro /dev/vdb /model && /gpgpu-qwen-
 suffix = '-debug' if a.diagnostic else ''
 build = 'build-gpgpu-4b0' + suffix
 image = ROOT / ('gpgpu-software-stack/gpgpu-accel/build/5b12/rootfs' + suffix + '.ext2')
+if a.rootfs:image=a.rootfs.resolve()
 cmd = [str(ROOT / 'qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64'),
        '-M', 'q35,hpet=off', '-global', 'q35-pcihost.pci-hole64-size=64G',
        '-m', '4G', '-smp', '2', '-nographic', '-monitor', 'none', '-no-reboot', '-snapshot',

@@ -1,0 +1,58 @@
+5B34_NATIVE_NUMERIC 1 32 1 system bit-exact PASS
+5B34_NATIVE_NUMERIC 1 32 1 vram bit-exact PASS
+5B34_NATIVE_NUMERIC 1 64 3 system bit-exact PASS
+5B34_NATIVE_NUMERIC 1 64 3 vram bit-exact PASS
+5B34_NATIVE_NUMERIC 1 96 4 system bit-exact PASS
+5B34_NATIVE_NUMERIC 1 96 4 vram bit-exact PASS
+5B34_NATIVE_NUMERIC 1 128 7 system bit-exact PASS
+5B34_NATIVE_NUMERIC 1 128 7 vram bit-exact PASS
+5B34_NATIVE_NUMERIC 2 32 1 system bit-exact PASS
+5B34_NATIVE_NUMERIC 2 32 1 vram bit-exact PASS
+5B34_NATIVE_NUMERIC 2 64 3 system bit-exact PASS
+5B34_NATIVE_NUMERIC 2 64 3 vram bit-exact PASS
+5B34_NATIVE_NUMERIC 2 96 4 system bit-exact PASS
+5B34_NATIVE_NUMERIC 2 96 4 vram bit-exact PASS
+5B34_NATIVE_NUMERIC 2 128 7 system bit-exact PASS
+5B34_NATIVE_NUMERIC 2 128 7 vram bit-exact PASS
+5B34_NATIVE_NUMERIC 6 32 1 system bit-exact PASS
+5B34_NATIVE_NUMERIC 6 32 1 vram bit-exact PASS
+5B34_NATIVE_NUMERIC 6 64 3 system bit-exact PASS
+5B34_NATIVE_NUMERIC 6 64 3 vram bit-exact PASS
+5B34_NATIVE_NUMERIC 6 96 4 system bit-exact PASS
+5B34_NATIVE_NUMERIC 6 96 4 vram bit-exact PASS
+5B34_NATIVE_NUMERIC 6 128 7 system bit-exact PASS
+5B34_NATIVE_NUMERIC 6 128 7 vram bit-exact PASS
+5B34_NATIVE_IEEE non-FMA/subnormal/Inf/NaN/negative-zero PASS
+5B34_NATIVE_REPLAY system accepted-W/A-values survive scale fault PASS
+5B34_NATIVE_REPLAY vram accepted-W/A-values survive scale fault PASS
+5B34_NATIVE_REPLAY partial-C-prefix is not replayed PASS
+5B34_NATIVE_LIFETIME cycles PASS
+5B34_NATIVE_LIFETIME abort PASS
+5B34_NATIVE_LIFETIME reset PASS
+5B34_MERGE builtin 17 tie-smallest-global PASS
+5B34_MERGE builtin 4097 tie-smallest-global PASS
+5B34_MERGE builtin 151936 tie-smallest-global PASS
+5B34_MERGE fast 17 tie-smallest-global PASS
+5B34_MERGE fast 4097 tie-smallest-global PASS
+5B34_MERGE fast 151936 tie-smallest-global PASS
+5B34_MERGE_REJECT builtin local-id-out-of-chunk PASS
+5B34_MERGE_REJECT builtin tail-id-out-of-vocab PASS
+5B34_MERGE_REJECT builtin candidate-nan PASS
+5B34_MERGE_REPLAY builtin candidate-page accepted-prefix preserved PASS
+5B34_MERGE_REPLAY builtin logit-page accepted-prefix preserved PASS
+5B34_MERGE_REPLAY builtin output-permission accepted-prefix preserved PASS
+5B34_MERGE_REJECT fast local-id-out-of-chunk PASS
+5B34_MERGE_REJECT fast tail-id-out-of-vocab PASS
+5B34_MERGE_REJECT fast candidate-nan PASS
+5B34_MERGE_REPLAY fast candidate-page accepted-prefix preserved PASS
+5B34_MERGE_REPLAY fast logit-page accepted-prefix preserved PASS
+5B34_MERGE_REPLAY fast output-permission accepted-prefix preserved PASS
+5B34_NATIVE_SUBNORMAL_BUDGET {"suite": "native-subnormal-product-budget", "format": 6, "m": 1, "n": 64, "k": 1024, "round": 1, "backend": "fast", "native": true, "max_cycles": 1000000, "dispatch_seconds": 0.022561116988072172, "output_sha256": "2f20cd03c9cd392a406c56232b0ff93a15f6d6d7da79086bfa14f55d4a4031b0", "fast_macs": 65536, "fast_bytes": 45568, "fast_steps": 7, "scratch_bytes": 32728, "max_step_ns": 4543012, "queue_error": 0, "status": "completed"} PASS
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/tests/device_full_qwen.py", line 424, in <module>
+    budget_rows=native_subnormal_product_budget()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops/tests/device_full_qwen.py", line 289, in native_subnormal_product_budget
+    assert row['fast_steps'] >= 2, row  # 跨step以后没有刷新max_cycles。
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'suite': 'native-subnormal-product-budget', 'format': 6, 'm': 1, 'n': 64, 'k': 1024, 'round': 1, 'backend': 'fast', 'native': True, 'max_cycles': 32768, 'dispatch_seconds': 0.0046165599778760225, 'output_sha256': '2f20cd03c9cd392a406c56232b0ff93a15f6d6d7da79086bfa14f55d4a4031b0', 'fast_macs': 10240, 'fast_bytes': 10576, 'fast_steps': 1, 'scratch_bytes': 32728, 'max_step_ns': 3568362, 'queue_error': 256, 'status': 'expected-timeout'}

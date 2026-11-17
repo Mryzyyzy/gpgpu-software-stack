@@ -45,6 +45,7 @@ check-device:
 	python3 tests/device_compute.py
 	python3 tests/device_operators.py
 	python3 tests/device_stream.py
+	python3 tests/device_full_qwen.py
 .PHONY: check-device
 
 build/%.o: %.c include/gpgpu_stream.h $(HEADERS) | build

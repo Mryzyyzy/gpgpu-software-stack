@@ -1,0 +1,130 @@
+{
+  "format": "gpgpu-qwen-full-repro-v1",
+  "status": "PASS",
+  "started_utc": "2026-11-17T02:23:58.815998+00:00",
+  "run_dir": "/tmp/gpgpu-5b34-repro-gate-final",
+  "source": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/qwen-source",
+  "profiles": [
+    {
+      "profile": "fp32",
+      "status": "PASS",
+      "started_utc": "2026-11-17T02:23:58.818664+00:00",
+      "errors": [],
+      "command": [
+        "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/reference-venv/bin/python",
+        "-B",
+        "-u",
+        "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/tools/qwen_full_assets.py",
+        "--source",
+        "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/qwen-source",
+        "--output",
+        "/tmp/gpgpu-5b34-repro-gate-final/fp32/model.gpq",
+        "--profile",
+        "fp32",
+        "--capacity",
+        "256",
+        "--policy",
+        "mlp"
+      ],
+      "export_log": "/tmp/gpgpu-5b34-repro-gate-final/fp32/export.log",
+      "output": "/tmp/gpgpu-5b34-repro-gate-final/fp32/model.gpq",
+      "manifest_expected": {
+        "path": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/config/qwen-full-fp32-assets-v1.json",
+        "bytes": 121206,
+        "sha256": "524c32c1db799a52fc8d2094d7dd6a4c48157cb32f6f7d515f72da6f10275a3f"
+      },
+      "container_expected": {
+        "name": "model.gpq",
+        "bytes": 1976262208,
+        "sha256": "42ab13f35509fba59d733861d0512bde8cc56d8bfa8463073e6bf9486f1d3d03"
+      },
+      "export_returncode": 0,
+      "manifest_actual": {
+        "bytes": 121206,
+        "sha256": "524c32c1db799a52fc8d2094d7dd6a4c48157cb32f6f7d515f72da6f10275a3f"
+      },
+      "manifest_bytes_equal": true,
+      "container_actual": {
+        "bytes": 1976262208,
+        "sha256": "42ab13f35509fba59d733861d0512bde8cc56d8bfa8463073e6bf9486f1d3d03"
+      },
+      "container_bytes_equal": true,
+      "container_sha256_equal": true,
+      "finished_utc": "2026-11-17T02:24:05.868162+00:00",
+      "elapsed_seconds": 7.049
+    },
+    {
+      "profile": "mixed",
+      "status": "PASS",
+      "started_utc": "2026-11-17T02:24:05.868583+00:00",
+      "errors": [],
+      "command": [
+        "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/reference-venv/bin/python",
+        "-B",
+        "-u",
+        "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/tools/qwen_full_assets.py",
+        "--source",
+        "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/qwen-source",
+        "--output",
+        "/tmp/gpgpu-5b34-repro-gate-final/mixed-ranked40/model.gpq",
+        "--profile",
+        "mixed",
+        "--capacity",
+        "256",
+        "--policy",
+        "ranked",
+        "--int4-count",
+        "40",
+        "--ranking",
+        "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/config/qwen-full-precision-v1.json"
+      ],
+      "export_log": "/tmp/gpgpu-5b34-repro-gate-final/mixed-ranked40/export.log",
+      "output": "/tmp/gpgpu-5b34-repro-gate-final/mixed-ranked40/model.gpq",
+      "manifest_expected": {
+        "path": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/config/qwen-full-mixed-assets-v1.json",
+        "bytes": 136495,
+        "sha256": "b4d5684892743f757f2b7473c60f9c83c148e5c7a48e07c9e927ced9bc2d6564"
+      },
+      "container_expected": {
+        "name": "model.gpq",
+        "bytes": 748641856,
+        "sha256": "de2323bcd3eaad2df5b243169a8d163c711f6e20df3bd0ca2583b45599c9a6aa"
+      },
+      "export_returncode": 0,
+      "manifest_actual": {
+        "bytes": 136495,
+        "sha256": "b4d5684892743f757f2b7473c60f9c83c148e5c7a48e07c9e927ced9bc2d6564"
+      },
+      "manifest_bytes_equal": true,
+      "container_actual": {
+        "bytes": 748641856,
+        "sha256": "de2323bcd3eaad2df5b243169a8d163c711f6e20df3bd0ca2583b45599c9a6aa"
+      },
+      "container_bytes_equal": true,
+      "container_sha256_equal": true,
+      "finished_utc": "2026-11-17T02:24:10.773519+00:00",
+      "elapsed_seconds": 4.905
+    }
+  ],
+  "errors": [],
+  "producer": {
+    "python": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/reference-venv/bin/python",
+    "exporter": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/tools/qwen_full_assets.py",
+    "ranking": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/config/qwen-full-precision-v1.json"
+  },
+  "producer_inputs": {
+    "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/tools/qwen_full_assets.py": {
+      "bytes": 8820,
+      "sha256": "909fcff98b89ce9f79f6613d45cf5577ef25f406edca18298545ad910d5b10c4"
+    },
+    "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/tools/qwen_assets.py": {
+      "bytes": 10021,
+      "sha256": "7d64d0dd421c24e98495b8ad2f4d16dd9174393407a9999dfadb0504f551bd63"
+    },
+    "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/config/qwen-full-precision-v1.json": {
+      "bytes": 11568,
+      "sha256": "be81a83305b7151a1365c8eaad40f7d8f9db77a793348363f9db25a8ccbd60e4"
+    }
+  },
+  "finished_utc": "2026-11-17T02:24:10.773810+00:00"
+}

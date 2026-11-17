@@ -1,0 +1,125 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm'
+make -C ../gpgpu-ops all
+make[1]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror tests/gpgpu-qwen-full.c llm.c layout.c asset.c qwen_asset.c hash.c qwen_storage.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/build/libgpgpu_ops.a -pthread -lm -o build/gpgpu-qwen-full
+python3 tools/tiny_reference.py
+5A78_REFERENCE=PASS {"1": {"names": ["prefill", "input-change", "sequence", "decode-0", "decode-1", "decode-2", "decode-3", "decode-4", "weight-change"], "greedy": [1, 1, 1, 1, 1, 1, 1, 1], "trace_tensors": 180}, "2": {"names": ["prefill", "input-change", "sequence", "decode-0", "decode-1", "decode-2", "decode-3", "decode-4", "weight-change"], "greedy": [3, 3, 3, 3, 3, 3, 1, 1], "trace_tensors": 333}, "4": {"names": ["prefill", "input-change", "sequence", "decode-0", "decode-1", "decode-2", "decode-3", "decode-4", "weight-change"], "greedy": [3, 3, 3, 3, 3, 3, 3, 3], "trace_tensors": 639}}
+./build/asset-test build/tiny-1.bin
+5A78_ASSET=PASS checks=129
+python3 tests/test_acceptance.py
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.059s
+
+OK
+python3 tests/test_qwen_full_acceptance.py
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.006s
+
+OK
+python3 -B tests/test_qwen_full_fixture.py
+host fixture 构建/日志目录：/tmp/build/qwen-full-fixture-9q1r08ty
+test_header_identity (__main__.FullFixture.test_header_identity) ... REJECT magic exit=1 guard=header line=74 PASS
+REJECT magic-terminator exit=1 guard=header line=74 PASS
+REJECT version exit=1 guard=header line=74 PASS
+REJECT layers exit=1 guard=header line=74 PASS
+REJECT vocab exit=1 guard=header line=74 PASS
+REJECT cases exit=1 guard=header line=74 PASS
+REJECT steps exit=1 guard=header line=74 PASS
+REJECT eos exit=1 guard=header line=74 PASS
+REJECT metadata-first exit=1 guard=metadata line=75 PASS
+REJECT metadata-last exit=1 guard=metadata line=75 PASS
+ok
+test_logit_ranges_missing_cases_and_tail (__main__.FullFixture.test_logit_ranges_missing_cases_and_tail) ... REJECT case-0-logits-own-start exit=1 guard=range line=83 PASS
+REJECT case-0-logits-teacher-middle exit=1 guard=range line=83 PASS
+REJECT case-0-logits-last-byte exit=1 guard=range line=83 PASS
+REJECT case-1-logits-own-start exit=1 guard=range line=83 PASS
+REJECT case-1-logits-teacher-middle exit=1 guard=range line=83 PASS
+REJECT case-1-logits-last-byte exit=1 guard=range line=83 PASS
+REJECT case-2-logits-own-start exit=1 guard=range line=83 PASS
+REJECT case-2-logits-teacher-middle exit=1 guard=range line=83 PASS
+REJECT case-2-logits-last-byte exit=1 guard=range line=83 PASS
+REJECT missing-case-1 exit=1 guard=read line=22 PASS
+REJECT missing-case-2 exit=1 guard=read line=22 PASS
+REJECT unexpected-tail-1 exit=1 guard=tail line=86 PASS
+REJECT unexpected-tail-4 exit=1 guard=tail line=86 PASS
+REJECT unexpected-tail-4096 exit=1 guard=tail line=86 PASS
+ok
+test_token_domains (__main__.FullFixture.test_token_domains) ... REJECT case-0-token-first-00025180 exit=1 guard=token line=79 PASS
+REJECT case-0-token-first-ffffffff exit=1 guard=token line=79 PASS
+REJECT case-0-token-last-00025180 exit=1 guard=token line=79 PASS
+REJECT case-0-token-last-ffffffff exit=1 guard=token line=79 PASS
+REJECT case-0-greedy-first-00025180 exit=1 guard=greedy line=80 PASS
+REJECT case-0-greedy-first-ffffffff exit=1 guard=greedy line=80 PASS
+REJECT case-0-greedy-last-00025180 exit=1 guard=greedy line=80 PASS
+REJECT case-0-greedy-last-ffffffff exit=1 guard=greedy line=80 PASS
+REJECT case-0-teacher-first-00025180 exit=1 guard=teacher line=81 PASS
+REJECT case-0-teacher-first-ffffffff exit=1 guard=teacher line=81 PASS
+REJECT case-0-teacher-last-00025180 exit=1 guard=teacher line=81 PASS
+REJECT case-0-teacher-last-ffffffff exit=1 guard=teacher line=81 PASS
+REJECT case-2-token-first-00025180 exit=1 guard=token line=79 PASS
+REJECT case-2-token-first-ffffffff exit=1 guard=token line=79 PASS
+REJECT case-2-token-last-00025180 exit=1 guard=token line=79 PASS
+REJECT case-2-token-last-ffffffff exit=1 guard=token line=79 PASS
+REJECT case-2-greedy-first-00025180 exit=1 guard=greedy line=80 PASS
+REJECT case-2-greedy-first-ffffffff exit=1 guard=greedy line=80 PASS
+REJECT case-2-greedy-last-00025180 exit=1 guard=greedy line=80 PASS
+REJECT case-2-greedy-last-ffffffff exit=1 guard=greedy line=80 PASS
+REJECT case-2-teacher-first-00025180 exit=1 guard=teacher line=81 PASS
+REJECT case-2-teacher-first-ffffffff exit=1 guard=teacher line=81 PASS
+REJECT case-2-teacher-last-00025180 exit=1 guard=teacher line=81 PASS
+REJECT case-2-teacher-last-ffffffff exit=1 guard=teacher line=81 PASS
+ok
+test_truncated_headers_and_indexes (__main__.FullFixture.test_truncated_headers_and_indexes) ... REJECT header-cut-0 exit=1 guard=read line=22 PASS
+REJECT header-cut-1 exit=1 guard=read line=22 PASS
+REJECT header-cut-7 exit=1 guard=read line=22 PASS
+REJECT header-cut-8 exit=1 guard=read line=22 PASS
+REJECT header-cut-9 exit=1 guard=read line=22 PASS
+REJECT header-cut-11 exit=1 guard=read line=22 PASS
+REJECT header-cut-12 exit=1 guard=read line=22 PASS
+REJECT header-cut-15 exit=1 guard=read line=22 PASS
+REJECT header-cut-16 exit=1 guard=read line=22 PASS
+REJECT header-cut-19 exit=1 guard=read line=22 PASS
+REJECT header-cut-20 exit=1 guard=read line=22 PASS
+REJECT header-cut-23 exit=1 guard=read line=22 PASS
+REJECT header-cut-24 exit=1 guard=read line=22 PASS
+REJECT header-cut-27 exit=1 guard=read line=22 PASS
+REJECT header-cut-28 exit=1 guard=read line=22 PASS
+REJECT header-cut-31 exit=1 guard=read line=22 PASS
+REJECT header-cut-32 exit=1 guard=read line=22 PASS
+REJECT header-cut-33 exit=1 guard=read line=22 PASS
+REJECT header-cut-63 exit=1 guard=read line=22 PASS
+REJECT case-0-start-partial-u32 exit=1 guard=read line=22 PASS
+REJECT case-0-tokens-partial-u32 exit=1 guard=read line=22 PASS
+REJECT case-0-greedy-partial-u32 exit=1 guard=read line=22 PASS
+REJECT case-0-teacher-partial-u32 exit=1 guard=read line=22 PASS
+REJECT case-2-start-partial-u32 exit=1 guard=read line=22 PASS
+REJECT case-2-tokens-partial-u32 exit=1 guard=read line=22 PASS
+REJECT case-2-greedy-partial-u32 exit=1 guard=read line=22 PASS
+REJECT case-2-teacher-partial-u32 exit=1 guard=read line=22 PASS
+REJECT partial-n-u32 exit=1 guard=read line=22 PASS
+ok
+test_u32_length_overflow_and_case_id (__main__.FullFixture.test_u32_length_overflow_and_case_id) ... REJECT case-0-n-fffffff8 exit=1 guard=case line=78 PASS
+REJECT case-0-n-00000000 exit=1 guard=case line=78 PASS
+REJECT case-0-n-00000039 exit=1 guard=case line=78 PASS
+REJECT case-2-n-fffffff8 exit=1 guard=case line=78 PASS
+REJECT case-2-n-00000000 exit=1 guard=case line=78 PASS
+REJECT case-2-n-00000039 exit=1 guard=case line=78 PASS
+REJECT wrong-id-0 exit=1 guard=case line=78 PASS
+REJECT wrong-id-1 exit=1 guard=case line=78 PASS
+REJECT wrong-id-2 exit=1 guard=case line=78 PASS
+ok
+test_valid_boundaries (__main__.FullFixture.test_valid_boundaries) ... ACCEPT minimum bytes=29172004 PASS
+ACCEPT maximum bytes=29172664 PASS
+ACCEPT mixed bytes=29172252 PASS
+ok
+FIXTURE_COUNTS accepted=3 rejected=85 executions=88
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.423s
+
+OK
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm'

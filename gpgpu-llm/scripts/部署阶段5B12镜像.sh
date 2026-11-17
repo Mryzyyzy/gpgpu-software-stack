@@ -19,7 +19,7 @@ make -C "$STACK/gpgpu-accel" KDIR="$OUT" BUILD_DIR="$DEST/module$suffix" W=1 -j4
  -I"$STACK/gpgpu-runtime/include" -I"$STACK/include/uapi" \
  "$STACK/gpgpu-runtime/gpgpu_runtime.c" "$STACK/gpgpu-ops/operators.c" \
  "$STACK/gpgpu-ops/stream.c" "$STACK/gpgpu-ops/quantize.c" \
- "$LLM/llm.c" "$LLM/layout.c" "$LLM/qwen_asset.c" "$LLM/hash.c" \
+ "$LLM/llm.c" "$LLM/layout.c" "$LLM/qwen_asset.c" "$LLM/hash.c" "$LLM/qwen_storage.c" \
  "$LLM/tests/gpgpu-qwen-test.c" -lm -o "$DEST/gpgpu-qwen-test$suffix"
 cp --reflink=auto "$STACK/gpgpu-accel/build/5p/rootfs$suffix.ext2" "$DEST/rootfs$suffix.ext2.new"
 put() {

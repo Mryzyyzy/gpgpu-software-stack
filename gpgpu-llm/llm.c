@@ -7,27 +7,30 @@
 #include <string.h>
 #include "include/gpgpu_llm.h"
 #include "include/gpgpu_qwen.h"
+#include "qwen_storage.h"
 
-/* 策略常量：每次最多524288 MAC，低于原1M周期预算；峰值2MiB。 */
-enum { QWEN_TILE_N=512, QWEN_TILE_K=1024, QWEN_TILE_BYTES=QWEN_TILE_N*QWEN_TILE_K*4 };
 enum activation {
     X0,X1,N1,Q0,K0,V0,QB,KB,QR,SCORE,PROB,ATT,O,R1,N2,G,U,ACT,DOWN,FINAL,LOGITS,NACT
 };
 struct gpgpu_llm_model {
     gpgpu_device *dev;             /* 借用，由调用方保证Destroy之前有效。 */
     gpgpu_llm_config cfg;          /* 固定值快照，Create之后不借host配置指针。 */
-    gpgpu_buffer *weight[GPGPU_LLM_MAX_WEIGHTS];      /* 拥有权重；embedding同时用于LM head。 */
-    gpgpu_buffer *key[4],*value[4]; /* 每层独立KV，按token/head/dim连续追加。 */
+    gpgpu_buffer *weight[GPGPU_QWEN_TENSOR_COUNT]; /* tiny拥有全部权重；archive模式只拥有小型F32参数。 */
+    gpgpu_buffer *key[GPGPU_QWEN_LAYERS],*value[GPGPU_QWEN_LAYERS]; /* 每层独立KV，按token/head/dim连续追加。 */
     gpgpu_buffer *arena,*tokens,*next;
     gpgpu_activation activation[NACT];
-    gpgpu_operator_session *op[19];
+    gpgpu_operator_session *op[20];
     gpgpu_llm_stats stats;
     uint32_t scale_bits;
-    /* archive权重借用只读映射；model只拥有固定2MiB tile，不把2GB资产
-     * 整体塞进单BO。所有中间激活仍留在GPU，host仅复制原始权重字节。 */
-    int wide;
-    gpgpu_llm_weight source[GPGPU_LLM_MAX_WEIGHTS];
-    gpgpu_buffer *tile,*embedding;
+    /* archive权重借用只读映射；provider拥有stream tile或resident storage。
+     * 权重打包工作区固定2MiB，不把2GB资产塞进普通BO或展开整模型FP32。
+     * 所有中间激活留在GPU；host仅准备权重格式及小型配置。 */
+    int wide,full;
+    gpgpu_qwen_archive *archive;
+    gpgpu_qwen_store *store;
+    gpgpu_buffer *partial;
+    gpgpu_llm_weight source[GPGPU_QWEN_TENSOR_COUNT];
+    gpgpu_buffer *embedding;
     float *pack,*wide_tap;size_t tap_capacity;
     float tap_values[2048];        /* 诊断下载有固定上界，不按不可信shape分配。 */
 };
@@ -68,7 +71,7 @@ static gpgpu_status tap(gpgpu_llm_model *m,gpgpu_llm_tap fn,void *ctx,
     return r==GPGPU_STATUS_OK?fn(ctx,layer,stage,values,count):r;
 }
 /* weight_index是用户态策略索引，绝不作为kernel隐式参数。tiny保持ID11
- * 常驻路径；真实模型走同一投影语义的ID14 FP32分块。K轴按顺序累加，
+ * 常驻路径；真实模型走同一投影语义的ID14 typed分块。K轴按顺序累加，
  * 第一个块覆盖C，后续C+=；没有host矩阵运算，也没有激活D2H往返。 */
 static gpgpu_status projection(gpgpu_llm_model *m,gpgpu_arg_binding x,
     unsigned weight_index,gpgpu_arg_binding y,uint32_t t,uint32_t n,uint32_t k)
@@ -79,22 +82,20 @@ static gpgpu_status projection(gpgpu_llm_model *m,gpgpu_arg_binding x,
         p.scalar[3]=t;p.scalar[4]=n;p.scalar[5]=k;
         return run(m,GPGPU_KERNEL_LM_HEAD,&p);
     }
-    const float *w=m->source[weight_index].data;
-    if(!w||m->source[weight_index].count!=(size_t)n*k)return GPGPU_STATUS_INVALID;
-    /* 上限先定死，2MiB=512*1024*4；每个dispatch <=524288 MAC，
-     * 不扩大设备watchdog。M=1让输入/输出view保持连续，不需新stride ABI。
-     * 同一W块上传一次，供本次所有token使用；Finish之后才复用tile。 */
-    for(uint32_t n0=0;n0<n;n0+=QWEN_TILE_N)for(uint32_t k0=0;k0<k;k0+=QWEN_TILE_K){
-        uint32_t tn=n-n0<QWEN_TILE_N?n-n0:QWEN_TILE_N,tk=k-k0<QWEN_TILE_K?k-k0:QWEN_TILE_K;
-        for(unsigned row=0;row<tn;row++)memcpy(m->pack+(size_t)row*tk,w+(size_t)(n0+row)*k+k0,tk*4);
-        gpgpu_status r=move(m,m->tile,0,m->pack,(size_t)tn*tk*4,0);
+    unsigned tiles=gpgpuQwenStoreTiles(m->store,weight_index);
+    if(!tiles)return GPGPU_STATUS_INVALID;
+    /* pack/驻留换窗统一在provider中，层只描述数学与依赖。一个W tile供
+     * 全部T行复用；M=1保持原连续schema，不把CPU激活带回host求积。 */
+    for(unsigned index=0;index<tiles;index++){
+        gpgpu_qwen_tile tile;gpgpu_status r=gpgpuQwenStoreBind(m->store,weight_index,index,&tile);
         if(r!=GPGPU_STATUS_OK)return r;
         for(unsigned row=0;row<t;row++){
-            gpgpu_operator_params p={0};p.binding[0]=x;p.binding[0].offset+=((size_t)row*k+k0)*4;
-            p.binding[1]=(gpgpu_arg_binding){m->tile,0};p.binding[3]=y;p.binding[3].offset+=((size_t)row*n+n0)*4;
-            p.scalar[4]=(uint64_t)tn<<32|1;
-            p.scalar[5]=((uint64_t)GPGPU_WEIGHT_F32<<32)|tk;
-            p.scalar[6]=GPGPU_QMAT_CACHE_A|(k0?GPGPU_QMAT_ACCUMULATE:0U);
+            gpgpu_operator_params p={0};p.binding[0]=x;p.binding[0].offset+=((size_t)row*k+tile.k0)*4;
+            p.binding[1]=tile.weight;p.binding[2]=tile.scale;
+            p.binding[3]=y;p.binding[3].offset+=((size_t)row*n+tile.n0)*4;
+            p.scalar[4]=(uint64_t)tile.n<<32|1;p.scalar[5]=(uint64_t)tile.format<<32|tile.k;
+            p.scalar[6]=GPGPU_QMAT_CACHE_A|(tile.k0?GPGPU_QMAT_ACCUMULATE:0U)|
+                (tile.format==GPGPU_WEIGHT_INT4?GPGPU_QMAT_CACHE_SCALE:0U);
             r=run(m,GPGPU_KERNEL_QMAT,&p);if(r!=GPGPU_STATUS_OK)return r;
         }
     }
@@ -141,12 +142,15 @@ static gpgpu_status rope(gpgpu_llm_model *m,gpgpu_arg_binding x,
 static gpgpu_status plan(gpgpu_llm_model *m)
 {
     uint64_t t=m->cfg.capacity,h=t*m->cfg.hidden*4,kv=t*m->cfg.kv_heads*m->cfg.head_dim*4;
-    uint64_t f=t*m->cfg.intermediate*4,score=t*t*m->cfg.heads*4;
+    /* 完整模型逐query复用score/prob，只需[Hq,1,capacity]。
+     * 但QR整批与已产生的ATT行都必须存活到最后一个query完成；若照搬
+     * 批量QK→批量PV的生命周期，下一query会覆盖上一query的ATT。 */
+    uint64_t f=t*m->cfg.intermediate*4,score=t*(m->full?1:t)*m->cfg.heads*4;
     gpgpu_activation a[NACT]={
         {h,0,0,201},{h,0,0,201},{h,0,1,4},
         {h,0,2,5},{kv,0,3,6},{kv,0,4,7},{h,0,5,8},{kv,0,6,9},
-        {h,0,8,11},{score,0,11,12},{score,0,12,13},
-        {h,0,13,14},{h,0,14,15},{h,0,15,21},{h,0,16,18},
+        {h,0,8,m->full?13:11},{score,0,11,12},{score,0,12,13},
+        {h,0,m->full?11:13,14},{h,0,14,15},{h,0,15,21},{h,0,16,18},
         {f,0,17,19},{f,0,18,19},{f,0,19,20},{h,0,20,21},
         {h,0,201,202},{(m->wide?1:t)*m->cfg.vocab*4,0,202,203}
     };
@@ -160,10 +164,11 @@ void gpgpuLlmDestroy(gpgpu_llm_model *m)
 {
     if(!m)return;
     /* 先结束session，再释放它可能访问的数据。Create部分失败也走同一路径。 */
-    for(unsigned i=0;i<19;i++)gpgpuOperatorClose(m->op[i]);
-    for(unsigned i=0;i<GPGPU_LLM_MAX_WEIGHTS;i++)gpgpuFree(m->weight[i]);
-    for(unsigned i=0;i<4;i++){gpgpuFree(m->key[i]);gpgpuFree(m->value[i]);}
-    gpgpuFree(m->tile);gpgpuFree(m->embedding);free(m->pack);free(m->wide_tap);
+    for(unsigned i=0;i<sizeof(m->op)/sizeof(m->op[0]);i++)gpgpuOperatorClose(m->op[i]);
+    for(unsigned i=0;i<GPGPU_QWEN_TENSOR_COUNT;i++)gpgpuFree(m->weight[i]);
+    for(unsigned i=0;i<GPGPU_QWEN_LAYERS;i++){gpgpuFree(m->key[i]);gpgpuFree(m->value[i]);}
+    gpgpuQwenStoreDestroy(m->store);gpgpuFree(m->partial);
+    gpgpuFree(m->embedding);free(m->pack);free(m->wide_tap);
     gpgpuFree(m->next);gpgpuFree(m->tokens);gpgpuFree(m->arena);free(m);
 }
 gpgpu_status gpgpuLlmCreate(gpgpu_device *d,const gpgpu_llm_config *c,
@@ -221,11 +226,14 @@ fail:
 }
 /* 先完成archive完整性门禁再分配GPU；只有小型norm/bias/RoPE常驻。
  * 大矩阵由archive借用，调用者必须保持archive和底层只读文件稳定。 */
-gpgpu_status gpgpuLlmCreateArchive(gpgpu_device *d,gpgpu_qwen_archive *archive,
-    unsigned layers,gpgpu_llm_model **out)
+static gpgpu_status create_archive(gpgpu_device *d,gpgpu_qwen_archive *archive,
+    unsigned layers,const gpgpu_qwen_options *options,int full,gpgpu_llm_model **out)
 {
-    if(!d||!archive||!out)return GPGPU_STATUS_INVALID;
+    if(!d||!archive||!out||!options||options->flags||options->reserved||options->residency>GPGPU_QWEN_RESIDENT)return GPGPU_STATUS_INVALID;
     *out=NULL;char error[128];
+    const gpgpu_llm_config *source_config=gpgpuQwenConfig(archive);
+    unsigned capacity=options->context?options->context:(source_config->capacity<64?source_config->capacity:64);
+    if(!capacity||capacity>source_config->capacity||capacity>GPGPU_QWEN_CONTEXT_LIMIT)return GPGPU_STATUS_INVALID;
     if(gpgpuQwenVerify(archive,layers,error,sizeof(error)))return GPGPU_STATUS_INVALID;
     gpgpu_compute_info info;gpgpu_status r=gpgpuGetComputeInfo(d,&info);
     if(r!=GPGPU_STATUS_OK)return r;
@@ -234,14 +242,18 @@ gpgpu_status gpgpuLlmCreateArchive(gpgpu_device *d,gpgpu_qwen_archive *archive,
     const uint64_t required=(UINT64_C(1)<<3)|(UINT64_C(1)<<4)|(UINT64_C(1)<<5)|
         (UINT64_C(1)<<6)|(UINT64_C(1)<<7)|(UINT64_C(1)<<9)|(UINT64_C(1)<<12)|
         (UINT64_C(1)<<13)|(UINT64_C(1)<<15);
+    uint64_t full_required=(UINT64_C(1)<<(GPGPU_KERNEL_ARGMAX-1))|(UINT64_C(1)<<(GPGPU_KERNEL_ARGMAX_MERGE-1));
+    if(full&&(info.fast_mask&full_required)!=full_required)return GPGPU_STATUS_INVALID;
     if(info.kernel_abi!=0x10000U||info.backend!=2||(info.fast_mask&required)!=required)return GPGPU_STATUS_INVALID;
     gpgpu_llm_model *m=calloc(1,sizeof(*m));if(!m)return GPGPU_STATUS_NO_MEMORY;
-    m->dev=d;m->cfg=*gpgpuQwenConfig(archive);m->cfg.layers=layers;m->wide=1;
+    m->dev=d;m->archive=archive;m->cfg=*source_config;m->cfg.layers=layers;m->cfg.capacity=capacity;m->wide=1;m->full=full;
     float scale=1.0f/sqrtf(m->cfg.head_dim);memcpy(&m->scale_bits,&scale,4);
-    m->tap_capacity=m->cfg.vocab;m->pack=malloc(QWEN_TILE_BYTES);
+    m->tap_capacity=m->cfg.vocab;
+    if((size_t)capacity*m->cfg.intermediate>m->tap_capacity)m->tap_capacity=(size_t)capacity*m->cfg.intermediate;
+    m->pack=malloc(GPGPU_QWEN_WORK_BYTES);
     m->wide_tap=malloc(m->tap_capacity*4);
     if(!m->pack||!m->wide_tap){r=GPGPU_STATUS_NO_MEMORY;goto fail;}
-    r=gpgpuMalloc(d,QWEN_TILE_BYTES,&m->tile);if(r!=GPGPU_STATUS_OK)goto fail;
+
     r=gpgpuMalloc(d,(size_t)m->cfg.capacity*m->cfg.hidden*4,&m->embedding);if(r!=GPGPU_STATUS_OK)goto fail;
     for(unsigned i=0;i<4+12*layers;i++){
         m->source[i]=gpgpuQwenWeight(archive,i);
@@ -259,14 +271,35 @@ gpgpu_status gpgpuLlmCreateArchive(gpgpu_device *d,gpgpu_qwen_archive *archive,
         r=gpgpuMalloc(d,bytes,&m->key[i]);if(r!=GPGPU_STATUS_OK)goto fail;
         r=gpgpuMalloc(d,bytes,&m->value[i]);if(r!=GPGPU_STATUS_OK)goto fail;
     }
+    r=gpgpuQwenStoreCreate(d,archive,options->residency,m->pack,&m->store);if(r!=GPGPU_STATUS_OK)goto fail;
+    m->stats.weight_storage_bytes=gpgpuQwenStoreBytes(m->store);m->stats.residency=gpgpuQwenStoreMode(m->store);
+    m->stats.layers=layers;m->stats.context=capacity;m->stats.profile=gpgpuQwenProfile(archive);
     r=plan(m);if(r!=GPGPU_STATUS_OK)goto fail;
     r=gpgpuMalloc(d,m->cfg.capacity*4,&m->tokens);if(r!=GPGPU_STATUS_OK)goto fail;
     const unsigned ids[]={4,5,6,7,8,10,13,14,16};
     for(unsigned i=0;i<sizeof(ids)/sizeof(ids[0]);i++){
         r=gpgpuOperatorOpen(d,ids[i],&m->op[ids[i]]);if(r!=GPGPU_STATUS_OK)goto fail;
     }
+    if(full){
+        r=gpgpuMalloc(d,4,&m->next);if(r!=GPGPU_STATUS_OK)goto fail;
+        r=gpgpuMalloc(d,((m->cfg.vocab+4095)/4096)*4,&m->partial);if(r!=GPGPU_STATUS_OK)goto fail;
+        r=gpgpuOperatorOpen(d,GPGPU_KERNEL_ARGMAX,&m->op[GPGPU_KERNEL_ARGMAX]);if(r!=GPGPU_STATUS_OK)goto fail;
+        r=gpgpuOperatorOpen(d,GPGPU_KERNEL_ARGMAX_MERGE,&m->op[GPGPU_KERNEL_ARGMAX_MERGE]);if(r!=GPGPU_STATUS_OK)goto fail;
+    }
     *out=m;return GPGPU_STATUS_OK;
 fail:gpgpuLlmDestroy(m);return r;
+}
+gpgpu_status gpgpuLlmCreateArchive(gpgpu_device *d,gpgpu_qwen_archive *a,unsigned layers,gpgpu_llm_model **out)
+{
+    gpgpu_qwen_options options={0,GPGPU_QWEN_STREAM,0,0};
+    if(!a)return GPGPU_STATUS_INVALID;
+    options.context=gpgpuQwenConfig(a)->capacity;if(options.context>16)options.context=16;
+    return create_archive(d,a,layers,&options,0,out);
+}
+gpgpu_status gpgpuLlmCreateFull(gpgpu_device *d,gpgpu_qwen_archive *a,const gpgpu_qwen_options *options,gpgpu_llm_model **out)
+{
+    const gpgpu_qwen_options defaults={0,GPGPU_QWEN_AUTO,0,0};
+    return create_archive(d,a,GPGPU_QWEN_LAYERS,options?options:&defaults,1,out);
 }
 gpgpu_status gpgpuLlmReset(gpgpu_llm_model *m)
 {
@@ -280,6 +313,46 @@ gpgpu_status gpgpuLlmGetStats(const gpgpu_llm_model *m,gpgpu_llm_stats *out)
 {
     if(!m||!out)return GPGPU_STATUS_INVALID;
     *out=m->stats;return GPGPU_STATUS_OK;
+}
+/* 完整profile按query执行QK/softmax/PV，避免长prefill把T²归约塞进
+ * 一个watchdog任务。KV不复制；causal绝对位置是pos+query。tap的score/
+ * prob在此profile按query回调[Hq,1,Tk]，其余阶段仍为完整[T,H/F]。 */
+static gpgpu_status attention_full(gpgpu_llm_model *m,unsigned layer,unsigned t,unsigned total,unsigned pos,
+    gpgpu_llm_tap fn,void *ctx)
+{
+    const gpgpu_llm_config *c=&m->cfg;
+    for(unsigned q=0;q<t;q++){
+        gpgpu_operator_params p={0};p.binding[0]=view(m,QR);p.binding[0].offset+=(size_t)q*c->hidden*4;
+        p.binding[1]=(gpgpu_arg_binding){m->key[layer],0};p.binding[2]=view(m,SCORE);
+        p.scalar[3]=(uint64_t)total<<32|1;p.scalar[4]=(uint64_t)c->head_dim<<32|(uint64_t)c->kv_heads<<16|c->heads;
+        p.scalar[5]=UINT64_C(1)<<32|m->scale_bits;p.scalar[6]=pos+q;
+        gpgpu_status r=run(m,GPGPU_KERNEL_QK,&p);if(r!=GPGPU_STATUS_OK)return r;
+        r=tap(m,fn,ctx,layer,LLM_SCORE,view(m,SCORE),(size_t)c->heads*total);if(r!=GPGPU_STATUS_OK)return r;
+        p=(gpgpu_operator_params){0};p.binding[0]=view(m,SCORE);p.binding[1]=view(m,PROB);p.scalar[2]=c->heads;p.scalar[3]=total;
+        r=run(m,GPGPU_KERNEL_SOFTMAX,&p);if(r!=GPGPU_STATUS_OK)return r;
+        r=tap(m,fn,ctx,layer,LLM_PROB,view(m,PROB),(size_t)c->heads*total);if(r!=GPGPU_STATUS_OK)return r;
+        p=(gpgpu_operator_params){0};p.binding[0]=view(m,PROB);p.binding[1]=(gpgpu_arg_binding){m->value[layer],0};
+        p.binding[2]=view(m,ATT);p.binding[2].offset+=(size_t)q*c->hidden*4;
+        p.scalar[3]=(uint64_t)total<<32|1;p.scalar[4]=(uint64_t)c->head_dim<<32|(uint64_t)c->kv_heads<<16|c->heads;
+        r=run(m,GPGPU_KERNEL_PV,&p);if(r!=GPGPU_STATUS_OK)return r;
+    }
+    return GPGPU_STATUS_OK;
+}
+/* 旧argmax每次<=4096，再以新增ID19读取候选并在GPU合并。CPU只接收
+ * 最终u32，不从下载logits里做greedy；平分按全局小ID选择。 */
+static gpgpu_status greedy_full(gpgpu_llm_model *m,uint32_t *token)
+{
+    unsigned v=m->cfg.vocab,groups=(v+4095)/4096;
+    for(unsigned group=0;group<groups;group++){
+        gpgpu_operator_params p={0};p.binding[0]=view(m,LOGITS);p.binding[0].offset+=(size_t)group*4096*4;
+        p.binding[1]=(gpgpu_arg_binding){m->partial,group*4};p.scalar[2]=1;p.scalar[3]=v-group*4096<4096?v-group*4096:4096;
+        gpgpu_status r=run(m,GPGPU_KERNEL_ARGMAX,&p);if(r!=GPGPU_STATUS_OK)return r;
+    }
+    gpgpu_operator_params p={0};p.binding[0]=view(m,LOGITS);p.binding[1]=(gpgpu_arg_binding){m->partial,0};
+    p.binding[2]=(gpgpu_arg_binding){m->next,0};p.scalar[3]=v;p.scalar[4]=4096;p.scalar[5]=groups;
+    gpgpu_status r=run(m,GPGPU_KERNEL_ARGMAX_MERGE,&p);if(r!=GPGPU_STATUS_OK)return r;
+    uint8_t raw[4];r=move(m,m->next,0,raw,4,1);if(r!=GPGPU_STATUS_OK)return r;
+    *token=gpgpu_kernel_le32(raw);return *token<v?GPGPU_STATUS_OK:GPGPU_STATUS_IO;
 }
 static gpgpu_status append_impl(gpgpu_llm_model *m,const uint32_t *tokens,uint32_t t,
     float *logits,size_t logits_count,uint32_t *next,gpgpu_llm_tap fn,void *ctx)
@@ -297,10 +370,16 @@ static gpgpu_status append_impl(gpgpu_llm_model *m,const uint32_t *tokens,uint32
     if(m->wide){
         /* 这是磁盘权重的行选择/传输，不在CPU计算embedding输出。
          * GPU查表仍用ID10；临时表只含本批原始行，索引映射回[0,T)。 */
-        uint32_t indices[GPGPU_LLM_MAX_CONTEXT];
+        uint32_t indices[GPGPU_QWEN_CONTEXT_LIMIT];
+        gpgpu_qwen_tensor table=gpgpuQwenTensor(m->archive,0);
         for(unsigned row=0;row<t;row++){
             indices[row]=row;
-            memcpy(m->pack+(size_t)row*h,m->source[0].data+(size_t)tokens[row]*h,h*4);
+            if(table.format==GPGPU_WEIGHT_F32)memcpy(m->pack+(size_t)row*h,(const float *)table.data+(size_t)tokens[row]*h,h*4);
+            else for(unsigned z=0;z<h;z++){
+                const uint8_t *raw=(const uint8_t *)table.data+((size_t)tokens[row]*h+z)*2;
+                uint32_t bits=((uint32_t)raw[0]|(uint32_t)raw[1]<<8)<<16;
+                memcpy(m->pack+(size_t)row*h+z,&bits,4); /* 仅BF16位拓宽，GPU仍执行embedding。 */
+            }
         }
         TRY(move(m,m->embedding,0,m->pack,(size_t)t*h*4,0));
         TRY(move(m,m->tokens,0,indices,t*4,0));
@@ -330,6 +409,10 @@ static gpgpu_status append_impl(gpgpu_llm_model *m,const uint32_t *tokens,uint32
         TRY(rope(m,view(m,KB),kc,t,c->kv_heads,pos));
         m->stats.kv_bytes_written+=(uint64_t)t*kv*8;
         TAP(l,LLM_K_ROPE,kc,(size_t)t*kv);
+        if(m->full){
+            TRY(attention_full(m,l,t,total,pos,fn,ctx));
+            TAP(l,LLM_ATTN,view(m,ATT),(size_t)t*h);
+        }else{
         p=(gpgpu_operator_params){0};p.binding[0]=view(m,QR);
         p.binding[1]=(gpgpu_arg_binding){m->key[l],0};p.binding[2]=view(m,SCORE);
         /* Tq=t仅本次新token，Tk=total覆盖旧KV+本次追加；GQA按
@@ -348,6 +431,7 @@ static gpgpu_status append_impl(gpgpu_llm_model *m,const uint32_t *tokens,uint32
         p.binding[1]=(gpgpu_arg_binding){m->value[l],0};p.binding[2]=view(m,ATT);
         p.scalar[3]=(uint64_t)total<<32|t;p.scalar[4]=(uint64_t)c->head_dim<<32|(uint64_t)c->kv_heads<<16|c->heads;
         TRY(run(m,GPGPU_KERNEL_PV,&p));TAP(l,LLM_ATTN,view(m,ATT),(size_t)t*h);
+        }
         TRY(projection(m,view(m,ATT),4+l*12+LLM_WO,view(m,O),t,h,h));
         TAP(l,LLM_O,view(m,O),(size_t)t*h);
         TRY(add(m,view(m,which_x),view(m,O),view(m,R1),t*h));
@@ -383,6 +467,11 @@ static gpgpu_status append_impl(gpgpu_llm_model *m,const uint32_t *tokens,uint32
     size_t check_offset=m->activation[LOGITS].offset+(logits?0:(size_t)(t-1)*c->vocab*4);
     TRY(move(m,m->arena,check_offset,checked,check_count*4,1));
     for(size_t i=0;i<check_count;i++)if(!isfinite(checked[i])){r=GPGPU_STATUS_IO;goto poison;}
+    if(m->full&&next){
+        uint32_t token;TRY(greedy_full(m,&token));
+        m->stats.valid_tokens=total;m->stats.append_calls++;*next=token;
+        return GPGPU_STATUS_OK;
+    }
     if(m->wide){
         /* 5B-2的唯一成功提交点：全词表末位置logits已经数值检查。
          * 不执行CPU argmax，不伪造token；完整生成策略留给5B-3。 */
@@ -416,4 +505,11 @@ gpgpu_status gpgpuLlmEvaluate(gpgpu_llm_model *m,const uint32_t *tokens,uint32_t
 {
     if(!m||!m->wide)return GPGPU_STATUS_INVALID;
     return append_impl(m,tokens,t,logits,count,NULL,fn,ctx);
+}
+
+gpgpu_status gpgpuLlmGenerateStep(gpgpu_llm_model *m,const uint32_t *tokens,uint32_t t,
+    float *logits,size_t count,uint32_t *next,gpgpu_llm_tap fn,void *ctx)
+{
+    if(!m||!m->full||!next)return GPGPU_STATUS_INVALID;
+    return append_impl(m,tokens,t,logits,count,next,fn,ctx);
 }

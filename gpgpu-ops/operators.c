@@ -21,7 +21,7 @@ static gpgpu_status validate(gpgpu_device *d,uint32_t id, const gpgpu_operator_p
     uint32_t addresses=0,writes=0;
     memset(args,0,64);
     gpgpu_status status;
-    if (!d||!params||params->flags||id<2||id>18)return GPGPU_STATUS_INVALID;
+    if (!d||!params||params->flags||id<2||id>GPGPU_KERNEL_ARGMAX_MERGE)return GPGPU_STATUS_INVALID;
     /* 在库构造的参数块中地址先留空；layout只读取标量和返回范围。
      * 不暴露runtime GPUVA，也不把Native结构直接memcpy到设备。 */
     for (unsigned i=0;i<7;i++)gpgpu_kernel_put64(args+i*8,params->scalar[i]);
@@ -71,7 +71,7 @@ struct gpgpu_operator_session {
 };
 gpgpu_status gpgpuOperatorOpen(gpgpu_device *d,uint32_t id,gpgpu_operator_session **out)
 {
-    if (!d||!out||id<2||id>18)return GPGPU_STATUS_INVALID;
+    if (!d||!out||id<2||id>GPGPU_KERNEL_ARGMAX_MERGE)return GPGPU_STATUS_INVALID;
     *out=NULL;
     gpgpu_compute_info info;
     gpgpu_status status=gpgpuGetComputeInfo(d,&info);

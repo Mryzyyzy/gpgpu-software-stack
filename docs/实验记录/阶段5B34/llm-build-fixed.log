@@ -1,0 +1,37 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm'
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror -c qwen_storage.c -o build/qwen_storage.o
+ar rcs build/libgpgpu_llm.a build/llm.o build/layout.o build/asset.o build/qwen_asset.o build/hash.o build/qwen_storage.o
+make -C ../gpgpu-ops all
+make[1]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+cc -std=c11 -O2 -Wall -Wextra -Werror contract.c tests/contract-test.c -o build/contract-test
+cc -std=c11 -O2 -Wall -Wextra -Werror tests/emit-package.c -o build/emit-package
+cc -std=c11 -O2 -Wall -Wextra -Werror tests/math-contract-test.c -o build/math-contract-test
+cc -std=c11 -O2 -Wall -Wextra -Werror -c operators.c -o build/operators.o
+cc -std=c11 -O2 -Wall -Wextra -Werror -c contract.c -o build/contract.o
+cc -std=c11 -O2 -Wall -Wextra -Werror -c quantize.c -o build/quantize.o
+cc -std=c11 -O2 -Wall -Wextra -Werror -c stream.c -o build/stream.o
+cc -std=c11 -O2 -Wall -Wextra -Werror -c chains.c -o build/chains.o
+ar rcs build/libgpgpu_ops.a build/operators.o build/contract.o build/quantize.o build/stream.o build/chains.o
+make[1]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror tests/gpgpu-tiny-test.c llm.c layout.c asset.c qwen_asset.c hash.c qwen_storage.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/build/libgpgpu_ops.a -pthread -lm -o build/gpgpu-tiny-test
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror tests/qwen-asset-test.c qwen_asset.c hash.c qwen_storage.c -lm -o build/qwen-asset-test
+/usr/bin/ld: /tmp/ccGZYA13.o: in function `window':
+qwen_storage.c:(.text+0x29): undefined reference to `gpgpuStorageUnmap'
+/usr/bin/ld: qwen_storage.c:(.text+0x5c): undefined reference to `gpgpuStorageMap'
+/usr/bin/ld: /tmp/ccGZYA13.o: in function `gpgpuQwenStoreDestroy':
+qwen_storage.c:(.text+0x2da): undefined reference to `gpgpuStorageUnmap'
+/usr/bin/ld: qwen_storage.c:(.text+0x2e9): undefined reference to `gpgpuStorageFree'
+/usr/bin/ld: qwen_storage.c:(.text+0x300): undefined reference to `gpgpuFree'
+/usr/bin/ld: /tmp/ccGZYA13.o: in function `gpgpuQwenStoreCreate':
+qwen_storage.c:(.text+0x6d9): undefined reference to `gpgpuGetMemoryLimits'
+/usr/bin/ld: qwen_storage.c:(.text+0x6f0): undefined reference to `gpgpuGetMemoryStats'
+/usr/bin/ld: qwen_storage.c:(.text+0x781): undefined reference to `gpgpuStorageAlloc'
+/usr/bin/ld: qwen_storage.c:(.text+0x7fb): undefined reference to `gpgpuMemcpyH2D'
+/usr/bin/ld: qwen_storage.c:(.text+0x81b): undefined reference to `gpgpuWait'
+/usr/bin/ld: qwen_storage.c:(.text+0x86e): undefined reference to `gpgpuMalloc'
+/usr/bin/ld: /tmp/ccGZYA13.o: in function `gpgpuQwenStoreBind':
+qwen_storage.c:(.text+0x9e0): undefined reference to `gpgpuMemcpyH2D'
+/usr/bin/ld: qwen_storage.c:(.text+0x9f7): undefined reference to `gpgpuWait'
+collect2: error: ld returned 1 exit status
+make: *** [Makefile:23: build/qwen-asset-test] Error 1
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm'

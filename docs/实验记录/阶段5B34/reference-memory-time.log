@@ -1,0 +1,23 @@
+	Command being timed: "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/reference-venv/bin/python /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/tools/qwen_full_reference.py --assets /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/5b34-reproduce-fixed/fp32 --original /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/5b34-reference-memory-original"
+	User time (seconds): 64.48
+	System time (seconds): 4.45
+	Percent of CPU this job got: 417%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:16.52
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3214208
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 130
+	Minor (reclaiming a frame) page faults: 782421
+	Voluntary context switches: 3665
+	Involuntary context switches: 5251
+	Swaps: 0
+	File system inputs: 1398504
+	File system outputs: 108008
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -1,0 +1,3 @@
+5B34_EXPORT_REPRODUCE_PROFILE=PASS fp32 {'bytes': 1976262208, 'sha256': '42ab13f35509fba59d733861d0512bde8cc56d8bfa8463073e6bf9486f1d3d03', 'manifest_equal': True, 'manifest_byte_equal': True}
+5B34_EXPORT_REPRODUCE_PROFILE=PASS mixed {'bytes': 748641856, 'sha256': 'de2323bcd3eaad2df5b243169a8d163c711f6e20df3bd0ca2583b45599c9a6aa', 'manifest_equal': True, 'manifest_byte_equal': True}
+5B34_EXPORT_REPRODUCE=PASS profiles=2
