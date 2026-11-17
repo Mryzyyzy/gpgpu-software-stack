@@ -1,0 +1,1 @@
+qemu-system-x86_64: -drive file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b56/runs/gpgpu-5b56-managed-third/rootfs.ext2,format=raw,if=none,id=root: Could not open temporary file '/var/tmp/vl.JML2Y3': Read-only file system

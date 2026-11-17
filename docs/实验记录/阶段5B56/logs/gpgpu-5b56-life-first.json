@@ -1,0 +1,58 @@
+{
+  "fast": 0,
+  "fallback": 0,
+  "suite": "life",
+  "diagnostic": false,
+  "seconds": 7.2682690230431035,
+  "host_maxrss_kib": 306204,
+  "command": [
+    "/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64",
+    "-M",
+    "q35,hpet=off",
+    "-global",
+    "q35-pcihost.pci-hole64-size=64G",
+    "-m",
+    "2G",
+    "-smp",
+    "2",
+    "-nographic",
+    "-monitor",
+    "none",
+    "-no-reboot",
+    "-snapshot",
+    "-kernel",
+    "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage",
+    "-append",
+    "console=ttyS0 root=/dev/vda rw nokaslr",
+    "-drive",
+    "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b56/runs/gpgpu-5b56-life-first/rootfs.ext2,format=raw,if=none,id=root",
+    "-device",
+    "virtio-blk-pci,drive=root",
+    "-device",
+    "gpgpu,addr=04.0,vram_size=64M,experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on,experimental-access=on,experimental-vram=on,experimental-kernel-abi=on,compute-backend=fast,compute-native-rne=on"
+  ],
+  "artifacts": {
+    "gpgpu-software-stack/gpgpu-accel/build/5b56/gpgpu-prefetch-start-life": {
+      "bytes": 110120,
+      "sha256": "e8b20758be18cfb6fb07a6d1fa3ba2e3f5109cf9d12f4c5af20db1da266162a5"
+    },
+    "gpgpu-software-stack/gpgpu-accel/build/5b56/module/gpgpu_accel.ko": {
+      "bytes": 343816,
+      "sha256": "a1e29487a223bd76eaed5a3fb10448770602f3f337b54101979ab8882446e0d0"
+    },
+    "gpgpu-software-stack/gpgpu-accel/build/5b56/runs/gpgpu-5b56-life-first/rootfs.ext2": {
+      "bytes": 100663296,
+      "sha256": "75db307855959b1c3c564ab551d2a81fc03eba34c9ccc05a3320e66b27ec7cc7"
+    },
+    "linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage": {
+      "bytes": 14980096,
+      "sha256": "65963d01ecd94b5712984b5ec71473bab867d51f8252fbba66bcca3b947827a5"
+    },
+    "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64": {
+      "bytes": 72722688,
+      "sha256": "9deae5156349504d7325963ade002a3f5e28f23e40a8f18603dc70d6b2246373"
+    }
+  },
+  "log_sha256": "e8c452128a189c393dfa24ead3830eec23e0584e2c1b4a8fe1f40edbeb0b3bee",
+  "lock_sha256": "720dbb853f82fc4a4f8fbebbcc2ce26cd8e66b8fda5bbd48a9b59bd82a4f6299"
+}

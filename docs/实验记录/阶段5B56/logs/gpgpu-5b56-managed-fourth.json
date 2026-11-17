@@ -1,0 +1,144 @@
+{
+  "rows": [
+    [
+      0,
+      2,
+      46,
+      0,
+      0,
+      0,
+      44336,
+      29993322,
+      473248,
+      0,
+      0,
+      46
+    ],
+    [
+      1,
+      2,
+      46,
+      0,
+      0,
+      46,
+      711,
+      36887389,
+      3091832,
+      188416,
+      4096,
+      46
+    ],
+    [
+      2,
+      2,
+      46,
+      0,
+      0,
+      46,
+      5340476,
+      12490596,
+      322545,
+      376832,
+      188416,
+      46
+    ],
+    [
+      3,
+      2,
+      0,
+      46,
+      1897333,
+      0,
+      956,
+      12129513,
+      30951,
+      376832,
+      368640,
+      46
+    ],
+    [
+      4,
+      2,
+      0,
+      46,
+      4240536,
+      46,
+      974,
+      11574157,
+      427227,
+      565248,
+      372736,
+      46
+    ],
+    [
+      5,
+      1,
+      45,
+      0,
+      0,
+      0,
+      1180,
+      11064750,
+      26106,
+      565248,
+      552960,
+      46
+    ]
+  ],
+  "fast": 7,
+  "fallback": 0,
+  "suite": "managed",
+  "diagnostic": false,
+  "seconds": 7.06653357896721,
+  "host_maxrss_kib": 307552,
+  "command": [
+    "/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64",
+    "-M",
+    "q35,hpet=off",
+    "-global",
+    "q35-pcihost.pci-hole64-size=64G",
+    "-m",
+    "2G",
+    "-smp",
+    "2",
+    "-nographic",
+    "-monitor",
+    "none",
+    "-no-reboot",
+    "-snapshot",
+    "-kernel",
+    "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage",
+    "-append",
+    "console=ttyS0 root=/dev/vda rw nokaslr",
+    "-drive",
+    "file=/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b56/runs/gpgpu-5b56-managed-fourth/rootfs.ext2,format=raw,if=none,id=root",
+    "-device",
+    "virtio-blk-pci,drive=root",
+    "-device",
+    "gpgpu,addr=04.0,vram_size=64M,experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on,experimental-access=on,experimental-vram=on,experimental-kernel-abi=on,compute-backend=fast,compute-native-rne=on"
+  ],
+  "artifacts": {
+    "gpgpu-software-stack/gpgpu-accel/build/5b56/gpgpu-qwen-managed": {
+      "bytes": 113720,
+      "sha256": "29bdafb8cad2af49633ad14b16b06519119c488d0b34b76d6e13b35235c76c81"
+    },
+    "gpgpu-software-stack/gpgpu-accel/build/5b56/module/gpgpu_accel.ko": {
+      "bytes": 343304,
+      "sha256": "ea9c645e0694fadb296557d678462e10cdbd36d804605171f0c717574cc87fb6"
+    },
+    "gpgpu-software-stack/gpgpu-accel/build/5b56/runs/gpgpu-5b56-managed-fourth/rootfs.ext2": {
+      "bytes": 100663296,
+      "sha256": "cfaca90c65d12e7be55c1436063eeb3339242d678896073b21159a903a19369f"
+    },
+    "linux-7.2/build-gpgpu-4b0/arch/x86/boot/bzImage": {
+      "bytes": 14980096,
+      "sha256": "65963d01ecd94b5712984b5ec71473bab867d51f8252fbba66bcca3b947827a5"
+    },
+    "qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64": {
+      "bytes": 72722688,
+      "sha256": "9deae5156349504d7325963ade002a3f5e28f23e40a8f18603dc70d6b2246373"
+    }
+  },
+  "log_sha256": "c2f4431ea367890d65bf48b34b530afe57aa3cefcca20c9b8b4cfdb8110587b2",
+  "lock_sha256": "720dbb853f82fc4a4f8fbebbcc2ce26cd8e66b8fda5bbd48a9b59bd82a4f6299"
+}

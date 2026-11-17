@@ -8,6 +8,7 @@
 #include <linux/dma-mapping.h>
 #include <linux/dma-map-ops.h>
 #include <linux/hmm.h>
+#include <linux/ktime.h>
 #include <linux/mm.h>
 #include <linux/sched/mm.h>
 #include <linux/userfaultfd_k.h>
@@ -80,7 +81,7 @@ static void gpgpu_userptr_release_pages(struct gpgpu_fault_lease *lease)
             gpgpu_userptr_trace(lease,NULL,GPGPU_TRACE_MEM_REVOKE,lease->first,0);
             revoked = true;
         }
-        /* PRIVATE只有页引用，没有FOLL_PIN/DMA map。先前的空根/停止ACK
+        /* PRIVATE只有页引用，没有FOLL_PIN/DMA map。未发布根不可达，或已有停止ACK，
          * 已禁止SIMT再访问该槽，put才允许MM迁移/回收；此处绝不取pool gate。 */
         if (is_device_private_page(lease->pages[i])) {
             put_page(lease->pages[i]);
@@ -165,6 +166,25 @@ static bool invalidate(struct mmu_interval_notifier *ni,
             gpgpu_fault_abort(up->gpu, lease->image, -ESRCH);
             gpgpu_userptr_release_pages(lease);
         } else if (resident) {
+            unsigned long irqflags;
+            bool unpublished;
+
+            /* 准备页尚未发布：与run_job的started转换共用ring锁。此时无DMA
+             * 可达，直接取消私有根并归还pin；不能拿另一个pending的token暂停。
+             * 已启动任务仍走旧QUIESCE/INSTALL_ROOT ACK路径。 */
+            spin_lock_irqsave(&up->gpu->ring_lock, irqflags);
+            unpublished = !lease->started;
+            if (unpublished) {
+                lease->cancelled = true;
+                lease->image->userptr_revoked = true;
+                gpgpu_vm_userptr_clear(lease->image, lease->first, lease->bytes);
+            }
+            spin_unlock_irqrestore(&up->gpu->ring_lock, irqflags);
+            if (unpublished) {
+                gpgpu_userptr_release_pages(lease);
+                gpgpu_count(up->gpu, GS_UP_REVOKED, 1);
+                goto invalidate_done;
+            }
             ret = gpgpu_fault_quiesce(lease);
             if (ret < 0) {
                 /* 无ACK不释放仍可达页；reset统一路径确认停止后才能回收。 */
@@ -184,6 +204,7 @@ static bool invalidate(struct mmu_interval_notifier *ni,
             gpgpu_count(up->gpu, GS_UP_REVOKED, 1);
         }
     }
+invalidate_done:
     mutex_unlock(&up->lease_lock);
     if (wake)
         gpgpu_fault_kick(up->gpu);
@@ -811,8 +832,9 @@ static int repair_page(struct gpgpu_fault_lease *lease, const u8 *record, u64 va
 {
     struct gpgpu_userptr *up = lease->up;
     struct gpgpu_accel *gpu = lease->ctx->gpu;
-    u64 token = get_unaligned_le64(record + GPGPU_V3_F_TOKEN);
-    u32 info = get_unaligned_le32(record + GPGPU_V3_F_INFO);
+    bool preparing = !record; /* NULL明确表示未发布准备，不制造假fault记录。 */
+    u64 token = record ? get_unaligned_le64(record + GPGPU_V3_F_TOKEN) : 0;
+    u32 info = record ? get_unaligned_le32(record + GPGPU_V3_F_INFO) : GPGPU_V2_FAULT_ACCESS_R;
     u32 access = info & (GPGPU_V2_FAULT_ACCESS_R | GPGPU_V2_FAULT_ACCESS_W);
     u32 engine = lease->compute ? GPGPU_V2_FAULT_ENGINE_COMPUTE : GPGPU_V2_FAULT_ENGINE_COPY;
     unsigned slot, retries;
@@ -825,25 +847,28 @@ static int repair_page(struct gpgpu_fault_lease *lease, const u8 *record, u64 va
     mutex_lock(&up->lease_lock);
     if (!lease->cancelled && !READ_ONCE(up->dying) && drm_dev_enter(&gpu->drm, &idx)) {
         spin_lock_irqsave(&gpu->ring_lock, flags);
-        if (gpgpu_fault_matches(gpu, lease, record)) ret = 0;
+        if (preparing ? (!lease->started && lease->prepare_on_start &&
+                         !gpu->stopping && lease->ctx->vm_epoch == gpu->reset_epoch) :
+                         gpgpu_fault_matches(gpu, lease, record)) ret = 0;
         spin_unlock_irqrestore(&gpu->ring_lock, flags);
         drm_dev_exit(idx);
     }
     mutex_unlock(&up->lease_lock);
     if (ret) return ret;
-    if (get_unaligned_le16(record + GPGPU_V3_F_VERSION) != GPGPU_V3_FAULT_VERSION ||
+    if (!preparing && (get_unaligned_le16(record + GPGPU_V3_F_VERSION) != GPGPU_V3_FAULT_VERSION ||
         get_unaligned_le16(record + GPGPU_V3_F_SIZE) != GPGPU_V3_FAULT_BYTES || record[63] ||
         info != ((engine << GPGPU_V2_FAULT_ENGINE_SHIFT) |
                  (GPGPU_V2_FAULT_UNMAPPED << GPGPU_V2_FAULT_REASON_SHIFT) |
                  (lease->compute ? access : (lease->write ? GPGPU_V2_FAULT_ACCESS_W : GPGPU_V2_FAULT_ACCESS_R))) ||
         (lease->compute && (access != GPGPU_V2_FAULT_ACCESS_R && access != GPGPU_V2_FAULT_ACCESS_W)) ||
         (lease->compute && access == GPGPU_V2_FAULT_ACCESS_W && !lease->write) ||
-        va < lease->first || va - lease->first >= lease->bytes)
+        va < lease->first || va - lease->first >= lease->bytes))
         return -EFAULT;
+    if (va < lease->first || va - lease->first >= lease->bytes) return -EFAULT;
     slot = (va - lease->first) / PAGE_SIZE;
     /* 可选邻页可能已由同租期的前次fault补过，不重复pin/map。 */
     mutex_lock(&up->lease_lock);
-    ret = optional && lease->pages[slot] ? 1 : 0;
+    ret = (optional || preparing) && lease->pages[slot] ? 1 : 0;
     mutex_unlock(&up->lease_lock);
     if (ret) return 0;
     if (!mmget_not_zero(up->mm)) return -ESRCH;
@@ -863,9 +888,21 @@ static int repair_page(struct gpgpu_fault_lease *lease, const u8 *record, u64 va
         long pinned = 0;
         bool page_write = lease->write;
 
+        if (preparing && ktime_get_ns() >= lease->prepare_deadline_ns) {
+            ret = -ETIMEDOUT;
+            break;
+        }
         range.notifier_seq = mmu_interval_read_begin(&up->notifier);
         generation = atomic64_read(&up->generation);
-        mmap_read_lock(up->mm);
+        if (preparing) {
+            /* 预备阶段不无限等待竞争者的mmap写锁；原demand路径语义保持。 */
+            if (!mmap_read_trylock(up->mm)) {
+                ret = -EAGAIN;
+                gpgpu_count(gpu, GS_UP_RETRIES, 1);
+                cond_resched();
+                continue;
+            }
+        } else mmap_read_lock(up->mm);
         if (lease->compute) {
             struct vm_area_struct *vma = find_vma(up->mm, va);
 
@@ -935,7 +972,8 @@ static int repair_page(struct gpgpu_fault_lease *lease, const u8 *record, u64 va
         if (!private_page) gpgpu_count(gpu, GS_UP_PINS, 1);
         if (!optional) gpgpu_fault_gate(gpu, 2); /* 已pin但尚未安装：MM可改变PFN，必须read_retry。 */
         mutex_lock(&up->lease_lock);
-        if (lease->cancelled || READ_ONCE(up->dying) || lease->resume_pending) {
+        if (lease->cancelled || READ_ONCE(up->dying) || lease->resume_pending ||
+            (preparing && ktime_get_ns() >= lease->prepare_deadline_ns)) {
             ret = -ESTALE;
             goto unpin;
         }
@@ -966,7 +1004,10 @@ static int repair_page(struct gpgpu_fault_lease *lease, const u8 *record, u64 va
             if (dma_mapping_error(&gpu->pdev->dev, dma)) { ret = -EIO; goto unpin; }
         }
         spin_lock_irqsave(&gpu->ring_lock, flags);
-        if (!gpgpu_fault_matches(gpu, lease, record) || (token < lease->last_token || (!optional && token == lease->last_token))) {
+        if (preparing ? (lease->started || lease->cancelled || gpu->stopping ||
+                         lease->ctx->vm_epoch != gpu->reset_epoch) :
+            (!gpgpu_fault_matches(gpu, lease, record) || token < lease->last_token ||
+             (!optional && token == lease->last_token))) {
             ret = -ESTALE;
             spin_unlock_irqrestore(&gpu->ring_lock, flags);
             if (!private_page) dma_unmap_page(&gpu->pdev->dev, dma, PAGE_SIZE, DMA_BIDIRECTIONAL);
@@ -980,26 +1021,35 @@ static int repair_page(struct gpgpu_fault_lease *lease, const u8 *record, u64 va
             gpgpu_count(gpu, GS_UP_PRIVATE, 1);
             gpgpu_count(gpu, GS_PRIVATE_PTES, 1);
         } else gpgpu_vm_userptr_page(lease->image, va, dma, page_write);
-        control_identity(gpu, record);
-        control64(gpu, GPGPU_V3_REG_CONTROL_ROOT_LO, lease->image->root.dma);
-        control64(gpu, GPGPU_V3_REG_CONTROL_GEN_LO, ++gpu->hw_generation);
-        dma_wmb();
-        ret = optional && gpgpu_fault_take_injection(gpu, 6) ? -EIO :
-              control_command(gpu, GPGPU_V3_CONTROL_INSTALL_ROOT);
-        if (ret) {
-            gpgpu_count(gpu, GS_UP_ACK_FAILURES, 1);
-            ret = -EREMOTEIO; /* 根/PTE已改变但ACK不可信，绝不能按可选页失败忽略。 */
+        if (!preparing) {
+            control_identity(gpu, record);
+            control64(gpu, GPGPU_V3_REG_CONTROL_ROOT_LO, lease->image->root.dma);
+            control64(gpu, GPGPU_V3_REG_CONTROL_GEN_LO, ++gpu->hw_generation);
+            dma_wmb();
+            ret = optional && gpgpu_fault_take_injection(gpu, 6) ? -EIO :
+                  control_command(gpu, GPGPU_V3_CONTROL_INSTALL_ROOT);
+            if (ret) {
+                gpgpu_count(gpu, GS_UP_ACK_FAILURES, 1);
+                ret = -EREMOTEIO; /* 根/PTE已改变但ACK不可信，绝不能按可选页失败忽略。 */
+            }
+        } else {
+            /* 根仍由job独占、尚未被硬件安装；不发维护命令、不消耗fault token。
+             * run_job的首次根安装及dma_wmb承担发布，notifier可在此前撤销。 */
+            ret = 0;
+            gpgpu_count(gpu, GS_START_PREP_PAGES, 1);
         }
         /* 从写PTE起就把页所有权转给租期；即使ACK失败也由abort确认停止后归还，
          * 不能在不知道设备是否已读取PTE时立即unmap一个仍可能可达的页。 */
-        lease->last_token = token;
+        if (!preparing) lease->last_token = token;
         lease->generation = generation;
         lease->pages[slot] = page;
         lease->dma[slot] = dma;
         if (lease->writable) lease->writable[slot] = page_write;
         if (!private_page) gpgpu_count(gpu, GS_UP_DMA, 1);
-        remember_trace(lease,record);
-        gpgpu_userptr_trace(lease,record,GPGPU_TRACE_MEM_INSTALL,va,ret);
+        if (!preparing) {
+            remember_trace(lease,record);
+            gpgpu_userptr_trace(lease,record,GPGPU_TRACE_MEM_INSTALL,va,ret);
+        }
         spin_unlock_irqrestore(&gpu->ring_lock, flags);
         drm_dev_exit(commit_idx);
         mutex_unlock(&up->lease_lock);
@@ -1016,6 +1066,36 @@ unpin:
         gpgpu_count(gpu, GS_UP_RETRIES, 1);
     }
     mmput(up->mm);
+    return ret;
+}
+
+/* scheduler在原依赖之后调用，整个登记区段就是显式准备集合。范围在准入时
+ * 限为64页，每页复用同一HMM/read_retry/GUP/DMA或PRIVATE引用提交点。
+ * 无硬件根时失败无需伪造停止ACK；free_job仍先排空租期再发外部done。
+ * 页只活到这一任务终态，下一任务必须重新证明，不能把驻留当作PTE warm。 */
+int gpgpu_userptr_prefetch_start(struct gpgpu_fault_lease *lease)
+{
+    struct gpgpu_accel *gpu = lease->ctx->gpu;
+    u64 start;
+    unsigned i;
+    int ret = 0;
+
+    if (!lease->prepare_on_start) return 0;
+    start = ktime_get_ns();
+    lease->prepare_deadline_ns = start + (u64)GPGPU_PREFETCH_START_TIMEOUT_MS * NSEC_PER_MSEC;
+    gpgpu_count(gpu, GS_START_PREP_JOBS, 1);
+    for (i = 0; i < lease->n; i++) {
+        ret = repair_page(lease, NULL, lease->first + (u64)i * PAGE_SIZE, false);
+        if (ret) break;
+        /* 专用于准备路径的单次诊断门闩：首张叶表已存在，但硬件根尚未
+         * 发布。MM失效必须能撤销这张表并归还页；不能等待尚不存在的fault。 */
+        if (!i) gpgpu_fault_gate(gpu, 6);
+    }
+    /* 即使仅登记一页，最后一次提交/诊断停顿后也必须再检查预算。
+     * 否则没有“下一页”触发deadline检查，超时准备可能误报成功。 */
+    if (!ret && ktime_get_ns() >= lease->prepare_deadline_ns) ret = -ETIMEDOUT;
+    gpgpu_count(gpu, GS_START_PREP_NS, ktime_get_ns() - start);
+    if (ret) gpgpu_count(gpu, GS_START_PREP_ERRORS, 1);
     return ret;
 }
 
@@ -1149,12 +1229,15 @@ struct gpgpu_fault_lease *gpgpu_userptr_prepare(struct gpgpu_file *ctx,
     if ((flags & GPGPU_SUBMIT_PRIVATE) && !gpgpu_migrate_policy_enabled(gpu)) return ERR_PTR(-EOPNOTSUPP);
     range = lookup(ctx, id);
     if (!range || READ_ONCE(range->dying)) return ERR_PTR(-ENOENT);
+    if ((flags & GPGPU_SUBMIT_PREFETCH_ON_START) &&
+        range->bytes / PAGE_SIZE > GPGPU_PREFETCH_START_MAX_PAGES) return ERR_PTR(-E2BIG);
     if (down_trylock(&gpu->fault_slot)) return ERR_PTR(-EBUSY);
     lease = kzalloc(sizeof(*lease), GFP_KERNEL);
     if (!lease) goto slot;
     lease->up = range;
     lease->ctx = ctx;
     lease->compute = true;
+    lease->prepare_on_start = flags & GPGPU_SUBMIT_PREFETCH_ON_START;
     lease->private = flags & GPGPU_SUBMIT_PRIVATE;
     lease->prefetch = flags & GPGPU_SUBMIT_PREFETCH_16 ? 16 :
                       flags & GPGPU_SUBMIT_PREFETCH_4 ? 4 : 1;

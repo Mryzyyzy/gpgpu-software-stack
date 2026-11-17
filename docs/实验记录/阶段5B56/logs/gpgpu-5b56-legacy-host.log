@@ -1,0 +1,4 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-runtime'
+cc -O2 -g -Wall -Wextra -Werror -Iinclude -I../gpgpu-kmd/include/uapi -I../include/uapi -D_GNU_SOURCE -DGPGPU_RUNTIME_LEGACY -c gpgpu_runtime_legacy.c -o gpgpu_runtime_legacy.o
+cc -O2 -g -Wall -Wextra -Werror -Iinclude -I../gpgpu-kmd/include/uapi -I../include/uapi -D_GNU_SOURCE -DGPGPU_RUNTIME_LEGACY gpgpu_runtime_legacy.o tests/gpgpu-smoke.c -pthread -o gpgpu-smoke
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-runtime'

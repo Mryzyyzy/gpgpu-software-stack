@@ -1,0 +1,31 @@
+{
+  "records": [
+    {
+      "round": 0,
+      "phase": "export_pack_full",
+      "ns": 3921563832,
+      "model_sha256": "de2323bcd3eaad2df5b243169a8d163c711f6e20df3bd0ca2583b45599c9a6aa",
+      "bytes": 748641856
+    },
+    {
+      "round": 1,
+      "phase": "export_pack_full",
+      "ns": 2988201702,
+      "model_sha256": "de2323bcd3eaad2df5b243169a8d163c711f6e20df3bd0ca2583b45599c9a6aa",
+      "bytes": 748641856
+    },
+    {
+      "round": 2,
+      "phase": "export_pack_full",
+      "ns": 2995866714,
+      "model_sha256": "de2323bcd3eaad2df5b243169a8d163c711f6e20df3bd0ca2583b45599c9a6aa",
+      "bytes": 748641856
+    }
+  ],
+  "tokenizer_open_ns": 198623763,
+  "threads": 1,
+  "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "pid": 11,
+  "export_includes": "source SHA verification, pack, disk write, final SHA; excludes Python import",
+  "source_sha256": "7fc77790c7c91fad19933e8d695f0f0bcf68dd09fb7c702e00f4443d8c52978e"
+}

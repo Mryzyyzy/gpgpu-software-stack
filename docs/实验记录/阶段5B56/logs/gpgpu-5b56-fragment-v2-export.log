@@ -1,0 +1,2 @@
+There was a problem when trying to write in your cache folder (/home/yzy/.cache/huggingface/hub). You should set the environment variable TRANSFORMERS_CACHE to a writable directory.
+5B56_FRAGMENT_EXPORT=PASS {'bytes': 179712, 'sha256': 'cce77929c15f102bb08e807bb484d4b8b176996dadd135fed49a632b664b0756'}

@@ -3,6 +3,7 @@
  * host只做标量配置、token范围检查和bias重复排布；中间张量留在GPU BO。
  * 权重装载与层执行顺序分开，tiny和后续受控真实权重采用相同层语义。 */
 #include <math.h>
+#include <time.h>
 #include <stdlib.h>
 #include <string.h>
 #include "include/gpgpu_llm.h"
@@ -22,6 +23,10 @@ struct gpgpu_llm_model {
     gpgpu_operator_session *op[20];
     gpgpu_llm_stats stats;
     uint32_t scale_bits;
+    int profiling; unsigned profile_bucket;
+    uint64_t layer_started; gpgpu_llm_profile profile;
+    uint64_t verify_ns; /* 生命周期统计；ProfileReset只清本轮，不抹掉Create校验成本。 */
+    gpgpu_llm_profile_observer observer; void *observer_context;
     /* archive权重借用只读映射；provider拥有stream tile或resident storage。
      * 权重打包工作区固定2MiB，不把2GB资产塞进普通BO或展开整模型FP32。
      * 所有中间激活留在GPU；host仅准备权重格式及小型配置。 */
@@ -34,6 +39,24 @@ struct gpgpu_llm_model {
     float *pack,*wide_tap;size_t tap_capacity;
     float tap_values[2048];        /* 诊断下载有固定上界，不按不可信shape分配。 */
 };
+static uint64_t llm_clock_ns(void)
+{
+    struct timespec t; clock_gettime(CLOCK_MONOTONIC,&t);
+    return (uint64_t)t.tv_sec*1000000000+t.tv_nsec;
+}
+static void profile_begin(gpgpu_llm_model *m,unsigned bucket)
+{
+    m->profile_bucket=bucket;
+    if (!m->profiling) return;
+    if (m->observer) m->observer(m->observer_context,bucket,1);
+    m->layer_started=llm_clock_ns();
+}
+static void profile_end(gpgpu_llm_model *m)
+{
+    if (!m->profiling) return;
+    m->profile.layer_ns[m->profile_bucket]+=llm_clock_ns()-m->layer_started;
+    if (m->observer) m->observer(m->observer_context,m->profile_bucket,0);
+}
 /* arena只有一个物理BO，view携带字节offset；所有算子的精确范围检查
  * 仍由算子库/runtime执行，计划中的逻辑死亡不等于解除GPUVA映射。 */
 static gpgpu_arg_binding view(gpgpu_llm_model *m,unsigned index)
@@ -45,17 +68,27 @@ static gpgpu_arg_binding weight(gpgpu_llm_model *m,unsigned l,unsigned index)
 static gpgpu_status move(gpgpu_llm_model *m,gpgpu_buffer *b,size_t offset,
                           void *host,size_t bytes,int read)
 {
+    uint64_t started=m->profiling?llm_clock_ns():0;
     gpgpu_job j;
     gpgpu_status r=read?gpgpuMemcpyD2H(host,b,offset,bytes,&j):
                         gpgpuMemcpyH2D(b,offset,host,bytes,&j);
-    return r==GPGPU_STATUS_OK?gpgpuWait(m->dev,j,UINT64_MAX):r;
+    if (r==GPGPU_STATUS_OK) r=gpgpuWait(m->dev,j,UINT64_MAX);
+    if(m->profiling){m->profile.move_ns+=llm_clock_ns()-started;
+        if(r==GPGPU_STATUS_OK){if(read)m->profile.d2h_bytes+=bytes;else m->profile.h2d_bytes+=bytes;}}
+    return r;
 }
 /* 每个session最多一个在途job。Finish等待原fence并消费结果，下一次
  * 复用args/arena之前已经确认终态；失败不会悄悄切换CPU或重放整个层。 */
 static gpgpu_status run(gpgpu_llm_model *m,unsigned id,gpgpu_operator_params *p)
 {
+    uint64_t begin=m->profiling?llm_clock_ns():0;
     gpgpu_status r=gpgpuOperatorEnqueue(m->op[id],p);
+    uint64_t submitted=m->profiling?llm_clock_ns():0;
     if(r==GPGPU_STATUS_OK)r=gpgpuOperatorFinish(m->op[id]);
+    if(m->profiling){
+        gpgpu_llm_op_profile *q=&m->profile.op[m->profile_bucket][id];
+        q->calls++; q->submit_ns+=submitted-begin; q->wait_ns+=llm_clock_ns()-submitted;
+    }
     if(r==GPGPU_STATUS_OK)m->stats.dispatches++;
     return r;
 }
@@ -87,7 +120,9 @@ static gpgpu_status projection(gpgpu_llm_model *m,gpgpu_arg_binding x,
     /* pack/驻留换窗统一在provider中，层只描述数学与依赖。一个W tile供
      * 全部T行复用；M=1保持原连续schema，不把CPU激活带回host求积。 */
     for(unsigned index=0;index<tiles;index++){
+        uint64_t begin=m->profiling?llm_clock_ns():0;
         gpgpu_qwen_tile tile;gpgpu_status r=gpgpuQwenStoreBind(m->store,weight_index,index,&tile);
+        if(m->profiling)m->profile.weight_ns[m->profile_bucket]+=llm_clock_ns()-begin;
         if(r!=GPGPU_STATUS_OK)return r;
         for(unsigned row=0;row<t;row++){
             gpgpu_operator_params p={0};p.binding[0]=x;p.binding[0].offset+=((size_t)row*k+tile.k0)*4;
@@ -234,7 +269,9 @@ static gpgpu_status create_archive(gpgpu_device *d,gpgpu_qwen_archive *archive,
     const gpgpu_llm_config *source_config=gpgpuQwenConfig(archive);
     unsigned capacity=options->context?options->context:(source_config->capacity<64?source_config->capacity:64);
     if(!capacity||capacity>source_config->capacity||capacity>GPGPU_QWEN_CONTEXT_LIMIT)return GPGPU_STATUS_INVALID;
+    uint64_t verify_started=llm_clock_ns();
     if(gpgpuQwenVerify(archive,layers,error,sizeof(error)))return GPGPU_STATUS_INVALID;
+    uint64_t verify_ns=llm_clock_ns()-verify_started;
     gpgpu_compute_info info;gpgpu_status r=gpgpuGetComputeInfo(d,&info);
     if(r!=GPGPU_STATUS_OK)return r;
     /* 真实尺寸使用fast；builtin的小规模正确性仍由5A三路门禁覆盖。
@@ -246,6 +283,7 @@ static gpgpu_status create_archive(gpgpu_device *d,gpgpu_qwen_archive *archive,
     if(full&&(info.fast_mask&full_required)!=full_required)return GPGPU_STATUS_INVALID;
     if(info.kernel_abi!=0x10000U||info.backend!=2||(info.fast_mask&required)!=required)return GPGPU_STATUS_INVALID;
     gpgpu_llm_model *m=calloc(1,sizeof(*m));if(!m)return GPGPU_STATUS_NO_MEMORY;
+    m->verify_ns=verify_ns;
     m->dev=d;m->archive=archive;m->cfg=*source_config;m->cfg.layers=layers;m->cfg.capacity=capacity;m->wide=1;m->full=full;
     float scale=1.0f/sqrtf(m->cfg.head_dim);memcpy(&m->scale_bits,&scale,4);
     m->tap_capacity=m->cfg.vocab;
@@ -314,6 +352,35 @@ gpgpu_status gpgpuLlmGetStats(const gpgpu_llm_model *m,gpgpu_llm_stats *out)
     if(!m||!out)return GPGPU_STATUS_INVALID;
     *out=m->stats;return GPGPU_STATUS_OK;
 }
+/* 已完成调用的边界切策略；不覆盖在途参数，不改变权重、KV或数学plan。 */
+gpgpu_status gpgpuLlmDirectArgs(gpgpu_llm_model *m,int enable)
+{
+    if(!m||(enable!=0&&enable!=1))return GPGPU_STATUS_INVALID;
+    gpgpu_status r=gpgpuDeviceSynchronize(m->dev);if(r!=GPGPU_STATUS_OK)return r;
+    for(unsigned id=2;id<GPGPU_LLM_PROFILE_OPS;id++)if(m->op[id]){
+        r=gpgpuOperatorDirectArgs(m->op[id],enable);if(r!=GPGPU_STATUS_OK)return r;
+    }
+    return GPGPU_STATUS_OK;
+}
+gpgpu_status gpgpuLlmProfileReset(gpgpu_llm_model *m,int enable)
+{
+    if(!m||(enable!=0&&enable!=1))return GPGPU_STATUS_INVALID;
+    memset(&m->profile,0,sizeof(m->profile));m->profiling=enable;return GPGPU_STATUS_OK;
+}
+gpgpu_status gpgpuLlmSetProfileObserver(gpgpu_llm_model *m,gpgpu_llm_profile_observer fn,void *ctx)
+{
+    if(!m)return GPGPU_STATUS_INVALID;
+    m->observer=fn;m->observer_context=ctx;return GPGPU_STATUS_OK;
+}
+gpgpu_status gpgpuLlmGetProfile(const gpgpu_llm_model *m,gpgpu_llm_profile *out)
+{
+    if(!m||!out)return GPGPU_STATUS_INVALID;
+    *out=m->profile;gpgpu_qwen_store_profile s;gpgpuQwenStoreGetProfile(m->store,&s);
+    out->weight_pack_ns=s.pack_ns;out->weight_upload_ns=s.upload_ns;out->weight_map_ns=s.map_ns;
+    out->weight_upload_bytes=s.upload_bytes;out->windows=s.switches;out->verify_ns=m->verify_ns;
+    return GPGPU_STATUS_OK;
+}
+
 /* 完整profile按query执行QK/softmax/PV，避免长prefill把T²归约塞进
  * 一个watchdog任务。KV不复制；causal绝对位置是pos+query。tap的score/
  * prob在此profile按query回调[Hq,1,Tk]，其余阶段仍为完整[T,H/F]。 */
@@ -367,6 +434,7 @@ static gpgpu_status append_impl(gpgpu_llm_model *m,const uint32_t *tokens,uint32
     gpgpu_status r;
 #define TRY(EXPR) do {r=(EXPR);if(r!=GPGPU_STATUS_OK)goto poison;}while(0)
 #define TAP(L,S,B,N) TRY(tap(m,fn,ctx,L,S,B,N))
+    profile_begin(m,24);
     if(m->wide){
         /* 这是磁盘权重的行选择/传输，不在CPU计算embedding输出。
          * GPU查表仍用ID10；临时表只含本批原始行，索引映射回[0,T)。 */
@@ -389,7 +457,9 @@ static gpgpu_status append_impl(gpgpu_llm_model *m,const uint32_t *tokens,uint32
     p.scalar[3]=t;p.scalar[4]=m->wide?t:c->vocab;p.scalar[5]=h;
     TRY(run(m,GPGPU_KERNEL_EMBEDDING,&p));
     TAP(GPGPU_LLM_GLOBAL_LAYER,LLM_EMBED,view(m,which_x),(size_t)t*h);
+    profile_end(m);
     for(unsigned l=0;l<c->layers;l++){
+        profile_begin(m,l);
         TRY(norm(m,view(m,which_x),weight(m,l,LLM_NORM1),view(m,N1),t));
         TAP(l,LLM_INPUT_NORM,view(m,N1),(size_t)t*h);
         TRY(projection(m,view(m,N1),4+l*12+LLM_WQ,view(m,Q0),t,h,h));
@@ -408,6 +478,7 @@ static gpgpu_status append_impl(gpgpu_llm_model *m,const uint32_t *tokens,uint32
          * 无D2H/H2D搬中间激活，也无需CPU拼接KV。旧有效前缀不被覆盖。 */
         TRY(rope(m,view(m,KB),kc,t,c->kv_heads,pos));
         m->stats.kv_bytes_written+=(uint64_t)t*kv*8;
+        if(m->profiling)m->profile.kv_bytes+=(uint64_t)t*kv*8;
         TAP(l,LLM_K_ROPE,kc,(size_t)t*kv);
         if(m->full){
             TRY(attention_full(m,l,t,total,pos,fn,ctx));
@@ -448,7 +519,9 @@ static gpgpu_status append_impl(gpgpu_llm_model *m,const uint32_t *tokens,uint32
         TRY(add(m,view(m,R1),view(m,DOWN),view(m,which_next),t*h));
         TAP(l,LLM_RESIDUAL2,view(m,which_next),(size_t)t*h);
         unsigned old=which_x;which_x=which_next;which_next=old;
+        profile_end(m);
     }
+    profile_begin(m,25);
     TRY(norm(m,view(m,which_x),(gpgpu_arg_binding){m->weight[1],0},view(m,FINAL),t));
     TAP(GPGPU_LLM_GLOBAL_LAYER,LLM_FINAL_NORM,view(m,FINAL),(size_t)t*h);
     gpgpu_arg_binding final=view(m,FINAL);
@@ -469,7 +542,8 @@ static gpgpu_status append_impl(gpgpu_llm_model *m,const uint32_t *tokens,uint32
     for(size_t i=0;i<check_count;i++)if(!isfinite(checked[i])){r=GPGPU_STATUS_IO;goto poison;}
     if(m->full&&next){
         uint32_t token;TRY(greedy_full(m,&token));
-        m->stats.valid_tokens=total;m->stats.append_calls++;*next=token;
+        profile_end(m);
+    m->stats.valid_tokens=total;m->stats.append_calls++;*next=token;
         return GPGPU_STATUS_OK;
     }
     if(m->wide){

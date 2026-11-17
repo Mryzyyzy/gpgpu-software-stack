@@ -1,0 +1,14 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'
+make -C "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0" M="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel" MO="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b56/module" modules
+make[1]: Entering directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0'
+make[2]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b56/module'
+  CC [M]  gpgpu_sched.o
+  CC [M]  gpgpu_userptr.o
+  LD [M]  gpgpu_accel.o
+  MODPOST Module.symvers
+  LD [M]  gpgpu_accel.ko
+make[2]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b56/module'
+make[1]: Leaving directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0'
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'
+1b9c5dfb1baf12ead2718a3fd9a839a78bbd694edbc4039d08a0535274263eb3  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b56/rootfs.ext2
+eee8ad85af6bb47c0331ec8f4cd4dc412c5158c2cf36db98caea1fbe2a6eb2ad  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b56/module/gpgpu_accel.ko

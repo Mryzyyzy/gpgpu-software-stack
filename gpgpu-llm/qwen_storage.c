@@ -2,6 +2,7 @@
 /* 机制/策略分界：stream每块H2D；resident预上传一次，再换绑有限view。
  * 两者使用完全相同的packed tile与同一个GPU算子，不在CPU算矩阵结果。 */
 #include <stdlib.h>
+#include <time.h>
 #include <string.h>
 #include "qwen_storage.h"
 /* location描述一个可独立提交的矩形权重块。bytes是真实数据+scale，
@@ -15,8 +16,16 @@ struct gpgpu_qwen_store {
     gpgpu_device *device;gpgpu_qwen_archive *archive;void *pack;
     unsigned mode;uint64_t bytes,window_offset,window_bytes,window_limit;
     gpgpu_storage *storage;gpgpu_buffer *window,*stream;
+    gpgpu_qwen_store_profile profile;
     struct directory dir[GPGPU_QWEN_TENSOR_COUNT];
 };
+static uint64_t store_clock_ns(void)
+{
+    struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t);
+    return (uint64_t)t.tv_sec*1000000000+t.tv_nsec;
+}
+void gpgpuQwenStoreGetProfile(const gpgpu_qwen_store *s,gpgpu_qwen_store_profile *out)
+{ if (out) *out=s?s->profile:(gpgpu_qwen_store_profile){0}; }
 static int matrix(unsigned i)
 {
     if(i==0)return 1;
@@ -29,13 +38,18 @@ static gpgpu_status copy(gpgpu_qwen_store *s,gpgpu_buffer *b,size_t off,size_t b
 {
     /* runtime临时DMA staging与fence完成后才允许复用pack，不用memcpy
      * 直接写设备backing，也不会在前一COPY未消费时覆盖下一tile。 */
+    uint64_t start=store_clock_ns();
     gpgpu_job job;gpgpu_status r=gpgpuMemcpyH2D(b,off,s->pack,bytes,&job);
-    return r==GPGPU_STATUS_OK?gpgpuWait(s->device,job,UINT64_MAX):r;
+    if (r==GPGPU_STATUS_OK) r=gpgpuWait(s->device,job,UINT64_MAX);
+    s->profile.upload_ns+=store_clock_ns()-start;
+    if (r==GPGPU_STATUS_OK) s->profile.upload_bytes+=bytes;
+    return r;
 }
 /* 不按整个tensor展开。INT4只是复制nibble与对应scale；k0/tk均32对齐。
  * BF16同样保留原位模式，所有反量化/乘加都由正式GPU kernel执行。 */
 static void pack(gpgpu_qwen_store *s,unsigned index,const struct location *l)
 {
+    uint64_t started=store_clock_ns();
     gpgpu_qwen_tensor t=gpgpuQwenTensor(s->archive,index);unsigned row_bytes=gpgpu_weight_row_bytes(t.format,t.columns);
     unsigned part_bytes=gpgpu_weight_row_bytes(t.format,l->k),start_bytes=gpgpu_weight_row_bytes(t.format,l->k0);
     uint8_t *out=s->pack;memset(out,0,l->bytes);
@@ -44,6 +58,7 @@ static void pack(gpgpu_qwen_store *s,unsigned index,const struct location *l)
         if(t.format==GPGPU_WEIGHT_INT4)memcpy(out+l->scale_offset+(size_t)row*(l->k/32)*4,
             t.scales+(size_t)(l->n0+row)*(t.columns/32)+l->k0/32,(l->k/32)*4);
     }
+    s->profile.pack_ns+=store_clock_ns()-started;
 }
 /* 所有offset/span由固定已验证shape的目录推导。view按profile有界，
  * 跨窗口才UNMAP/ACK/MAP；Finish先于换窗，绝不覆盖在途绑定。
@@ -53,6 +68,7 @@ static gpgpu_status window(gpgpu_qwen_store *s,const struct location *l,gpgpu_ar
 {
     if(l->span>s->window_limit)return GPGPU_STATUS_INVALID;
     if(!s->window||l->offset<s->window_offset||l->offset-s->window_offset>s->window_bytes||l->span>s->window_bytes-(l->offset-s->window_offset)){
+        uint64_t started=store_clock_ns();
         if(s->window){
             /* Unmap即使返回DEVICE_LOST也可能已释放view，不能留悬挂指针
              * 给Destroy再次访问。同步失败而尚存的view则由runtime的device
@@ -63,6 +79,7 @@ static gpgpu_status window(gpgpu_qwen_store *s,const struct location *l,gpgpu_ar
         uint64_t bytes=s->bytes-l->offset;if(bytes>s->window_limit)bytes=s->window_limit;
         gpgpu_status r=gpgpuStorageMap(s->storage,l->offset,bytes,&s->window);if(r!=GPGPU_STATUS_OK)return r;
         s->window_offset=l->offset;s->window_bytes=bytes;
+        s->profile.map_ns+=store_clock_ns()-started; s->profile.switches++;
     }
     *binding=(gpgpu_arg_binding){s->window,l->offset-s->window_offset};return GPGPU_STATUS_OK;
 }
@@ -146,6 +163,7 @@ fail:gpgpuQwenStoreDestroy(s);return r;
 gpgpu_status gpgpuQwenStoreBind(gpgpu_qwen_store *s,unsigned i,unsigned j,gpgpu_qwen_tile *out)
 {
     if(!s||!out||i>=GPGPU_QWEN_TENSOR_COUNT||j>=s->dir[i].count)return GPGPU_STATUS_INVALID;
+    s->profile.binds++;
     const struct location *l=&s->dir[i].tile[j];gpgpu_qwen_tensor t=gpgpuQwenTensor(s->archive,i);gpgpu_arg_binding b;
     gpgpu_status r;
     /* 两个策略共用pack定义；层执行器不关心这次是COPY还是换窗。

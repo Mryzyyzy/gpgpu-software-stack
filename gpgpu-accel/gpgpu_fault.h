@@ -20,6 +20,8 @@ struct gpgpu_fault_lease {
     bool *writable; /* managed逐页记录真实写租期；只读页不能按范围WRITE上限盲目标脏。 */
     u64 first, bytes, last_token, prefetch_end; /* prefetch_end只由唯一fault worker读写。 */
     unsigned n;
+    bool prepare_on_start; /* 新能力：只在未安装的任务私有根上准备，范围不超64页。 */
+    u64 prepare_deadline_ns; /* 仅准备阶段使用，失败不延期COMPUTE或repair watchdog。 */
     bool started; /* run_job开始后才需要撤根；未发布回滚不能等待remove的SRCU。 */
     bool compute; /* COMPUTE由真实fault的R/W位验证授权，COPY保持原方向契约。 */
     bool private; /* 显式请求按需迁入；已驻留PRIVATE即使未设置此位也按真实backing映射。 */
@@ -53,6 +55,7 @@ void gpgpu_fault_abort_record(struct gpgpu_accel *, const u8 *, int);
 struct dma_fence *gpgpu_fault_capture(struct gpgpu_accel *);
 void gpgpu_fault_cancel(struct gpgpu_accel *, struct dma_fence *, int);
 void gpgpu_userptr_trace(struct gpgpu_fault_lease *, const u8 *, unsigned, u64, int);
+int gpgpu_userptr_prefetch_start(struct gpgpu_fault_lease *);
 int gpgpu_userptr_repair(struct gpgpu_fault_lease *, const u8 *);
 int gpgpu_userptr_demand(struct gpgpu_file *, struct drm_file *,
                          struct gpgpu_userptr *, struct drm_gpgpu_userptr_copy *);

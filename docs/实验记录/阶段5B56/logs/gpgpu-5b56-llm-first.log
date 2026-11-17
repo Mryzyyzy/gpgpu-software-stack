@@ -1,0 +1,17 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm'
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror -c llm.c -o build/llm.o
+llm.c: In function ‘gpgpuLlmDirectArgs’:
+llm.c:355:20: error: implicit declaration of function ‘gpgpuSynchronize’; did you mean ‘gpgpuDeviceSynchronize’? [-Werror=implicit-function-declaration]
+  355 |     gpgpu_status r=gpgpuSynchronize(m->dev);if(r!=GPGPU_STATUS_OK)return r;
+      |                    ^~~~~~~~~~~~~~~~
+      |                    gpgpuDeviceSynchronize
+llm.c: In function ‘gpgpuLlmSetProfileObserver’:
+llm.c:368:5: error: this ‘if’ clause does not guard... [-Werror=misleading-indentation]
+  368 |     if(!m)return GPGPU_STATUS_INVALID;m->observer=fn;m->observer_context=ctx;return GPGPU_STATUS_OK;
+      |     ^~
+llm.c:368:39: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  368 |     if(!m)return GPGPU_STATUS_INVALID;m->observer=fn;m->observer_context=ctx;return GPGPU_STATUS_OK;
+      |                                       ^
+cc1: all warnings being treated as errors
+make: *** [Makefile:15: build/llm.o] Error 1
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm'

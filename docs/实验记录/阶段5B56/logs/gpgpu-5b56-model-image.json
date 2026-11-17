@@ -1,0 +1,22 @@
+{
+  "image_bytes": 4294967296,
+  "image_sha256": "d9918a903b5af06428dd9ccc48c94fbc725d21c7dfb826a002bdd256b56a22b1",
+  "files": {
+    "model.gpq": {
+      "bytes": 748641856,
+      "sha256": "de2323bcd3eaad2df5b243169a8d163c711f6e20df3bd0ca2583b45599c9a6aa"
+    },
+    "model.json": {
+      "bytes": 136495,
+      "sha256": "b4d5684892743f757f2b7473c60f9c83c148e5c7a48e07c9e927ced9bc2d6564"
+    },
+    "reference.bin": {
+      "bytes": 29172032,
+      "sha256": "4d4e741535166b5de093da84a4a0245000baf17292e822060f6e627ca9502465"
+    },
+    "reference.json": {
+      "bytes": 8947,
+      "sha256": "2ee2bbf9c623c7a825b02f47e00c0cfbdbc863137abc25e2587f316a5d3c5c09"
+    }
+  }
+}

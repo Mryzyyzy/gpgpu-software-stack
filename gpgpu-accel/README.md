@@ -1,5 +1,7 @@
 # 阶段3：DRM/accel、GEM/PRIME、调度与GPUVM
 
+5B-6新增有界PREFETCH_ON_START：在原短租期中，依赖之后、COMPUTE之前复用HMM准备≤64页。reserved/96B布局、原故障token和终态撤销保持原合同。新增准备/sync/PT/queue统计只作诊断。见[合同](../docs/gpgpu-prefetch-start-v1.md)与[实现/实际问题](../docs/阶段5B5-5B6实现记录.md)。
+
 阶段5P支持启动可配64MiB–16GiB显存；大BO由独立同步邮箱分段零化后发布，SYSTEM/PRIVATE应急预算独立。部署/门禁与详细限制见[5P记录](../docs/阶段5P实现记录.md)。
 
 这里是独立于Linux源码树的驱动正本。3A/3B提供PCI/accel和GEM/PRIME；3C提供调度同步；3E接通drm_gpuvm、事务化VM_BIND、GPUVA SUBMIT/COPY及runtime。完整接口见 [UAPI v1](../docs/gpgpu-accel-uapi-v1.md)、[设备ABI v2](../docs/gpgpu-device-abi-v2.md)。不要同时加载阶段2的 `gpgpu.ko`，两者匹配同一个PCI ID。

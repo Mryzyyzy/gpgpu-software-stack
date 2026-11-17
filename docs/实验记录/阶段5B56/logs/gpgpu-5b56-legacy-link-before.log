@@ -1,0 +1,5 @@
+/usr/bin/ld: /tmp/cckYwdB6.o: in function `main':
+gpgpu-legacy-extension-test.c:(.text.startup+0x75): undefined reference to `gpgpuLaunchValues'
+/usr/bin/ld: gpgpu-legacy-extension-test.c:(.text.startup+0x8c): undefined reference to `gpgpuLaunchManagedStart'
+/usr/bin/ld: gpgpu-legacy-extension-test.c:(.text.startup+0xa1): undefined reference to `gpgpuGetRuntimeProfile'
+collect2: error: ld returned 1 exit status

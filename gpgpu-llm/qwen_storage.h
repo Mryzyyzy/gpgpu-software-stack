@@ -29,6 +29,10 @@ typedef struct gpgpu_qwen_tile {
 /* 成功发布*out；失败回收已完成创建的资源。pack固定2MiB，由model
  * 持有到Destroy；resident仍需pack准备首次上传，之后不再上传大权重。 */
 gpgpu_status gpgpuQwenStoreCreate(gpgpu_device *,gpgpu_qwen_archive *,unsigned mode,void *pack,gpgpu_qwen_store **);
+/* 原始装载成本：累计成功路径，Create的首次预上传也包含在内。只读getter
+ * 可在推理前后取差；pack/map/upload各自计时，不把容量或估算当测量。 */
+typedef struct { uint64_t pack_ns, upload_ns, map_ns, binds, switches, upload_bytes; } gpgpu_qwen_store_profile;
+void gpgpuQwenStoreGetProfile(const gpgpu_qwen_store *, gpgpu_qwen_store_profile *);
 void gpgpuQwenStoreDestroy(gpgpu_qwen_store *);
 unsigned gpgpuQwenStoreMode(const gpgpu_qwen_store *);
 uint64_t gpgpuQwenStoreBytes(const gpgpu_qwen_store *);

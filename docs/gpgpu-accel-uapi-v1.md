@@ -256,3 +256,18 @@ runtime新增ManagedQuery、ManagedPrefetch（整页/1、4、16窗口/PRIVATE尽
 PRIVATE_POLICY bit9表示策略接口可用；PRIVATE_COMPUTE bit10还必须同时满足设备replay及驱动userptr的HMM/coherent/支持平台条件。不把设备cap编号和accel_caps编号混用；应用查询能力，不能硬编码整个caps等式。结构、号段及size/version/reserved规则均未改变。
 
 新增memory trace和root `private_resident_fastpath`参数是实验调试接口，不是稳定UAPI或用户可提交物理地址的入口。LOST后runtime停止新managed操作，权限/范围/能力错误按INVALID处理，清理仍可进行。事件字段、可见性、真实证据与边界见[复审记录](阶段4A-4B复审记录.md)。
+
+
+## 5B-6：有界PREFETCH_ON_START
+
+新增驱动能力`GPGPU_ACCEL_CAP_PREFETCH_ON_START=bit13`；仅设备replay和驱动HMM/coherent/支持平台同时就绪时声明。
+SUBMIT仍96B/version1，新增`GPGPU_SUBMIT_PREFETCH_ON_START=bit4`，必须同时MANAGED，已有userptr_handle明确指定整个登记范围。
+不增加ioctl号、不借用reserved；仅新准备模式限64个4KiB页（256KiB），大于上限E2BIG；原managed的1MiB授权上限不变。
+缺能力EOPNOTSUPP，非法组合/reserved EINVAL，跨mm EXDEV；PRIVATE依然需要原能力/权限，不因新增准备而放宽。
+
+准备在依赖成功后、发布COMPUTE前复用HMM/read_retry/GUP/DMA或PRIVATE引用。失败沿原job完成fence返回错误；未发布根的失效可取消租期，已发布仍按原QUIESCE/ACK/RESUME，终态归还全部页引用。
+2秒是逐页/重试的准备预算，不是MM硬实时保证；单页最后也检查deadline，准备失败不假降级成成功。
+不改PREFETCH_4/16的“真实fault后邻页”含义，不把PRIVATE驻留预取等同于下一job页表有效。
+`fault_received`只统计设备fault；`start_prepare_jobs/pages/ns/errors`统计准备，`userptr_retries`保留真实MM重试。
+root诊断gate6停在首张准备PTE之后，无人放行耗尽原准备预算则失败，不发布COMPUTE。
+详见[完整契约](gpgpu-prefetch-start-v1.md)与[实现/实际问题/调试](阶段5B5-5B6实现记录.md)。

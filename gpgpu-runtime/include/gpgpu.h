@@ -155,6 +155,20 @@ gpgpu_status gpgpuManagedPrefetch(gpgpu_device *, void *, size_t,
  * Wait确认撤根/引用归还后CPU才读取；GPU写脏内容由CPU普通缺页自动回迁。 */
 gpgpu_status gpgpuLaunchManagedPrivate(gpgpu_device *, const gpgpu_launch_info *,
                                       const uint64_t args[8], unsigned, gpgpu_job *);
+/* 5B参数策略：只用于调用方持有的8个标量值。返回前复制到本job独占的
+ * SYSTEM快照，再重定位BO binding；与旧LaunchKernel同SUBMIT/fence/隔离。
+ * 旧接口可能读取GPU写过的args BO，不能用这个接口悄悄替代其语义。
+ * info.args/args_size/args_offset须为空，address_arg_mask仍按8槽检查。 */
+gpgpu_status gpgpuLaunchValues(gpgpu_device *, const gpgpu_launch_info *,
+                               const uint64_t values[8], gpgpu_job *);
+/* 本机诊断统计，累计成功被内核接纳的操作，非wire/UAPI、非GPU执行时间。 */
+typedef struct { uint64_t vm_binds, copies, copy_bytes, computes; } gpgpu_runtime_profile;
+gpgpu_status gpgpuGetRuntimeProfile(gpgpu_device *, gpgpu_runtime_profile *);
+/* 在同一个短租期内预建整个已Register范围的PTE；最多64页。PRIVATE仅选
+ * 驻留策略，准备与回收仍受HMM/notifier约束。普通ManagedAlloc注册1MiB，
+ * 大于本扩展上限，需显式Register一个不超过256KiB的授权范围。 */
+gpgpu_status gpgpuLaunchManagedStart(gpgpu_device *, const gpgpu_launch_info *,
+                                     const uint64_t args[8], gpgpu_managed_target, gpgpu_job *);
 const char *gpgpuStatusString(gpgpu_status status);
 
 /*

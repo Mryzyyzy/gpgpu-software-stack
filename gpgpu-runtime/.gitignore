@@ -4,3 +4,5 @@ gpgpu-smoke
 gpgpu-completion-test
 
 /gpgpu-managed-test
+/gpgpu-values-test
+/gpgpu-legacy-extension-test

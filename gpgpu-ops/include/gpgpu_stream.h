@@ -16,6 +16,8 @@ gpgpu_status gpgpuQuantizeRows(uint32_t format,const float *src,uint32_t n,uint3
 typedef struct gpgpu_operator_session gpgpu_operator_session;
 gpgpu_status gpgpuOperatorOpen(gpgpu_device *,uint32_t id,gpgpu_operator_session **);
 gpgpu_status gpgpuOperatorEnqueue(gpgpu_operator_session *,const gpgpu_operator_params *);
+/* 仅无在途job时切换；默认0保持从可变args BO快照的兼容基线。 */
+gpgpu_status gpgpuOperatorDirectArgs(gpgpu_operator_session *, int enabled);
 gpgpu_status gpgpuOperatorFinish(gpgpu_operator_session *);
 gpgpu_status gpgpuOperatorClose(gpgpu_operator_session *);
 

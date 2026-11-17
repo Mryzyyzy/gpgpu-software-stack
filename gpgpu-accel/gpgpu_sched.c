@@ -229,8 +229,8 @@ bool gpgpu_fault_snapshot(struct gpgpu_accel *gpu, struct gpgpu_fault_lease *lea
     return true;
 }
 
-/* 运行前只接纳仍由同步ioctl或异步job保活的同一租期。queued根没有userptr PFN，
- * 失效后可重基于新代次启动；真正页表读取仍必须等HMM/序号复查。
+/* 运行前只接纳仍由同步ioctl或异步job保活的同一租期。普通queued根没有PFN，
+ * 准备根已有PFN时，notifier在发布前失效则取消，不能仅靠重基代次放行。
  * 已超时detach、注销或mm退出的job不能借旧image重新安装任何物理backing。 */
 int gpgpu_fault_job_start(struct gpgpu_accel *gpu, struct gpgpu_vm_image *image)
 {
@@ -501,7 +501,8 @@ static void gpgpu_poll(struct work_struct *work)
 
 /* scheduler确认依赖已终态后调用，不表示依赖成功，故还要逐叶传播errno。
  * 返回独立hardware fence给框架；ERR_PTR必须是负errno，不能误用成功状态1。
- * 此处只校验/安装/发布已准备批次，不分配页表，不再读取用户数组。 */
+ * 普通任务只校验/安装/发布已准备批次，不再读取用户数组；managed准备
+ * 可在下方无锁窗口借助HMM短暂持页，但不会在ring锁内进入MM。 */
 static struct dma_fence *gpgpu_run_job(struct drm_sched_job *base)
 {
     struct gpgpu_job *job = container_of(base, struct gpgpu_job, base);
@@ -532,6 +533,11 @@ static struct dma_fence *gpgpu_run_job(struct drm_sched_job *base)
                 return ERR_PTR(status);
         }
     }
+    /* 只在依赖终态后准备：此处未持submit/ring/SRCU/lease锁，HMM可睡眠。
+     * 目标是本job私有根，硬件尚不可达；失败沿原scheduler fence回收租期。
+     * run_job随后在ring_lock内复查cancel/epoch，防止MM失效与首次安装交错。 */
+    if (job->lease && (ret = gpgpu_userptr_prefetch_start(job->lease)))
+        return ERR_PTR(ret);
     if (!drm_dev_enter(&gpu->drm, &idx))
         return ERR_PTR(-ENODEV);
     spin_lock_irqsave(&gpu->ring_lock, flags);
@@ -593,6 +599,7 @@ static struct dma_fence *gpgpu_run_job(struct drm_sched_job *base)
     job->hw->device_epoch = (u64)hw_read(gpu, GPGPU_V2_REG_RESET_EPOCH_HI) << 32 |
                                 hw_read(gpu, GPGPU_V2_REG_RESET_EPOCH_LO);
     job->hw->started_ns = ktime_get_ns();
+    gpgpu_count(gpu, GS_QUEUE_NS, job->hw->started_ns - job->hw->submitted_ns);
     gpgpu_count(gpu, GS_RUN, 1);
     gpgpu_count(gpu, GS_DESCRIPTORS, job->ndescs);
     trace_gpgpu_accel_event(gpu->pdev->devfn, 2, job->ctx->logical_context_id,
@@ -892,6 +899,7 @@ static int gpgpu_job_publish(struct gpgpu_job *job, struct drm_file *file,
     struct drm_exec exec;
     struct dma_resv **lease_resvs = NULL;
     unsigned lease_count = 0;
+    u64 sync_started_ns = 0;
     unsigned i, j;
     bool initialized = false;
     int ret;
@@ -933,6 +941,8 @@ static int gpgpu_job_publish(struct gpgpu_job *job, struct drm_file *file,
     if (ret)
         goto unlock_submit;
     initialized = true;
+    sync_started_ns = ktime_get_ns();
+    gpgpu_count(gpu, GS_SYNC_OBJECTS, job->nobjects);
     drm_exec_init(&exec, DRM_EXEC_INTERRUPTIBLE_WAIT | DRM_EXEC_IGNORE_DUPLICATES,
                    job->nobjects);
     /* 多BO不可按用户数组顺序硬套mutex；drm_exec处理锁冲突回退/重试，
@@ -1057,6 +1067,7 @@ static int gpgpu_job_publish(struct gpgpu_job *job, struct drm_file *file,
     drm_sched_entity_push_job(&job->base);
     ret = 0;
 fini_exec:
+    gpgpu_count(gpu, GS_SYNC_NS, ktime_get_ns() - sync_started_ns);
     while (lease_count)
         dma_resv_unlock(lease_resvs[--lease_count]);
     kfree(lease_resvs);
@@ -1386,7 +1397,7 @@ int gpgpu_submit_ioctl(struct drm_device *drm, void *data, struct drm_file *file
     if (!ctx->gpu->gpuvm)
         return -EOPNOTSUPP;
     if (a->size != sizeof(*a) || a->version != GPGPU_ACCEL_UAPI_VERSION ||
-        (a->flags & ~(GPGPU_SUBMIT_MANAGED | GPGPU_SUBMIT_PREFETCH_4 | GPGPU_SUBMIT_PREFETCH_16 | GPGPU_SUBMIT_PRIVATE)) ||
+        (a->flags & ~(GPGPU_SUBMIT_MANAGED | GPGPU_SUBMIT_PREFETCH_4 | GPGPU_SUBMIT_PREFETCH_16 | GPGPU_SUBMIT_PRIVATE | GPGPU_SUBMIT_PREFETCH_ON_START)) ||
         ((a->flags & (GPGPU_SUBMIT_PREFETCH_4 | GPGPU_SUBMIT_PREFETCH_16)) ==
             (GPGPU_SUBMIT_PREFETCH_4 | GPGPU_SUBMIT_PREFETCH_16)) ||
         (!(a->flags & GPGPU_SUBMIT_MANAGED) && (a->flags || a->reserved2)) ||

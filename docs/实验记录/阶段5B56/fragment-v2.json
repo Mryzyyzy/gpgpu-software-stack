@@ -1,0 +1,28 @@
+{
+  "format": "gpgpu-qwen-managed-fragment-v1",
+  "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "model_sha256": "42ab13f35509fba59d733861d0512bde8cc56d8bfa8463073e6bf9486f1d3d03",
+  "metadata_sha256": "5b294042cf70fbf0b7b9134ffdfb024c077f7d42c6c4b97f29246e46e555ec71",
+  "tensor": "model.layers.0.self_attn.q_proj.weight",
+  "tensor_offset": 544676928,
+  "tensor_bytes": 3211264,
+  "tensor_sha256": "b908ce30af503324e4969faefab5131cc2f9f9811ada7593c5aee48e002192a0",
+  "stage": "layer0.Q_pre_bias",
+  "token": 9707,
+  "m": 2,
+  "n": 48,
+  "k": 896,
+  "arena_pages": 46,
+  "stack_page": 45,
+  "slice_offset": 544676928,
+  "slice_bytes": 172032,
+  "slice_sha256": "acc9fa2a84c4eac22fa464f2371c02153bceadf7009b3c8b0d06b910b3ce513c",
+  "input": "official Qwen2RMSNorm(embed(Hello)), duplicated rows for same-job weight reuse",
+  "atol": 0.0001,
+  "rtol": 0.0001,
+  "fixture": {
+    "bytes": 179712,
+    "sha256": "cce77929c15f102bb08e807bb484d4b8b176996dadd135fed49a632b664b0756"
+  },
+  "generator_sha256": "de4772c70df6bca8dfc20cd00e5a0972ded5ae541e1c10fd450733991657b8fb"
+}

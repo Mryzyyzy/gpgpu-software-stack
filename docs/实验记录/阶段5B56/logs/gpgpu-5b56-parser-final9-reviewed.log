@@ -1,0 +1,8 @@
+test_command_echo_is_not_failure (__main__.Protocol.test_command_echo_is_not_failure) ... ok
+test_rejects_bad_evidence (__main__.Protocol.test_rejects_bad_evidence) ... ok
+test_valid_and_percentiles (__main__.Protocol.test_valid_and_percentiles) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.076s
+
+OK

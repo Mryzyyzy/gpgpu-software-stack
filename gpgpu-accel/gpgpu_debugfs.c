@@ -9,6 +9,7 @@
 #include "gpgpu_vm.h"
 #include "gpgpu_fault.h"
 #include "gpgpu_migrate.h"
+#include "../include/hw/gpgpu_abi_v7.h"
 
 /* 顺序必须和enum gpgpu_stat一致；前GS_DMA_MAPS+1项是存活量，后面是累计量。
  * debugfs格式仅供诊断，不是可以让普通应用依赖的稳定UAPI。 */
@@ -22,7 +23,9 @@ static const char * const names[GS_COUNT] = {
     "userptr_invalidations", "userptr_retries",
     "fault_received", "fault_repaired", "fault_stale", "fault_fatal",
     "userptr_revoked", "userptr_resumed", "userptr_rebased", "userptr_nonblock_retry",
-    "fault_workers", "userptr_ack_failures", "userptr_mm_released", "pt_copied_bytes", "pt_l2_shared", "userptr_private_refs", "private_pte_installs", "private_fault_attempts"
+    "fault_workers", "userptr_ack_failures", "userptr_mm_released", "pt_copied_bytes", "pt_l2_shared", "userptr_private_refs", "private_pte_installs", "private_fault_attempts",
+    "start_prepare_jobs", "start_prepare_pages", "start_prepare_ns", "start_prepare_errors",
+    "sync_objects", "sync_ns", "pt_build_ns", "queue_ns"
 };
 
 /* 设备64位计数拆成两次32位MMIO，高-低-高重读避免进位时拼接错误。 */
@@ -75,6 +78,15 @@ static int stats_show(struct seq_file *s, void *unused)
     /* 可选研究寄存器只有进入设备存活临界区后才能读取；拔除后软件统计仍可读。 */
     if (gpu->gpuvm && drm_dev_enter(&gpu->drm, &idx)) {
         spin_lock_irqsave(&gpu->ring_lock, flags);
+        /* 性能采样仍经过设备存活与高低重读规则；这些是累计硬件次数，
+         * 与run_ns（描述符发布到完成）的墙钟不同，不把两者混成MAC耗时。 */
+        if (readl(gpu->bar0 + GPGPU_REG_CAPS) & GPGPU_V7_CAP_KERNEL_ABI) {
+            seq_printf(s, "fast_jobs %llu\nfallback_jobs %llu\nfast_macs %llu\nfast_bytes %llu\n",
+                counter_read(gpu, GPGPU_V7_REG_FAST_JOBS),
+                counter_read(gpu, GPGPU_V7_REG_FALLBACK_JOBS),
+                counter_read(gpu, GPGPU_V7_REG_FAST_MACS),
+                counter_read(gpu, GPGPU_V7_REG_FAST_BYTES));
+        }
         seq_printf(s, "tlb_hits %llu\ntlb_misses %llu\npte_reads %llu\ntlb_evictions %llu\n",
             counter_read(gpu, GPGPU_V2_REG_TLB_HITS_LO),
             counter_read(gpu, GPGPU_V2_REG_TLB_MISSES_LO),
@@ -202,7 +214,7 @@ static ssize_t control_write(struct file *file, const char __user *user, size_t 
         }
         mutex_unlock(&gpu->submit_lock);
     } else if (!strncmp(buf, "fault_gate ", 11) && !kstrtoint(buf+11, 0, &val) &&
-               val >= 0 && val <= 5) {
+               val >= 0 && val <= 6) {
         /* 有界单次门闩只停work，用户不能凭它安装PTE或指定DMA地址。 */
         if (val) atomic_set(&gpu->fault_gate_reached, 0);
         atomic_set(&gpu->fault_gate, val);

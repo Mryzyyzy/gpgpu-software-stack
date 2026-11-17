@@ -74,6 +74,27 @@ typedef struct gpgpu_llm_stats {
     uint32_t residency,layers,context,profile;
 } gpgpu_llm_stats;
 
+/* 本机剖析接口，不增加wire ABI。0..23为真实层，24为embedding装载，
+ * 25为final norm/head/greedy。submit包含参数准备及ioctl，wait包含原fence
+ * 与runtime收尾，二者都不是“纯GPU数学”；真实run/queue由KMD计数补充。 */
+#define GPGPU_LLM_PROFILE_BUCKETS 26U
+#define GPGPU_LLM_PROFILE_OPS 20U
+typedef struct { uint64_t calls,submit_ns,wait_ns; } gpgpu_llm_op_profile;
+typedef struct {
+    gpgpu_llm_op_profile op[GPGPU_LLM_PROFILE_BUCKETS][GPGPU_LLM_PROFILE_OPS];
+    uint64_t layer_ns[GPGPU_LLM_PROFILE_BUCKETS], weight_ns[GPGPU_LLM_PROFILE_BUCKETS];
+    uint64_t move_ns, h2d_bytes, d2h_bytes, kv_bytes;
+    uint64_t weight_pack_ns, weight_upload_ns, weight_map_ns, weight_upload_bytes, windows;
+    uint64_t verify_ns; /* 创建时已有tensor SHA校验，一次计量，不重复读模型。 */
+} gpgpu_llm_profile;
+/* observer只采样计数，不返回/改写张量；enter=1在计时前，0在计时后。
+ * 单model串行使用，回调不可重入model；其开销由应用单列并包含在端到端。 */
+typedef void (*gpgpu_llm_profile_observer)(void *, unsigned bucket, int enter);
+gpgpu_status gpgpuLlmProfileReset(gpgpu_llm_model *, int enable);
+gpgpu_status gpgpuLlmGetProfile(const gpgpu_llm_model *, gpgpu_llm_profile *);
+gpgpu_status gpgpuLlmSetProfileObserver(gpgpu_llm_model *,gpgpu_llm_profile_observer,void *);
+gpgpu_status gpgpuLlmDirectArgs(gpgpu_llm_model *,int enable);
+
 /* 纯配置/权重范围推导，不发ioctl。先验证维度再乘，拒绝零维、溢出、
  * 非法head关系/奇数D、未知flags；count可供装载器核对每个tensor。 */
 gpgpu_status gpgpuLlmLayout(const gpgpu_llm_config *,size_t counts[GPGPU_LLM_MAX_WEIGHTS],uint32_t *nweights);

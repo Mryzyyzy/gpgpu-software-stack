@@ -31,7 +31,6 @@
 #define GPGPU_BAR_VRAM 2
 #define GPGPU_BAR_DOORBELL 4
 #define GPGPU_REG_ID 0x0000
-#define GPGPU_REG_CAPS 0x0008
 #define GPGPU_REG_VRAM_LO 0x000c
 #define GPGPU_REG_VRAM_HI 0x0010
 #define GPGPU_REG_ABI 0x0014
@@ -187,7 +186,8 @@ static int gpgpu_query(struct drm_device *drm, void *data,
     if (gpgpu_userptr_supported(gpu))
         query->accel_caps |= GPGPU_ACCEL_CAP_USERPTR_COPY;
     if (gpu->replay && gpgpu_userptr_supported(gpu))
-        query->accel_caps |= GPGPU_ACCEL_CAP_USERPTR_REPLAY | GPGPU_ACCEL_CAP_USERPTR_COMPUTE;
+        query->accel_caps |= GPGPU_ACCEL_CAP_USERPTR_REPLAY | GPGPU_ACCEL_CAP_USERPTR_COMPUTE |
+                             GPGPU_ACCEL_CAP_PREFETCH_ON_START;
     if (private_ready)
         query->accel_caps |= GPGPU_ACCEL_CAP_PRIVATE_SPIKE;
     if (migrate_ready)

@@ -23,9 +23,17 @@ gpgpu-managed-test: gpgpu_runtime_accel.o tests/gpgpu-managed-test.c include/gpg
 endif
 
 .PHONY: check
-check: gpgpu-completion-test gpgpu-managed-api-test
+check: gpgpu-completion-test gpgpu-managed-api-test gpgpu-values-test gpgpu-legacy-extension-test
 	./gpgpu-completion-test
 	./gpgpu-managed-api-test
+	./gpgpu-values-test
+	./gpgpu-legacy-extension-test
+
+gpgpu-legacy-extension-test: tests/gpgpu-legacy-extension-test.c gpgpu_runtime_legacy.c include/gpgpu.h
+	$(CC) $(CFLAGS) -DGPGPU_RUNTIME_LEGACY $< gpgpu_runtime_legacy.c $(LDLIBS) -o $@
+
+gpgpu-values-test: tests/gpgpu-values-test.c gpgpu_runtime.c include/gpgpu.h ../include/uapi/drm/gpgpu_accel.h
+	$(CC) $(CFLAGS) $< $(LDLIBS) -o $@
 
 gpgpu-completion-test: tests/gpgpu-completion-test.c gpgpu_runtime.c include/gpgpu.h ../include/uapi/drm/gpgpu_accel.h
 	$(CC) $(CFLAGS) $< $(LDLIBS) -o $@
@@ -41,7 +49,7 @@ gpgpu-smoke: gpgpu_runtime_$(TRANSPORT).o tests/gpgpu-smoke.c include/gpgpu.h
 	$(CC) $(CFLAGS) $< tests/gpgpu-smoke.c $(LDLIBS) -o $@
 
 clean:
-	rm -f gpgpu_runtime.o gpgpu_runtime_accel.o gpgpu_runtime_legacy.o gpgpu-smoke gpgpu-completion-test gpgpu-managed-api-test gpgpu-managed-test
+	rm -f gpgpu_runtime.o gpgpu_runtime_accel.o gpgpu_runtime_legacy.o gpgpu-smoke gpgpu-completion-test gpgpu-managed-api-test gpgpu-managed-test gpgpu-values-test gpgpu-legacy-extension-test
 
 # 检查公开managed接口的错误/部分成功契约；真实迁移仍须guest。
 gpgpu-managed-api-test: tests/gpgpu-managed-api-test.c gpgpu_runtime.c include/gpgpu.h ../include/uapi/drm/gpgpu_accel.h

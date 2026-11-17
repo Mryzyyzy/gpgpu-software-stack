@@ -60,3 +60,11 @@ python3 gpgpu-ops/scripts/运行阶段5A4验收.py --backend fast --log /tmp/5a4
 # host：完整5A门禁，输出目录必须不存在，禁止用skip冒充通过。
 bash gpgpu-ops/scripts/运行阶段5A验收.sh --run-dir /tmp/gpgpu-5a-full-study
 ```
+
+
+## 5B-5参数策略
+
+空闲session可显式`gpgpuOperatorDirectArgs(session,1)`，按CPU值准备独占参数快照。
+0保留原GPU args BO快照。切换在途session返回BUSY；不改变包、数值、权重分块或同步对象集合。
+默认仍为0；本轮只比较这一种策略变化，完整模型性能门禁与负结果独立记录。
+见[参数与观测合同](../docs/gpgpu-prefetch-start-v1.md)。

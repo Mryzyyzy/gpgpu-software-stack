@@ -3,6 +3,7 @@
  * GPUVA 元数据交给 drm_gpuvm；页表采用不可变快照。bind 在 ioctl 内完整预检，
  * run_job 只安装已经准备好的根。旧快照由前序/当前 job 引用，ACK 前不能释放。
  */
+#include <linux/ktime.h>
 #include <linux/dma-mapping.h>
 #include <linux/unaligned.h>
 #include <linux/module.h>
@@ -346,7 +347,7 @@ static int emit_pte(void *data, u64 offset, u64 addr, bool vram)
 /* submit_lock内执行：克隆planned -> 按顺序应用batch -> 从最终树生成全部PTE。
  * 同batch后续操作能看见前一操作；任何一项失败返回ERR_PTR，原planned不变。
  * 成功返回image的一份引用；外层发布syncobj失败也仍可整份丢弃。 */
-struct gpgpu_vm_image *gpgpu_vm_batch(struct gpgpu_file *ctx, struct drm_file *file,
+static struct gpgpu_vm_image *gpgpu_vm_batch_build(struct gpgpu_file *ctx, struct drm_file *file,
                                     const struct drm_gpgpu_bind_op *ops, unsigned count)
 {
     struct gpgpu_vm_image *image = image_new(ctx);
@@ -462,6 +463,17 @@ struct gpgpu_vm_image *gpgpu_vm_batch(struct gpgpu_file *ctx, struct drm_file *f
 fail:
     gpgpu_vm_put(image); /* 所有修改都发生在未发布快照，丢弃即回滚整个 batch。 */
     return ERR_PTR(ret);
+}
+
+/* 只加观测，不改变全根重建、失败回滚或访问对象集合。时间包括clone及
+ * PTE构建/失败清理，不能把它标成设备compute时间；纳秒来自内核单调时钟。 */
+struct gpgpu_vm_image *gpgpu_vm_batch(struct gpgpu_file *ctx, struct drm_file *file,
+                                    const struct drm_gpgpu_bind_op *ops, unsigned count)
+{
+    u64 start = ktime_get_ns();
+    struct gpgpu_vm_image *image = gpgpu_vm_batch_build(ctx, file, ops, count);
+    gpgpu_count(ctx->gpu, GS_PT_BUILD_NS, ktime_get_ns() - start);
+    return image;
 }
 
 /* CPU侧提交预检：允许跨多个相邻映射，但不允许空洞或任一段权限不足。

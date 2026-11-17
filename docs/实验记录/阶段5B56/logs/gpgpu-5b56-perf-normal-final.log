@@ -1,0 +1,1994 @@
+c[?7l[2J[0mSeaBIOS (version rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org)
+
+
+iPXE (http://ipxe.org) 00:02.0 CA00 PCI2.10 PnP PMM+7EFD1930+7EF31930 CA00
+Press Ctrl-B to configure iPXE (PCI 00:02.0)...                                                                               
+
+
+Booting from ROM..c[?7l[2J[    0.000000] Linux version 7.2.0-gpgpu-4b0 (yzy@DESKTOP-EO73S8O) (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #1 SMP PREEMPT_DYNAMIC Sat Nov 14 10:47:00 CST 2026
+[    0.000000] Command line: console=ttyS0 root=/dev/vda rw nokaslr
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000000a0000-0x00000000000effff]
+[    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff]  device reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000007ffd8fff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000007ffd9000-0x000000007fffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x0000000080000000-0x00000000afffffff]
+[    0.000000] BIOS-e820: [mem 0x00000000b0000000-0x00000000bfffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000c0000000-0x00000000fed1bfff]
+[    0.000000] BIOS-e820: [mem 0x00000000fed1c000-0x00000000fed1ffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000fed20000-0x00000000fffbffff]
+[    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x0000000100000000-0x000000fcffffffff]
+[    0.000000] BIOS-e820: [mem 0x000000fd00000000-0x000000ffffffffff]  device reserved
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] APIC: Static calls initialized
+[    0.000000] DMI: SMBIOS 2.8 present.
+[    0.000000] DMI: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+[    0.000000] DMI: Memory slots populated: 1/1
+[    0.000000] last_pfn = 0x7ffd9 max_arch_pfn = 0x400000000
+[    0.000000] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
+[    0.000000] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+[    0.000000] found SMP MP-table at [mem 0x000f54a0-0x000f54af]
+[    0.000000] ACPI: Early table checksum verification disabled
+[    0.000000] ACPI: RSDP 0x00000000000F52C0 000014 (v00 BOCHS )
+[    0.000000] ACPI: RSDT 0x000000007FFE230C 000034 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: FACP 0x000000007FFE2134 0000F4 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: DSDT 0x000000007FFE0040 0020F4 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: FACS 0x000000007FFE0000 000040
+[    0.000000] ACPI: APIC 0x000000007FFE2228 000080 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: MCFG 0x000000007FFE22A8 00003C (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: WAET 0x000000007FFE22E4 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: Reserving FACP table memory at [mem 0x7ffe2134-0x7ffe2227]
+[    0.000000] ACPI: Reserving DSDT table memory at [mem 0x7ffe0040-0x7ffe2133]
+[    0.000000] ACPI: Reserving FACS table memory at [mem 0x7ffe0000-0x7ffe003f]
+[    0.000000] ACPI: Reserving APIC table memory at [mem 0x7ffe2228-0x7ffe22a7]
+[    0.000000] ACPI: Reserving MCFG table memory at [mem 0x7ffe22a8-0x7ffe22e3]
+[    0.000000] ACPI: Reserving WAET table memory at [mem 0x7ffe22e4-0x7ffe230b]
+[    0.000000] No NUMA configuration found
+[    0.000000] Faking a node at [mem 0x0000000000000000-0x000000007ffd8fff]
+[    0.000000] NODE_DATA(0) allocated [mem 0x7ffd4440-0x7ffd8fff]
+[    0.000000] ACPI: PM-Timer IO Port: 0x608
+[    0.000000] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.000000] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[    0.000000] ACPI: Using ACPI (MADT) for SMP configuration information
+[    0.000000] CPU topo: Max. logical packages:   1
+[    0.000000] CPU topo: Max. logical nodes:      1
+[    0.000000] CPU topo: Num. nodes per package:  1
+[    0.000000] CPU topo: Max. logical dies:       1
+[    0.000000] CPU topo: Max. dies per package:   1
+[    0.000000] CPU topo: Max. threads per core:   1
+[    0.000000] CPU topo: Num. cores per package:     2
+[    0.000000] CPU topo: Num. threads per package:   2
+[    0.000000] CPU topo: Allowing 2 present CPUs plus 0 hotplug CPUs
+[    0.000000] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+[    0.000000] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+[    0.000000] [gap 0xc0000000-0xfed1bfff] available for PCI devices
+[    0.000000] Booting paravirtualized kernel on bare hardware
+[    0.000000] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+[    0.000000]   DMA32    [mem 0x0000000001000000-0x000000007ffd8fff]
+[    0.000000]   Normal   empty
+[    0.000000]   Device   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.000000]   node   0: [mem 0x0000000000100000-0x000000007ffd8fff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000000001000-0x000000007ffd8fff]
+[    0.000000] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.000000] On node 0, zone DMA: 97 pages in unavailable ranges
+[    0.000000] On node 0, zone DMA32: 39 pages in unavailable ranges
+[    0.000000] setup_percpu: NR_CPUS:64 nr_cpumask_bits:2 nr_cpu_ids:2 nr_node_ids:1
+[    0.000000] percpu: Embedded 53 pages/cpu s177752 r8192 d31144 u1048576
+[    0.000000] Kernel command line: console=ttyS0 root=/dev/vda rw nokaslr
+[    0.000000] Unknown kernel command line parameters "nokaslr", will be passed to user space.
+[    0.000000] printk: log buffer data + meta data: 262144 + 917504 = 1179648 bytes
+[    0.000000] Dentry cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.000000] Fallback order for Node 0: 0 
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 524151
+[    0.000000] Policy zone: DMA32
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+[    0.000000] Dynamic Preempt: lazy
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU event tracing is enabled.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=64 to nr_cpu_ids=2.
+[    0.000000] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+[    0.000000] RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.000000] NR_IRQS: 4352, nr_irqs: 440, preallocated irqs: 16
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.000000] Console: colour VGA+ 80x25
+[    0.000000] printk: legacy console [ttyS0] enabled
+[    0.000000] ACPI: Core revision 20260408
+[    0.004000] APIC: Switch to symmetric I/O mode setup
+[    0.016000] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    0.024000] tsc: Unable to calibrate against PIT
+[    0.025000] tsc: using PMTIMER reference calibration
+[    0.025000] tsc: Detected 3686.390 MHz processor
+[    0.001562] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x6a463a5e2e5, max_idle_ns: 881591047398 ns
+[    0.002688] Calibrating delay loop (skipped), value calculated using timer frequency.. 7372.78 BogoMIPS (lpj=3686390)
+[    0.012203] Last level iTLB entries: 4KB 512, 2MB 255, 4MB 127
+[    0.012416] Last level dTLB entries: 4KB 512, 2MB 255, 4MB 127, 1GB 0
+[    0.013149] mitigations: Enabled attack vectors: user_kernel, user_user, SMT mitigations: auto
+[    0.014407] Spectre V2 : Mitigation: Retpolines
+[    0.014874] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+[    0.015348] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+[    0.021031] x86/fpu: x87 FPU will use FXSAVE
+[    0.333259] pid_max: default: 32768 minimum: 301
+[    0.360566] SELinux:  Initializing.
+[    0.376595] Mount-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.377055] Mountpoint-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.404576] VFS: Finished mounting rootfs on nullfs
+[    0.574100] smpboot: CPU0: AMD QEMU Virtual CPU version 2.5+ (family: 0xf, model: 0x6b, stepping: 0x1)
+[    0.602454] Performance Events: PMU not available due to virtualization, using software events only.
+[    0.607612] signal: max sigframe size: 1440
+[    0.613684] rcu: Hierarchical SRCU implementation.
+[    0.613966] rcu: 	Max phase no-delay instances is 400.
+[    0.617684] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.630841] smp: Bringing up secondary CPUs ...
+[    0.653336] smpboot: x86: Booting SMP configuration:
+[    0.653709] .... node  #0, CPUs:      #1
+[    0.757407] smp: Brought up 1 node, 2 CPUs
+[    0.757960] smpboot: Total of 2 processors activated (14760.30 BogoMIPS)
+[    0.793459] Memory: 2014112K/2096604K available (19444K kernel code, 3024K rwdata, 8084K rodata, 2972K init, 612K bss, 78464K reserved, 0K cma-reserved)
+[    0.825313] devtmpfs: initialized
+[    0.836745] x86/mm: Memory block size: 128MB
+[    0.862305] posixtimers hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[    0.863261] futex hash table entries: 512 (32768 bytes on 1 NUMA nodes, total 32 KiB, linear).
+[    0.872407] PM: RTC time: 09:43:38, date: 2026-11-17
+[    0.888572] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.897354] audit: initializing netlink subsys (disabled)
+[    0.902351] audit: type=2000 audit(1794908617.925:1): state=initialized audit_enabled=0 res=1
+[    0.914301] thermal_sys: Registered thermal governor 'step_wise'
+[    0.915337] cpuidle: using governor menu
+[    0.921227] Freeing SMP alternatives memory: 56K
+[    0.929481] PCI: ECAM [mem 0xb0000000-0xbfffffff] (base 0xb0000000) for domain 0000 [bus 00-ff]
+[    0.931841] PCI: ECAM [mem 0xb0000000-0xbfffffff] reserved as E820 entry
+[    0.936646] PCI: Using configuration type 1 for base access
+[    0.937801] mtrr: your CPUs had inconsistent fixed MTRR settings
+[    0.937980] mtrr: your CPUs had inconsistent variable MTRR settings
+[    0.938160] mtrr: your CPUs had inconsistent MTRRdefType settings
+[    0.938310] mtrr: probably your BIOS does not setup all CPUs.
+[    0.938439] mtrr: corrected configuration.
+[    0.944318] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[    0.953088] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.953755] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.973498] ACPI: Added _OSI(Module Device)
+[    0.973677] ACPI: Added _OSI(Processor Device)
+[    0.973767] ACPI: Added _OSI(Processor Aggregator Device)
+[    1.039267] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    1.075004] ACPI: \_SB_: platform _OSC: OS support mask [002a7eee]
+[    1.092552] ACPI: Interpreter enabled
+[    1.097428] ACPI: PM: (supports S0 S3 S4 S5)
+[    1.097686] ACPI: Using IOAPIC for interrupt routing
+[    1.107221] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    1.107521] PCI: Using E820 reservations for host bridge windows
+[    1.111499] ACPI: Enabled 2 GPEs in block 00 to 3F
+[    1.187503] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    1.188932] acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI HPX-Type3]
+[    1.192848] acpi PNP0A08:00: _OSC: platform does not support [LTR]
+[    1.195823] acpi PNP0A08:00: _OSC: OS now controls [PME PCIeCapability]
+[    1.199295] acpi PNP0A08:00: host bridge window [mem 0xfd00000000-0x10cffffffff window] ([0x10000000000-0x10cffffffff] ignored, not CPU addressable)
+[    1.206477] PCI host bridge to bus 0000:00
+[    1.207253] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    1.207558] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    1.207692] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    1.207836] pci_bus 0000:00: root bus resource [mem 0x80000000-0xafffffff window]
+[    1.207978] pci_bus 0000:00: root bus resource [mem 0xc0000000-0xfebfffff window]
+[    1.208118] pci_bus 0000:00: root bus resource [mem 0xfd00000000-0xffffffffff window]
+[    1.208798] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    1.213538] pci 0000:00:00.0: [8086:29c0] type 00 class 0x060000 conventional PCI endpoint
+[    1.226896] pci 0000:00:01.0: [1234:1111] type 00 class 0x030000 conventional PCI endpoint
+[    1.229682] pci 0000:00:01.0: BAR 0 [mem 0xfd000000-0xfdffffff pref]
+[    1.230401] pci 0000:00:01.0: BAR 2 [mem 0xfebe4000-0xfebe4fff]
+[    1.230537] pci 0000:00:01.0: ROM [mem 0xfebc0000-0xfebcffff pref]
+[    1.231647] pci 0000:00:01.0: Video device with shadowed ROM at [mem 0x000c0000-0x000dffff]
+[    1.235519] pci 0000:00:02.0: [8086:10d3] type 00 class 0x020000 PCIe Root Complex Integrated Endpoint
+[    1.237168] pci 0000:00:02.0: BAR 0 [mem 0xfeb80000-0xfeb9ffff]
+[    1.237420] pci 0000:00:02.0: BAR 1 [mem 0xfeba0000-0xfebbffff]
+[    1.238179] pci 0000:00:02.0: BAR 2 [io  0xc140-0xc15f]
+[    1.238311] pci 0000:00:02.0: BAR 3 [mem 0xfebe0000-0xfebe3fff]
+[    1.238432] pci 0000:00:02.0: ROM [mem 0xfeb40000-0xfeb7ffff pref]
+[    1.239612] pci 0000:00:02.0: enabling Extended Tags
+[    1.243225] pci 0000:00:03.0: [1af4:1001] type 00 class 0x010000 conventional PCI endpoint
+[    1.245176] pci 0000:00:03.0: BAR 0 [io  0xc000-0xc07f]
+[    1.245742] pci 0000:00:03.0: BAR 1 [mem 0xfebe5000-0xfebe5fff]
+[    1.246266] pci 0000:00:03.0: BAR 4 [mem 0xff00000000-0xff00003fff 64bit pref]
+[    1.248042] pci 0000:00:04.0: [1234:1337] type 00 class 0x030200 conventional PCI endpoint
+[    1.250217] pci 0000:00:04.0: BAR 0 [mem 0xfd00000000-0xfd000fffff 64bit]
+[    1.251140] pci 0000:00:04.0: BAR 2 [mem 0xfe00000000-0xfeffffffff 64bit pref]
+[    1.251295] pci 0000:00:04.0: BAR 4 [mem 0xfebd0000-0xfebdffff]
+[    1.252707] pci 0000:00:05.0: [1af4:1001] type 00 class 0x010000 conventional PCI endpoint
+[    1.255174] pci 0000:00:05.0: BAR 0 [io  0xc080-0xc0ff]
+[    1.256208] pci 0000:00:05.0: BAR 1 [mem 0xfebe6000-0xfebe6fff]
+[    1.257419] pci 0000:00:05.0: BAR 4 [mem 0xff00004000-0xff00007fff 64bit pref]
+[    1.259263] pci 0000:00:1f.0: [8086:2918] type 00 class 0x060100 conventional PCI endpoint
+[    1.260535] pci 0000:00:1f.0: quirk: [io  0x0600-0x067f] claimed by ICH6 ACPI/GPIO/TCO
+[    1.262054] pci 0000:00:1f.2: [8086:2922] type 00 class 0x010601 conventional PCI endpoint
+[    1.264188] pci 0000:00:1f.2: BAR 4 [io  0xc160-0xc17f]
+[    1.264392] pci 0000:00:1f.2: BAR 5 [mem 0xfebe7000-0xfebe7fff]
+[    1.266802] pci 0000:00:1f.3: [8086:2930] type 00 class 0x0c0500 conventional PCI endpoint
+[    1.268190] pci 0000:00:1f.3: BAR 4 [io  0x0700-0x073f]
+[    1.282432] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    1.283977] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    1.285156] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    1.286452] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    1.287452] ACPI: PCI: Interrupt link LNKE configured for IRQ 10
+[    1.288532] ACPI: PCI: Interrupt link LNKF configured for IRQ 10
+[    1.290228] ACPI: PCI: Interrupt link LNKG configured for IRQ 11
+[    1.291487] ACPI: PCI: Interrupt link LNKH configured for IRQ 11
+[    1.291871] ACPI: PCI: Interrupt link GSIA configured for IRQ 16
+[    1.292287] ACPI: PCI: Interrupt link GSIB configured for IRQ 17
+[    1.292549] ACPI: PCI: Interrupt link GSIC configured for IRQ 18
+[    1.292808] ACPI: PCI: Interrupt link GSID configured for IRQ 19
+[    1.293170] ACPI: PCI: Interrupt link GSIE configured for IRQ 20
+[    1.293467] ACPI: PCI: Interrupt link GSIF configured for IRQ 21
+[    1.293722] ACPI: PCI: Interrupt link GSIG configured for IRQ 22
+[    1.293982] ACPI: PCI: Interrupt link GSIH configured for IRQ 23
+[    1.303411] iommu: Default domain type: Translated
+[    1.303638] iommu: DMA domain TLB invalidation policy: lazy mode
+[    1.310310] SCSI subsystem initialized
+[    1.313883] ACPI: bus type USB registered
+[    1.315235] usbcore: registered new interface driver usbfs
+[    1.316440] usbcore: registered new interface driver hub
+[    1.316878] usbcore: registered new device driver usb
+[    1.318192] pps_core: LinuxPPS API ver. 1 registered
+[    1.318341] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    1.318633] PTP clock support registered
+[    1.324416] Advanced Linux Sound Architecture Driver Initialized.
+[    1.351939] NetLabel: Initializing
+[    1.352146] NetLabel:  domain hash size = 128
+[    1.352310] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    1.354556] NetLabel:  unlabeled traffic allowed by default
+[    1.368657] PCI: Using ACPI for IRQ routing
+[    1.378831] e820: register RAM buffer resource [mem 0x0009fc00-0x0009ffff]
+[    1.379556] e820: register RAM buffer resource [mem 0x7ffd9000-0x7fffffff]
+[    1.385100] pci 0000:00:01.0: vgaarb: setting as boot VGA device
+[    1.385100] pci 0000:00:01.0: vgaarb: bridge control possible
+[    1.385100] pci 0000:00:01.0: vgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none
+[    1.385211] vgaarb: loaded
+[    1.389532] clocksource: Switched to clocksource tsc-early
+[    1.395335] VFS: Disk quotas dquot_6.6.0
+[    1.395926] VFS: Dquot-cache hash table entries: 512 (4096 bytes)
+[    1.406181] acpi PNP0C01:00: Reserved [mem 0xb0000000-0xbfffffff]
+[    1.407113] pnp: PnP ACPI init
+[    1.416567] pnp: PnP ACPI: found 4 devices
+[    1.472740] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[    1.475390] NET: Registered PF_INET protocol family
+[    1.479882] IP idents hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    1.498866] tcp_listen_portaddr_hash hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[    1.499543] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    1.499856] TCP established hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    1.500573] TCP bind hash table entries: 16384 (order: 7, 524288 bytes, linear)
+[    1.501266] TCP: Hash tables configured (established 16384 bind 16384)
+[    1.503707] UDP hash table entries: 1024 (order: 4, 65536 bytes, linear)
+[    1.508190] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    1.516893] RPC: Registered named UNIX socket transport module.
+[    1.517148] RPC: Registered udp transport module.
+[    1.517268] RPC: Registered tcp transport module.
+[    1.517506] RPC: Registered tcp-with-tls transport module.
+[    1.517641] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    1.527517] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    1.527723] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    1.527835] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    1.527955] pci_bus 0000:00: resource 7 [mem 0x80000000-0xafffffff window]
+[    1.528088] pci_bus 0000:00: resource 8 [mem 0xc0000000-0xfebfffff window]
+[    1.528229] pci_bus 0000:00: resource 9 [mem 0xfd00000000-0xffffffffff window]
+[    1.530563] PCI: CLS 0 bytes, default 64
+[    1.559559] Initialise system trusted keyrings
+[    1.563274] workingset: timestamp_bits=56 (anon: 51) max_order=19 bucket_order=0 (anon: 0)
+[    1.573932] NFS: Registering the id_resolver key type
+[    1.574946] Key type id_resolver registered
+[    1.575134] Key type id_legacy registered
+[    1.575516] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    1.576448] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    1.578086] 9p: Installing v9fs 9p2000 file system support
+[    1.594763] Key type asymmetric registered
+[    1.595057] Asymmetric key parser 'x509' registered
+[    1.595737] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 251)
+[    1.597122] io scheduler mq-deadline registered
+[    1.597685] io scheduler kyber registered
+[    1.607745] input: Power Button as /devices/platform/LNXPWRBN:00/input/input0
+[    1.611654] ACPI: button: Power Button [PWRF]
+[    1.636885] ACPI: \_SB_.GSIH: Enabled at IRQ 23
+[    1.651772] ACPI: \_SB_.GSIF: Enabled at IRQ 21
+[    1.654986] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    1.668400] 00:03: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    1.677949] Non-volatile memory driver v1.3
+[    1.684527] ACPI: bus type drm_connector registered
+[    1.727872] loop: module loaded
+[    1.731425] virtio_blk virtio0: 2/0/0 default/read/poll queues
+[    1.758732] virtio_blk virtio0: [vda] 196608 512-byte logical blocks (101 MB/96.0 MiB)
+[    1.793675] virtio_blk virtio1: 2/0/0 default/read/poll queues
+[    1.798315] virtio_blk virtio1: [vdb] 8388608 512-byte logical blocks (4.29 GB/4.00 GiB)
+[    1.808750] ACPI: \_SB_.GSIA: Enabled at IRQ 16
+[    1.820823] ahci 0000:00:1f.2: AHCI vers 0001.0000, 32 command slots, 1.5 Gbps, SATA mode
+[    1.821392] ahci 0000:00:1f.2: 6/6 ports implemented (port mask 0x3f)
+[    1.821851] ahci 0000:00:1f.2: flags: 64bit ncq only 
+[    1.839891] scsi host0: ahci
+[    1.844318] scsi host1: ahci
+[    1.846596] scsi host2: ahci
+[    1.848926] scsi host3: ahci
+[    1.850944] scsi host4: ahci
+[    1.852774] scsi host5: ahci
+[    1.854175] ata1: SATA max UDMA/133 abar m4096@0xfebe7000 port 0xfebe7100 irq 30 lpm-pol 1
+[    1.854571] ata2: SATA max UDMA/133 abar m4096@0xfebe7000 port 0xfebe7180 irq 30 lpm-pol 1
+[    1.854759] ata3: SATA max UDMA/133 abar m4096@0xfebe7000 port 0xfebe7200 irq 30 lpm-pol 1
+[    1.854960] ata4: SATA max UDMA/133 abar m4096@0xfebe7000 port 0xfebe7280 irq 30 lpm-pol 1
+[    1.855658] ata5: SATA max UDMA/133 abar m4096@0xfebe7000 port 0xfebe7300 irq 30 lpm-pol 1
+[    1.855879] ata6: SATA max UDMA/133 abar m4096@0xfebe7000 port 0xfebe7380 irq 30 lpm-pol 1
+[    1.861861] e100: Intel(R) PRO/100 Network Driver
+[    1.862208] e100: Copyright(c) 1999-2006 Intel Corporation
+[    1.869521] e1000: Intel(R) PRO/1000 Network Driver
+[    1.869803] e1000: Copyright (c) 1999-2006 Intel Corporation.
+[    1.870452] e1000e: Intel(R) PRO/1000 Network Driver
+[    1.870598] e1000e: Copyright(c) 1999 - 2015 Intel Corporation.
+[    1.876249] ACPI: \_SB_.GSIG: Enabled at IRQ 22
+[    1.879942] e1000e 0000:00:02.0: Interrupt Throttling Rate (ints/sec) set to dynamic conservative mode
+[    1.934275] e1000e 0000:00:02.0 0000:00:02.0 (uninitialized): registered PHC clock
+[    2.002330] e1000e 0000:00:02.0 eth0: (PCI Express:2.5GT/s:Width x1) 52:54:00:12:34:56
+[    2.002653] e1000e 0000:00:02.0 eth0: Intel(R) PRO/1000 Network Connection
+[    2.003338] e1000e 0000:00:02.0 eth0: MAC: 3, PHY: 8, PBA No: 000000-000
+[    2.004000] sky2: driver version 1.30
+[    2.009820] usbcore: registered new interface driver usblp
+[    2.010544] usbcore: registered new interface driver usb-storage
+[    2.022472] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[    2.034045] serio: i8042 KBD port at 0x60,0x64 irq 1
+[    2.034915] serio: i8042 AUX port at 0x60,0x64 irq 12
+[    2.045696] rtc_cmos PNP0B00:00: RTC can wake from S4
+[    2.048835] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+[    2.053748] rtc_cmos PNP0B00:00: registered as rtc0
+[    2.058084] rtc_cmos PNP0B00:00: alarms up to one day, y3k, 242 bytes nvram
+[    2.064965] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[    2.069537] hid: raw HID events driver (C) Jiri Kosina
+[    2.070541] i801_smbus 0000:00:1f.3: SMBus using PCI interrupt
+[    2.074573] usbcore: registered new interface driver usbhid
+[    2.074768] usbhid: USB HID core driver
+[    2.077895] i2c i2c-0: Memory type 0x07 not supported yet, not instantiating SPD
+[    2.094681] nf_conntrack_irc: The irc conntrack helper is scheduled for removal.
+[    2.094681] Please contact the netfilter-devel mailing list if you still need this.
+[    2.099051] Initializing XFRM netlink socket
+[    2.100241] NET: Registered PF_INET6 protocol family
+[    2.129543] Segment Routing with IPv6
+[    2.130559] In-situ OAM (IOAM) with IPv6
+[    2.133570] NET: Registered PF_PACKET protocol family
+[    2.138138] 9pnet: Installing 9P2000 support
+[    2.139025] Key type dns_resolver registered
+[    2.146603] IPI shorthand broadcast: enabled
+[    2.177976] ata3: SATA link up 1.5 Gbps (SStatus 113 SControl 300)
+[    2.190466] ata3.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+[    2.191141] ata3.00: applying bridge limits
+[    2.194030] ata5: SATA link down (SStatus 0 SControl 300)
+[    2.198531] ata1: SATA link down (SStatus 0 SControl 300)
+[    2.199712] ata2: SATA link down (SStatus 0 SControl 300)
+[    2.200030] ata4: SATA link down (SStatus 0 SControl 300)
+[    2.200422] ata6: SATA link down (SStatus 0 SControl 300)
+[    2.201900] ata3.00: configured for UDMA/100
+[    2.224647] sched_clock: Marking stable (2249082589, -24899534)->(2266057805, -41874750)
+[    2.228551] scsi 2:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+[    2.234613] registered taskstats version 1
+[    2.234874] Loading compiled-in X.509 certificates
+[    2.257857] sr 2:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+[    2.264573] Demotion targets for Node 0: null
+[    2.268998] cdrom: Uniform CD-ROM driver Revision: 3.20
+[    2.274498] PM:   Magic number: 2:945:727
+[    2.275007] block loop7: hash matches
+[    2.276003] netconsole: network logging started
+[    2.278899] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    2.288865] sr 2:0:0:0: Attached scsi generic sg0 type 5
+[    2.302881] kworker/u8:0 (71) used greatest stack depth: 14312 bytes left
+[    2.331156] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    2.332509] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    2.339084] ALSA device list:
+[    2.340433]   No soundcards found.
+[    2.340805] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    2.341724] cfg80211: failed to load regulatory.db
+[    2.483983] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input3
+[    2.486077] md: Waiting for all devices to be available before autodetect
+[    2.486606] md: If you don't use raid, use raid=noautodetect
+[    2.486871] md: Autodetecting RAID arrays.
+[    2.487035] md: autorun ...
+[    2.487263] md: ... autorun DONE.
+[    2.516026] EXT4-fs (vda): mounting ext2 file system using the ext4 subsystem
+[    2.534969] EXT4-fs (vda): warning: mounting unchecked fs, running e2fsck is recommended
+[    2.548728] EXT4-fs (vda): mounted filesystem 1d64ee6d-978c-48ad-81b6-9d070da163a4 r/w without journal. Quota mode: none.
+[    2.557767] VFS: Mounted root (ext2 filesystem) on device 253:0.
+[    2.565071] devtmpfs: mounted
+[    2.568476] tsc: Refined TSC clocksource calibration: 3686.366 MHz
+[    2.569595] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x6a460b7e23a, max_idle_ns: 881590772882 ns
+[    2.575065] VFS: Pivoted into new rootfs
+[    2.576508] clocksource: Switched to clocksource tsc
+[    2.742975] Freeing unused kernel image (initmem) memory: 2972K
+[    2.743701] Write protecting the kernel read-only data: 28672k
+[    2.747959] Freeing unused kernel image (text/rodata gap) memory: 1032K
+[    2.748845] Freeing unused kernel image (rodata/data gap) memory: 108K
+[    3.013470] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[    3.014582] Run /sbin/init as init process
+[    3.395798] mount (77) used greatest stack depth: 13224 bytes left
+[    3.460736] EXT4-fs (vda): re-mounted 1d64ee6d-978c-48ad-81b6-9d070da163a4.
+[    3.569692] ln (84) used greatest stack depth: 13112 bytes left
+Seeding 256 bits without crediting
+Saving 256 bits of non-creditable seed for next boot
+Starting syslogd: OK
+Starting klogd: OK
+Running sysctl: [    4.000526] xargs (103) used greatest stack depth: 13024 bytes left
+OK
+Starting network: [    4.155691] ip (113) used greatest stack depth: 12880 bytes left
+OK
+Starting crond: OK
+
+Welcome to Buildroot
+buildroot login: root
+# stty -echo && echo 5B56_ECHO_OFF
+5B56_ECHO_OFF
+# [    4.633521] modprobe (124) used greatest stack depth: 12816 bytes left
+[    4.702791] gpgpu_accel: loading out-of-tree module taints kernel.
+[    4.728346] ACPI: \_SB_.GSIE: Enabled at IRQ 20
+[    4.743607] [drm] Initialized gpgpu_accel 0.1.0 for 0000:00:04.0 on minor 0
+[    4.744156] gpgpu_accel 0000:00:04.0: DRM/accel BO/PRIME/scheduler 可用，设备 ABI 1.3
+[    4.748123] insmod (127) used greatest stack depth: 12112 bytes left
+[    4.782771] EXT4-fs (vdb): mounting ext2 file system using the ext4 subsystem
+[    4.787771] EXT4-fs (vdb): mounted filesystem 9571b51c-632b-4762-bc42-005ac444e929 ro without journal. Quota mode: none.
+5B56_CREATE open_ns=27968014 create_ns=156201660160 pack_ns=1139902627 upload_ns=119229294989 map_ns=4948789885 upload_bytes=748224512 verify_ns=29199504295 shared_once=1 cache=resident_weights
+5B56_STEP_BEGIN round=0 strategy=snapshot step=0
+[  174.876128] random: crng init done
+5B34_LOGITS case=0 round=0 kind=greedy step=0 count=151936 next=11 max_abs=0.00083386898 max_rel=12.9037445 rms=0.000182049381 worst=55819 cosine=0.999999998598 top5=5 margin=0.447031021 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=0 strategy=snapshot step=1
+5B34_LOGITS case=0 round=0 kind=greedy step=1 count=151936 next=358 max_abs=6.96182251e-05 max_rel=6.72873264 rms=1.78883608e-05 worst=41511 cosine=0.999999999986 top5=5 margin=1.82183075 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=0 strategy=snapshot step=2
+5B34_LOGITS case=0 round=0 kind=greedy step=2 count=151936 next=1079 max_abs=4.91142273e-05 max_rel=0.132061298 rms=1.03781316e-05 worst=144766 cosine=0.999999999994 top5=5 margin=0.12437439 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=0 strategy=snapshot step=3
+5B34_LOGITS case=0 round=0 kind=greedy step=3 count=151936 next=4460 max_abs=4.95910645e-05 max_rel=0.705756579 rms=8.7450145e-06 worst=220 cosine=0.999999999997 top5=5 margin=0.806488991 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=0 strategy=snapshot step=4
+5B34_LOGITS case=0 round=0 kind=greedy step=4 count=151936 next=311 max_abs=4.57763672e-05 max_rel=0.238403614 rms=8.88097343e-06 worst=51406 cosine=0.999999999995 top5=5 margin=7.07720184 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=0 strategy=snapshot step=5
+5B34_LOGITS case=0 round=0 kind=greedy step=5 count=151936 next=1855 max_abs=3.6239624e-05 max_rel=0.351895363 rms=7.29444566e-06 worst=5602 cosine=0.999999999997 top5=5 margin=0.702604294 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=0 strategy=snapshot step=6
+5B34_LOGITS case=0 round=0 kind=greedy step=6 count=151936 next=264 max_abs=4.95910645e-05 max_rel=1.05415076 rms=1.41878235e-05 worst=51958 cosine=0.999999999987 top5=5 margin=2.04078865 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=0 strategy=snapshot step=7
+5B34_LOGITS case=0 round=0 kind=greedy step=7 count=151936 next=729 max_abs=5.76972961e-05 max_rel=2.27748494 rms=1.33160383e-05 worst=57074 cosine=0.999999999992 top5=5 margin=0.521047592 nan=0 inf=0 PASS
+5B56_LAYER round=0 strategy=snapshot bucket=0 wall_ns=13142730879 weight_ns=820569254 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2478222479 queue_ns=724608621 run_ns=7190728984 sync_objects=145616 sync_ns=617219774 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=0 op=4 calls=16 submit_ns=120012914 wait_ns=156634698
+5B56_OP round=0 bucket=0 op=5 calls=16 submit_ns=117619181 wait_ns=95991540
+5B56_OP round=0 bucket=0 op=6 calls=8 submit_ns=63757693 wait_ns=16662080
+5B56_OP round=0 bucket=0 op=7 calls=8 submit_ns=57730131 wait_ns=135321229
+5B56_OP round=0 bucket=0 op=8 calls=8 submit_ns=57499089 wait_ns=143936359
+5B56_OP round=0 bucket=0 op=13 calls=40 submit_ns=297273082 wait_ns=182887835
+5B56_OP round=0 bucket=0 op=14 calls=544 submit_ns=4097965018 wait_ns=6392243044
+5B56_OP round=0 bucket=0 op=16 calls=16 submit_ns=125094699 wait_ns=251793094
+5B56_LAYER round=0 strategy=snapshot bucket=1 wall_ns=13163785607 weight_ns=809140241 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16240 pt_build_ns=2525385554 queue_ns=718095569 run_ns=7187383463 sync_objects=145600 sync_ns=621082623 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=1 op=4 calls=16 submit_ns=118886339 wait_ns=147294110
+5B56_OP round=0 bucket=1 op=5 calls=16 submit_ns=116316848 wait_ns=94293362
+5B56_OP round=0 bucket=1 op=6 calls=8 submit_ns=62394452 wait_ns=19438509
+5B56_OP round=0 bucket=1 op=7 calls=8 submit_ns=60140426 wait_ns=140519291
+5B56_OP round=0 bucket=1 op=8 calls=8 submit_ns=61017807 wait_ns=170777954
+5B56_OP round=0 bucket=1 op=13 calls=40 submit_ns=298062416 wait_ns=190399289
+5B56_OP round=0 bucket=1 op=14 calls=544 submit_ns=4114794634 wait_ns=6370236118
+5B56_OP round=0 bucket=1 op=16 calls=16 submit_ns=126257710 wait_ns=260864612
+5B56_LAYER round=0 strategy=snapshot bucket=2 wall_ns=13138697363 weight_ns=802458152 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16240 pt_build_ns=2467366804 queue_ns=716954010 run_ns=7237608140 sync_objects=145600 sync_ns=618535623 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=2 op=4 calls=16 submit_ns=119115005 wait_ns=153466907
+5B56_OP round=0 bucket=2 op=5 calls=16 submit_ns=123775103 wait_ns=95864649
+5B56_OP round=0 bucket=2 op=6 calls=8 submit_ns=64651153 wait_ns=17975094
+5B56_OP round=0 bucket=2 op=7 calls=8 submit_ns=61235224 wait_ns=137839627
+5B56_OP round=0 bucket=2 op=8 calls=8 submit_ns=60051069 wait_ns=153539746
+5B56_OP round=0 bucket=2 op=13 calls=40 submit_ns=298009264 wait_ns=184628296
+5B56_OP round=0 bucket=2 op=14 calls=544 submit_ns=4094145941 wait_ns=6387362570
+5B56_OP round=0 bucket=2 op=16 calls=16 submit_ns=127585893 wait_ns=254521146
+5B56_LAYER round=0 strategy=snapshot bucket=3 wall_ns=13060506701 weight_ns=780023771 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16240 pt_build_ns=2440771693 queue_ns=704381561 run_ns=7245601771 sync_objects=145600 sync_ns=595585829 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=3 op=4 calls=16 submit_ns=116815872 wait_ns=152829116
+5B56_OP round=0 bucket=3 op=5 calls=16 submit_ns=115264605 wait_ns=101904417
+5B56_OP round=0 bucket=3 op=6 calls=8 submit_ns=57220857 wait_ns=18236274
+5B56_OP round=0 bucket=3 op=7 calls=8 submit_ns=57242725 wait_ns=144212864
+5B56_OP round=0 bucket=3 op=8 calls=8 submit_ns=58724429 wait_ns=163409307
+5B56_OP round=0 bucket=3 op=13 calls=40 submit_ns=288532654 wait_ns=183660110
+5B56_OP round=0 bucket=3 op=14 calls=544 submit_ns=4032487402 wait_ns=6411826665
+5B56_OP round=0 bucket=3 op=16 calls=16 submit_ns=115707188 wait_ns=259227843
+5B56_LAYER round=0 strategy=snapshot bucket=4 wall_ns=13418815471 weight_ns=1093403005 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=17360 pt_build_ns=2628723473 queue_ns=737152040 run_ns=7264351652 sync_objects=145824 sync_ns=625092676 fast_macs=119440368 fast_bytes=195000160 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=4 op=4 calls=16 submit_ns=122216142 wait_ns=149004845
+5B56_OP round=0 bucket=4 op=5 calls=16 submit_ns=115904647 wait_ns=102552764
+5B56_OP round=0 bucket=4 op=6 calls=8 submit_ns=68186026 wait_ns=21569410
+5B56_OP round=0 bucket=4 op=7 calls=8 submit_ns=59860070 wait_ns=136746632
+5B56_OP round=0 bucket=4 op=8 calls=8 submit_ns=60314588 wait_ns=147809192
+5B56_OP round=0 bucket=4 op=13 calls=40 submit_ns=302310166 wait_ns=188095733
+5B56_OP round=0 bucket=4 op=14 calls=544 submit_ns=4054521473 wait_ns=6402889339
+5B56_OP round=0 bucket=4 op=16 calls=16 submit_ns=132305803 wait_ns=258530246
+5B56_LAYER round=0 strategy=snapshot bucket=5 wall_ns=13028552731 weight_ns=826243411 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2448851815 queue_ns=716937031 run_ns=7193214200 sync_objects=145616 sync_ns=624186107 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=5 op=4 calls=16 submit_ns=117776533 wait_ns=142884189
+5B56_OP round=0 bucket=5 op=5 calls=16 submit_ns=112279790 wait_ns=93317235
+5B56_OP round=0 bucket=5 op=6 calls=8 submit_ns=58269400 wait_ns=18912786
+5B56_OP round=0 bucket=5 op=7 calls=8 submit_ns=58166962 wait_ns=136755742
+5B56_OP round=0 bucket=5 op=8 calls=8 submit_ns=57018479 wait_ns=154792627
+5B56_OP round=0 bucket=5 op=13 calls=40 submit_ns=300098250 wait_ns=184247993
+5B56_OP round=0 bucket=5 op=14 calls=544 submit_ns=3997197910 wait_ns=6375254935
+5B56_OP round=0 bucket=5 op=16 calls=16 submit_ns=123846850 wait_ns=268118826
+5B56_LAYER round=0 strategy=snapshot bucket=6 wall_ns=13152691414 weight_ns=835802038 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2509832626 queue_ns=720761864 run_ns=7196513533 sync_objects=145616 sync_ns=614124034 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=6 op=4 calls=16 submit_ns=118750769 wait_ns=158309519
+5B56_OP round=0 bucket=6 op=5 calls=16 submit_ns=111776023 wait_ns=97554398
+5B56_OP round=0 bucket=6 op=6 calls=8 submit_ns=65081385 wait_ns=19152909
+5B56_OP round=0 bucket=6 op=7 calls=8 submit_ns=57600459 wait_ns=143447931
+5B56_OP round=0 bucket=6 op=8 calls=8 submit_ns=56791316 wait_ns=152174000
+5B56_OP round=0 bucket=6 op=13 calls=40 submit_ns=303577915 wait_ns=185638106
+5B56_OP round=0 bucket=6 op=14 calls=544 submit_ns=4097868086 wait_ns=6361424247
+5B56_OP round=0 bucket=6 op=16 calls=16 submit_ns=124905480 wait_ns=260199191
+5B56_LAYER round=0 strategy=snapshot bucket=7 wall_ns=12969651222 weight_ns=561789045 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=15280 pt_build_ns=2359305976 queue_ns=693022557 run_ns=7282333415 sync_objects=145408 sync_ns=600793529 fast_macs=119440368 fast_bytes=99120992 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=7 op=4 calls=16 submit_ns=122474249 wait_ns=144021045
+5B56_OP round=0 bucket=7 op=5 calls=16 submit_ns=114541785 wait_ns=104978722
+5B56_OP round=0 bucket=7 op=6 calls=8 submit_ns=58136988 wait_ns=19892419
+5B56_OP round=0 bucket=7 op=7 calls=8 submit_ns=59789860 wait_ns=141782166
+5B56_OP round=0 bucket=7 op=8 calls=8 submit_ns=58909363 wait_ns=161006192
+5B56_OP round=0 bucket=7 op=13 calls=40 submit_ns=297808630 wait_ns=190496820
+5B56_OP round=0 bucket=7 op=14 calls=544 submit_ns=4103078043 wait_ns=6447489814
+5B56_OP round=0 bucket=7 op=16 calls=16 submit_ns=120516672 wait_ns=260476519
+5B56_LAYER round=0 strategy=snapshot bucket=8 wall_ns=13096136343 weight_ns=570892444 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=15280 pt_build_ns=2385918326 queue_ns=699830837 run_ns=7321212395 sync_objects=145408 sync_ns=607211688 fast_macs=119440368 fast_bytes=99120992 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=8 op=4 calls=16 submit_ns=119921339 wait_ns=150179879
+5B56_OP round=0 bucket=8 op=5 calls=16 submit_ns=123042683 wait_ns=101476600
+5B56_OP round=0 bucket=8 op=6 calls=8 submit_ns=65674572 wait_ns=17869058
+5B56_OP round=0 bucket=8 op=7 calls=8 submit_ns=61383446 wait_ns=141229929
+5B56_OP round=0 bucket=8 op=8 calls=8 submit_ns=62710778 wait_ns=163668808
+5B56_OP round=0 bucket=8 op=13 calls=40 submit_ns=302766190 wait_ns=194587647
+5B56_OP round=0 bucket=8 op=14 calls=544 submit_ns=4127003568 wait_ns=6498671635
+5B56_OP round=0 bucket=8 op=16 calls=16 submit_ns=127688196 wait_ns=265136880
+5B56_LAYER round=0 strategy=snapshot bucket=9 wall_ns=13143153313 weight_ns=804694429 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16240 pt_build_ns=2487457278 queue_ns=705852016 run_ns=7232083449 sync_objects=145600 sync_ns=606098439 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=9 op=4 calls=16 submit_ns=118272904 wait_ns=151107313
+5B56_OP round=0 bucket=9 op=5 calls=16 submit_ns=119728417 wait_ns=94762056
+5B56_OP round=0 bucket=9 op=6 calls=8 submit_ns=65168989 wait_ns=19981464
+5B56_OP round=0 bucket=9 op=7 calls=8 submit_ns=63081595 wait_ns=142862944
+5B56_OP round=0 bucket=9 op=8 calls=8 submit_ns=64286814 wait_ns=151034177
+5B56_OP round=0 bucket=9 op=13 calls=40 submit_ns=304266446 wait_ns=195244207
+5B56_OP round=0 bucket=9 op=14 calls=544 submit_ns=4085003490 wait_ns=6380117917
+5B56_OP round=0 bucket=9 op=16 calls=16 submit_ns=123569752 wait_ns=256368722
+5B56_LAYER round=0 strategy=snapshot bucket=10 wall_ns=13294086174 weight_ns=1107777744 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=17360 pt_build_ns=2600121787 queue_ns=749009304 run_ns=7181660067 sync_objects=145824 sync_ns=618872758 fast_macs=119440368 fast_bytes=195000160 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=10 op=4 calls=16 submit_ns=117573173 wait_ns=153490024
+5B56_OP round=0 bucket=10 op=5 calls=16 submit_ns=122350841 wait_ns=90201214
+5B56_OP round=0 bucket=10 op=6 calls=8 submit_ns=63368216 wait_ns=17419388
+5B56_OP round=0 bucket=10 op=7 calls=8 submit_ns=55102100 wait_ns=143166858
+5B56_OP round=0 bucket=10 op=8 calls=8 submit_ns=59241098 wait_ns=156395088
+5B56_OP round=0 bucket=10 op=13 calls=40 submit_ns=292126932 wait_ns=187003903
+5B56_OP round=0 bucket=10 op=14 calls=544 submit_ns=4043656678 wait_ns=6302783664
+5B56_OP round=0 bucket=10 op=16 calls=16 submit_ns=130774755 wait_ns=248323561
+5B56_LAYER round=0 strategy=snapshot bucket=11 wall_ns=13135984522 weight_ns=847577912 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2488655279 queue_ns=743852990 run_ns=7176997037 sync_objects=145616 sync_ns=606547760 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=11 op=4 calls=16 submit_ns=118954189 wait_ns=145550465
+5B56_OP round=0 bucket=11 op=5 calls=16 submit_ns=114187108 wait_ns=93580961
+5B56_OP round=0 bucket=11 op=6 calls=8 submit_ns=63609680 wait_ns=19533251
+5B56_OP round=0 bucket=11 op=7 calls=8 submit_ns=61178440 wait_ns=138718702
+5B56_OP round=0 bucket=11 op=8 calls=8 submit_ns=59968849 wait_ns=147717920
+5B56_OP round=0 bucket=11 op=13 calls=40 submit_ns=294162124 wait_ns=192704902
+5B56_OP round=0 bucket=11 op=14 calls=544 submit_ns=4091785820 wait_ns=6369818081
+5B56_OP round=0 bucket=11 op=16 calls=16 submit_ns=121223156 wait_ns=252748258
+5B56_LAYER round=0 strategy=snapshot bucket=12 wall_ns=12879418177 weight_ns=554302043 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=15280 pt_build_ns=2328911466 queue_ns=700178137 run_ns=7190244515 sync_objects=145408 sync_ns=595473599 fast_macs=119440368 fast_bytes=99120992 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=12 op=4 calls=16 submit_ns=127077199 wait_ns=146285344
+5B56_OP round=0 bucket=12 op=5 calls=16 submit_ns=120636316 wait_ns=101125010
+5B56_OP round=0 bucket=12 op=6 calls=8 submit_ns=68149542 wait_ns=21187952
+5B56_OP round=0 bucket=12 op=7 calls=8 submit_ns=61024014 wait_ns=135894319
+5B56_OP round=0 bucket=12 op=8 calls=8 submit_ns=56032885 wait_ns=150207196
+5B56_OP round=0 bucket=12 op=13 calls=40 submit_ns=302320981 wait_ns=193760291
+5B56_OP round=0 bucket=12 op=14 calls=544 submit_ns=4073291249 wait_ns=6379943509
+5B56_OP round=0 bucket=12 op=16 calls=16 submit_ns=127109921 wait_ns=258573107
+5B56_LAYER round=0 strategy=snapshot bucket=13 wall_ns=13112562946 weight_ns=821084774 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2474357839 queue_ns=716121079 run_ns=7184280170 sync_objects=145616 sync_ns=610385827 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=13 op=4 calls=16 submit_ns=125425778 wait_ns=152137718
+5B56_OP round=0 bucket=13 op=5 calls=16 submit_ns=117268246 wait_ns=99118374
+5B56_OP round=0 bucket=13 op=6 calls=8 submit_ns=65145097 wait_ns=19817951
+5B56_OP round=0 bucket=13 op=7 calls=8 submit_ns=58721848 wait_ns=140016538
+5B56_OP round=0 bucket=13 op=8 calls=8 submit_ns=59526714 wait_ns=158140130
+5B56_OP round=0 bucket=13 op=13 calls=40 submit_ns=303823306 wait_ns=189558633
+5B56_OP round=0 bucket=13 op=14 calls=544 submit_ns=4068011704 wait_ns=6348340258
+5B56_OP round=0 bucket=13 op=16 calls=16 submit_ns=120429307 wait_ns=263141387
+5B56_LAYER round=0 strategy=snapshot bucket=14 wall_ns=13114828157 weight_ns=852415076 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2506275077 queue_ns=719518818 run_ns=7193432811 sync_objects=145616 sync_ns=612209006 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=14 op=4 calls=16 submit_ns=119112103 wait_ns=148586630
+5B56_OP round=0 bucket=14 op=5 calls=16 submit_ns=122686917 wait_ns=96009412
+5B56_OP round=0 bucket=14 op=6 calls=8 submit_ns=72136552 wait_ns=19875967
+5B56_OP round=0 bucket=14 op=7 calls=8 submit_ns=59285264 wait_ns=146803871
+5B56_OP round=0 bucket=14 op=8 calls=8 submit_ns=60110827 wait_ns=152330377
+5B56_OP round=0 bucket=14 op=13 calls=40 submit_ns=297832738 wait_ns=187247952
+5B56_OP round=0 bucket=14 op=14 calls=544 submit_ns=4067153179 wait_ns=6338640504
+5B56_OP round=0 bucket=14 op=16 calls=16 submit_ns=115953225 wait_ns=256416788
+5B56_LAYER round=0 strategy=snapshot bucket=15 wall_ns=13518556281 weight_ns=1319040356 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=18320 pt_build_ns=2754057085 queue_ns=756568121 run_ns=7177310962 sync_objects=146016 sync_ns=633083373 fast_macs=119440368 fast_bytes=242939744 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=15 op=4 calls=16 submit_ns=118118317 wait_ns=148703301
+5B56_OP round=0 bucket=15 op=5 calls=16 submit_ns=117693812 wait_ns=99505128
+5B56_OP round=0 bucket=15 op=6 calls=8 submit_ns=70095944 wait_ns=18563008
+5B56_OP round=0 bucket=15 op=7 calls=8 submit_ns=61072202 wait_ns=141173095
+5B56_OP round=0 bucket=15 op=8 calls=8 submit_ns=58049304 wait_ns=150630080
+5B56_OP round=0 bucket=15 op=13 calls=40 submit_ns=294526178 wait_ns=188779445
+5B56_OP round=0 bucket=15 op=14 calls=544 submit_ns=4030081129 wait_ns=6311097576
+5B56_OP round=0 bucket=15 op=16 calls=16 submit_ns=128956044 wait_ns=259781964
+5B56_LAYER round=0 strategy=snapshot bucket=16 wall_ns=13126542088 weight_ns=850882593 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2498613589 queue_ns=731263361 run_ns=7149383445 sync_objects=145616 sync_ns=625616445 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=16 op=4 calls=16 submit_ns=122368937 wait_ns=144610823
+5B56_OP round=0 bucket=16 op=5 calls=16 submit_ns=116284575 wait_ns=94715434
+5B56_OP round=0 bucket=16 op=6 calls=8 submit_ns=59727083 wait_ns=19847136
+5B56_OP round=0 bucket=16 op=7 calls=8 submit_ns=57027408 wait_ns=133607251
+5B56_OP round=0 bucket=16 op=8 calls=8 submit_ns=56201600 wait_ns=152914637
+5B56_OP round=0 bucket=16 op=13 calls=40 submit_ns=293023276 wait_ns=184691447
+5B56_OP round=0 bucket=16 op=14 calls=544 submit_ns=4102733083 wait_ns=6361147681
+5B56_OP round=0 bucket=16 op=16 calls=16 submit_ns=123724891 wait_ns=250654595
+5B56_LAYER round=0 strategy=snapshot bucket=17 wall_ns=13188457738 weight_ns=827904893 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2499612415 queue_ns=725431138 run_ns=7184837039 sync_objects=145616 sync_ns=620975119 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=17 op=4 calls=16 submit_ns=119285435 wait_ns=153323035
+5B56_OP round=0 bucket=17 op=5 calls=16 submit_ns=118658162 wait_ns=90922651
+5B56_OP round=0 bucket=17 op=6 calls=8 submit_ns=61098147 wait_ns=20610378
+5B56_OP round=0 bucket=17 op=7 calls=8 submit_ns=59294294 wait_ns=146631873
+5B56_OP round=0 bucket=17 op=8 calls=8 submit_ns=60242825 wait_ns=164123482
+5B56_OP round=0 bucket=17 op=13 calls=40 submit_ns=297580679 wait_ns=188525463
+5B56_OP round=0 bucket=17 op=14 calls=544 submit_ns=4130001735 wait_ns=6361031032
+5B56_OP round=0 bucket=17 op=16 calls=16 submit_ns=133852664 wait_ns=251978561
+5B56_LAYER round=0 strategy=snapshot bucket=18 wall_ns=12914533434 weight_ns=563985533 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=15280 pt_build_ns=2360619861 queue_ns=687849263 run_ns=7180855116 sync_objects=145408 sync_ns=599542120 fast_macs=119440368 fast_bytes=99120992 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=18 op=4 calls=16 submit_ns=122081322 wait_ns=159008454
+5B56_OP round=0 bucket=18 op=5 calls=16 submit_ns=121225927 wait_ns=97037884
+5B56_OP round=0 bucket=18 op=6 calls=8 submit_ns=66646770 wait_ns=21198934
+5B56_OP round=0 bucket=18 op=7 calls=8 submit_ns=64850857 wait_ns=145769519
+5B56_OP round=0 bucket=18 op=8 calls=8 submit_ns=64467908 wait_ns=155630814
+5B56_OP round=0 bucket=18 op=13 calls=40 submit_ns=295815404 wait_ns=184486448
+5B56_OP round=0 bucket=18 op=14 calls=544 submit_ns=4100704780 wait_ns=6369166299
+5B56_OP round=0 bucket=18 op=16 calls=16 submit_ns=124449317 wait_ns=253803053
+5B56_LAYER round=0 strategy=snapshot bucket=19 wall_ns=13538284974 weight_ns=1351898609 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=18320 pt_build_ns=2751275053 queue_ns=763396168 run_ns=7196532479 sync_objects=146016 sync_ns=631194915 fast_macs=119440368 fast_bytes=242939744 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=19 op=4 calls=16 submit_ns=122175813 wait_ns=140856222
+5B56_OP round=0 bucket=19 op=5 calls=16 submit_ns=117673360 wait_ns=94150269
+5B56_OP round=0 bucket=19 op=6 calls=8 submit_ns=60876209 wait_ns=19321188
+5B56_OP round=0 bucket=19 op=7 calls=8 submit_ns=58432382 wait_ns=147893152
+5B56_OP round=0 bucket=19 op=8 calls=8 submit_ns=55860012 wait_ns=158480992
+5B56_OP round=0 bucket=19 op=13 calls=40 submit_ns=293450828 wait_ns=196798765
+5B56_OP round=0 bucket=19 op=14 calls=544 submit_ns=4021355497 wait_ns=6317315690
+5B56_OP round=0 bucket=19 op=16 calls=16 submit_ns=121737697 wait_ns=257347031
+5B56_LAYER round=0 strategy=snapshot bucket=20 wall_ns=13593762334 weight_ns=1349200712 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=18320 pt_build_ns=2762502168 queue_ns=770819423 run_ns=7203900395 sync_objects=146016 sync_ns=647634514 fast_macs=119440368 fast_bytes=242939744 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=20 op=4 calls=16 submit_ns=118401737 wait_ns=151784226
+5B56_OP round=0 bucket=20 op=5 calls=16 submit_ns=115732476 wait_ns=95204141
+5B56_OP round=0 bucket=20 op=6 calls=8 submit_ns=68658700 wait_ns=20419251
+5B56_OP round=0 bucket=20 op=7 calls=8 submit_ns=57073779 wait_ns=136726211
+5B56_OP round=0 bucket=20 op=8 calls=8 submit_ns=66618001 wait_ns=152446785
+5B56_OP round=0 bucket=20 op=13 calls=40 submit_ns=292867308 wait_ns=189199516
+5B56_OP round=0 bucket=20 op=14 calls=544 submit_ns=4035329169 wait_ns=6366016479
+5B56_OP round=0 bucket=20 op=16 calls=16 submit_ns=126597906 wait_ns=248654026
+5B56_LAYER round=0 strategy=snapshot bucket=21 wall_ns=13322445587 weight_ns=1067828877 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=17280 pt_build_ns=2588921827 queue_ns=737358498 run_ns=7245754381 sync_objects=145808 sync_ns=620766553 fast_macs=119440368 fast_bytes=195000160 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=21 op=4 calls=16 submit_ns=119376000 wait_ns=147084107
+5B56_OP round=0 bucket=21 op=5 calls=16 submit_ns=115966381 wait_ns=92581718
+5B56_OP round=0 bucket=21 op=6 calls=8 submit_ns=62811542 wait_ns=20933816
+5B56_OP round=0 bucket=21 op=7 calls=8 submit_ns=57040490 wait_ns=140704873
+5B56_OP round=0 bucket=21 op=8 calls=8 submit_ns=57696808 wait_ns=148996499
+5B56_OP round=0 bucket=21 op=13 calls=40 submit_ns=290372869 wait_ns=181342957
+5B56_OP round=0 bucket=21 op=14 calls=544 submit_ns=3995119713 wait_ns=6424181848
+5B56_OP round=0 bucket=21 op=16 calls=16 submit_ns=130555632 wait_ns=266280316
+5B56_LAYER round=0 strategy=snapshot bucket=22 wall_ns=13385236043 weight_ns=1071105287 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=17280 pt_build_ns=2624564506 queue_ns=743624803 run_ns=7220249194 sync_objects=145808 sync_ns=627586107 fast_macs=119440368 fast_bytes=195000160 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=22 op=4 calls=16 submit_ns=123155144 wait_ns=152193591
+5B56_OP round=0 bucket=22 op=5 calls=16 submit_ns=116271230 wait_ns=97654264
+5B56_OP round=0 bucket=22 op=6 calls=8 submit_ns=61685868 wait_ns=18519361
+5B56_OP round=0 bucket=22 op=7 calls=8 submit_ns=57111122 wait_ns=147915337
+5B56_OP round=0 bucket=22 op=8 calls=8 submit_ns=60018736 wait_ns=151597201
+5B56_OP round=0 bucket=22 op=13 calls=40 submit_ns=293119065 wait_ns=185782538
+5B56_OP round=0 bucket=22 op=14 calls=544 submit_ns=4073776120 wait_ns=6376953105
+5B56_OP round=0 bucket=22 op=16 calls=16 submit_ns=132403152 wait_ns=263338562
+5B56_LAYER round=0 strategy=snapshot bucket=23 wall_ns=13603587329 weight_ns=1323699467 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=18320 pt_build_ns=2766411239 queue_ns=771483851 run_ns=7239440191 sync_objects=146016 sync_ns=629321020 fast_macs=119440368 fast_bytes=242939744 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=0 bucket=23 op=4 calls=16 submit_ns=121330725 wait_ns=144390547
+5B56_OP round=0 bucket=23 op=5 calls=16 submit_ns=121405801 wait_ns=101414344
+5B56_OP round=0 bucket=23 op=6 calls=8 submit_ns=61241807 wait_ns=17002190
+5B56_OP round=0 bucket=23 op=7 calls=8 submit_ns=57536061 wait_ns=145445118
+5B56_OP round=0 bucket=23 op=8 calls=8 submit_ns=60443282 wait_ns=159001578
+5B56_OP round=0 bucket=23 op=13 calls=40 submit_ns=294281479 wait_ns=184122405
+5B56_OP round=0 bucket=23 op=14 calls=544 submit_ns=4057208359 wait_ns=6377210774
+5B56_OP round=0 bucket=23 op=16 calls=16 submit_ns=120363987 wait_ns=254555355
+5B56_LAYER round=0 strategy=snapshot bucket=24 wall_ns=179668761 weight_ns=0 fast_jobs=8 fallback_jobs=0 copy_bytes=29728 pt_allocs=320 pt_build_ns=49307817 queue_ns=15226700 run_ns=54569134 sync_objects=1848 sync_ns=10986546 fast_macs=0 fast_bytes=57376 bo_allocs=32 h2d_bytes=29216 d2h_bytes=0
+5B56_OP round=0 bucket=24 op=10 calls=8 submit_ns=67574564 wait_ns=41521214
+5B56_LAYER round=0 strategy=snapshot bucket=25 wall_ns=110015450916 weight_ns=12079443232 fast_jobs=5072 fallback_jobs=0 copy_bytes=5511200 pt_allocs=149120 pt_build_ns=22229567133 queue_ns=6050173528 run_ns=59551612741 sync_objects=1130496 sync_ns=4921834759 fast_macs=1089091584 fast_bytes=2205056608 bo_allocs=10160 h2d_bytes=324608 d2h_bytes=4861984
+5B56_OP round=0 bucket=25 op=4 calls=8 submit_ns=62535234 wait_ns=83423784
+5B56_OP round=0 bucket=25 op=12 calls=304 submit_ns=2294047083 wait_ns=2645374011
+5B56_OP round=0 bucket=25 op=14 calls=4752 submit_ns=34811563287 wait_ns=57113493983
+5B56_OP round=0 bucket=25 op=19 calls=8 submit_ns=57464396 wait_ns=16472812
+5B56_CSV 0,snapshot,53867154728,373822806373,428457859291,761445681,447972954,155224621005,237121711574,880246890,41680,109728,41680,1361440,4861984,196608,0
+5B56_ROUND round=0 strategy=snapshot tokens=11,358,1079,4460,311,1855,264,729 PASS
+5B56_STEP_BEGIN round=1 strategy=direct step=0
+5B34_LOGITS case=0 round=1 kind=greedy step=0 count=151936 next=11 max_abs=0.00083386898 max_rel=12.9037445 rms=0.000182049381 worst=55819 cosine=0.999999998598 top5=5 margin=0.447031021 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=1 strategy=direct step=1
+5B34_LOGITS case=0 round=1 kind=greedy step=1 count=151936 next=358 max_abs=6.96182251e-05 max_rel=6.72873264 rms=1.78883608e-05 worst=41511 cosine=0.999999999986 top5=5 margin=1.82183075 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=1 strategy=direct step=2
+5B34_LOGITS case=0 round=1 kind=greedy step=2 count=151936 next=1079 max_abs=4.91142273e-05 max_rel=0.132061298 rms=1.03781316e-05 worst=144766 cosine=0.999999999994 top5=5 margin=0.12437439 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=1 strategy=direct step=3
+5B34_LOGITS case=0 round=1 kind=greedy step=3 count=151936 next=4460 max_abs=4.95910645e-05 max_rel=0.705756579 rms=8.7450145e-06 worst=220 cosine=0.999999999997 top5=5 margin=0.806488991 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=1 strategy=direct step=4
+5B34_LOGITS case=0 round=1 kind=greedy step=4 count=151936 next=311 max_abs=4.57763672e-05 max_rel=0.238403614 rms=8.88097343e-06 worst=51406 cosine=0.999999999995 top5=5 margin=7.07720184 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=1 strategy=direct step=5
+5B34_LOGITS case=0 round=1 kind=greedy step=5 count=151936 next=1855 max_abs=3.6239624e-05 max_rel=0.351895363 rms=7.29444566e-06 worst=5602 cosine=0.999999999997 top5=5 margin=0.702604294 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=1 strategy=direct step=6
+5B34_LOGITS case=0 round=1 kind=greedy step=6 count=151936 next=264 max_abs=4.95910645e-05 max_rel=1.05415076 rms=1.41878235e-05 worst=51958 cosine=0.999999999987 top5=5 margin=2.04078865 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=1 strategy=direct step=7
+5B34_LOGITS case=0 round=1 kind=greedy step=7 count=151936 next=729 max_abs=5.76972961e-05 max_rel=2.27748494 rms=1.33160383e-05 worst=57074 cosine=0.999999999992 top5=5 margin=0.521047592 nan=0 inf=0 PASS
+5B56_LAYER round=1 strategy=direct bucket=0 wall_ns=9530883538 weight_ns=787192996 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1482818839 queue_ns=361852426 run_ns=6156806286 sync_objects=140368 sync_ns=442184469 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=0 op=4 calls=16 submit_ns=39236555 wait_ns=150361968
+5B56_OP round=1 bucket=0 op=5 calls=16 submit_ns=37594034 wait_ns=101087165
+5B56_OP round=1 bucket=0 op=6 calls=8 submit_ns=20004109 wait_ns=19321222
+5B56_OP round=1 bucket=0 op=7 calls=8 submit_ns=17180726 wait_ns=136353959
+5B56_OP round=1 bucket=0 op=8 calls=8 submit_ns=19211086 wait_ns=158527041
+5B56_OP round=1 bucket=0 op=13 calls=40 submit_ns=89047870 wait_ns=180941032
+5B56_OP round=1 bucket=0 op=14 calls=544 submit_ns=1268126425 wait_ns=6198079521
+5B56_OP round=1 bucket=0 op=16 calls=16 submit_ns=43940903 wait_ns=262120617
+5B56_LAYER round=1 strategy=direct bucket=1 wall_ns=9582082793 weight_ns=772843278 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9680 pt_build_ns=1464590463 queue_ns=356354362 run_ns=6221854781 sync_objects=140352 sync_ns=444137236 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=1 op=4 calls=16 submit_ns=37488846 wait_ns=154789898
+5B56_OP round=1 bucket=1 op=5 calls=16 submit_ns=36963391 wait_ns=100013097
+5B56_OP round=1 bucket=1 op=6 calls=8 submit_ns=17796429 wait_ns=18022001
+5B56_OP round=1 bucket=1 op=7 calls=8 submit_ns=17484390 wait_ns=135434906
+5B56_OP round=1 bucket=1 op=8 calls=8 submit_ns=19188395 wait_ns=152753564
+5B56_OP round=1 bucket=1 op=13 calls=40 submit_ns=91982032 wait_ns=185468217
+5B56_OP round=1 bucket=1 op=14 calls=544 submit_ns=1277341061 wait_ns=6271316622
+5B56_OP round=1 bucket=1 op=16 calls=16 submit_ns=36659974 wait_ns=254423053
+5B56_LAYER round=1 strategy=direct bucket=2 wall_ns=9586755149 weight_ns=776181988 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9680 pt_build_ns=1474046801 queue_ns=357549947 run_ns=6195940221 sync_objects=140352 sync_ns=446295066 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=2 op=4 calls=16 submit_ns=37759226 wait_ns=148951741
+5B56_OP round=1 bucket=2 op=5 calls=16 submit_ns=37317330 wait_ns=106310730
+5B56_OP round=1 bucket=2 op=6 calls=8 submit_ns=21616644 wait_ns=21131777
+5B56_OP round=1 bucket=2 op=7 calls=8 submit_ns=17575476 wait_ns=138543656
+5B56_OP round=1 bucket=2 op=8 calls=8 submit_ns=17589227 wait_ns=151801079
+5B56_OP round=1 bucket=2 op=13 calls=40 submit_ns=89900106 wait_ns=186314164
+5B56_OP round=1 bucket=2 op=14 calls=544 submit_ns=1288528624 wait_ns=6233159300
+5B56_OP round=1 bucket=2 op=16 calls=16 submit_ns=41504438 wait_ns=270040415
+5B56_LAYER round=1 strategy=direct bucket=3 wall_ns=9603423829 weight_ns=788637187 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9680 pt_build_ns=1474329944 queue_ns=363094113 run_ns=6222912095 sync_objects=140352 sync_ns=441243441 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=3 op=4 calls=16 submit_ns=39296763 wait_ns=152674658
+5B56_OP round=1 bucket=3 op=5 calls=16 submit_ns=36638670 wait_ns=96055327
+5B56_OP round=1 bucket=3 op=6 calls=8 submit_ns=19751039 wait_ns=17454884
+5B56_OP round=1 bucket=3 op=7 calls=8 submit_ns=17965894 wait_ns=139288166
+5B56_OP round=1 bucket=3 op=8 calls=8 submit_ns=18188293 wait_ns=157097554
+5B56_OP round=1 bucket=3 op=13 calls=40 submit_ns=88907815 wait_ns=196296030
+5B56_OP round=1 bucket=3 op=14 calls=544 submit_ns=1288559292 wait_ns=6245821100
+5B56_OP round=1 bucket=3 op=16 calls=16 submit_ns=39464709 wait_ns=258221771
+5B56_LAYER round=1 strategy=direct bucket=4 wall_ns=9949522563 weight_ns=1079383684 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=10800 pt_build_ns=1686527618 queue_ns=394565579 run_ns=6231854680 sync_objects=140576 sync_ns=458127517 fast_macs=119440368 fast_bytes=195000160 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=4 op=4 calls=16 submit_ns=37955051 wait_ns=151222620
+5B56_OP round=1 bucket=4 op=5 calls=16 submit_ns=36778696 wait_ns=99557060
+5B56_OP round=1 bucket=4 op=6 calls=8 submit_ns=20667626 wait_ns=17323734
+5B56_OP round=1 bucket=4 op=7 calls=8 submit_ns=20675000 wait_ns=148126503
+5B56_OP round=1 bucket=4 op=8 calls=8 submit_ns=17622945 wait_ns=160446493
+5B56_OP round=1 bucket=4 op=13 calls=40 submit_ns=91692740 wait_ns=189146784
+5B56_OP round=1 bucket=4 op=14 calls=544 submit_ns=1293453202 wait_ns=6282106278
+5B56_OP round=1 bucket=4 op=16 calls=16 submit_ns=44577867 wait_ns=256260868
+5B56_LAYER round=1 strategy=direct bucket=5 wall_ns=9649932282 weight_ns=802784208 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1499313548 queue_ns=366497460 run_ns=6227960022 sync_objects=140368 sync_ns=444785690 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=5 op=4 calls=16 submit_ns=39968786 wait_ns=149856934
+5B56_OP round=1 bucket=5 op=5 calls=16 submit_ns=39129339 wait_ns=95088259
+5B56_OP round=1 bucket=5 op=6 calls=8 submit_ns=19106228 wait_ns=17988769
+5B56_OP round=1 bucket=5 op=7 calls=8 submit_ns=19411890 wait_ns=143213414
+5B56_OP round=1 bucket=5 op=8 calls=8 submit_ns=19773225 wait_ns=158025753
+5B56_OP round=1 bucket=5 op=13 calls=40 submit_ns=96001716 wait_ns=198317825
+5B56_OP round=1 bucket=5 op=14 calls=544 submit_ns=1269599591 wait_ns=6277212782
+5B56_OP round=1 bucket=5 op=16 calls=16 submit_ns=39052285 wait_ns=262369293
+5B56_LAYER round=1 strategy=direct bucket=6 wall_ns=9559946606 weight_ns=780323164 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1464480737 queue_ns=359566144 run_ns=6211445478 sync_objects=140368 sync_ns=445183410 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=6 op=4 calls=16 submit_ns=37481074 wait_ns=146055744
+5B56_OP round=1 bucket=6 op=5 calls=16 submit_ns=37853410 wait_ns=97383571
+5B56_OP round=1 bucket=6 op=6 calls=8 submit_ns=19270647 wait_ns=23198931
+5B56_OP round=1 bucket=6 op=7 calls=8 submit_ns=18046868 wait_ns=136845982
+5B56_OP round=1 bucket=6 op=8 calls=8 submit_ns=18974443 wait_ns=157343601
+5B56_OP round=1 bucket=6 op=13 calls=40 submit_ns=88747299 wait_ns=187467996
+5B56_OP round=1 bucket=6 op=14 calls=544 submit_ns=1282836961 wait_ns=6243835985
+5B56_OP round=1 bucket=6 op=16 calls=16 submit_ns=39441508 wait_ns=242482213
+5B56_LAYER round=1 strategy=direct bucket=7 wall_ns=9406816089 weight_ns=535436537 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=8720 pt_build_ns=1354201715 queue_ns=333043929 run_ns=6237804715 sync_objects=140160 sync_ns=426195311 fast_macs=119440368 fast_bytes=99120992 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=7 op=4 calls=16 submit_ns=38351700 wait_ns=156193096
+5B56_OP round=1 bucket=7 op=5 calls=16 submit_ns=36055900 wait_ns=99062439
+5B56_OP round=1 bucket=7 op=6 calls=8 submit_ns=19062633 wait_ns=16857069
+5B56_OP round=1 bucket=7 op=7 calls=8 submit_ns=17027103 wait_ns=137874104
+5B56_OP round=1 bucket=7 op=8 calls=8 submit_ns=18252235 wait_ns=158585668
+5B56_OP round=1 bucket=7 op=13 calls=40 submit_ns=91264844 wait_ns=195055293
+5B56_OP round=1 bucket=7 op=14 calls=544 submit_ns=1288272596 wait_ns=6281861321
+5B56_OP round=1 bucket=7 op=16 calls=16 submit_ns=48185324 wait_ns=266976327
+5B56_LAYER round=1 strategy=direct bucket=8 wall_ns=9374548971 weight_ns=535766461 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=8720 pt_build_ns=1342203433 queue_ns=343826265 run_ns=6190747387 sync_objects=140160 sync_ns=436563930 fast_macs=119440368 fast_bytes=99120992 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=8 op=4 calls=16 submit_ns=41359239 wait_ns=153656418
+5B56_OP round=1 bucket=8 op=5 calls=16 submit_ns=37740339 wait_ns=100417071
+5B56_OP round=1 bucket=8 op=6 calls=8 submit_ns=21950493 wait_ns=19685991
+5B56_OP round=1 bucket=8 op=7 calls=8 submit_ns=18354398 wait_ns=133479346
+5B56_OP round=1 bucket=8 op=8 calls=8 submit_ns=19245747 wait_ns=151588500
+5B56_OP round=1 bucket=8 op=13 calls=40 submit_ns=96827559 wait_ns=190915163
+5B56_OP round=1 bucket=8 op=14 calls=544 submit_ns=1303550084 wait_ns=6245112989
+5B56_OP round=1 bucket=8 op=16 calls=16 submit_ns=43783614 wait_ns=258767216
+5B56_LAYER round=1 strategy=direct bucket=9 wall_ns=9637381658 weight_ns=797579087 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9680 pt_build_ns=1496178446 queue_ns=359815112 run_ns=6214853926 sync_objects=140352 sync_ns=449120767 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=9 op=4 calls=16 submit_ns=37166745 wait_ns=149681405
+5B56_OP round=1 bucket=9 op=5 calls=16 submit_ns=38832816 wait_ns=104644668
+5B56_OP round=1 bucket=9 op=6 calls=8 submit_ns=21879867 wait_ns=15594409
+5B56_OP round=1 bucket=9 op=7 calls=8 submit_ns=17938999 wait_ns=140394706
+5B56_OP round=1 bucket=9 op=8 calls=8 submit_ns=18699603 wait_ns=153417877
+5B56_OP round=1 bucket=9 op=13 calls=40 submit_ns=94239227 wait_ns=190134844
+5B56_OP round=1 bucket=9 op=14 calls=544 submit_ns=1310056014 wait_ns=6239451019
+5B56_OP round=1 bucket=9 op=16 calls=16 submit_ns=41641974 wait_ns=262937635
+5B56_LAYER round=1 strategy=direct bucket=10 wall_ns=9876374318 weight_ns=1043689691 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=10800 pt_build_ns=1664013018 queue_ns=389840431 run_ns=6222774651 sync_objects=140576 sync_ns=458439614 fast_macs=119440368 fast_bytes=195000160 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=10 op=4 calls=16 submit_ns=37180218 wait_ns=155679520
+5B56_OP round=1 bucket=10 op=5 calls=16 submit_ns=44772385 wait_ns=110567505
+5B56_OP round=1 bucket=10 op=6 calls=8 submit_ns=21591491 wait_ns=18600780
+5B56_OP round=1 bucket=10 op=7 calls=8 submit_ns=18604647 wait_ns=139351892
+5B56_OP round=1 bucket=10 op=8 calls=8 submit_ns=17721046 wait_ns=156172725
+5B56_OP round=1 bucket=10 op=13 calls=40 submit_ns=93799389 wait_ns=191543283
+5B56_OP round=1 bucket=10 op=14 calls=544 submit_ns=1292094903 wait_ns=6235111626
+5B56_OP round=1 bucket=10 op=16 calls=16 submit_ns=38814584 wait_ns=258613325
+5B56_LAYER round=1 strategy=direct bucket=11 wall_ns=9621901213 weight_ns=804229085 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1485157629 queue_ns=368725217 run_ns=6209190233 sync_objects=140368 sync_ns=448466808 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=11 op=4 calls=16 submit_ns=38459757 wait_ns=150253957
+5B56_OP round=1 bucket=11 op=5 calls=16 submit_ns=39210666 wait_ns=102095117
+5B56_OP round=1 bucket=11 op=6 calls=8 submit_ns=17930758 wait_ns=16767947
+5B56_OP round=1 bucket=11 op=7 calls=8 submit_ns=18552509 wait_ns=147707061
+5B56_OP round=1 bucket=11 op=8 calls=8 submit_ns=20293331 wait_ns=160381774
+5B56_OP round=1 bucket=11 op=13 calls=40 submit_ns=95965917 wait_ns=188119149
+5B56_OP round=1 bucket=11 op=14 calls=544 submit_ns=1279237794 wait_ns=6245724702
+5B56_OP round=1 bucket=11 op=16 calls=16 submit_ns=36554452 wait_ns=258084326
+5B56_LAYER round=1 strategy=direct bucket=12 wall_ns=9458220787 weight_ns=553361599 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=8720 pt_build_ns=1355812245 queue_ns=335647567 run_ns=6242482188 sync_objects=140160 sync_ns=441936106 fast_macs=119440368 fast_bytes=99120992 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=12 op=4 calls=16 submit_ns=39032447 wait_ns=160810664
+5B56_OP round=1 bucket=12 op=5 calls=16 submit_ns=40356546 wait_ns=102148909
+5B56_OP round=1 bucket=12 op=6 calls=8 submit_ns=19581910 wait_ns=18042495
+5B56_OP round=1 bucket=12 op=7 calls=8 submit_ns=17223902 wait_ns=148448872
+5B56_OP round=1 bucket=12 op=8 calls=8 submit_ns=19004137 wait_ns=161886815
+5B56_OP round=1 bucket=12 op=13 calls=40 submit_ns=94210367 wait_ns=197880419
+5B56_OP round=1 bucket=12 op=14 calls=544 submit_ns=1305661858 wait_ns=6277954469
+5B56_OP round=1 bucket=12 op=16 calls=16 submit_ns=41559310 wait_ns=258019266
+5B56_LAYER round=1 strategy=direct bucket=13 wall_ns=9653903318 weight_ns=802372690 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1491640221 queue_ns=366803476 run_ns=6231187649 sync_objects=140368 sync_ns=449711999 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=13 op=4 calls=16 submit_ns=38710581 wait_ns=152389306
+5B56_OP round=1 bucket=13 op=5 calls=16 submit_ns=37323263 wait_ns=100674802
+5B56_OP round=1 bucket=13 op=6 calls=8 submit_ns=24117042 wait_ns=17452653
+5B56_OP round=1 bucket=13 op=7 calls=8 submit_ns=18264864 wait_ns=142265690
+5B56_OP round=1 bucket=13 op=8 calls=8 submit_ns=19530341 wait_ns=159229891
+5B56_OP round=1 bucket=13 op=13 calls=40 submit_ns=91492211 wait_ns=187340248
+5B56_OP round=1 bucket=13 op=14 calls=544 submit_ns=1293187410 wait_ns=6274145931
+5B56_OP round=1 bucket=13 op=16 calls=16 submit_ns=41453272 wait_ns=251463702
+5B56_LAYER round=1 strategy=direct bucket=14 wall_ns=9662378351 weight_ns=806860646 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1485795946 queue_ns=364359250 run_ns=6261229261 sync_objects=140368 sync_ns=462992592 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=14 op=4 calls=16 submit_ns=36443248 wait_ns=149323554
+5B56_OP round=1 bucket=14 op=5 calls=16 submit_ns=36546328 wait_ns=101526302
+5B56_OP round=1 bucket=14 op=6 calls=8 submit_ns=19913478 wait_ns=19772897
+5B56_OP round=1 bucket=14 op=7 calls=8 submit_ns=18438267 wait_ns=144580101
+5B56_OP round=1 bucket=14 op=8 calls=8 submit_ns=18118418 wait_ns=161089614
+5B56_OP round=1 bucket=14 op=13 calls=40 submit_ns=93549185 wait_ns=184344371
+5B56_OP round=1 bucket=14 op=14 calls=544 submit_ns=1313539491 wait_ns=6256010690
+5B56_OP round=1 bucket=14 op=16 calls=16 submit_ns=41003073 wait_ns=258437368
+5B56_LAYER round=1 strategy=direct bucket=15 wall_ns=10058145426 weight_ns=1327708777 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=11760 pt_build_ns=1790290536 queue_ns=414736252 run_ns=6190777574 sync_objects=140768 sync_ns=472982471 fast_macs=119440368 fast_bytes=242939744 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=15 op=4 calls=16 submit_ns=38113897 wait_ns=154861235
+5B56_OP round=1 bucket=15 op=5 calls=16 submit_ns=38537317 wait_ns=102814364
+5B56_OP round=1 bucket=15 op=6 calls=8 submit_ns=17238536 wait_ns=19315717
+5B56_OP round=1 bucket=15 op=7 calls=8 submit_ns=18523312 wait_ns=133443124
+5B56_OP round=1 bucket=15 op=8 calls=8 submit_ns=17602185 wait_ns=151920227
+5B56_OP round=1 bucket=15 op=13 calls=40 submit_ns=91022112 wait_ns=194841101
+5B56_OP round=1 bucket=15 op=14 calls=544 submit_ns=1258299917 wait_ns=6192467114
+5B56_OP round=1 bucket=15 op=16 calls=16 submit_ns=40982826 wait_ns=257704116
+5B56_LAYER round=1 strategy=direct bucket=16 wall_ns=9607956294 weight_ns=804370373 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1499389182 queue_ns=359720333 run_ns=6207579330 sync_objects=140368 sync_ns=447078742 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=16 op=4 calls=16 submit_ns=36810773 wait_ns=151985806
+5B56_OP round=1 bucket=16 op=5 calls=16 submit_ns=37203516 wait_ns=101774201
+5B56_OP round=1 bucket=16 op=6 calls=8 submit_ns=19163613 wait_ns=17512600
+5B56_OP round=1 bucket=16 op=7 calls=8 submit_ns=17467743 wait_ns=139154870
+5B56_OP round=1 bucket=16 op=8 calls=8 submit_ns=18882046 wait_ns=159850393
+5B56_OP round=1 bucket=16 op=13 calls=40 submit_ns=93292410 wait_ns=184209787
+5B56_OP round=1 bucket=16 op=14 calls=544 submit_ns=1278984528 wait_ns=6257532729
+5B56_OP round=1 bucket=16 op=16 calls=16 submit_ns=38015732 wait_ns=249293561
+5B56_LAYER round=1 strategy=direct bucket=17 wall_ns=9608167500 weight_ns=797260521 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1484212440 queue_ns=361254080 run_ns=6224510073 sync_objects=140368 sync_ns=453181243 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=17 op=4 calls=16 submit_ns=37830421 wait_ns=144396299
+5B56_OP round=1 bucket=17 op=5 calls=16 submit_ns=39494109 wait_ns=95097187
+5B56_OP round=1 bucket=17 op=6 calls=8 submit_ns=17535053 wait_ns=18629014
+5B56_OP round=1 bucket=17 op=7 calls=8 submit_ns=17861580 wait_ns=143339523
+5B56_OP round=1 bucket=17 op=8 calls=8 submit_ns=17140364 wait_ns=166829348
+5B56_OP round=1 bucket=17 op=13 calls=40 submit_ns=91588050 wait_ns=191223848
+5B56_OP round=1 bucket=17 op=14 calls=544 submit_ns=1277059588 wait_ns=6249504972
+5B56_OP round=1 bucket=17 op=16 calls=16 submit_ns=38914541 wait_ns=262370948
+5B56_LAYER round=1 strategy=direct bucket=18 wall_ns=9402139149 weight_ns=537078203 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=8720 pt_build_ns=1327884249 queue_ns=334891009 run_ns=6261063551 sync_objects=140160 sync_ns=437564510 fast_macs=119440368 fast_bytes=99120992 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=18 op=4 calls=16 submit_ns=37188849 wait_ns=153827878
+5B56_OP round=1 bucket=18 op=5 calls=16 submit_ns=35573922 wait_ns=94633466
+5B56_OP round=1 bucket=18 op=6 calls=8 submit_ns=18856137 wait_ns=18600902
+5B56_OP round=1 bucket=18 op=7 calls=8 submit_ns=19148402 wait_ns=137967294
+5B56_OP round=1 bucket=18 op=8 calls=8 submit_ns=17910389 wait_ns=156499155
+5B56_OP round=1 bucket=18 op=13 calls=40 submit_ns=90710142 wait_ns=185358896
+5B56_OP round=1 bucket=18 op=14 calls=544 submit_ns=1286219321 wait_ns=6301334651
+5B56_OP round=1 bucket=18 op=16 calls=16 submit_ns=47568355 wait_ns=260576437
+5B56_LAYER round=1 strategy=direct bucket=19 wall_ns=9991330157 weight_ns=1295375497 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=11760 pt_build_ns=1780769168 queue_ns=402842288 run_ns=6166209882 sync_objects=140768 sync_ns=465950155 fast_macs=119440368 fast_bytes=242939744 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=19 op=4 calls=16 submit_ns=39274093 wait_ns=152794802
+5B56_OP round=1 bucket=19 op=5 calls=16 submit_ns=37581135 wait_ns=100010762
+5B56_OP round=1 bucket=19 op=6 calls=8 submit_ns=18758539 wait_ns=17852693
+5B56_OP round=1 bucket=19 op=7 calls=8 submit_ns=17547196 wait_ns=139241555
+5B56_OP round=1 bucket=19 op=8 calls=8 submit_ns=22108718 wait_ns=152427591
+5B56_OP round=1 bucket=19 op=13 calls=40 submit_ns=92950551 wait_ns=182937985
+5B56_OP round=1 bucket=19 op=14 calls=544 submit_ns=1243432320 wait_ns=6181040802
+5B56_OP round=1 bucket=19 op=16 calls=16 submit_ns=44265507 wait_ns=251526467
+5B56_LAYER round=1 strategy=direct bucket=20 wall_ns=10039462462 weight_ns=1287340169 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=11760 pt_build_ns=1792067088 queue_ns=410248187 run_ns=6186598109 sync_objects=140768 sync_ns=468875602 fast_macs=119440368 fast_bytes=242939744 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=20 op=4 calls=16 submit_ns=38232468 wait_ns=161557157
+5B56_OP round=1 bucket=20 op=5 calls=16 submit_ns=38775195 wait_ns=101618838
+5B56_OP round=1 bucket=20 op=6 calls=8 submit_ns=17603958 wait_ns=18152422
+5B56_OP round=1 bucket=20 op=7 calls=8 submit_ns=17125442 wait_ns=143554441
+5B56_OP round=1 bucket=20 op=8 calls=8 submit_ns=18495926 wait_ns=158073321
+5B56_OP round=1 bucket=20 op=13 calls=40 submit_ns=94337390 wait_ns=180623407
+5B56_OP round=1 bucket=20 op=14 calls=544 submit_ns=1260674247 wait_ns=6209423605
+5B56_OP round=1 bucket=20 op=16 calls=16 submit_ns=40355808 wait_ns=250893426
+5B56_LAYER round=1 strategy=direct bucket=21 wall_ns=9873342844 weight_ns=1059111671 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=10720 pt_build_ns=1675522450 queue_ns=381153773 run_ns=6180477045 sync_objects=140560 sync_ns=459891284 fast_macs=119440368 fast_bytes=195000160 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=21 op=4 calls=16 submit_ns=38532147 wait_ns=150796775
+5B56_OP round=1 bucket=21 op=5 calls=16 submit_ns=37733654 wait_ns=102320425
+5B56_OP round=1 bucket=21 op=6 calls=8 submit_ns=17976400 wait_ns=21155280
+5B56_OP round=1 bucket=21 op=7 calls=8 submit_ns=18114580 wait_ns=142292159
+5B56_OP round=1 bucket=21 op=8 calls=8 submit_ns=18554544 wait_ns=158037357
+5B56_OP round=1 bucket=21 op=13 calls=40 submit_ns=95209734 wait_ns=192469532
+5B56_OP round=1 bucket=21 op=14 calls=544 submit_ns=1321206594 wait_ns=6198746585
+5B56_OP round=1 bucket=21 op=16 calls=16 submit_ns=40754951 wait_ns=257725283
+5B56_LAYER round=1 strategy=direct bucket=22 wall_ns=9748680553 weight_ns=1038868847 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=10720 pt_build_ns=1651273440 queue_ns=378827828 run_ns=6116619554 sync_objects=140560 sync_ns=453585974 fast_macs=119440368 fast_bytes=195000160 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=22 op=4 calls=16 submit_ns=38782460 wait_ns=152729207
+5B56_OP round=1 bucket=22 op=5 calls=16 submit_ns=36848592 wait_ns=100473096
+5B56_OP round=1 bucket=22 op=6 calls=8 submit_ns=19458262 wait_ns=18646700
+5B56_OP round=1 bucket=22 op=7 calls=8 submit_ns=16939494 wait_ns=143362832
+5B56_OP round=1 bucket=22 op=8 calls=8 submit_ns=18034756 wait_ns=155784638
+5B56_OP round=1 bucket=22 op=13 calls=40 submit_ns=91990909 wait_ns=189283600
+5B56_OP round=1 bucket=22 op=14 calls=544 submit_ns=1292766930 wait_ns=6142671601
+5B56_OP round=1 bucket=22 op=16 calls=16 submit_ns=38082986 wait_ns=251395235
+5B56_LAYER round=1 strategy=direct bucket=23 wall_ns=9976717578 weight_ns=1299040636 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=11760 pt_build_ns=1784640023 queue_ns=399011239 run_ns=6162625450 sync_objects=140768 sync_ns=460910276 fast_macs=119440368 fast_bytes=242939744 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=1 bucket=23 op=4 calls=16 submit_ns=35851122 wait_ns=148446445
+5B56_OP round=1 bucket=23 op=5 calls=16 submit_ns=37180690 wait_ns=99784902
+5B56_OP round=1 bucket=23 op=6 calls=8 submit_ns=18409089 wait_ns=22830300
+5B56_OP round=1 bucket=23 op=7 calls=8 submit_ns=18849341 wait_ns=137785136
+5B56_OP round=1 bucket=23 op=8 calls=8 submit_ns=18821902 wait_ns=151324665
+5B56_OP round=1 bucket=23 op=13 calls=40 submit_ns=91168463 wait_ns=187521586
+5B56_OP round=1 bucket=23 op=14 calls=544 submit_ns=1233842539 wait_ns=6186954406
+5B56_OP round=1 bucket=23 op=16 calls=16 submit_ns=38387562 wait_ns=248128718
+5B56_LAYER round=1 strategy=direct bucket=24 wall_ns=130208160 weight_ns=0 fast_jobs=8 fallback_jobs=0 copy_bytes=28704 pt_allocs=240 pt_build_ns=37441086 queue_ns=10415226 run_ns=43004275 sync_objects=1784 sync_ns=8248582 fast_macs=0 fast_bytes=57376 bo_allocs=24 h2d_bytes=28704 d2h_bytes=0
+5B56_OP round=1 bucket=24 op=10 calls=8 submit_ns=19823344 wait_ns=40578664
+5B56_LAYER round=1 strategy=direct bucket=25 wall_ns=83275671045 weight_ns=11790005970 fast_jobs=5072 fallback_jobs=0 copy_bytes=4861984 pt_allocs=98400 pt_build_ns=14788369786 queue_ns=3351598769 run_ns=51767362952 sync_objects=1089920 sync_ns=3700383670 fast_macs=1089091584 fast_bytes=2205056608 bo_allocs=5088 h2d_bytes=0 d2h_bytes=4861984
+5B56_OP round=1 bucket=25 op=4 calls=8 submit_ns=20426533 wait_ns=76072322
+5B56_OP round=1 bucket=25 op=12 calls=304 submit_ns=758404085 wait_ns=2715508314
+5B56_OP round=1 bucket=25 op=14 calls=4752 submit_ns=10897188146 wait_ns=56138098164
+5B56_OP round=1 bucket=25 op=19 calls=8 submit_ns=21847861 wait_ns=16441294
+5B56_CSV 1,direct,39071127366,277215161993,317020152067,728062136,418857597,48910157867,233079377177,874004428,20856,68080,32,28704,4861984,196608,0
+5B56_ROUND round=1 strategy=direct tokens=11,358,1079,4460,311,1855,264,729 PASS
+5B56_STEP_BEGIN round=2 strategy=direct step=0
+5B34_LOGITS case=0 round=2 kind=greedy step=0 count=151936 next=11 max_abs=0.00083386898 max_rel=12.9037445 rms=0.000182049381 worst=55819 cosine=0.999999998598 top5=5 margin=0.447031021 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=2 strategy=direct step=1
+5B34_LOGITS case=0 round=2 kind=greedy step=1 count=151936 next=358 max_abs=6.96182251e-05 max_rel=6.72873264 rms=1.78883608e-05 worst=41511 cosine=0.999999999986 top5=5 margin=1.82183075 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=2 strategy=direct step=2
+5B34_LOGITS case=0 round=2 kind=greedy step=2 count=151936 next=1079 max_abs=4.91142273e-05 max_rel=0.132061298 rms=1.03781316e-05 worst=144766 cosine=0.999999999994 top5=5 margin=0.12437439 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=2 strategy=direct step=3
+5B34_LOGITS case=0 round=2 kind=greedy step=3 count=151936 next=4460 max_abs=4.95910645e-05 max_rel=0.705756579 rms=8.7450145e-06 worst=220 cosine=0.999999999997 top5=5 margin=0.806488991 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=2 strategy=direct step=4
+5B34_LOGITS case=0 round=2 kind=greedy step=4 count=151936 next=311 max_abs=4.57763672e-05 max_rel=0.238403614 rms=8.88097343e-06 worst=51406 cosine=0.999999999995 top5=5 margin=7.07720184 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=2 strategy=direct step=5
+5B34_LOGITS case=0 round=2 kind=greedy step=5 count=151936 next=1855 max_abs=3.6239624e-05 max_rel=0.351895363 rms=7.29444566e-06 worst=5602 cosine=0.999999999997 top5=5 margin=0.702604294 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=2 strategy=direct step=6
+5B34_LOGITS case=0 round=2 kind=greedy step=6 count=151936 next=264 max_abs=4.95910645e-05 max_rel=1.05415076 rms=1.41878235e-05 worst=51958 cosine=0.999999999987 top5=5 margin=2.04078865 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=2 strategy=direct step=7
+5B34_LOGITS case=0 round=2 kind=greedy step=7 count=151936 next=729 max_abs=5.76972961e-05 max_rel=2.27748494 rms=1.33160383e-05 worst=57074 cosine=0.999999999992 top5=5 margin=0.521047592 nan=0 inf=0 PASS
+5B56_LAYER round=2 strategy=direct bucket=0 wall_ns=9383834239 weight_ns=761467480 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1429330176 queue_ns=333082340 run_ns=6194992948 sync_objects=140368 sync_ns=426388470 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=0 op=4 calls=16 submit_ns=35427411 wait_ns=150707149
+5B56_OP round=2 bucket=0 op=5 calls=16 submit_ns=36784925 wait_ns=98249767
+5B56_OP round=2 bucket=0 op=6 calls=8 submit_ns=18130051 wait_ns=17762958
+5B56_OP round=2 bucket=0 op=7 calls=8 submit_ns=16367955 wait_ns=136974435
+5B56_OP round=2 bucket=0 op=8 calls=8 submit_ns=17037712 wait_ns=148311063
+5B56_OP round=2 bucket=0 op=13 calls=40 submit_ns=85075415 wait_ns=180749945
+5B56_OP round=2 bucket=0 op=14 calls=544 submit_ns=1220219665 wait_ns=6168686213
+5B56_OP round=2 bucket=0 op=16 calls=16 submit_ns=40331061 wait_ns=249186541
+5B56_LAYER round=2 strategy=direct bucket=1 wall_ns=9273009470 weight_ns=741613534 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9680 pt_build_ns=1424949151 queue_ns=328420469 run_ns=6116844955 sync_objects=140352 sync_ns=418506744 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=1 op=4 calls=16 submit_ns=35487772 wait_ns=148812703
+5B56_OP round=2 bucket=1 op=5 calls=16 submit_ns=33256602 wait_ns=96560561
+5B56_OP round=2 bucket=1 op=6 calls=8 submit_ns=19942090 wait_ns=17584899
+5B56_OP round=2 bucket=1 op=7 calls=8 submit_ns=16912360 wait_ns=145333089
+5B56_OP round=2 bucket=1 op=8 calls=8 submit_ns=16774204 wait_ns=158833344
+5B56_OP round=2 bucket=1 op=13 calls=40 submit_ns=84794030 wait_ns=180084247
+5B56_OP round=2 bucket=1 op=14 calls=544 submit_ns=1199635864 wait_ns=6071220195
+5B56_OP round=2 bucket=1 op=16 calls=16 submit_ns=41123567 wait_ns=262696450
+5B56_LAYER round=2 strategy=direct bucket=2 wall_ns=9327713998 weight_ns=743953348 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9680 pt_build_ns=1456790505 queue_ns=329231564 run_ns=6113369562 sync_objects=140352 sync_ns=431329684 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=2 op=4 calls=16 submit_ns=36691733 wait_ns=145104627
+5B56_OP round=2 bucket=2 op=5 calls=16 submit_ns=33061969 wait_ns=98268850
+5B56_OP round=2 bucket=2 op=6 calls=8 submit_ns=22287619 wait_ns=23926770
+5B56_OP round=2 bucket=2 op=7 calls=8 submit_ns=16281630 wait_ns=146327397
+5B56_OP round=2 bucket=2 op=8 calls=8 submit_ns=22472285 wait_ns=155795688
+5B56_OP round=2 bucket=2 op=13 calls=40 submit_ns=90335452 wait_ns=179357484
+5B56_OP round=2 bucket=2 op=14 calls=544 submit_ns=1229814352 wait_ns=6071852041
+5B56_OP round=2 bucket=2 op=16 calls=16 submit_ns=39784542 wait_ns=270256699
+5B56_LAYER round=2 strategy=direct bucket=3 wall_ns=9209233610 weight_ns=724201221 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9680 pt_build_ns=1394606786 queue_ns=329114080 run_ns=6086426878 sync_objects=140352 sync_ns=422165255 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=3 op=4 calls=16 submit_ns=36251212 wait_ns=147208160
+5B56_OP round=2 bucket=3 op=5 calls=16 submit_ns=35454928 wait_ns=93911478
+5B56_OP round=2 bucket=3 op=6 calls=8 submit_ns=17269572 wait_ns=17982514
+5B56_OP round=2 bucket=3 op=7 calls=8 submit_ns=16259481 wait_ns=129733139
+5B56_OP round=2 bucket=3 op=8 calls=8 submit_ns=17720041 wait_ns=149577848
+5B56_OP round=2 bucket=3 op=13 calls=40 submit_ns=86315468 wait_ns=177287931
+5B56_OP round=2 bucket=3 op=14 calls=544 submit_ns=1200531112 wait_ns=6075295834
+5B56_OP round=2 bucket=3 op=16 calls=16 submit_ns=37373412 wait_ns=244952064
+5B56_LAYER round=2 strategy=direct bucket=4 wall_ns=9556304855 weight_ns=1000354312 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=10800 pt_build_ns=1580642612 queue_ns=356360187 run_ns=6127917462 sync_objects=140576 sync_ns=440793168 fast_macs=119440368 fast_bytes=195000160 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=4 op=4 calls=16 submit_ns=35011641 wait_ns=141628379
+5B56_OP round=2 bucket=4 op=5 calls=16 submit_ns=34285278 wait_ns=92732074
+5B56_OP round=2 bucket=4 op=6 calls=8 submit_ns=19330694 wait_ns=17962904
+5B56_OP round=2 bucket=4 op=7 calls=8 submit_ns=17912059 wait_ns=141895086
+5B56_OP round=2 bucket=4 op=8 calls=8 submit_ns=18471840 wait_ns=145119249
+5B56_OP round=2 bucket=4 op=13 calls=40 submit_ns=89210748 wait_ns=184387627
+5B56_OP round=2 bucket=4 op=14 calls=544 submit_ns=1205665826 wait_ns=6120237629
+5B56_OP round=2 bucket=4 op=16 calls=16 submit_ns=39669971 wait_ns=250164246
+5B56_LAYER round=2 strategy=direct bucket=5 wall_ns=9323507509 weight_ns=748684866 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1423651289 queue_ns=331565124 run_ns=6138956148 sync_objects=140368 sync_ns=425491642 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=5 op=4 calls=16 submit_ns=34695236 wait_ns=143593396
+5B56_OP round=2 bucket=5 op=5 calls=16 submit_ns=35586054 wait_ns=95136742
+5B56_OP round=2 bucket=5 op=6 calls=8 submit_ns=20658691 wait_ns=19497201
+5B56_OP round=2 bucket=5 op=7 calls=8 submit_ns=16794257 wait_ns=130621637
+5B56_OP round=2 bucket=5 op=8 calls=8 submit_ns=17480297 wait_ns=154714126
+5B56_OP round=2 bucket=5 op=13 calls=40 submit_ns=89796836 wait_ns=186479042
+5B56_OP round=2 bucket=5 op=14 calls=544 submit_ns=1221302538 wait_ns=6111673035
+5B56_OP round=2 bucket=5 op=16 calls=16 submit_ns=37436893 wait_ns=257328996
+5B56_LAYER round=2 strategy=direct bucket=6 wall_ns=9248892263 weight_ns=751259413 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1430308546 queue_ns=327074039 run_ns=6091956445 sync_objects=140368 sync_ns=414181098 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=6 op=4 calls=16 submit_ns=35410891 wait_ns=149551523
+5B56_OP round=2 bucket=6 op=5 calls=16 submit_ns=36504702 wait_ns=98552384
+5B56_OP round=2 bucket=6 op=6 calls=8 submit_ns=17661127 wait_ns=17698845
+5B56_OP round=2 bucket=6 op=7 calls=8 submit_ns=19195078 wait_ns=138625547
+5B56_OP round=2 bucket=6 op=8 calls=8 submit_ns=19063437 wait_ns=152779617
+5B56_OP round=2 bucket=6 op=13 calls=40 submit_ns=85692929 wait_ns=188858408
+5B56_OP round=2 bucket=6 op=14 calls=544 submit_ns=1189954589 wait_ns=6056079125
+5B56_OP round=2 bucket=6 op=16 calls=16 submit_ns=40164477 wait_ns=249832281
+5B56_LAYER round=2 strategy=direct bucket=7 wall_ns=9152856432 weight_ns=523796508 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=8720 pt_build_ns=1300020537 queue_ns=306752513 run_ns=6178821464 sync_objects=140160 sync_ns=410296562 fast_macs=119440368 fast_bytes=99120992 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=7 op=4 calls=16 submit_ns=36549155 wait_ns=152216632
+5B56_OP round=2 bucket=7 op=5 calls=16 submit_ns=33026349 wait_ns=93825442
+5B56_OP round=2 bucket=7 op=6 calls=8 submit_ns=18315675 wait_ns=17913308
+5B56_OP round=2 bucket=7 op=7 calls=8 submit_ns=17493407 wait_ns=142639570
+5B56_OP round=2 bucket=7 op=8 calls=8 submit_ns=16971828 wait_ns=157349006
+5B56_OP round=2 bucket=7 op=13 calls=40 submit_ns=90423712 wait_ns=178595052
+5B56_OP round=2 bucket=7 op=14 calls=544 submit_ns=1205604364 wait_ns=6169073229
+5B56_OP round=2 bucket=7 op=16 calls=16 submit_ns=38582816 wait_ns=257994726
+5B56_LAYER round=2 strategy=direct bucket=8 wall_ns=9025827476 weight_ns=515046836 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=8720 pt_build_ns=1276935412 queue_ns=309431816 run_ns=6102606932 sync_objects=140160 sync_ns=409328451 fast_macs=119440368 fast_bytes=99120992 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=8 op=4 calls=16 submit_ns=34966043 wait_ns=151037619
+5B56_OP round=2 bucket=8 op=5 calls=16 submit_ns=33729156 wait_ns=97791075
+5B56_OP round=2 bucket=8 op=6 calls=8 submit_ns=20225450 wait_ns=18196825
+5B56_OP round=2 bucket=8 op=7 calls=8 submit_ns=18357937 wait_ns=145515106
+5B56_OP round=2 bucket=8 op=8 calls=8 submit_ns=16216779 wait_ns=148389169
+5B56_OP round=2 bucket=8 op=13 calls=40 submit_ns=87124405 wait_ns=178710921
+5B56_OP round=2 bucket=8 op=14 calls=544 submit_ns=1183053103 wait_ns=6083550105
+5B56_OP round=2 bucket=8 op=16 calls=16 submit_ns=41336282 wait_ns=250430222
+5B56_LAYER round=2 strategy=direct bucket=9 wall_ns=9304817690 weight_ns=728133252 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9680 pt_build_ns=1415109635 queue_ns=333774501 run_ns=6140434007 sync_objects=140352 sync_ns=413249144 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=9 op=4 calls=16 submit_ns=34955528 wait_ns=151743789
+5B56_OP round=2 bucket=9 op=5 calls=16 submit_ns=34744506 wait_ns=95453046
+5B56_OP round=2 bucket=9 op=6 calls=8 submit_ns=17550275 wait_ns=17445836
+5B56_OP round=2 bucket=9 op=7 calls=8 submit_ns=16663478 wait_ns=142623702
+5B56_OP round=2 bucket=9 op=8 calls=8 submit_ns=16444372 wait_ns=154830297
+5B56_OP round=2 bucket=9 op=13 calls=40 submit_ns=85036051 wait_ns=183561425
+5B56_OP round=2 bucket=9 op=14 calls=544 submit_ns=1201870701 wait_ns=6128824096
+5B56_OP round=2 bucket=9 op=16 calls=16 submit_ns=42067065 wait_ns=250748736
+5B56_LAYER round=2 strategy=direct bucket=10 wall_ns=9492044581 weight_ns=983728498 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=10800 pt_build_ns=1539187536 queue_ns=351907225 run_ns=6150455472 sync_objects=140576 sync_ns=419276822 fast_macs=119440368 fast_bytes=195000160 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=10 op=4 calls=16 submit_ns=35720079 wait_ns=140747121
+5B56_OP round=2 bucket=10 op=5 calls=16 submit_ns=34575290 wait_ns=99578878
+5B56_OP round=2 bucket=10 op=6 calls=8 submit_ns=18574149 wait_ns=18814652
+5B56_OP round=2 bucket=10 op=7 calls=8 submit_ns=18397695 wait_ns=135239460
+5B56_OP round=2 bucket=10 op=8 calls=8 submit_ns=17623918 wait_ns=150142963
+5B56_OP round=2 bucket=10 op=13 calls=40 submit_ns=87489264 wait_ns=185510733
+5B56_OP round=2 bucket=10 op=14 calls=544 submit_ns=1175173408 wait_ns=6098647501
+5B56_OP round=2 bucket=10 op=16 calls=16 submit_ns=36518963 wait_ns=253281620
+5B56_LAYER round=2 strategy=direct bucket=11 wall_ns=9299680362 weight_ns=755451453 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1415051719 queue_ns=339227908 run_ns=6121806978 sync_objects=140368 sync_ns=413420768 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=11 op=4 calls=16 submit_ns=35100058 wait_ns=144586370
+5B56_OP round=2 bucket=11 op=5 calls=16 submit_ns=35446409 wait_ns=97291802
+5B56_OP round=2 bucket=11 op=6 calls=8 submit_ns=19233454 wait_ns=21014789
+5B56_OP round=2 bucket=11 op=7 calls=8 submit_ns=17892893 wait_ns=140687521
+5B56_OP round=2 bucket=11 op=8 calls=8 submit_ns=18158065 wait_ns=156519322
+5B56_OP round=2 bucket=11 op=13 calls=40 submit_ns=86695833 wait_ns=188383334
+5B56_OP round=2 bucket=11 op=14 calls=544 submit_ns=1207547291 wait_ns=6072239957
+5B56_OP round=2 bucket=11 op=16 calls=16 submit_ns=42799051 wait_ns=258529866
+5B56_LAYER round=2 strategy=direct bucket=12 wall_ns=9027288262 weight_ns=503779223 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=8720 pt_build_ns=1270611527 queue_ns=307764237 run_ns=6117359560 sync_objects=140160 sync_ns=403706577 fast_macs=119440368 fast_bytes=99120992 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=12 op=4 calls=16 submit_ns=35275001 wait_ns=149318630
+5B56_OP round=2 bucket=12 op=5 calls=16 submit_ns=35053559 wait_ns=94888969
+5B56_OP round=2 bucket=12 op=6 calls=8 submit_ns=21863046 wait_ns=18080684
+5B56_OP round=2 bucket=12 op=7 calls=8 submit_ns=17196615 wait_ns=145714827
+5B56_OP round=2 bucket=12 op=8 calls=8 submit_ns=17805012 wait_ns=156555955
+5B56_OP round=2 bucket=12 op=13 calls=40 submit_ns=83715881 wait_ns=185653402
+5B56_OP round=2 bucket=12 op=14 calls=544 submit_ns=1193349302 wait_ns=6081962687
+5B56_OP round=2 bucket=12 op=16 calls=16 submit_ns=36468096 wait_ns=248498174
+5B56_LAYER round=2 strategy=direct bucket=13 wall_ns=9339010695 weight_ns=755373241 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1430747779 queue_ns=341816802 run_ns=6148988904 sync_objects=140368 sync_ns=423403545 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=13 op=4 calls=16 submit_ns=41179896 wait_ns=146754030
+5B56_OP round=2 bucket=13 op=5 calls=16 submit_ns=35113217 wait_ns=95784527
+5B56_OP round=2 bucket=13 op=6 calls=8 submit_ns=24032944 wait_ns=19191140
+5B56_OP round=2 bucket=13 op=7 calls=8 submit_ns=16646783 wait_ns=149302460
+5B56_OP round=2 bucket=13 op=8 calls=8 submit_ns=21451237 wait_ns=162570022
+5B56_OP round=2 bucket=13 op=13 calls=40 submit_ns=83428708 wait_ns=187437600
+5B56_OP round=2 bucket=13 op=14 calls=544 submit_ns=1210448088 wait_ns=6099928994
+5B56_OP round=2 bucket=13 op=16 calls=16 submit_ns=38183191 wait_ns=249984770
+5B56_LAYER round=2 strategy=direct bucket=14 wall_ns=9340122569 weight_ns=755522075 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1437080657 queue_ns=332678851 run_ns=6133514931 sync_objects=140368 sync_ns=417309199 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=14 op=4 calls=16 submit_ns=35253053 wait_ns=137572055
+5B56_OP round=2 bucket=14 op=5 calls=16 submit_ns=34176093 wait_ns=96964339
+5B56_OP round=2 bucket=14 op=6 calls=8 submit_ns=18285514 wait_ns=19324763
+5B56_OP round=2 bucket=14 op=7 calls=8 submit_ns=17288805 wait_ns=135443817
+5B56_OP round=2 bucket=14 op=8 calls=8 submit_ns=19544959 wait_ns=145388040
+5B56_OP round=2 bucket=14 op=13 calls=40 submit_ns=84786093 wait_ns=179210047
+5B56_OP round=2 bucket=14 op=14 calls=544 submit_ns=1220220260 wait_ns=6144256994
+5B56_OP round=2 bucket=14 op=16 calls=16 submit_ns=36433188 wait_ns=258142906
+5B56_LAYER round=2 strategy=direct bucket=15 wall_ns=9724705799 weight_ns=1229515455 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=11760 pt_build_ns=1717484936 queue_ns=378196048 run_ns=6122532186 sync_objects=140768 sync_ns=430393667 fast_macs=119440368 fast_bytes=242939744 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=15 op=4 calls=16 submit_ns=35520571 wait_ns=148912598
+5B56_OP round=2 bucket=15 op=5 calls=16 submit_ns=34419521 wait_ns=99659742
+5B56_OP round=2 bucket=15 op=6 calls=8 submit_ns=23731944 wait_ns=19081269
+5B56_OP round=2 bucket=15 op=7 calls=8 submit_ns=16921537 wait_ns=150399783
+5B56_OP round=2 bucket=15 op=8 calls=8 submit_ns=18472212 wait_ns=160703079
+5B56_OP round=2 bucket=15 op=13 calls=40 submit_ns=84545505 wait_ns=181087757
+5B56_OP round=2 bucket=15 op=14 calls=544 submit_ns=1185115547 wait_ns=6044451102
+5B56_OP round=2 bucket=15 op=16 calls=16 submit_ns=36224171 wait_ns=253501886
+5B56_LAYER round=2 strategy=direct bucket=16 wall_ns=9382991701 weight_ns=751178062 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1435399040 queue_ns=334270169 run_ns=6173008407 sync_objects=140368 sync_ns=417472383 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=16 op=4 calls=16 submit_ns=39168627 wait_ns=146540434
+5B56_OP round=2 bucket=16 op=5 calls=16 submit_ns=35757827 wait_ns=101146425
+5B56_OP round=2 bucket=16 op=6 calls=8 submit_ns=21589515 wait_ns=20458237
+5B56_OP round=2 bucket=16 op=7 calls=8 submit_ns=18651121 wait_ns=147455079
+5B56_OP round=2 bucket=16 op=8 calls=8 submit_ns=19272784 wait_ns=158470079
+5B56_OP round=2 bucket=16 op=13 calls=40 submit_ns=92157027 wait_ns=188036856
+5B56_OP round=2 bucket=16 op=14 calls=544 submit_ns=1202634384 wait_ns=6130430958
+5B56_OP round=2 bucket=16 op=16 calls=16 submit_ns=42437230 wait_ns=265033539
+5B56_LAYER round=2 strategy=direct bucket=17 wall_ns=9355726121 weight_ns=755771174 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1425479966 queue_ns=335803737 run_ns=6185691063 sync_objects=140368 sync_ns=417696360 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=17 op=4 calls=16 submit_ns=34113573 wait_ns=141047139
+5B56_OP round=2 bucket=17 op=5 calls=16 submit_ns=34272597 wait_ns=95330522
+5B56_OP round=2 bucket=17 op=6 calls=8 submit_ns=17807821 wait_ns=15695207
+5B56_OP round=2 bucket=17 op=7 calls=8 submit_ns=21541269 wait_ns=132632695
+5B56_OP round=2 bucket=17 op=8 calls=8 submit_ns=16850964 wait_ns=160353997
+5B56_OP round=2 bucket=17 op=13 calls=40 submit_ns=85971982 wait_ns=183956991
+5B56_OP round=2 bucket=17 op=14 calls=544 submit_ns=1208197274 wait_ns=6147294024
+5B56_OP round=2 bucket=17 op=16 calls=16 submit_ns=38198718 wait_ns=264449384
+5B56_LAYER round=2 strategy=direct bucket=18 wall_ns=9121733008 weight_ns=518361933 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=8720 pt_build_ns=1296652531 queue_ns=316305126 run_ns=6121237032 sync_objects=140160 sync_ns=415407423 fast_macs=119440368 fast_bytes=99120992 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=18 op=4 calls=16 submit_ns=38760143 wait_ns=150416362
+5B56_OP round=2 bucket=18 op=5 calls=16 submit_ns=34726354 wait_ns=101148664
+5B56_OP round=2 bucket=18 op=6 calls=8 submit_ns=19553157 wait_ns=17594393
+5B56_OP round=2 bucket=18 op=7 calls=8 submit_ns=17238080 wait_ns=137304510
+5B56_OP round=2 bucket=18 op=8 calls=8 submit_ns=16721801 wait_ns=153339748
+5B56_OP round=2 bucket=18 op=13 calls=40 submit_ns=87668999 wait_ns=181744191
+5B56_OP round=2 bucket=18 op=14 calls=544 submit_ns=1228796461 wait_ns=6103913462
+5B56_OP round=2 bucket=18 op=16 calls=16 submit_ns=39232107 wait_ns=273051645
+5B56_LAYER round=2 strategy=direct bucket=19 wall_ns=9718621642 weight_ns=1222689206 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=11760 pt_build_ns=1718243545 queue_ns=375844269 run_ns=6102153291 sync_objects=140768 sync_ns=442822911 fast_macs=119440368 fast_bytes=242939744 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=19 op=4 calls=16 submit_ns=34686543 wait_ns=143510142
+5B56_OP round=2 bucket=19 op=5 calls=16 submit_ns=36499019 wait_ns=96804625
+5B56_OP round=2 bucket=19 op=6 calls=8 submit_ns=18268828 wait_ns=15281121
+5B56_OP round=2 bucket=19 op=7 calls=8 submit_ns=17040022 wait_ns=149053568
+5B56_OP round=2 bucket=19 op=8 calls=8 submit_ns=19010035 wait_ns=155024558
+5B56_OP round=2 bucket=19 op=13 calls=40 submit_ns=85084423 wait_ns=177104524
+5B56_OP round=2 bucket=19 op=14 calls=544 submit_ns=1207161486 wait_ns=6045405175
+5B56_OP round=2 bucket=19 op=16 calls=16 submit_ns=38769702 wait_ns=254769385
+5B56_LAYER round=2 strategy=direct bucket=20 wall_ns=9700593711 weight_ns=1197330631 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=11760 pt_build_ns=1684456575 queue_ns=366401195 run_ns=6157480517 sync_objects=140768 sync_ns=440595636 fast_macs=119440368 fast_bytes=242939744 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=20 op=4 calls=16 submit_ns=33973026 wait_ns=141237212
+5B56_OP round=2 bucket=20 op=5 calls=16 submit_ns=33339715 wait_ns=97145334
+5B56_OP round=2 bucket=20 op=6 calls=8 submit_ns=18837957 wait_ns=18184649
+5B56_OP round=2 bucket=20 op=7 calls=8 submit_ns=16366409 wait_ns=143879551
+5B56_OP round=2 bucket=20 op=8 calls=8 submit_ns=16832324 wait_ns=159799363
+5B56_OP round=2 bucket=20 op=13 calls=40 submit_ns=89412892 wait_ns=180874040
+5B56_OP round=2 bucket=20 op=14 calls=544 submit_ns=1168569228 wait_ns=6093748700
+5B56_OP round=2 bucket=20 op=16 calls=16 submit_ns=37197014 wait_ns=252007355
+5B56_LAYER round=2 strategy=direct bucket=21 wall_ns=9518497847 weight_ns=985901023 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=10720 pt_build_ns=1569873408 queue_ns=358156207 run_ns=6127131474 sync_objects=140560 sync_ns=430846720 fast_macs=119440368 fast_bytes=195000160 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=21 op=4 calls=16 submit_ns=39752657 wait_ns=155801967
+5B56_OP round=2 bucket=21 op=5 calls=16 submit_ns=32898675 wait_ns=97829377
+5B56_OP round=2 bucket=21 op=6 calls=8 submit_ns=19985720 wait_ns=20930086
+5B56_OP round=2 bucket=21 op=7 calls=8 submit_ns=16577315 wait_ns=153527494
+5B56_OP round=2 bucket=21 op=8 calls=8 submit_ns=17463287 wait_ns=151204947
+5B56_OP round=2 bucket=21 op=13 calls=40 submit_ns=93322226 wait_ns=187025031
+5B56_OP round=2 bucket=21 op=14 calls=544 submit_ns=1198969617 wait_ns=6038221446
+5B56_OP round=2 bucket=21 op=16 calls=16 submit_ns=40125389 wait_ns=267063472
+5B56_LAYER round=2 strategy=direct bucket=22 wall_ns=9477210567 weight_ns=979579329 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=10720 pt_build_ns=1550409406 queue_ns=353969075 run_ns=6101532208 sync_objects=140560 sync_ns=432510061 fast_macs=119440368 fast_bytes=195000160 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=22 op=4 calls=16 submit_ns=34453286 wait_ns=141876283
+5B56_OP round=2 bucket=22 op=5 calls=16 submit_ns=36093882 wait_ns=97760352
+5B56_OP round=2 bucket=22 op=6 calls=8 submit_ns=19079593 wait_ns=18982964
+5B56_OP round=2 bucket=22 op=7 calls=8 submit_ns=17657233 wait_ns=143514061
+5B56_OP round=2 bucket=22 op=8 calls=8 submit_ns=17087215 wait_ns=153630668
+5B56_OP round=2 bucket=22 op=13 calls=40 submit_ns=85277207 wait_ns=181675742
+5B56_OP round=2 bucket=22 op=14 calls=544 submit_ns=1194391873 wait_ns=6070035033
+5B56_OP round=2 bucket=22 op=16 calls=16 submit_ns=36669228 wait_ns=247343986
+5B56_LAYER round=2 strategy=direct bucket=23 wall_ns=9692821200 weight_ns=1236363976 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=11760 pt_build_ns=1693027999 queue_ns=376485180 run_ns=6125705859 sync_objects=140768 sync_ns=434706972 fast_macs=119440368 fast_bytes=242939744 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=2 bucket=23 op=4 calls=16 submit_ns=34170191 wait_ns=151427337
+5B56_OP round=2 bucket=23 op=5 calls=16 submit_ns=36249402 wait_ns=100773732
+5B56_OP round=2 bucket=23 op=6 calls=8 submit_ns=19062770 wait_ns=17315711
+5B56_OP round=2 bucket=23 op=7 calls=8 submit_ns=16621975 wait_ns=134464713
+5B56_OP round=2 bucket=23 op=8 calls=8 submit_ns=16593644 wait_ns=152736570
+5B56_OP round=2 bucket=23 op=13 calls=40 submit_ns=82638135 wait_ns=184079366
+5B56_OP round=2 bucket=23 op=14 calls=544 submit_ns=1179217644 wait_ns=6043042771
+5B56_OP round=2 bucket=23 op=16 calls=16 submit_ns=36275584 wait_ns=249321090
+5B56_LAYER round=2 strategy=direct bucket=24 wall_ns=114689289 weight_ns=0 fast_jobs=8 fallback_jobs=0 copy_bytes=28704 pt_allocs=240 pt_build_ns=33892079 queue_ns=9290618 run_ns=38012358 sync_objects=1784 sync_ns=8038136 fast_macs=0 fast_bytes=57376 bo_allocs=24 h2d_bytes=28704 d2h_bytes=0
+5B56_OP round=2 bucket=24 op=10 calls=8 submit_ns=16265451 wait_ns=37645503
+5B56_LAYER round=2 strategy=direct bucket=25 wall_ns=79948503874 weight_ns=10863290117 fast_jobs=5072 fallback_jobs=0 copy_bytes=4861984 pt_allocs=98400 pt_build_ns=13874224359 queue_ns=3023657079 run_ns=51106492360 sync_objects=1089920 sync_ns=3428732799 fast_macs=1089091584 fast_bytes=2205056608 bo_allocs=5088 h2d_bytes=0 d2h_bytes=4861984
+5B56_OP round=2 bucket=25 op=4 calls=8 submit_ns=17748697 wait_ns=70901533
+5B56_OP round=2 bucket=25 op=12 calls=304 submit_ns=672476030 wait_ns=2600402408
+5B56_OP round=2 bucket=25 op=14 calls=4752 submit_ns=10243945059 wait_ns=54604858423
+5B56_OP round=2 bucket=25 op=19 calls=8 submit_ns=16446108 wait_ns=15478695
+5B56_CSV 2,direct,38893934575,266572298549,306153790227,681096133,404519872,45842448918,227528687657,869706115,20856,68080,32,28704,4861984,196608,0
+5B56_ROUND round=2 strategy=direct tokens=11,358,1079,4460,311,1855,264,729 PASS
+5B56_STEP_BEGIN round=3 strategy=snapshot step=0
+5B34_LOGITS case=0 round=3 kind=greedy step=0 count=151936 next=11 max_abs=0.00083386898 max_rel=12.9037445 rms=0.000182049381 worst=55819 cosine=0.999999998598 top5=5 margin=0.447031021 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=3 strategy=snapshot step=1
+5B34_LOGITS case=0 round=3 kind=greedy step=1 count=151936 next=358 max_abs=6.96182251e-05 max_rel=6.72873264 rms=1.78883608e-05 worst=41511 cosine=0.999999999986 top5=5 margin=1.82183075 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=3 strategy=snapshot step=2
+5B34_LOGITS case=0 round=3 kind=greedy step=2 count=151936 next=1079 max_abs=4.91142273e-05 max_rel=0.132061298 rms=1.03781316e-05 worst=144766 cosine=0.999999999994 top5=5 margin=0.12437439 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=3 strategy=snapshot step=3
+5B34_LOGITS case=0 round=3 kind=greedy step=3 count=151936 next=4460 max_abs=4.95910645e-05 max_rel=0.705756579 rms=8.7450145e-06 worst=220 cosine=0.999999999997 top5=5 margin=0.806488991 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=3 strategy=snapshot step=4
+5B34_LOGITS case=0 round=3 kind=greedy step=4 count=151936 next=311 max_abs=4.57763672e-05 max_rel=0.238403614 rms=8.88097343e-06 worst=51406 cosine=0.999999999995 top5=5 margin=7.07720184 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=3 strategy=snapshot step=5
+5B34_LOGITS case=0 round=3 kind=greedy step=5 count=151936 next=1855 max_abs=3.6239624e-05 max_rel=0.351895363 rms=7.29444566e-06 worst=5602 cosine=0.999999999997 top5=5 margin=0.702604294 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=3 strategy=snapshot step=6
+5B34_LOGITS case=0 round=3 kind=greedy step=6 count=151936 next=264 max_abs=4.95910645e-05 max_rel=1.05415076 rms=1.41878235e-05 worst=51958 cosine=0.999999999987 top5=5 margin=2.04078865 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=3 strategy=snapshot step=7
+5B34_LOGITS case=0 round=3 kind=greedy step=7 count=151936 next=729 max_abs=5.76972961e-05 max_rel=2.27748494 rms=1.33160383e-05 worst=57074 cosine=0.999999999992 top5=5 margin=0.521047592 nan=0 inf=0 PASS
+5B56_LAYER round=3 strategy=snapshot bucket=0 wall_ns=12320115545 weight_ns=771092164 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2367025565 queue_ns=645549048 run_ns=6919264133 sync_objects=145616 sync_ns=561201564 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=0 op=4 calls=16 submit_ns=105720236 wait_ns=144272365
+5B56_OP round=3 bucket=0 op=5 calls=16 submit_ns=106895439 wait_ns=89162207
+5B56_OP round=3 bucket=0 op=6 calls=8 submit_ns=63006389 wait_ns=18572027
+5B56_OP round=3 bucket=0 op=7 calls=8 submit_ns=49301699 wait_ns=142125559
+5B56_OP round=3 bucket=0 op=8 calls=8 submit_ns=50685980 wait_ns=150438599
+5B56_OP round=3 bucket=0 op=13 calls=40 submit_ns=266978460 wait_ns=173178318
+5B56_OP round=3 bucket=0 op=14 calls=544 submit_ns=3735496688 wait_ns=6074037734
+5B56_OP round=3 bucket=0 op=16 calls=16 submit_ns=115376391 wait_ns=260921289
+5B56_LAYER round=3 strategy=snapshot bucket=1 wall_ns=12157728642 weight_ns=724602760 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16240 pt_build_ns=2260807732 queue_ns=624168438 run_ns=6956850537 sync_objects=145600 sync_ns=533407017 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=1 op=4 calls=16 submit_ns=107387752 wait_ns=141680316
+5B56_OP round=3 bucket=1 op=5 calls=16 submit_ns=110185948 wait_ns=93042826
+5B56_OP round=3 bucket=1 op=6 calls=8 submit_ns=60150769 wait_ns=18775508
+5B56_OP round=3 bucket=1 op=7 calls=8 submit_ns=55224484 wait_ns=144851254
+5B56_OP round=3 bucket=1 op=8 calls=8 submit_ns=53878242 wait_ns=159050601
+5B56_OP round=3 bucket=1 op=13 calls=40 submit_ns=270582470 wait_ns=180134311
+5B56_OP round=3 bucket=1 op=14 calls=544 submit_ns=3619879013 wait_ns=6043981489
+5B56_OP round=3 bucket=1 op=16 calls=16 submit_ns=110885296 wait_ns=260965968
+5B56_LAYER round=3 strategy=snapshot bucket=2 wall_ns=12030848551 weight_ns=720148289 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16240 pt_build_ns=2265829987 queue_ns=606159694 run_ns=6878814049 sync_objects=145600 sync_ns=536482679 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=2 op=4 calls=16 submit_ns=105293967 wait_ns=136967628
+5B56_OP round=3 bucket=2 op=5 calls=16 submit_ns=102944391 wait_ns=92105481
+5B56_OP round=3 bucket=2 op=6 calls=8 submit_ns=55729753 wait_ns=16204407
+5B56_OP round=3 bucket=2 op=7 calls=8 submit_ns=50967354 wait_ns=142972700
+5B56_OP round=3 bucket=2 op=8 calls=8 submit_ns=53187305 wait_ns=158001695
+5B56_OP round=3 bucket=2 op=13 calls=40 submit_ns=259972098 wait_ns=173026412
+5B56_OP round=3 bucket=2 op=14 calls=544 submit_ns=3578447703 wait_ns=6021295798
+5B56_OP round=3 bucket=2 op=16 calls=16 submit_ns=116483931 wait_ns=244790010
+5B56_LAYER round=3 strategy=snapshot bucket=3 wall_ns=12093755168 weight_ns=723910994 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16240 pt_build_ns=2294631726 queue_ns=616996930 run_ns=6851817654 sync_objects=145600 sync_ns=540528274 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=3 op=4 calls=16 submit_ns=103003354 wait_ns=142456207
+5B56_OP round=3 bucket=3 op=5 calls=16 submit_ns=105566574 wait_ns=91753644
+5B56_OP round=3 bucket=3 op=6 calls=8 submit_ns=55262177 wait_ns=15955867
+5B56_OP round=3 bucket=3 op=7 calls=8 submit_ns=50602408 wait_ns=134934577
+5B56_OP round=3 bucket=3 op=8 calls=8 submit_ns=51250407 wait_ns=155546517
+5B56_OP round=3 bucket=3 op=13 calls=40 submit_ns=265180036 wait_ns=169356506
+5B56_OP round=3 bucket=3 op=14 calls=544 submit_ns=3626714316 wait_ns=6037927200
+5B56_OP round=3 bucket=3 op=16 calls=16 submit_ns=108706174 wait_ns=252572306
+5B56_LAYER round=3 strategy=snapshot bucket=4 wall_ns=12320105018 weight_ns=968488924 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=17360 pt_build_ns=2419872052 queue_ns=628276065 run_ns=6942984453 sync_objects=145824 sync_ns=535561911 fast_macs=119440368 fast_bytes=195000160 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=4 op=4 calls=16 submit_ns=108384896 wait_ns=148814077
+5B56_OP round=3 bucket=4 op=5 calls=16 submit_ns=103729186 wait_ns=95847340
+5B56_OP round=3 bucket=4 op=6 calls=8 submit_ns=57607397 wait_ns=15879348
+5B56_OP round=3 bucket=4 op=7 calls=8 submit_ns=51492479 wait_ns=145292042
+5B56_OP round=3 bucket=4 op=8 calls=8 submit_ns=51251219 wait_ns=161616949
+5B56_OP round=3 bucket=4 op=13 calls=40 submit_ns=264151742 wait_ns=175981434
+5B56_OP round=3 bucket=4 op=14 calls=544 submit_ns=3551607186 wait_ns=6057962601
+5B56_OP round=3 bucket=4 op=16 calls=16 submit_ns=105918784 wait_ns=253468571
+5B56_LAYER round=3 strategy=snapshot bucket=5 wall_ns=12043551987 weight_ns=753037340 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2281810942 queue_ns=609094800 run_ns=6863011411 sync_objects=145616 sync_ns=534910635 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=5 op=4 calls=16 submit_ns=105162238 wait_ns=140462511
+5B56_OP round=3 bucket=5 op=5 calls=16 submit_ns=103260953 wait_ns=90267394
+5B56_OP round=3 bucket=5 op=6 calls=8 submit_ns=54176221 wait_ns=15956026
+5B56_OP round=3 bucket=5 op=7 calls=8 submit_ns=53086132 wait_ns=145440342
+5B56_OP round=3 bucket=5 op=8 calls=8 submit_ns=52331013 wait_ns=157935092
+5B56_OP round=3 bucket=5 op=13 calls=40 submit_ns=264098949 wait_ns=169659319
+5B56_OP round=3 bucket=5 op=14 calls=544 submit_ns=3583084575 wait_ns=6000298105
+5B56_OP round=3 bucket=5 op=16 calls=16 submit_ns=103498494 wait_ns=248645475
+5B56_LAYER round=3 strategy=snapshot bucket=6 wall_ns=12027827267 weight_ns=738672446 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2268949065 queue_ns=608285647 run_ns=6879600579 sync_objects=145616 sync_ns=521015196 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=6 op=4 calls=16 submit_ns=103126454 wait_ns=137687818
+5B56_OP round=3 bucket=6 op=5 calls=16 submit_ns=104772187 wait_ns=94813268
+5B56_OP round=3 bucket=6 op=6 calls=8 submit_ns=53393812 wait_ns=15507295
+5B56_OP round=3 bucket=6 op=7 calls=8 submit_ns=49247280 wait_ns=142605646
+5B56_OP round=3 bucket=6 op=8 calls=8 submit_ns=52760422 wait_ns=169798558
+5B56_OP round=3 bucket=6 op=13 calls=40 submit_ns=271737170 wait_ns=172793346
+5B56_OP round=3 bucket=6 op=14 calls=544 submit_ns=3549566822 wait_ns=6017874813
+5B56_OP round=3 bucket=6 op=16 calls=16 submit_ns=102969629 wait_ns=248085876
+5B56_LAYER round=3 strategy=snapshot bucket=7 wall_ns=11819087267 weight_ns=502349536 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=15280 pt_build_ns=2132676634 queue_ns=578686538 run_ns=6898086826 sync_objects=145408 sync_ns=514386444 fast_macs=119440368 fast_bytes=99120992 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=7 op=4 calls=16 submit_ns=107896522 wait_ns=142531386
+5B56_OP round=3 bucket=7 op=5 calls=16 submit_ns=106148947 wait_ns=94215402
+5B56_OP round=3 bucket=7 op=6 calls=8 submit_ns=57668382 wait_ns=17289371
+5B56_OP round=3 bucket=7 op=7 calls=8 submit_ns=53576531 wait_ns=139056747
+5B56_OP round=3 bucket=7 op=8 calls=8 submit_ns=51732609 wait_ns=155022953
+5B56_OP round=3 bucket=7 op=13 calls=40 submit_ns=254189710 wait_ns=170313006
+5B56_OP round=3 bucket=7 op=14 calls=544 submit_ns=3562686288 wait_ns=6038134905
+5B56_OP round=3 bucket=7 op=16 calls=16 submit_ns=112113174 wait_ns=252046026
+5B56_LAYER round=3 strategy=snapshot bucket=8 wall_ns=11807235887 weight_ns=498238096 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=15280 pt_build_ns=2139494067 queue_ns=582810138 run_ns=6887402494 sync_objects=145408 sync_ns=508913402 fast_macs=119440368 fast_bytes=99120992 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=8 op=4 calls=16 submit_ns=101284856 wait_ns=143229224
+5B56_OP round=3 bucket=8 op=5 calls=16 submit_ns=104841873 wait_ns=91541895
+5B56_OP round=3 bucket=8 op=6 calls=8 submit_ns=64561713 wait_ns=18514575
+5B56_OP round=3 bucket=8 op=7 calls=8 submit_ns=50254736 wait_ns=144364951
+5B56_OP round=3 bucket=8 op=8 calls=8 submit_ns=56076285 wait_ns=146554782
+5B56_OP round=3 bucket=8 op=13 calls=40 submit_ns=265133101 wait_ns=175521143
+5B56_OP round=3 bucket=8 op=14 calls=544 submit_ns=3533067452 wait_ns=6046274083
+5B56_OP round=3 bucket=8 op=16 calls=16 submit_ns=109732603 wait_ns=255824799
+5B56_LAYER round=3 strategy=snapshot bucket=9 wall_ns=12079354654 weight_ns=719421473 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16240 pt_build_ns=2266002276 queue_ns=605066341 run_ns=6908734100 sync_objects=145600 sync_ns=529377846 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=9 op=4 calls=16 submit_ns=103521829 wait_ns=144080920
+5B56_OP round=3 bucket=9 op=5 calls=16 submit_ns=102799466 wait_ns=92020853
+5B56_OP round=3 bucket=9 op=6 calls=8 submit_ns=55755924 wait_ns=14479917
+5B56_OP round=3 bucket=9 op=7 calls=8 submit_ns=50087454 wait_ns=140039905
+5B56_OP round=3 bucket=9 op=8 calls=8 submit_ns=50166061 wait_ns=152949470
+5B56_OP round=3 bucket=9 op=13 calls=40 submit_ns=257666080 wait_ns=170800454
+5B56_OP round=3 bucket=9 op=14 calls=544 submit_ns=3584306380 wait_ns=6053847286
+5B56_OP round=3 bucket=9 op=16 calls=16 submit_ns=129119988 wait_ns=255846644
+5B56_LAYER round=3 strategy=snapshot bucket=10 wall_ns=12207945819 weight_ns=961168107 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=17360 pt_build_ns=2380907123 queue_ns=621271097 run_ns=6880253409 sync_objects=145824 sync_ns=535551505 fast_macs=119440368 fast_bytes=195000160 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=10 op=4 calls=16 submit_ns=102425926 wait_ns=138902273
+5B56_OP round=3 bucket=10 op=5 calls=16 submit_ns=106554788 wait_ns=91940505
+5B56_OP round=3 bucket=10 op=6 calls=8 submit_ns=55868271 wait_ns=15102450
+5B56_OP round=3 bucket=10 op=7 calls=8 submit_ns=48175748 wait_ns=131467808
+5B56_OP round=3 bucket=10 op=8 calls=8 submit_ns=54656094 wait_ns=156802579
+5B56_OP round=3 bucket=10 op=13 calls=40 submit_ns=256573686 wait_ns=170912956
+5B56_OP round=3 bucket=10 op=14 calls=544 submit_ns=3521211383 wait_ns=6038750237
+5B56_OP round=3 bucket=10 op=16 calls=16 submit_ns=109316983 wait_ns=245183354
+5B56_LAYER round=3 strategy=snapshot bucket=11 wall_ns=12120395054 weight_ns=747497287 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2299795288 queue_ns=615757466 run_ns=6895527085 sync_objects=145616 sync_ns=539598921 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=11 op=4 calls=16 submit_ns=107602307 wait_ns=140912881
+5B56_OP round=3 bucket=11 op=5 calls=16 submit_ns=96977743 wait_ns=87989401
+5B56_OP round=3 bucket=11 op=6 calls=8 submit_ns=67043939 wait_ns=17444170
+5B56_OP round=3 bucket=11 op=7 calls=8 submit_ns=52100859 wait_ns=135141848
+5B56_OP round=3 bucket=11 op=8 calls=8 submit_ns=51828971 wait_ns=153408009
+5B56_OP round=3 bucket=11 op=13 calls=40 submit_ns=261368283 wait_ns=174389073
+5B56_OP round=3 bucket=11 op=14 calls=544 submit_ns=3610524109 wait_ns=6045742425
+5B56_OP round=3 bucket=11 op=16 calls=16 submit_ns=109901839 wait_ns=257875657
+5B56_LAYER round=3 strategy=snapshot bucket=12 wall_ns=11985391346 weight_ns=504045751 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=15280 pt_build_ns=2160046800 queue_ns=604300107 run_ns=6919330606 sync_objects=145408 sync_ns=536977471 fast_macs=119440368 fast_bytes=99120992 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=12 op=4 calls=16 submit_ns=109052482 wait_ns=146312465
+5B56_OP round=3 bucket=12 op=5 calls=16 submit_ns=106892379 wait_ns=91877051
+5B56_OP round=3 bucket=12 op=6 calls=8 submit_ns=57383380 wait_ns=15711199
+5B56_OP round=3 bucket=12 op=7 calls=8 submit_ns=50623206 wait_ns=135031947
+5B56_OP round=3 bucket=12 op=8 calls=8 submit_ns=51665901 wait_ns=152033941
+5B56_OP round=3 bucket=12 op=13 calls=40 submit_ns=257295837 wait_ns=168285142
+5B56_OP round=3 bucket=12 op=14 calls=544 submit_ns=3659420607 wait_ns=6110609376
+5B56_OP round=3 bucket=12 op=16 calls=16 submit_ns=119782080 wait_ns=247126918
+5B56_LAYER round=3 strategy=snapshot bucket=13 wall_ns=12027693822 weight_ns=731502320 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2263280626 queue_ns=600694486 run_ns=6903100475 sync_objects=145616 sync_ns=530986203 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=13 op=4 calls=16 submit_ns=103009924 wait_ns=142917285
+5B56_OP round=3 bucket=13 op=5 calls=16 submit_ns=96690994 wait_ns=94420389
+5B56_OP round=3 bucket=13 op=6 calls=8 submit_ns=56200936 wait_ns=16248004
+5B56_OP round=3 bucket=13 op=7 calls=8 submit_ns=51027445 wait_ns=142037831
+5B56_OP round=3 bucket=13 op=8 calls=8 submit_ns=53045931 wait_ns=149537533
+5B56_OP round=3 bucket=13 op=13 calls=40 submit_ns=260447474 wait_ns=176203443
+5B56_OP round=3 bucket=13 op=14 calls=544 submit_ns=3548024882 wait_ns=6059668517
+5B56_OP round=3 bucket=13 op=16 calls=16 submit_ns=101364771 wait_ns=243081807
+5B56_LAYER round=3 strategy=snapshot bucket=14 wall_ns=12009302431 weight_ns=739251535 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2257662685 queue_ns=595122759 run_ns=6885331993 sync_objects=145616 sync_ns=536392163 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=14 op=4 calls=16 submit_ns=100567578 wait_ns=138169621
+5B56_OP round=3 bucket=14 op=5 calls=16 submit_ns=102336867 wait_ns=89542660
+5B56_OP round=3 bucket=14 op=6 calls=8 submit_ns=56586212 wait_ns=16470207
+5B56_OP round=3 bucket=14 op=7 calls=8 submit_ns=50979634 wait_ns=136778199
+5B56_OP round=3 bucket=14 op=8 calls=8 submit_ns=50083618 wait_ns=153034547
+5B56_OP round=3 bucket=14 op=13 calls=40 submit_ns=262785526 wait_ns=174195168
+5B56_OP round=3 bucket=14 op=14 calls=544 submit_ns=3552167341 wait_ns=6005262730
+5B56_OP round=3 bucket=14 op=16 calls=16 submit_ns=120808502 wait_ns=257908064
+5B56_LAYER round=3 strategy=snapshot bucket=15 wall_ns=12426922355 weight_ns=1182954893 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=18320 pt_build_ns=2537374209 queue_ns=650138938 run_ns=6868271767 sync_objects=146016 sync_ns=557032568 fast_macs=119440368 fast_bytes=242939744 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=15 op=4 calls=16 submit_ns=106063590 wait_ns=135382365
+5B56_OP round=3 bucket=15 op=5 calls=16 submit_ns=100679079 wait_ns=90331315
+5B56_OP round=3 bucket=15 op=6 calls=8 submit_ns=57602787 wait_ns=14955743
+5B56_OP round=3 bucket=15 op=7 calls=8 submit_ns=50896151 wait_ns=141891195
+5B56_OP round=3 bucket=15 op=8 calls=8 submit_ns=50698044 wait_ns=157618618
+5B56_OP round=3 bucket=15 op=13 calls=40 submit_ns=269314751 wait_ns=168390521
+5B56_OP round=3 bucket=15 op=14 calls=544 submit_ns=3557456581 wait_ns=5985755306
+5B56_OP round=3 bucket=15 op=16 calls=16 submit_ns=110604108 wait_ns=244264283
+5B56_LAYER round=3 strategy=snapshot bucket=16 wall_ns=11954035229 weight_ns=723450889 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2237006490 queue_ns=605763679 run_ns=6873280725 sync_objects=145616 sync_ns=529991030 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=16 op=4 calls=16 submit_ns=105175645 wait_ns=146674117
+5B56_OP round=3 bucket=16 op=5 calls=16 submit_ns=98934331 wait_ns=92176371
+5B56_OP round=3 bucket=16 op=6 calls=8 submit_ns=62420432 wait_ns=18148470
+5B56_OP round=3 bucket=16 op=7 calls=8 submit_ns=52617442 wait_ns=138972393
+5B56_OP round=3 bucket=16 op=8 calls=8 submit_ns=54341215 wait_ns=150796544
+5B56_OP round=3 bucket=16 op=13 calls=40 submit_ns=251997539 wait_ns=181417579
+5B56_OP round=3 bucket=16 op=14 calls=544 submit_ns=3489539689 wait_ns=6022871633
+5B56_OP round=3 bucket=16 op=16 calls=16 submit_ns=109255630 wait_ns=253336916
+5B56_LAYER round=3 strategy=snapshot bucket=17 wall_ns=12135321903 weight_ns=740349664 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2290528177 queue_ns=608925316 run_ns=6943990955 sync_objects=145616 sync_ns=534170233 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=17 op=4 calls=16 submit_ns=105441982 wait_ns=141946844
+5B56_OP round=3 bucket=17 op=5 calls=16 submit_ns=97874925 wait_ns=95919891
+5B56_OP round=3 bucket=17 op=6 calls=8 submit_ns=55933761 wait_ns=19029331
+5B56_OP round=3 bucket=17 op=7 calls=8 submit_ns=48738319 wait_ns=140568377
+5B56_OP round=3 bucket=17 op=8 calls=8 submit_ns=49005716 wait_ns=155279194
+5B56_OP round=3 bucket=17 op=13 calls=40 submit_ns=257014245 wait_ns=167484877
+5B56_OP round=3 bucket=17 op=14 calls=544 submit_ns=3573148051 wait_ns=6118517494
+5B56_OP round=3 bucket=17 op=16 calls=16 submit_ns=109009068 wait_ns=257446584
+5B56_LAYER round=3 strategy=snapshot bucket=18 wall_ns=11953562558 weight_ns=515108115 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=15280 pt_build_ns=2164466037 queue_ns=597418831 run_ns=6928512519 sync_objects=145408 sync_ns=530350310 fast_macs=119440368 fast_bytes=99120992 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=18 op=4 calls=16 submit_ns=111518267 wait_ns=136765741
+5B56_OP round=3 bucket=18 op=5 calls=16 submit_ns=102658977 wait_ns=91492999
+5B56_OP round=3 bucket=18 op=6 calls=8 submit_ns=59742770 wait_ns=17651452
+5B56_OP round=3 bucket=18 op=7 calls=8 submit_ns=50908655 wait_ns=142123751
+5B56_OP round=3 bucket=18 op=8 calls=8 submit_ns=52429488 wait_ns=163443722
+5B56_OP round=3 bucket=18 op=13 calls=40 submit_ns=263049265 wait_ns=181377808
+5B56_OP round=3 bucket=18 op=14 calls=544 submit_ns=3621798911 wait_ns=6055314654
+5B56_OP round=3 bucket=18 op=16 calls=16 submit_ns=125222535 wait_ns=260616353
+5B56_LAYER round=3 strategy=snapshot bucket=19 wall_ns=12452124015 weight_ns=1190762506 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=18320 pt_build_ns=2546377674 queue_ns=640140379 run_ns=6911708746 sync_objects=146016 sync_ns=548541211 fast_macs=119440368 fast_bytes=242939744 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=19 op=4 calls=16 submit_ns=106442618 wait_ns=142812787
+5B56_OP round=3 bucket=19 op=5 calls=16 submit_ns=99897698 wait_ns=97998554
+5B56_OP round=3 bucket=19 op=6 calls=8 submit_ns=55258058 wait_ns=16215231
+5B56_OP round=3 bucket=19 op=7 calls=8 submit_ns=47900186 wait_ns=144280214
+5B56_OP round=3 bucket=19 op=8 calls=8 submit_ns=51693849 wait_ns=151598681
+5B56_OP round=3 bucket=19 op=13 calls=40 submit_ns=257726795 wait_ns=177265987
+5B56_OP round=3 bucket=19 op=14 calls=544 submit_ns=3561588052 wait_ns=5984929157
+5B56_OP round=3 bucket=19 op=16 calls=16 submit_ns=107426808 wait_ns=256265402
+5B56_LAYER round=3 strategy=snapshot bucket=20 wall_ns=12308057610 weight_ns=1161568965 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=18320 pt_build_ns=2490735501 queue_ns=635578155 run_ns=6851700194 sync_objects=146016 sync_ns=541131987 fast_macs=119440368 fast_bytes=242939744 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=20 op=4 calls=16 submit_ns=105072599 wait_ns=142563345
+5B56_OP round=3 bucket=20 op=5 calls=16 submit_ns=94971325 wait_ns=92708803
+5B56_OP round=3 bucket=20 op=6 calls=8 submit_ns=55602711 wait_ns=15461230
+5B56_OP round=3 bucket=20 op=7 calls=8 submit_ns=52809989 wait_ns=136845832
+5B56_OP round=3 bucket=20 op=8 calls=8 submit_ns=49156367 wait_ns=155048142
+5B56_OP round=3 bucket=20 op=13 calls=40 submit_ns=258703274 wait_ns=177775029
+5B56_OP round=3 bucket=20 op=14 calls=544 submit_ns=3519025197 wait_ns=5928768252
+5B56_OP round=3 bucket=20 op=16 calls=16 submit_ns=105381316 wait_ns=253679529
+5B56_LAYER round=3 strategy=snapshot bucket=21 wall_ns=12162258496 weight_ns=947472421 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=17280 pt_build_ns=2363086447 queue_ns=624356423 run_ns=6877739309 sync_objects=145808 sync_ns=546755253 fast_macs=119440368 fast_bytes=195000160 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=21 op=4 calls=16 submit_ns=104678029 wait_ns=137868995
+5B56_OP round=3 bucket=21 op=5 calls=16 submit_ns=100740889 wait_ns=89811305
+5B56_OP round=3 bucket=21 op=6 calls=8 submit_ns=61703335 wait_ns=16248967
+5B56_OP round=3 bucket=21 op=7 calls=8 submit_ns=49146395 wait_ns=142018387
+5B56_OP round=3 bucket=21 op=8 calls=8 submit_ns=50778880 wait_ns=149148337
+5B56_OP round=3 bucket=21 op=13 calls=40 submit_ns=259629949 wait_ns=176824366
+5B56_OP round=3 bucket=21 op=14 calls=544 submit_ns=3528569630 wait_ns=5997363792
+5B56_OP round=3 bucket=21 op=16 calls=16 submit_ns=102577765 wait_ns=245532656
+5B56_LAYER round=3 strategy=snapshot bucket=22 wall_ns=12360377321 weight_ns=964808507 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=17280 pt_build_ns=2412497750 queue_ns=635811170 run_ns=6956930006 sync_objects=145808 sync_ns=548132269 fast_macs=119440368 fast_bytes=195000160 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=22 op=4 calls=16 submit_ns=108558449 wait_ns=146188524
+5B56_OP round=3 bucket=22 op=5 calls=16 submit_ns=108741262 wait_ns=90195273
+5B56_OP round=3 bucket=22 op=6 calls=8 submit_ns=52820260 wait_ns=15482688
+5B56_OP round=3 bucket=22 op=7 calls=8 submit_ns=48351424 wait_ns=153064104
+5B56_OP round=3 bucket=22 op=8 calls=8 submit_ns=48347215 wait_ns=156813430
+5B56_OP round=3 bucket=22 op=13 calls=40 submit_ns=259534735 wait_ns=175959680
+5B56_OP round=3 bucket=22 op=14 calls=544 submit_ns=3596097608 wait_ns=6075999357
+5B56_OP round=3 bucket=22 op=16 calls=16 submit_ns=110617052 wait_ns=246214680
+5B56_LAYER round=3 strategy=snapshot bucket=23 wall_ns=12546626059 weight_ns=1208785269 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=18320 pt_build_ns=2556661823 queue_ns=648681225 run_ns=6949930193 sync_objects=146016 sync_ns=560894761 fast_macs=119440368 fast_bytes=242939744 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=3 bucket=23 op=4 calls=16 submit_ns=107096549 wait_ns=146030651
+5B56_OP round=3 bucket=23 op=5 calls=16 submit_ns=100522311 wait_ns=97978666
+5B56_OP round=3 bucket=23 op=6 calls=8 submit_ns=61117476 wait_ns=19657506
+5B56_OP round=3 bucket=23 op=7 calls=8 submit_ns=56952495 wait_ns=142143007
+5B56_OP round=3 bucket=23 op=8 calls=8 submit_ns=51441503 wait_ns=157787514
+5B56_OP round=3 bucket=23 op=13 calls=40 submit_ns=257169908 wait_ns=173602198
+5B56_OP round=3 bucket=23 op=14 calls=544 submit_ns=3580571777 wait_ns=6020470347
+5B56_OP round=3 bucket=23 op=16 calls=16 submit_ns=111544489 wait_ns=251220765
+5B56_LAYER round=3 strategy=snapshot bucket=24 wall_ns=146346338 weight_ns=0 fast_jobs=8 fallback_jobs=0 copy_bytes=29728 pt_allocs=320 pt_build_ns=42578656 queue_ns=12524597 run_ns=48833820 sync_objects=1848 sync_ns=9000118 fast_macs=0 fast_bytes=57376 bo_allocs=32 h2d_bytes=29216 d2h_bytes=0
+5B56_OP round=3 bucket=24 op=10 calls=8 submit_ns=48705707 wait_ns=37119623
+5B56_LAYER round=3 strategy=snapshot bucket=25 wall_ns=101248141089 weight_ns=10731951920 fast_jobs=5072 fallback_jobs=0 copy_bytes=5511200 pt_allocs=149120 pt_build_ns=20412792008 queue_ns=5075766666 run_ns=57020454267 sync_objects=1130496 sync_ns=4345134165 fast_macs=1089091584 fast_bytes=2205056608 bo_allocs=10160 h2d_bytes=324608 d2h_bytes=4861984
+5B56_OP round=3 bucket=25 op=4 calls=8 submit_ns=52502078 wait_ns=72567466
+5B56_OP round=3 bucket=25 op=12 calls=304 submit_ns=2018822460 wait_ns=2507617813
+5B56_OP round=3 bucket=25 op=14 calls=4752 submit_ns=30781965543 wait_ns=54163570050
+5B56_OP round=3 bucket=25 op=19 calls=8 submit_ns=51005459 wait_ns=15064837
+5B56_CSV 3,snapshot,47947622579,345201348818,393879766380,724517486,403350999,136596184267,225004424539,876660150,41680,109728,41680,1361440,4861984,196608,0
+5B56_ROUND round=3 strategy=snapshot tokens=11,358,1079,4460,311,1855,264,729 PASS
+5B56_STEP_BEGIN round=4 strategy=snapshot step=0
+5B34_LOGITS case=0 round=4 kind=greedy step=0 count=151936 next=11 max_abs=0.00083386898 max_rel=12.9037445 rms=0.000182049381 worst=55819 cosine=0.999999998598 top5=5 margin=0.447031021 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=4 strategy=snapshot step=1
+5B34_LOGITS case=0 round=4 kind=greedy step=1 count=151936 next=358 max_abs=6.96182251e-05 max_rel=6.72873264 rms=1.78883608e-05 worst=41511 cosine=0.999999999986 top5=5 margin=1.82183075 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=4 strategy=snapshot step=2
+5B34_LOGITS case=0 round=4 kind=greedy step=2 count=151936 next=1079 max_abs=4.91142273e-05 max_rel=0.132061298 rms=1.03781316e-05 worst=144766 cosine=0.999999999994 top5=5 margin=0.12437439 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=4 strategy=snapshot step=3
+5B34_LOGITS case=0 round=4 kind=greedy step=3 count=151936 next=4460 max_abs=4.95910645e-05 max_rel=0.705756579 rms=8.7450145e-06 worst=220 cosine=0.999999999997 top5=5 margin=0.806488991 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=4 strategy=snapshot step=4
+5B34_LOGITS case=0 round=4 kind=greedy step=4 count=151936 next=311 max_abs=4.57763672e-05 max_rel=0.238403614 rms=8.88097343e-06 worst=51406 cosine=0.999999999995 top5=5 margin=7.07720184 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=4 strategy=snapshot step=5
+5B34_LOGITS case=0 round=4 kind=greedy step=5 count=151936 next=1855 max_abs=3.6239624e-05 max_rel=0.351895363 rms=7.29444566e-06 worst=5602 cosine=0.999999999997 top5=5 margin=0.702604294 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=4 strategy=snapshot step=6
+5B34_LOGITS case=0 round=4 kind=greedy step=6 count=151936 next=264 max_abs=4.95910645e-05 max_rel=1.05415076 rms=1.41878235e-05 worst=51958 cosine=0.999999999987 top5=5 margin=2.04078865 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=4 strategy=snapshot step=7
+5B34_LOGITS case=0 round=4 kind=greedy step=7 count=151936 next=729 max_abs=5.76972961e-05 max_rel=2.27748494 rms=1.33160383e-05 worst=57074 cosine=0.999999999992 top5=5 margin=0.521047592 nan=0 inf=0 PASS
+5B56_LAYER round=4 strategy=snapshot bucket=0 wall_ns=12139741943 weight_ns=747240762 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2285763004 queue_ns=604102131 run_ns=6948403385 sync_objects=145616 sync_ns=547044241 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=0 op=4 calls=16 submit_ns=100957754 wait_ns=138764656
+5B56_OP round=4 bucket=0 op=5 calls=16 submit_ns=98260833 wait_ns=93278511
+5B56_OP round=4 bucket=0 op=6 calls=8 submit_ns=54517179 wait_ns=16898716
+5B56_OP round=4 bucket=0 op=7 calls=8 submit_ns=47483973 wait_ns=141487828
+5B56_OP round=4 bucket=0 op=8 calls=8 submit_ns=50921803 wait_ns=154965370
+5B56_OP round=4 bucket=0 op=13 calls=40 submit_ns=252330890 wait_ns=168942159
+5B56_OP round=4 bucket=0 op=14 calls=544 submit_ns=3593322435 wait_ns=6100638835
+5B56_OP round=4 bucket=0 op=16 calls=16 submit_ns=119567474 wait_ns=257980069
+5B56_LAYER round=4 strategy=snapshot bucket=1 wall_ns=12061222396 weight_ns=717517616 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16240 pt_build_ns=2261974066 queue_ns=589867231 run_ns=6937060432 sync_objects=145600 sync_ns=528930695 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=1 op=4 calls=16 submit_ns=106414696 wait_ns=139314897
+5B56_OP round=4 bucket=1 op=5 calls=16 submit_ns=107996077 wait_ns=93113965
+5B56_OP round=4 bucket=1 op=6 calls=8 submit_ns=54884419 wait_ns=16045682
+5B56_OP round=4 bucket=1 op=7 calls=8 submit_ns=50719715 wait_ns=140707648
+5B56_OP round=4 bucket=1 op=8 calls=8 submit_ns=51663507 wait_ns=164759072
+5B56_OP round=4 bucket=1 op=13 calls=40 submit_ns=262220464 wait_ns=176791185
+5B56_OP round=4 bucket=1 op=14 calls=544 submit_ns=3550616013 wait_ns=6051783150
+5B56_OP round=4 bucket=1 op=16 calls=16 submit_ns=110044372 wait_ns=264599389
+5B56_LAYER round=4 strategy=snapshot bucket=2 wall_ns=12025644454 weight_ns=706268607 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16240 pt_build_ns=2229066426 queue_ns=592239385 run_ns=6949278158 sync_objects=145600 sync_ns=527443752 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=2 op=4 calls=16 submit_ns=100437654 wait_ns=141507901
+5B56_OP round=4 bucket=2 op=5 calls=16 submit_ns=105338589 wait_ns=93746744
+5B56_OP round=4 bucket=2 op=6 calls=8 submit_ns=59647493 wait_ns=15220157
+5B56_OP round=4 bucket=2 op=7 calls=8 submit_ns=48670892 wait_ns=139262811
+5B56_OP round=4 bucket=2 op=8 calls=8 submit_ns=51390488 wait_ns=158907765
+5B56_OP round=4 bucket=2 op=13 calls=40 submit_ns=257210850 wait_ns=180363101
+5B56_OP round=4 bucket=2 op=14 calls=544 submit_ns=3544700239 wait_ns=6060117433
+5B56_OP round=4 bucket=2 op=16 calls=16 submit_ns=106591054 wait_ns=253908901
+5B56_LAYER round=4 strategy=snapshot bucket=3 wall_ns=11986979366 weight_ns=702848311 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16240 pt_build_ns=2233357782 queue_ns=588140689 run_ns=6920397156 sync_objects=145600 sync_ns=531119013 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=3 op=4 calls=16 submit_ns=102358537 wait_ns=148375778
+5B56_OP round=4 bucket=3 op=5 calls=16 submit_ns=102293081 wait_ns=91030788
+5B56_OP round=4 bucket=3 op=6 calls=8 submit_ns=53127110 wait_ns=15265315
+5B56_OP round=4 bucket=3 op=7 calls=8 submit_ns=53212086 wait_ns=138572368
+5B56_OP round=4 bucket=3 op=8 calls=8 submit_ns=46481644 wait_ns=157283177
+5B56_OP round=4 bucket=3 op=13 calls=40 submit_ns=248439681 wait_ns=172593084
+5B56_OP round=4 bucket=3 op=14 calls=544 submit_ns=3564556189 wait_ns=6022003437
+5B56_OP round=4 bucket=3 op=16 calls=16 submit_ns=114611063 wait_ns=251606597
+5B56_LAYER round=4 strategy=snapshot bucket=4 wall_ns=12237264165 weight_ns=955704951 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=17360 pt_build_ns=2393242264 queue_ns=606489149 run_ns=6925712861 sync_objects=145824 sync_ns=545452248 fast_macs=119440368 fast_bytes=195000160 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=4 op=4 calls=16 submit_ns=102171787 wait_ns=142871133
+5B56_OP round=4 bucket=4 op=5 calls=16 submit_ns=107695811 wait_ns=91530972
+5B56_OP round=4 bucket=4 op=6 calls=8 submit_ns=57400435 wait_ns=19024625
+5B56_OP round=4 bucket=4 op=7 calls=8 submit_ns=49962869 wait_ns=137245233
+5B56_OP round=4 bucket=4 op=8 calls=8 submit_ns=51692712 wait_ns=159062508
+5B56_OP round=4 bucket=4 op=13 calls=40 submit_ns=266155446 wait_ns=172717645
+5B56_OP round=4 bucket=4 op=14 calls=544 submit_ns=3525467454 wait_ns=6029786601
+5B56_OP round=4 bucket=4 op=16 calls=16 submit_ns=110851320 wait_ns=255637338
+5B56_LAYER round=4 strategy=snapshot bucket=5 wall_ns=12042073641 weight_ns=723629599 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2251804162 queue_ns=591324928 run_ns=6933698208 sync_objects=145616 sync_ns=539126731 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=5 op=4 calls=16 submit_ns=103133022 wait_ns=141762212
+5B56_OP round=4 bucket=5 op=5 calls=16 submit_ns=100568431 wait_ns=94432497
+5B56_OP round=4 bucket=5 op=6 calls=8 submit_ns=56850457 wait_ns=16761736
+5B56_OP round=4 bucket=5 op=7 calls=8 submit_ns=49977556 wait_ns=142995791
+5B56_OP round=4 bucket=5 op=8 calls=8 submit_ns=54069800 wait_ns=149885336
+5B56_OP round=4 bucket=5 op=13 calls=40 submit_ns=262343444 wait_ns=175754846
+5B56_OP round=4 bucket=5 op=14 calls=544 submit_ns=3536697753 wait_ns=6060331248
+5B56_OP round=4 bucket=5 op=16 calls=16 submit_ns=113108017 wait_ns=257407600
+5B56_LAYER round=4 strategy=snapshot bucket=6 wall_ns=12137376856 weight_ns=741094140 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2267768809 queue_ns=597845813 run_ns=6971486203 sync_objects=145616 sync_ns=540673800 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=6 op=4 calls=16 submit_ns=111813564 wait_ns=144032972
+5B56_OP round=4 bucket=6 op=5 calls=16 submit_ns=101246211 wait_ns=95522641
+5B56_OP round=4 bucket=6 op=6 calls=8 submit_ns=53025811 wait_ns=15516005
+5B56_OP round=4 bucket=6 op=7 calls=8 submit_ns=50700838 wait_ns=141107037
+5B56_OP round=4 bucket=6 op=8 calls=8 submit_ns=53386624 wait_ns=157604924
+5B56_OP round=4 bucket=6 op=13 calls=40 submit_ns=261938902 wait_ns=174700566
+5B56_OP round=4 bucket=6 op=14 calls=544 submit_ns=3579237116 wait_ns=6102667373
+5B56_OP round=4 bucket=6 op=16 calls=16 submit_ns=104817156 wait_ns=246896697
+5B56_LAYER round=4 strategy=snapshot bucket=7 wall_ns=11844971377 weight_ns=499296161 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=15280 pt_build_ns=2146101658 queue_ns=583182716 run_ns=6900100157 sync_objects=145408 sync_ns=524433484 fast_macs=119440368 fast_bytes=99120992 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=7 op=4 calls=16 submit_ns=106651778 wait_ns=147264062
+5B56_OP round=4 bucket=7 op=5 calls=16 submit_ns=102236221 wait_ns=92880819
+5B56_OP round=4 bucket=7 op=6 calls=8 submit_ns=56892018 wait_ns=14807773
+5B56_OP round=4 bucket=7 op=7 calls=8 submit_ns=52309918 wait_ns=138261444
+5B56_OP round=4 bucket=7 op=8 calls=8 submit_ns=53011331 wait_ns=155499978
+5B56_OP round=4 bucket=7 op=13 calls=40 submit_ns=261509160 wait_ns=175792973
+5B56_OP round=4 bucket=7 op=14 calls=544 submit_ns=3591269455 wait_ns=6030782045
+5B56_OP round=4 bucket=7 op=16 calls=16 submit_ns=105679389 wait_ns=258682303
+5B56_LAYER round=4 strategy=snapshot bucket=8 wall_ns=11833803759 weight_ns=487227855 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=15280 pt_build_ns=2126377331 queue_ns=577437506 run_ns=6886622561 sync_objects=145408 sync_ns=524861053 fast_macs=119440368 fast_bytes=99120992 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=8 op=4 calls=16 submit_ns=103609041 wait_ns=143311737
+5B56_OP round=4 bucket=8 op=5 calls=16 submit_ns=103123427 wait_ns=89047872
+5B56_OP round=4 bucket=8 op=6 calls=8 submit_ns=55473749 wait_ns=16367764
+5B56_OP round=4 bucket=8 op=7 calls=8 submit_ns=51164134 wait_ns=138949745
+5B56_OP round=4 bucket=8 op=8 calls=8 submit_ns=48288794 wait_ns=157577258
+5B56_OP round=4 bucket=8 op=13 calls=40 submit_ns=267571663 wait_ns=177683229
+5B56_OP round=4 bucket=8 op=14 calls=544 submit_ns=3574725389 wait_ns=6052104544
+5B56_OP round=4 bucket=8 op=16 calls=16 submit_ns=106326188 wait_ns=259122821
+5B56_LAYER round=4 strategy=snapshot bucket=9 wall_ns=12000899302 weight_ns=704416812 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16240 pt_build_ns=2265015415 queue_ns=583219083 run_ns=6899457223 sync_objects=145600 sync_ns=525663768 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=9 op=4 calls=16 submit_ns=114661406 wait_ns=144133769
+5B56_OP round=4 bucket=9 op=5 calls=16 submit_ns=102908284 wait_ns=92208811
+5B56_OP round=4 bucket=9 op=6 calls=8 submit_ns=56465821 wait_ns=15464312
+5B56_OP round=4 bucket=9 op=7 calls=8 submit_ns=51935512 wait_ns=141018886
+5B56_OP round=4 bucket=9 op=8 calls=8 submit_ns=50050882 wait_ns=154196154
+5B56_OP round=4 bucket=9 op=13 calls=40 submit_ns=256821667 wait_ns=175614595
+5B56_OP round=4 bucket=9 op=14 calls=544 submit_ns=3553735304 wait_ns=6027739064
+5B56_OP round=4 bucket=9 op=16 calls=16 submit_ns=111434714 wait_ns=245972047
+5B56_LAYER round=4 strategy=snapshot bucket=10 wall_ns=12219990475 weight_ns=964340096 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=17360 pt_build_ns=2406625214 queue_ns=606109002 run_ns=6903043368 sync_objects=145824 sync_ns=533200069 fast_macs=119440368 fast_bytes=195000160 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=10 op=4 calls=16 submit_ns=103339463 wait_ns=145287720
+5B56_OP round=4 bucket=10 op=5 calls=16 submit_ns=100245494 wait_ns=91756454
+5B56_OP round=4 bucket=10 op=6 calls=8 submit_ns=59560040 wait_ns=17798968
+5B56_OP round=4 bucket=10 op=7 calls=8 submit_ns=50106627 wait_ns=138403599
+5B56_OP round=4 bucket=10 op=8 calls=8 submit_ns=52902819 wait_ns=149472133
+5B56_OP round=4 bucket=10 op=13 calls=40 submit_ns=258055130 wait_ns=173658143
+5B56_OP round=4 bucket=10 op=14 calls=544 submit_ns=3545167448 wait_ns=5999418938
+5B56_OP round=4 bucket=10 op=16 calls=16 submit_ns=110401788 wait_ns=257969599
+5B56_LAYER round=4 strategy=snapshot bucket=11 wall_ns=11974198972 weight_ns=729620844 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2273139307 queue_ns=589432122 run_ns=6858389038 sync_objects=145616 sync_ns=530017762 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=11 op=4 calls=16 submit_ns=104972075 wait_ns=145750142
+5B56_OP round=4 bucket=11 op=5 calls=16 submit_ns=108228304 wait_ns=92525054
+5B56_OP round=4 bucket=11 op=6 calls=8 submit_ns=53633775 wait_ns=15912735
+5B56_OP round=4 bucket=11 op=7 calls=8 submit_ns=47794198 wait_ns=141129980
+5B56_OP round=4 bucket=11 op=8 calls=8 submit_ns=53552916 wait_ns=150296695
+5B56_OP round=4 bucket=11 op=13 calls=40 submit_ns=259978790 wait_ns=163136392
+5B56_OP round=4 bucket=11 op=14 calls=544 submit_ns=3512343710 wait_ns=6038402973
+5B56_OP round=4 bucket=11 op=16 calls=16 submit_ns=100836993 wait_ns=253700687
+5B56_LAYER round=4 strategy=snapshot bucket=12 wall_ns=11746750015 weight_ns=487728005 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=15280 pt_build_ns=2103798296 queue_ns=568061789 run_ns=6892891866 sync_objects=145408 sync_ns=512078049 fast_macs=119440368 fast_bytes=99120992 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=12 op=4 calls=16 submit_ns=104454793 wait_ns=145034874
+5B56_OP round=4 bucket=12 op=5 calls=16 submit_ns=101869745 wait_ns=93750720
+5B56_OP round=4 bucket=12 op=6 calls=8 submit_ns=54056877 wait_ns=19114957
+5B56_OP round=4 bucket=12 op=7 calls=8 submit_ns=51839173 wait_ns=143642861
+5B56_OP round=4 bucket=12 op=8 calls=8 submit_ns=54507326 wait_ns=148809229
+5B56_OP round=4 bucket=12 op=13 calls=40 submit_ns=258728185 wait_ns=172788749
+5B56_OP round=4 bucket=12 op=14 calls=544 submit_ns=3520962583 wait_ns=6024357016
+5B56_OP round=4 bucket=12 op=16 calls=16 submit_ns=107630435 wait_ns=255256480
+5B56_LAYER round=4 strategy=snapshot bucket=13 wall_ns=12117892580 weight_ns=743876318 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2298570690 queue_ns=594658601 run_ns=6950462480 sync_objects=145616 sync_ns=525073867 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=13 op=4 calls=16 submit_ns=104337121 wait_ns=143337899
+5B56_OP round=4 bucket=13 op=5 calls=16 submit_ns=99617172 wait_ns=91069742
+5B56_OP round=4 bucket=13 op=6 calls=8 submit_ns=52789681 wait_ns=16040664
+5B56_OP round=4 bucket=13 op=7 calls=8 submit_ns=47307744 wait_ns=136981788
+5B56_OP round=4 bucket=13 op=8 calls=8 submit_ns=48628446 wait_ns=144211372
+5B56_OP round=4 bucket=13 op=13 calls=40 submit_ns=261863193 wait_ns=170279014
+5B56_OP round=4 bucket=13 op=14 calls=544 submit_ns=3593010029 wait_ns=6094294179
+5B56_OP round=4 bucket=13 op=16 calls=16 submit_ns=111591329 wait_ns=256470362
+5B56_LAYER round=4 strategy=snapshot bucket=14 wall_ns=12074426953 weight_ns=744192077 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2273747410 queue_ns=597489976 run_ns=6932802209 sync_objects=145616 sync_ns=527966345 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=14 op=4 calls=16 submit_ns=110365755 wait_ns=148353297
+5B56_OP round=4 bucket=14 op=5 calls=16 submit_ns=103072169 wait_ns=92352554
+5B56_OP round=4 bucket=14 op=6 calls=8 submit_ns=53093127 wait_ns=15240868
+5B56_OP round=4 bucket=14 op=7 calls=8 submit_ns=51248313 wait_ns=140099654
+5B56_OP round=4 bucket=14 op=8 calls=8 submit_ns=53075533 wait_ns=160875258
+5B56_OP round=4 bucket=14 op=13 calls=40 submit_ns=258703953 wait_ns=175409021
+5B56_OP round=4 bucket=14 op=14 calls=544 submit_ns=3552808653 wait_ns=6055989851
+5B56_OP round=4 bucket=14 op=16 calls=16 submit_ns=106829471 wait_ns=250306781
+5B56_LAYER round=4 strategy=snapshot bucket=15 wall_ns=12337057312 weight_ns=1184272675 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=18320 pt_build_ns=2524522443 queue_ns=626640954 run_ns=6848205201 sync_objects=146016 sync_ns=542137152 fast_macs=119440368 fast_bytes=242939744 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=15 op=4 calls=16 submit_ns=102762356 wait_ns=142409634
+5B56_OP round=4 bucket=15 op=5 calls=16 submit_ns=96078912 wait_ns=96386918
+5B56_OP round=4 bucket=15 op=6 calls=8 submit_ns=57340345 wait_ns=14571988
+5B56_OP round=4 bucket=15 op=7 calls=8 submit_ns=52839414 wait_ns=146392785
+5B56_OP round=4 bucket=15 op=8 calls=8 submit_ns=51214156 wait_ns=154007738
+5B56_OP round=4 bucket=15 op=13 calls=40 submit_ns=247481614 wait_ns=157696148
+5B56_OP round=4 bucket=15 op=14 calls=544 submit_ns=3506993691 wait_ns=5966663812
+5B56_OP round=4 bucket=15 op=16 calls=16 submit_ns=106088670 wait_ns=251846263
+5B56_LAYER round=4 strategy=snapshot bucket=16 wall_ns=11890828570 weight_ns=719185857 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2234838448 queue_ns=583630298 run_ns=6853386996 sync_objects=145616 sync_ns=515092240 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=16 op=4 calls=16 submit_ns=102030845 wait_ns=137434550
+5B56_OP round=4 bucket=16 op=5 calls=16 submit_ns=102640693 wait_ns=90841127
+5B56_OP round=4 bucket=16 op=6 calls=8 submit_ns=54340470 wait_ns=16654610
+5B56_OP round=4 bucket=16 op=7 calls=8 submit_ns=51258429 wait_ns=137857251
+5B56_OP round=4 bucket=16 op=8 calls=8 submit_ns=47233517 wait_ns=163312586
+5B56_OP round=4 bucket=16 op=13 calls=40 submit_ns=261446977 wait_ns=165913559
+5B56_OP round=4 bucket=16 op=14 calls=544 submit_ns=3500068882 wait_ns=5983751474
+5B56_OP round=4 bucket=16 op=16 calls=16 submit_ns=106279156 wait_ns=248100823
+5B56_LAYER round=4 strategy=snapshot bucket=17 wall_ns=11988935867 weight_ns=733364888 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=16320 pt_build_ns=2282260966 queue_ns=594335953 run_ns=6871149641 sync_objects=145616 sync_ns=521595353 fast_macs=119440368 fast_bytes=147060576 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=17 op=4 calls=16 submit_ns=106157237 wait_ns=142471995
+5B56_OP round=4 bucket=17 op=5 calls=16 submit_ns=102488008 wait_ns=93396901
+5B56_OP round=4 bucket=17 op=6 calls=8 submit_ns=49343405 wait_ns=17130864
+5B56_OP round=4 bucket=17 op=7 calls=8 submit_ns=53889853 wait_ns=140548325
+5B56_OP round=4 bucket=17 op=8 calls=8 submit_ns=50157661 wait_ns=158255734
+5B56_OP round=4 bucket=17 op=13 calls=40 submit_ns=259596141 wait_ns=173138506
+5B56_OP round=4 bucket=17 op=14 calls=544 submit_ns=3529851105 wait_ns=6007286516
+5B56_OP round=4 bucket=17 op=16 calls=16 submit_ns=112844810 wait_ns=256588490
+5B56_LAYER round=4 strategy=snapshot bucket=18 wall_ns=11856247932 weight_ns=492830454 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=15280 pt_build_ns=2151287093 queue_ns=578749330 run_ns=6900492218 sync_objects=145408 sync_ns=511423740 fast_macs=119440368 fast_bytes=99120992 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=18 op=4 calls=16 submit_ns=108392191 wait_ns=150657513
+5B56_OP round=4 bucket=18 op=5 calls=16 submit_ns=103546779 wait_ns=93177875
+5B56_OP round=4 bucket=18 op=6 calls=8 submit_ns=53098386 wait_ns=17742777
+5B56_OP round=4 bucket=18 op=7 calls=8 submit_ns=52777537 wait_ns=145856691
+5B56_OP round=4 bucket=18 op=8 calls=8 submit_ns=49339497 wait_ns=142487403
+5B56_OP round=4 bucket=18 op=13 calls=40 submit_ns=267123629 wait_ns=176294836
+5B56_OP round=4 bucket=18 op=14 calls=544 submit_ns=3585302044 wait_ns=6057389111
+5B56_OP round=4 bucket=18 op=16 calls=16 submit_ns=106468566 wait_ns=251465048
+5B56_LAYER round=4 strategy=snapshot bucket=19 wall_ns=12380530119 weight_ns=1197539232 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=18320 pt_build_ns=2549502327 queue_ns=637317566 run_ns=6846702243 sync_objects=146016 sync_ns=545593253 fast_macs=119440368 fast_bytes=242939744 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=19 op=4 calls=16 submit_ns=103656869 wait_ns=136482834
+5B56_OP round=4 bucket=19 op=5 calls=16 submit_ns=107490154 wait_ns=92527586
+5B56_OP round=4 bucket=19 op=6 calls=8 submit_ns=54020307 wait_ns=15379907
+5B56_OP round=4 bucket=19 op=7 calls=8 submit_ns=47114919 wait_ns=137589873
+5B56_OP round=4 bucket=19 op=8 calls=8 submit_ns=50212252 wait_ns=153850576
+5B56_OP round=4 bucket=19 op=13 calls=40 submit_ns=262637517 wait_ns=173036712
+5B56_OP round=4 bucket=19 op=14 calls=544 submit_ns=3533287461 wait_ns=5941295273
+5B56_OP round=4 bucket=19 op=16 calls=16 submit_ns=107195976 wait_ns=265135633
+5B56_LAYER round=4 strategy=snapshot bucket=20 wall_ns=12368965381 weight_ns=1180386447 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=18320 pt_build_ns=2513199695 queue_ns=630023916 run_ns=6876176797 sync_objects=146016 sync_ns=549073684 fast_macs=119440368 fast_bytes=242939744 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=20 op=4 calls=16 submit_ns=106325666 wait_ns=145240444
+5B56_OP round=4 bucket=20 op=5 calls=16 submit_ns=97954277 wait_ns=91018878
+5B56_OP round=4 bucket=20 op=6 calls=8 submit_ns=54067799 wait_ns=14594393
+5B56_OP round=4 bucket=20 op=7 calls=8 submit_ns=48870014 wait_ns=138606972
+5B56_OP round=4 bucket=20 op=8 calls=8 submit_ns=49727295 wait_ns=150669721
+5B56_OP round=4 bucket=20 op=13 calls=40 submit_ns=270835648 wait_ns=172049412
+5B56_OP round=4 bucket=20 op=14 calls=544 submit_ns=3505605016 wait_ns=5969955971
+5B56_OP round=4 bucket=20 op=16 calls=16 submit_ns=111560351 wait_ns=259265675
+5B56_LAYER round=4 strategy=snapshot bucket=21 wall_ns=12133786266 weight_ns=946311478 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=17280 pt_build_ns=2370292528 queue_ns=608868217 run_ns=6861444490 sync_objects=145808 sync_ns=530068509 fast_macs=119440368 fast_bytes=195000160 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=21 op=4 calls=16 submit_ns=104528834 wait_ns=145275829
+5B56_OP round=4 bucket=21 op=5 calls=16 submit_ns=102008841 wait_ns=93469882
+5B56_OP round=4 bucket=21 op=6 calls=8 submit_ns=51533880 wait_ns=15451158
+5B56_OP round=4 bucket=21 op=7 calls=8 submit_ns=51770058 wait_ns=136756532
+5B56_OP round=4 bucket=21 op=8 calls=8 submit_ns=50466737 wait_ns=157026041
+5B56_OP round=4 bucket=21 op=13 calls=40 submit_ns=255450227 wait_ns=170579915
+5B56_OP round=4 bucket=21 op=14 calls=544 submit_ns=3502574389 wait_ns=5976671092
+5B56_OP round=4 bucket=21 op=16 calls=16 submit_ns=112450013 wait_ns=258965229
+5B56_LAYER round=4 strategy=snapshot bucket=22 wall_ns=12126712902 weight_ns=941849713 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=17280 pt_build_ns=2372585626 queue_ns=603665653 run_ns=6866209769 sync_objects=145808 sync_ns=524616229 fast_macs=119440368 fast_bytes=195000160 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=22 op=4 calls=16 submit_ns=101339934 wait_ns=145712614
+5B56_OP round=4 bucket=22 op=5 calls=16 submit_ns=104535649 wait_ns=96208688
+5B56_OP round=4 bucket=22 op=6 calls=8 submit_ns=56645050 wait_ns=13694279
+5B56_OP round=4 bucket=22 op=7 calls=8 submit_ns=45845253 wait_ns=140877569
+5B56_OP round=4 bucket=22 op=8 calls=8 submit_ns=48832856 wait_ns=156391313
+5B56_OP round=4 bucket=22 op=13 calls=40 submit_ns=256135477 wait_ns=167825573
+5B56_OP round=4 bucket=22 op=14 calls=544 submit_ns=3503425914 wait_ns=5984821113
+5B56_OP round=4 bucket=22 op=16 calls=16 submit_ns=109763269 wait_ns=250794415
+5B56_LAYER round=4 strategy=snapshot bucket=23 wall_ns=12311073304 weight_ns=1174810432 fast_jobs=656 fallback_jobs=0 copy_bytes=83968 pt_allocs=18320 pt_build_ns=2522312458 queue_ns=619447963 run_ns=6838355769 sync_objects=146016 sync_ns=535850652 fast_macs=119440368 fast_bytes=242939744 bo_allocs=1312 h2d_bytes=41984 d2h_bytes=0
+5B56_OP round=4 bucket=23 op=4 calls=16 submit_ns=109007167 wait_ns=144358254
+5B56_OP round=4 bucket=23 op=5 calls=16 submit_ns=97564066 wait_ns=90729773
+5B56_OP round=4 bucket=23 op=6 calls=8 submit_ns=52407485 wait_ns=14538563
+5B56_OP round=4 bucket=23 op=7 calls=8 submit_ns=47753480 wait_ns=137352586
+5B56_OP round=4 bucket=23 op=8 calls=8 submit_ns=48784399 wait_ns=149062145
+5B56_OP round=4 bucket=23 op=13 calls=40 submit_ns=263689660 wait_ns=174550801
+5B56_OP round=4 bucket=23 op=14 calls=544 submit_ns=3498622884 wait_ns=5960383736
+5B56_OP round=4 bucket=23 op=16 calls=16 submit_ns=102594596 wait_ns=242456383
+5B56_LAYER round=4 strategy=snapshot bucket=24 wall_ns=149744304 weight_ns=0 fast_jobs=8 fallback_jobs=0 copy_bytes=29728 pt_allocs=320 pt_build_ns=42921353 queue_ns=12890035 run_ns=49241107 sync_objects=1848 sync_ns=9152738 fast_macs=0 fast_bytes=57376 bo_allocs=32 h2d_bytes=29216 d2h_bytes=0
+5B56_OP round=4 bucket=24 op=10 calls=8 submit_ns=50729168 wait_ns=36130645
+5B56_LAYER round=4 strategy=snapshot bucket=25 wall_ns=100939375610 weight_ns=10656031118 fast_jobs=5072 fallback_jobs=0 copy_bytes=5511200 pt_allocs=149120 pt_build_ns=20283327179 queue_ns=5009280192 run_ns=57014543376 sync_objects=1130496 sync_ns=4300425906 fast_macs=1089091584 fast_bytes=2205056608 bo_allocs=10160 h2d_bytes=324608 d2h_bytes=4861984
+5B56_OP round=4 bucket=25 op=4 calls=8 submit_ns=52028410 wait_ns=67329072
+5B56_OP round=4 bucket=25 op=12 calls=304 submit_ns=1994306854 wait_ns=2539487119
+5B56_OP round=4 bucket=25 op=14 calls=4752 submit_ns=30527523883 wait_ns=54191117021
+5B56_OP round=4 bucket=25 op=19 calls=8 submit_ns=59595953 wait_ns=14868641
+5B56_CSV 4,snapshot,48371329824,342959781062,392051262317,714987328,402811041,135265617294,224825579124,866791992,41680,109728,41680,1361440,4861984,196608,0
+5B56_ROUND round=4 strategy=snapshot tokens=11,358,1079,4460,311,1855,264,729 PASS
+5B56_STEP_BEGIN round=5 strategy=direct step=0
+5B34_LOGITS case=0 round=5 kind=greedy step=0 count=151936 next=11 max_abs=0.00083386898 max_rel=12.9037445 rms=0.000182049381 worst=55819 cosine=0.999999998598 top5=5 margin=0.447031021 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=5 strategy=direct step=1
+5B34_LOGITS case=0 round=5 kind=greedy step=1 count=151936 next=358 max_abs=6.96182251e-05 max_rel=6.72873264 rms=1.78883608e-05 worst=41511 cosine=0.999999999986 top5=5 margin=1.82183075 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=5 strategy=direct step=2
+5B34_LOGITS case=0 round=5 kind=greedy step=2 count=151936 next=1079 max_abs=4.91142273e-05 max_rel=0.132061298 rms=1.03781316e-05 worst=144766 cosine=0.999999999994 top5=5 margin=0.12437439 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=5 strategy=direct step=3
+5B34_LOGITS case=0 round=5 kind=greedy step=3 count=151936 next=4460 max_abs=4.95910645e-05 max_rel=0.705756579 rms=8.7450145e-06 worst=220 cosine=0.999999999997 top5=5 margin=0.806488991 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=5 strategy=direct step=4
+5B34_LOGITS case=0 round=5 kind=greedy step=4 count=151936 next=311 max_abs=4.57763672e-05 max_rel=0.238403614 rms=8.88097343e-06 worst=51406 cosine=0.999999999995 top5=5 margin=7.07720184 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=5 strategy=direct step=5
+5B34_LOGITS case=0 round=5 kind=greedy step=5 count=151936 next=1855 max_abs=3.6239624e-05 max_rel=0.351895363 rms=7.29444566e-06 worst=5602 cosine=0.999999999997 top5=5 margin=0.702604294 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=5 strategy=direct step=6
+5B34_LOGITS case=0 round=5 kind=greedy step=6 count=151936 next=264 max_abs=4.95910645e-05 max_rel=1.05415076 rms=1.41878235e-05 worst=51958 cosine=0.999999999987 top5=5 margin=2.04078865 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=5 strategy=direct step=7
+5B34_LOGITS case=0 round=5 kind=greedy step=7 count=151936 next=729 max_abs=5.76972961e-05 max_rel=2.27748494 rms=1.33160383e-05 worst=57074 cosine=0.999999999992 top5=5 margin=0.521047592 nan=0 inf=0 PASS
+5B56_LAYER round=5 strategy=direct bucket=0 wall_ns=9201730259 weight_ns=726713041 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1393905470 queue_ns=316926458 run_ns=6136845795 sync_objects=140368 sync_ns=404064385 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=0 op=4 calls=16 submit_ns=34253088 wait_ns=148022887
+5B56_OP round=5 bucket=0 op=5 calls=16 submit_ns=37610398 wait_ns=98964243
+5B56_OP round=5 bucket=0 op=6 calls=8 submit_ns=17753479 wait_ns=16934604
+5B56_OP round=5 bucket=0 op=7 calls=8 submit_ns=16655495 wait_ns=138553301
+5B56_OP round=5 bucket=0 op=8 calls=8 submit_ns=16121611 wait_ns=151741786
+5B56_OP round=5 bucket=0 op=13 calls=40 submit_ns=83585651 wait_ns=180594150
+5B56_OP round=5 bucket=0 op=14 calls=544 submit_ns=1159535580 wait_ns=6062542679
+5B56_OP round=5 bucket=0 op=16 calls=16 submit_ns=39540137 wait_ns=270275220
+5B56_LAYER round=5 strategy=direct bucket=1 wall_ns=9241854262 weight_ns=730111397 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9680 pt_build_ns=1407635270 queue_ns=319848130 run_ns=6153409582 sync_objects=140352 sync_ns=403904873 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=1 op=4 calls=16 submit_ns=35138814 wait_ns=144513542
+5B56_OP round=5 bucket=1 op=5 calls=16 submit_ns=32713787 wait_ns=99284895
+5B56_OP round=5 bucket=1 op=6 calls=8 submit_ns=19481994 wait_ns=19027539
+5B56_OP round=5 bucket=1 op=7 calls=8 submit_ns=16522570 wait_ns=142907814
+5B56_OP round=5 bucket=1 op=8 calls=8 submit_ns=17127127 wait_ns=155016785
+5B56_OP round=5 bucket=1 op=13 calls=40 submit_ns=84028165 wait_ns=180756401
+5B56_OP round=5 bucket=1 op=14 calls=544 submit_ns=1175654287 wait_ns=6107340239
+5B56_OP round=5 bucket=1 op=16 calls=16 submit_ns=37173459 wait_ns=242866845
+5B56_LAYER round=5 strategy=direct bucket=2 wall_ns=9246961404 weight_ns=721938698 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9680 pt_build_ns=1412345044 queue_ns=317446084 run_ns=6150791631 sync_objects=140352 sync_ns=415931383 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=2 op=4 calls=16 submit_ns=36140995 wait_ns=143619451
+5B56_OP round=5 bucket=2 op=5 calls=16 submit_ns=33277117 wait_ns=92965060
+5B56_OP round=5 bucket=2 op=6 calls=8 submit_ns=22076453 wait_ns=19553001
+5B56_OP round=5 bucket=2 op=7 calls=8 submit_ns=16868109 wait_ns=147762710
+5B56_OP round=5 bucket=2 op=8 calls=8 submit_ns=16988971 wait_ns=163770926
+5B56_OP round=5 bucket=2 op=13 calls=40 submit_ns=83788660 wait_ns=185810994
+5B56_OP round=5 bucket=2 op=14 calls=544 submit_ns=1189772661 wait_ns=6073782041
+5B56_OP round=5 bucket=2 op=16 calls=16 submit_ns=36318817 wait_ns=260255380
+5B56_LAYER round=5 strategy=direct bucket=3 wall_ns=9228518648 weight_ns=726099022 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9680 pt_build_ns=1389326352 queue_ns=319949998 run_ns=6149772518 sync_objects=140352 sync_ns=412770918 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=3 op=4 calls=16 submit_ns=33767708 wait_ns=142641803
+5B56_OP round=5 bucket=3 op=5 calls=16 submit_ns=34192667 wait_ns=99062042
+5B56_OP round=5 bucket=3 op=6 calls=8 submit_ns=22573315 wait_ns=17600575
+5B56_OP round=5 bucket=3 op=7 calls=8 submit_ns=17221227 wait_ns=140513231
+5B56_OP round=5 bucket=3 op=8 calls=8 submit_ns=16956989 wait_ns=159950103
+5B56_OP round=5 bucket=3 op=13 calls=40 submit_ns=84914844 wait_ns=177204357
+5B56_OP round=5 bucket=3 op=14 calls=544 submit_ns=1180150898 wait_ns=6072855622
+5B56_OP round=5 bucket=3 op=16 calls=16 submit_ns=37768206 wait_ns=263147673
+5B56_LAYER round=5 strategy=direct bucket=4 wall_ns=9502260683 weight_ns=975803304 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=10800 pt_build_ns=1548179504 queue_ns=342662129 run_ns=6177826204 sync_objects=140576 sync_ns=428366287 fast_macs=119440368 fast_bytes=195000160 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=4 op=4 calls=16 submit_ns=36835196 wait_ns=149552126
+5B56_OP round=5 bucket=4 op=5 calls=16 submit_ns=34809934 wait_ns=99182876
+5B56_OP round=5 bucket=4 op=6 calls=8 submit_ns=19524384 wait_ns=16837071
+5B56_OP round=5 bucket=4 op=7 calls=8 submit_ns=16069810 wait_ns=140708277
+5B56_OP round=5 bucket=4 op=8 calls=8 submit_ns=16992336 wait_ns=163586484
+5B56_OP round=5 bucket=4 op=13 calls=40 submit_ns=86298790 wait_ns=184562411
+5B56_OP round=5 bucket=4 op=14 calls=544 submit_ns=1175602451 wait_ns=6081505081
+5B56_OP round=5 bucket=4 op=16 calls=16 submit_ns=42940218 wait_ns=258907809
+5B56_LAYER round=5 strategy=direct bucket=5 wall_ns=9283526601 weight_ns=733330775 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1400793915 queue_ns=322914010 run_ns=6158260655 sync_objects=140368 sync_ns=414203426 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=5 op=4 calls=16 submit_ns=35995176 wait_ns=148854114
+5B56_OP round=5 bucket=5 op=5 calls=16 submit_ns=33035727 wait_ns=102184988
+5B56_OP round=5 bucket=5 op=6 calls=8 submit_ns=21317481 wait_ns=16335689
+5B56_OP round=5 bucket=5 op=7 calls=8 submit_ns=18115561 wait_ns=144405434
+5B56_OP round=5 bucket=5 op=8 calls=8 submit_ns=16549200 wait_ns=164950715
+5B56_OP round=5 bucket=5 op=13 calls=40 submit_ns=89937868 wait_ns=182981619
+5B56_OP round=5 bucket=5 op=14 calls=544 submit_ns=1180521158 wait_ns=6091663512
+5B56_OP round=5 bucket=5 op=16 calls=16 submit_ns=39814534 wait_ns=261517519
+5B56_LAYER round=5 strategy=direct bucket=6 wall_ns=9342763938 weight_ns=732559555 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1392780482 queue_ns=329052688 run_ns=6237417693 sync_objects=140368 sync_ns=417764450 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=6 op=4 calls=16 submit_ns=34928699 wait_ns=153844602
+5B56_OP round=5 bucket=6 op=5 calls=16 submit_ns=34778476 wait_ns=102565884
+5B56_OP round=5 bucket=6 op=6 calls=8 submit_ns=17592730 wait_ns=17117638
+5B56_OP round=5 bucket=6 op=7 calls=8 submit_ns=17029266 wait_ns=144575311
+5B56_OP round=5 bucket=6 op=8 calls=8 submit_ns=16568487 wait_ns=160765342
+5B56_OP round=5 bucket=6 op=13 calls=40 submit_ns=87679465 wait_ns=182662461
+5B56_OP round=5 bucket=6 op=14 calls=544 submit_ns=1184803919 wait_ns=6142462891
+5B56_OP round=5 bucket=6 op=16 calls=16 submit_ns=50937279 wait_ns=259850383
+5B56_LAYER round=5 strategy=direct bucket=7 wall_ns=9078376630 weight_ns=507679297 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=8720 pt_build_ns=1263800950 queue_ns=304718016 run_ns=6181579303 sync_objects=140160 sync_ns=405722692 fast_macs=119440368 fast_bytes=99120992 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=7 op=4 calls=16 submit_ns=33916983 wait_ns=151014638
+5B56_OP round=5 bucket=7 op=5 calls=16 submit_ns=33754396 wait_ns=103407380
+5B56_OP round=5 bucket=7 op=6 calls=8 submit_ns=20500591 wait_ns=17287704
+5B56_OP round=5 bucket=7 op=7 calls=8 submit_ns=16341326 wait_ns=149772845
+5B56_OP round=5 bucket=7 op=8 calls=8 submit_ns=17941593 wait_ns=159020693
+5B56_OP round=5 bucket=7 op=13 calls=40 submit_ns=83251221 wait_ns=180069721
+5B56_OP round=5 bucket=7 op=14 calls=544 submit_ns=1195393615 wait_ns=6113643254
+5B56_OP round=5 bucket=7 op=16 calls=16 submit_ns=37700285 wait_ns=255725946
+5B56_LAYER round=5 strategy=direct bucket=8 wall_ns=9089710446 weight_ns=497571371 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=8720 pt_build_ns=1272844433 queue_ns=305388963 run_ns=6185389385 sync_objects=140160 sync_ns=406007177 fast_macs=119440368 fast_bytes=99120992 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=8 op=4 calls=16 submit_ns=34196065 wait_ns=149871437
+5B56_OP round=5 bucket=8 op=5 calls=16 submit_ns=36031219 wait_ns=91161421
+5B56_OP round=5 bucket=8 op=6 calls=8 submit_ns=19176663 wait_ns=18594881
+5B56_OP round=5 bucket=8 op=7 calls=8 submit_ns=16817184 wait_ns=147245612
+5B56_OP round=5 bucket=8 op=8 calls=8 submit_ns=16957650 wait_ns=157400222
+5B56_OP round=5 bucket=8 op=13 calls=40 submit_ns=88287134 wait_ns=183694566
+5B56_OP round=5 bucket=8 op=14 calls=544 submit_ns=1175689637 wait_ns=6156128946
+5B56_OP round=5 bucket=8 op=16 calls=16 submit_ns=37662865 wait_ns=260652726
+5B56_LAYER round=5 strategy=direct bucket=9 wall_ns=9303306146 weight_ns=718088589 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9680 pt_build_ns=1408007555 queue_ns=321005363 run_ns=6174020443 sync_objects=140352 sync_ns=417236787 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=9 op=4 calls=16 submit_ns=35731017 wait_ns=153804306
+5B56_OP round=5 bucket=9 op=5 calls=16 submit_ns=35165556 wait_ns=97508393
+5B56_OP round=5 bucket=9 op=6 calls=8 submit_ns=19419711 wait_ns=18122231
+5B56_OP round=5 bucket=9 op=7 calls=8 submit_ns=16769578 wait_ns=135616145
+5B56_OP round=5 bucket=9 op=8 calls=8 submit_ns=16195195 wait_ns=152493345
+5B56_OP round=5 bucket=9 op=13 calls=40 submit_ns=83881593 wait_ns=189621775
+5B56_OP round=5 bucket=9 op=14 calls=544 submit_ns=1201994926 wait_ns=6114508605
+5B56_OP round=5 bucket=9 op=16 calls=16 submit_ns=39777500 wait_ns=271892917
+5B56_LAYER round=5 strategy=direct bucket=10 wall_ns=9437273319 weight_ns=980762994 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=10800 pt_build_ns=1545040828 queue_ns=342970366 run_ns=6121866115 sync_objects=140576 sync_ns=427355870 fast_macs=119440368 fast_bytes=195000160 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=10 op=4 calls=16 submit_ns=33814138 wait_ns=144655057
+5B56_OP round=5 bucket=10 op=5 calls=16 submit_ns=34127024 wait_ns=98643129
+5B56_OP round=5 bucket=10 op=6 calls=8 submit_ns=19035708 wait_ns=15580377
+5B56_OP round=5 bucket=10 op=7 calls=8 submit_ns=17997304 wait_ns=138348919
+5B56_OP round=5 bucket=10 op=8 calls=8 submit_ns=16340911 wait_ns=162053663
+5B56_OP round=5 bucket=10 op=13 calls=40 submit_ns=86037859 wait_ns=188803212
+5B56_OP round=5 bucket=10 op=14 calls=544 submit_ns=1179055715 wait_ns=6037586704
+5B56_OP round=5 bucket=10 op=16 calls=16 submit_ns=33436942 wait_ns=248734085
+5B56_LAYER round=5 strategy=direct bucket=11 wall_ns=9217136635 weight_ns=720308434 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1382797125 queue_ns=319332110 run_ns=6147950369 sync_objects=140368 sync_ns=415156975 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=11 op=4 calls=16 submit_ns=35612292 wait_ns=150017366
+5B56_OP round=5 bucket=11 op=5 calls=16 submit_ns=34585084 wait_ns=98674947
+5B56_OP round=5 bucket=11 op=6 calls=8 submit_ns=19360843 wait_ns=21808335
+5B56_OP round=5 bucket=11 op=7 calls=8 submit_ns=16025290 wait_ns=140460410
+5B56_OP round=5 bucket=11 op=8 calls=8 submit_ns=17232201 wait_ns=159092445
+5B56_OP round=5 bucket=11 op=13 calls=40 submit_ns=82979885 wait_ns=185715554
+5B56_OP round=5 bucket=11 op=14 calls=544 submit_ns=1175853162 wait_ns=6058327265
+5B56_OP round=5 bucket=11 op=16 calls=16 submit_ns=37954775 wait_ns=260836780
+5B56_LAYER round=5 strategy=direct bucket=12 wall_ns=9044525875 weight_ns=504068632 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=8720 pt_build_ns=1256335668 queue_ns=297369847 run_ns=6150381236 sync_objects=140160 sync_ns=407117402 fast_macs=119440368 fast_bytes=99120992 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=12 op=4 calls=16 submit_ns=34684671 wait_ns=149163461
+5B56_OP round=5 bucket=12 op=5 calls=16 submit_ns=35818941 wait_ns=97493501
+5B56_OP round=5 bucket=12 op=6 calls=8 submit_ns=18443080 wait_ns=17233731
+5B56_OP round=5 bucket=12 op=7 calls=8 submit_ns=17766841 wait_ns=140956874
+5B56_OP round=5 bucket=12 op=8 calls=8 submit_ns=20419607 wait_ns=155031098
+5B56_OP round=5 bucket=12 op=13 calls=40 submit_ns=87416485 wait_ns=185916029
+5B56_OP round=5 bucket=12 op=14 calls=544 submit_ns=1193306641 wait_ns=6084164841
+5B56_OP round=5 bucket=12 op=16 calls=16 submit_ns=37626543 wait_ns=262824611
+5B56_LAYER round=5 strategy=direct bucket=13 wall_ns=9272543817 weight_ns=746234783 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1393441126 queue_ns=325762250 run_ns=6190808742 sync_objects=140368 sync_ns=421050400 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=13 op=4 calls=16 submit_ns=33858742 wait_ns=151714101
+5B56_OP round=5 bucket=13 op=5 calls=16 submit_ns=33578103 wait_ns=97220506
+5B56_OP round=5 bucket=13 op=6 calls=8 submit_ns=18603143 wait_ns=19411695
+5B56_OP round=5 bucket=13 op=7 calls=8 submit_ns=16346464 wait_ns=144740355
+5B56_OP round=5 bucket=13 op=8 calls=8 submit_ns=16723628 wait_ns=150569406
+5B56_OP round=5 bucket=13 op=13 calls=40 submit_ns=85813410 wait_ns=181772240
+5B56_OP round=5 bucket=13 op=14 calls=544 submit_ns=1166394050 wait_ns=6114905407
+5B56_OP round=5 bucket=13 op=16 calls=16 submit_ns=40601685 wait_ns=252260155
+5B56_LAYER round=5 strategy=direct bucket=14 wall_ns=9335877606 weight_ns=746163614 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1433019802 queue_ns=325338592 run_ns=6180920374 sync_objects=140368 sync_ns=420786494 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=14 op=4 calls=16 submit_ns=35404444 wait_ns=161381087
+5B56_OP round=5 bucket=14 op=5 calls=16 submit_ns=33674061 wait_ns=95337086
+5B56_OP round=5 bucket=14 op=6 calls=8 submit_ns=21706095 wait_ns=18110956
+5B56_OP round=5 bucket=14 op=7 calls=8 submit_ns=16402931 wait_ns=146276453
+5B56_OP round=5 bucket=14 op=8 calls=8 submit_ns=17132655 wait_ns=159834574
+5B56_OP round=5 bucket=14 op=13 calls=40 submit_ns=85188425 wait_ns=184499163
+5B56_OP round=5 bucket=14 op=14 calls=544 submit_ns=1195044016 wait_ns=6115155781
+5B56_OP round=5 bucket=14 op=16 calls=16 submit_ns=41233635 wait_ns=260979831
+5B56_LAYER round=5 strategy=direct bucket=15 wall_ns=9737684116 weight_ns=1217481645 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=11760 pt_build_ns=1683326512 queue_ns=373366745 run_ns=6170277367 sync_objects=140768 sync_ns=442070728 fast_macs=119440368 fast_bytes=242939744 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=15 op=4 calls=16 submit_ns=39560970 wait_ns=148842593
+5B56_OP round=5 bucket=15 op=5 calls=16 submit_ns=35474906 wait_ns=98689002
+5B56_OP round=5 bucket=15 op=6 calls=8 submit_ns=20866457 wait_ns=15454193
+5B56_OP round=5 bucket=15 op=7 calls=8 submit_ns=17515549 wait_ns=132561632
+5B56_OP round=5 bucket=15 op=8 calls=8 submit_ns=17933394 wait_ns=153642550
+5B56_OP round=5 bucket=15 op=13 calls=40 submit_ns=85143641 wait_ns=184783943
+5B56_OP round=5 bucket=15 op=14 calls=544 submit_ns=1183724491 wait_ns=6087537976
+5B56_OP round=5 bucket=15 op=16 calls=16 submit_ns=39600882 wait_ns=256626636
+5B56_LAYER round=5 strategy=direct bucket=16 wall_ns=9308576671 weight_ns=755152489 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1431204276 queue_ns=329562367 run_ns=6141950771 sync_objects=140368 sync_ns=421446665 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=16 op=4 calls=16 submit_ns=34850261 wait_ns=148215553
+5B56_OP round=5 bucket=16 op=5 calls=16 submit_ns=34324961 wait_ns=100276969
+5B56_OP round=5 bucket=16 op=6 calls=8 submit_ns=18324200 wait_ns=18402922
+5B56_OP round=5 bucket=16 op=7 calls=8 submit_ns=16208657 wait_ns=133906089
+5B56_OP round=5 bucket=16 op=8 calls=8 submit_ns=17243302 wait_ns=157627878
+5B56_OP round=5 bucket=16 op=13 calls=40 submit_ns=84613171 wait_ns=185496057
+5B56_OP round=5 bucket=16 op=14 calls=544 submit_ns=1199164094 wait_ns=6104856527
+5B56_OP round=5 bucket=16 op=16 calls=16 submit_ns=39707328 wait_ns=257977832
+5B56_LAYER round=5 strategy=direct bucket=17 wall_ns=9328383727 weight_ns=753018157 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=1424603848 queue_ns=335992104 run_ns=6167841381 sync_objects=140368 sync_ns=419788129 fast_macs=119440368 fast_bytes=147060576 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=17 op=4 calls=16 submit_ns=36646745 wait_ns=148291808
+5B56_OP round=5 bucket=17 op=5 calls=16 submit_ns=34945770 wait_ns=101296449
+5B56_OP round=5 bucket=17 op=6 calls=8 submit_ns=20144859 wait_ns=16881672
+5B56_OP round=5 bucket=17 op=7 calls=8 submit_ns=17289106 wait_ns=152278122
+5B56_OP round=5 bucket=17 op=8 calls=8 submit_ns=17524323 wait_ns=158645114
+5B56_OP round=5 bucket=17 op=13 calls=40 submit_ns=88393782 wait_ns=186251798
+5B56_OP round=5 bucket=17 op=14 calls=544 submit_ns=1195959380 wait_ns=6086174339
+5B56_OP round=5 bucket=17 op=16 calls=16 submit_ns=39854452 wait_ns=272027898
+5B56_LAYER round=5 strategy=direct bucket=18 wall_ns=9085223137 weight_ns=507514171 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=8720 pt_build_ns=1265899780 queue_ns=303248406 run_ns=6189635946 sync_objects=140160 sync_ns=407226271 fast_macs=119440368 fast_bytes=99120992 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=18 op=4 calls=16 submit_ns=35892915 wait_ns=144654313
+5B56_OP round=5 bucket=18 op=5 calls=16 submit_ns=39062986 wait_ns=94381058
+5B56_OP round=5 bucket=18 op=6 calls=8 submit_ns=19008835 wait_ns=17414772
+5B56_OP round=5 bucket=18 op=7 calls=8 submit_ns=17156443 wait_ns=145051911
+5B56_OP round=5 bucket=18 op=8 calls=8 submit_ns=16396879 wait_ns=164426311
+5B56_OP round=5 bucket=18 op=13 calls=40 submit_ns=86759381 wait_ns=191270778
+5B56_OP round=5 bucket=18 op=14 calls=544 submit_ns=1196743744 wait_ns=6117905563
+5B56_OP round=5 bucket=18 op=16 calls=16 submit_ns=36853255 wait_ns=252597676
+5B56_LAYER round=5 strategy=direct bucket=19 wall_ns=9633340082 weight_ns=1167605033 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=11760 pt_build_ns=1662740334 queue_ns=359926669 run_ns=6164359392 sync_objects=140768 sync_ns=431298863 fast_macs=119440368 fast_bytes=242939744 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=19 op=4 calls=16 submit_ns=35497805 wait_ns=148573970
+5B56_OP round=5 bucket=19 op=5 calls=16 submit_ns=34226816 wait_ns=93594601
+5B56_OP round=5 bucket=19 op=6 calls=8 submit_ns=18245348 wait_ns=16608090
+5B56_OP round=5 bucket=19 op=7 calls=8 submit_ns=18247223 wait_ns=139964251
+5B56_OP round=5 bucket=19 op=8 calls=8 submit_ns=16069475 wait_ns=147596591
+5B56_OP round=5 bucket=19 op=13 calls=40 submit_ns=84994320 wait_ns=182877015
+5B56_OP round=5 bucket=19 op=14 calls=544 submit_ns=1158638056 wait_ns=6050283961
+5B56_OP round=5 bucket=19 op=16 calls=16 submit_ns=40498399 wait_ns=277425900
+5B56_LAYER round=5 strategy=direct bucket=20 wall_ns=9671020464 weight_ns=1182520395 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=11760 pt_build_ns=1664998234 queue_ns=363747933 run_ns=6169947020 sync_objects=140768 sync_ns=430628381 fast_macs=119440368 fast_bytes=242939744 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=20 op=4 calls=16 submit_ns=34694088 wait_ns=149308945
+5B56_OP round=5 bucket=20 op=5 calls=16 submit_ns=35751945 wait_ns=100947196
+5B56_OP round=5 bucket=20 op=6 calls=8 submit_ns=19682021 wait_ns=17680447
+5B56_OP round=5 bucket=20 op=7 calls=8 submit_ns=16422175 wait_ns=147226284
+5B56_OP round=5 bucket=20 op=8 calls=8 submit_ns=16614829 wait_ns=148719996
+5B56_OP round=5 bucket=20 op=13 calls=40 submit_ns=85447575 wait_ns=180387891
+5B56_OP round=5 bucket=20 op=14 calls=544 submit_ns=1166672138 wait_ns=6076224216
+5B56_OP round=5 bucket=20 op=16 calls=16 submit_ns=38555625 wait_ns=252035048
+5B56_LAYER round=5 strategy=direct bucket=21 wall_ns=9493765172 weight_ns=963704396 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=10720 pt_build_ns=1545436923 queue_ns=338215612 run_ns=6193442286 sync_objects=140560 sync_ns=426448104 fast_macs=119440368 fast_bytes=195000160 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=21 op=4 calls=16 submit_ns=37809292 wait_ns=149592158
+5B56_OP round=5 bucket=21 op=5 calls=16 submit_ns=36311035 wait_ns=98132566
+5B56_OP round=5 bucket=21 op=6 calls=8 submit_ns=22676862 wait_ns=17915251
+5B56_OP round=5 bucket=21 op=7 calls=8 submit_ns=16801408 wait_ns=146835124
+5B56_OP round=5 bucket=21 op=8 calls=8 submit_ns=16647972 wait_ns=156652811
+5B56_OP round=5 bucket=21 op=13 calls=40 submit_ns=85188991 wait_ns=181996943
+5B56_OP round=5 bucket=21 op=14 calls=544 submit_ns=1164886857 wait_ns=6100684656
+5B56_OP round=5 bucket=21 op=16 calls=16 submit_ns=39018989 wait_ns=256284273
+5B56_LAYER round=5 strategy=direct bucket=22 wall_ns=9539093728 weight_ns=957011581 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=10720 pt_build_ns=1540716607 queue_ns=345043366 run_ns=6230741624 sync_objects=140560 sync_ns=427527937 fast_macs=119440368 fast_bytes=195000160 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=22 op=4 calls=16 submit_ns=33202776 wait_ns=149996046
+5B56_OP round=5 bucket=22 op=5 calls=16 submit_ns=35715204 wait_ns=102454539
+5B56_OP round=5 bucket=22 op=6 calls=8 submit_ns=19396058 wait_ns=19018821
+5B56_OP round=5 bucket=22 op=7 calls=8 submit_ns=16237358 wait_ns=149360010
+5B56_OP round=5 bucket=22 op=8 calls=8 submit_ns=16102085 wait_ns=157282104
+5B56_OP round=5 bucket=22 op=13 calls=40 submit_ns=90616201 wait_ns=189015659
+5B56_OP round=5 bucket=22 op=14 calls=544 submit_ns=1181828530 wait_ns=6109179604
+5B56_OP round=5 bucket=22 op=16 calls=16 submit_ns=45352642 wait_ns=265083580
+5B56_LAYER round=5 strategy=direct bucket=23 wall_ns=9670627650 weight_ns=1163029530 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=11760 pt_build_ns=1652554290 queue_ns=359623718 run_ns=6212946840 sync_objects=140768 sync_ns=432654899 fast_macs=119440368 fast_bytes=242939744 bo_allocs=656 h2d_bytes=0 d2h_bytes=0
+5B56_OP round=5 bucket=23 op=4 calls=16 submit_ns=32996271 wait_ns=150418187
+5B56_OP round=5 bucket=23 op=5 calls=16 submit_ns=33405675 wait_ns=97102009
+5B56_OP round=5 bucket=23 op=6 calls=8 submit_ns=19193785 wait_ns=16442093
+5B56_OP round=5 bucket=23 op=7 calls=8 submit_ns=15968781 wait_ns=144730078
+5B56_OP round=5 bucket=23 op=8 calls=8 submit_ns=15917988 wait_ns=156388789
+5B56_OP round=5 bucket=23 op=13 calls=40 submit_ns=81090048 wait_ns=189463978
+5B56_OP round=5 bucket=23 op=14 calls=544 submit_ns=1149783488 wait_ns=6093325339
+5B56_OP round=5 bucket=23 op=16 calls=16 submit_ns=39571533 wait_ns=269294425
+5B56_LAYER round=5 strategy=direct bucket=24 wall_ns=121661385 weight_ns=0 fast_jobs=8 fallback_jobs=0 copy_bytes=28704 pt_allocs=240 pt_build_ns=32879488 queue_ns=9814451 run_ns=43590407 sync_objects=1784 sync_ns=7883026 fast_macs=0 fast_bytes=57376 bo_allocs=24 h2d_bytes=28704 d2h_bytes=0
+5B56_OP round=5 bucket=24 op=10 calls=8 submit_ns=16752206 wait_ns=40603729
+5B56_LAYER round=5 strategy=direct bucket=25 wall_ns=79956823300 weight_ns=10637940141 fast_jobs=5072 fallback_jobs=0 copy_bytes=4861984 pt_allocs=98400 pt_build_ns=13661210533 queue_ns=2915001047 run_ns=51708609255 sync_objects=1089920 sync_ns=3385180853 fast_macs=1089091584 fast_bytes=2205056608 bo_allocs=5088 h2d_bytes=0 d2h_bytes=4861984
+5B56_OP round=5 bucket=25 op=4 calls=8 submit_ns=18164308 wait_ns=74558224
+5B56_OP round=5 bucket=25 op=12 calls=304 submit_ns=673628149 wait_ns=2605292972
+5B56_OP round=5 bucket=25 op=14 calls=4752 submit_ns=10040370773 wait_ns=55036813952
+5B56_OP round=5 bucket=25 op=19 calls=8 submit_ns=16299730 wait_ns=18585341
+5B56_CSV 5,direct,37351424643,267423903529,305464899193,684358726,400980953,45063624308,228282374632,867378695,20856,68080,32,28704,4861984,196608,0
+5B56_ROUND round=5 strategy=direct tokens=11,358,1079,4460,311,1855,264,729 PASS
+5B56_MEMORY maxrss_kib=734860 min_available_kib=1831532
+5B56_BENCH_TOTAL=PASS rounds=6 resources_zero=1
+5B56_SUITE_RESULT=0
+5B56_COUNTS=0x0001E810,0x00000000
+migration_pools 0
+migration_quarantined 0
+contexts 0
+jobs 0
+images 0
+mappings 0
+system_bos 0
+vram_bos 0
+vram_bytes 0
+attachments 0
+dma_maps 0
+submitted 794296
+run 794296
+finished 794296
+errors 0
+irq 794296
+poll 409237
+resets 0
+full_resets 0
+vm_reuse 252440
+vm_replace 541855
+vm_switch 1
+descriptors 1841032
+doorbells 794296
+copy_bytes 792890020
+run_ns 1379475362917
+total_ns 1478440329694
+pt_allocs 2700491
+cpu_syncs 189968
+userptr_ranges 0
+userptr_pins 0
+userptr_dma_maps 0
+userptr_hmm 0
+userptr_invalidations 0
+userptr_retries 0
+fault_received 0
+fault_repaired 0
+fault_stale 0
+fault_fatal 0
+userptr_revoked 0
+userptr_resumed 0
+userptr_rebased 0
+userptr_nonblock_retry 0
+fault_workers 0
+userptr_ack_failures 0
+userptr_mm_released 0
+pt_copied_bytes 0
+pt_l2_shared 0
+userptr_private_refs 0
+private_pte_installs 0
+private_fault_attempts 0
+start_prepare_jobs 0
+start_prepare_pages 0
+start_prepare_ns 0
+start_prepare_errors 0
+sync_objects 27287528
+sync_ns 96577344765
+pt_build_ns 391237948468
+queue_ns 98964966777
+peak_userptr_pins 0
+pt_bytes 0
+system_bytes 0
+peak_contexts 1
+peak_jobs 2
+peak_images 3
+peak_mappings 628
+peak_system_bos 2
+peak_vram_bos 209
+peak_vram_bytes 762208256
+peak_attachments 0
+peak_dma_maps 0
+peak_pt_bytes 122880
+peak_system_bytes 610304
+epoch 0
+content_epoch 0
+stopping 0
+pending 0
+last_context 0
+last_gpuva 0
+last_seqno 0
+last_reason 0
+last_error 0
+fault_gate 0
+fault_gate_reached 0
+fault_inject 0
+fast_jobs 124944
+fallback_jobs 0
+fast_macs 23733962496
+fast_bytes 36708506880
+tlb_hits 343350816
+tlb_misses 11825472
+pte_reads 23650944
+tlb_evictions 9836838
+fault_records_pending 0
+replay_status 0
+5B56_INSPECTION_READY
+# [ 2304.993609] e1000e: EEE TX LPI TIMER: 00000000
+[ 2305.005070] ACPI: PM: Preparing to enter system sleep state S5
+[ 2305.007663] reboot: Power down

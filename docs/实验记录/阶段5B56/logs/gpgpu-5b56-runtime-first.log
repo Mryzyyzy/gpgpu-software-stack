@@ -1,0 +1,28 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-runtime'
+cc -O2 -g -Wall -Wextra -Werror -Iinclude -I../gpgpu-kmd/include/uapi -I../include/uapi -D_GNU_SOURCE tests/gpgpu-completion-test.c -pthread -o gpgpu-completion-test
+In file included from tests/gpgpu-completion-test.c:7:
+tests/../gpgpu_runtime.c: In function ‘gpgpuLaunchManaged’:
+tests/../gpgpu_runtime.c:783:10: error: too few arguments to function ‘launch_managed’
+  783 | { return launch_managed(d, a, args, window, false, job); }
+      |          ^~~~~~~~~~~~~~
+tests/../gpgpu_runtime.c:731:21: note: declared here
+  731 | static gpgpu_status launch_managed(gpgpu_device *d, const gpgpu_launch_info *a,
+      |                     ^~~~~~~~~~~~~~
+tests/../gpgpu_runtime.c: In function ‘gpgpuLaunchManagedPrivate’:
+tests/../gpgpu_runtime.c:786:10: error: too few arguments to function ‘launch_managed’
+  786 | { return launch_managed(d, a, args, window, true, job); }
+      |          ^~~~~~~~~~~~~~
+tests/../gpgpu_runtime.c:731:21: note: declared here
+  731 | static gpgpu_status launch_managed(gpgpu_device *d, const gpgpu_launch_info *a,
+      |                     ^~~~~~~~~~~~~~
+tests/../gpgpu_runtime.c: In function ‘gpgpuLaunchManaged’:
+tests/../gpgpu_runtime.c:783:58: error: control reaches end of non-void function [-Werror=return-type]
+  783 | { return launch_managed(d, a, args, window, false, job); }
+      |                                                          ^
+tests/../gpgpu_runtime.c: In function ‘gpgpuLaunchManagedPrivate’:
+tests/../gpgpu_runtime.c:786:57: error: control reaches end of non-void function [-Werror=return-type]
+  786 | { return launch_managed(d, a, args, window, true, job); }
+      |                                                         ^
+cc1: all warnings being treated as errors
+make: *** [Makefile:31: gpgpu-completion-test] Error 1
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-runtime'

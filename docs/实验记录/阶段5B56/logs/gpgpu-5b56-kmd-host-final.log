@@ -1,0 +1,62 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/tests'
+cc -I../../gpgpu-runtime/include -I../../include/uapi -I../../include/hw -I../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE -Werror -pthread ../../gpgpu-runtime/gpgpu_runtime.c gpgpu-private-review-test.c -o gpgpu-private-review-test
+cc -I../../include/uapi -I../../include/hw -I../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE -Werror -pthread -o gpgpu-private-compute-test gpgpu-private-compute-test.c
+cc -I../../include/uapi -I../../include/hw -I../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE -Werror -pthread -o gpgpu-policy-test gpgpu-policy-test.c
+cc -I../../include/uapi -I../../include/hw -I../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE -Werror -pthread -o gpgpu-migrate-test gpgpu-migrate-test.c
+cc -I../../include/uapi -I../../include/hw -I../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE -Werror -o gpgpu-private-test gpgpu-private-test.c
+cc -I../../include/uapi -I../../include/hw -I../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE -Werror -o gpgpu-managed-lifecycle-test gpgpu-managed-lifecycle-test.c
+cc -I../../include/uapi -I../../include/hw -I../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE -Werror -pthread -o gpgpu-userptr-race-test gpgpu-userptr-race-test.c
+cc -I../../include/uapi -I../../include/hw -I../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE -pthread -o gpgpu-userptr-fault-test gpgpu-userptr-fault-test.c
+cc -I../../include/uapi -I../../include/hw -I../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE -pthread -o gpgpu-userptr-test gpgpu-userptr-test.c
+cc -I../../include/uapi -I../../include/hw -I../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE -o gpgpu-uapi-layout gpgpu-uapi-layout.c
+cc -I../../include/uapi -I../../include/hw -I../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE -o gpgpu-query gpgpu-query.c
+cc -I../../include/uapi -I../../include/hw -I../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE -o gpgpu-bo-test gpgpu-bo-test.c
+cc -I../../include/uapi -I../../include/hw -I../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE -o gpgpu-sched-test gpgpu-sched-test.c
+cc -I../../include/uapi -I../../include/hw -I../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE -o gpgpu-vm-test gpgpu-vm-test.c
+cc -I../../include/uapi -I../../include/hw -I../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu -std=c11 -O2 -Wall -Wextra -D_GNU_SOURCE -o gpgpu-lifecycle-test gpgpu-lifecycle-test.c
+cmp ../../include/hw/gpgpu_abi_v6.h ../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi_v6.h
+./gpgpu-uapi-layout
+GPGPU UAPI 布局检查通过
+./gpgpu-device-abi-v2-layout
+GPGPU 设备 ABI v2 布局检查通过（协议检查，非 QEMU 功能测试）
+cmp ../../include/hw/gpgpu_abi_v4.h ../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi_v4.h
+cmp ../../include/hw/gpgpu_abi_v5.h ../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi_v5.h
+cmp ../../include/hw/gpgpu_abi_v3.h ../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi_v3.h
+cmp ../../include/hw/gpgpu_abi_v2.h ../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi_v2.h
+python3 -B test_guest_runner.py
+.......................................
+----------------------------------------------------------------------
+Ran 39 tests in 1.511s
+
+OK
+python3 -B test_perf_report.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+python3 -B test_4a6_perf.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.008s
+
+OK
+python3 -B test_kernel_setup.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.018s
+
+OK
+python3 -B test_4b56_perf.py
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.276s
+
+OK
+python3 -B test_4ab_review.py
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.138s
+
+OK
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/tests'

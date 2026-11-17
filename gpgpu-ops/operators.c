@@ -67,7 +67,7 @@ struct gpgpu_operator_session {
     uint32_t id;
     gpgpu_buffer *code,*parameters,*stack;
     gpgpu_job job;
-    int pending;
+    int pending, direct_args; /* 策略只影响参数准备，不改变正式包或GPU数学。 */
 };
 gpgpu_status gpgpuOperatorOpen(gpgpu_device *d,uint32_t id,gpgpu_operator_session **out)
 {
@@ -111,8 +111,10 @@ gpgpu_status gpgpuOperatorEnqueue(gpgpu_operator_session *s,const gpgpu_operator
     uint32_t addresses;
     gpgpu_status r=validate(s->device,s->id,p,args,&addresses);
     if (r!=GPGPU_STATUS_OK)return r;
-    r=upload(s->device,s->parameters,args,64);
-    if (r!=GPGPU_STATUS_OK)return r;
+    if (!s->direct_args) {
+        r=upload(s->device,s->parameters,args,64);
+        if (r!=GPGPU_STATUS_OK)return r;
+    }
     gpgpu_launch_info launch= {
         .kernel=s->code,.args=s->parameters,.args_size=64, .grid= {
             1,1,1
@@ -124,9 +126,22 @@ gpgpu_status gpgpuOperatorEnqueue(gpgpu_operator_session *s,const gpgpu_operator
     if (s->stack)launch.arg_bindings[7]=(gpgpu_arg_binding) {
         s->stack,4096
     };
-    r=gpgpuLaunchKernel(s->device,&launch,&s->job);
+    if (s->direct_args) {
+        uint64_t values[8];
+        for (unsigned i=0;i<8;i++) values[i]=gpgpu_kernel_le64(args+i*8);
+        launch.args=NULL; launch.args_size=0;
+        r=gpgpuLaunchValues(s->device,&launch,values,&s->job);
+    } else r=gpgpuLaunchKernel(s->device,&launch,&s->job);
     if (r==GPGPU_STATUS_OK)s->pending=1;
     return r;
+}
+/* 不在pending时切策略，防止用新参数覆盖旧消费者。每个session仍独占job。 */
+gpgpu_status gpgpuOperatorDirectArgs(gpgpu_operator_session *s,int enabled)
+{
+    if (!s || (enabled!=0 && enabled!=1)) return GPGPU_STATUS_INVALID;
+    if (s->pending) return GPGPU_STATUS_BUSY;
+    s->direct_args=enabled;
+    return GPGPU_STATUS_OK;
 }
 gpgpu_status gpgpuOperatorFinish(gpgpu_operator_session *s)
 {

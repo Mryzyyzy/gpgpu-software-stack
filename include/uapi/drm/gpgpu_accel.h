@@ -132,6 +132,13 @@ struct drm_gpgpu_bo_access {
 /* 实验性4B：CPU缺页数据可按需迁入PRIVATE；容量不足保留SYSTEM。
  * 需PRIVATE_COMPUTE能力和CAP_SYS_ADMIN，不改变96B SUBMIT布局。 */
 #define GPGPU_SUBMIT_PRIVATE (1U << 3)
+/* 5B-6：只准备本次userptr_handle的整个登记范围，最多64个4KiB页。
+ * scheduler等待依赖后、安装根/发布COMPUTE前执行；不改变邻页预取语义，
+ * 不占reserved，不留下跨任务pin；失败以原完成fence报告。 */
+#define GPGPU_SUBMIT_PREFETCH_ON_START (1U << 4)
+#define GPGPU_ACCEL_CAP_PREFETCH_ON_START (1U << 13)
+#define GPGPU_PREFETCH_START_MAX_PAGES 64U
+#define GPGPU_PREFETCH_START_TIMEOUT_MS 2000U
 
 /* SUBMIT的kernel/args是本context GPUVA，绝不是用户CPU指针或VRAM物理地址。
  * grid/block为三维工作规模，max_cycles为执行预算；零值使用驱动默认预算。

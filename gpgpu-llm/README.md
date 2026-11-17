@@ -1,5 +1,7 @@
 # GPGPU 层执行器、tiny 与真实 Qwen 验证
 
+5B-5/6限定任务已完成：[合同](../docs/gpgpu-prefetch-start-v1.md)、[实现、真实问题与调试](../docs/阶段5B5-5B6实现记录.md)、[原始CSV/JSON与性能证据](../docs/实验记录/阶段5B56/README.md)。完整24层普通六轮48步/诊断8步、当前direct tiny、真实片段/准备生命周期和原129题均通过。参数策略本机TCG中位393.88→306.15秒（约1.2865×）；三轮片段cold46fault、准备后0fault，PRIVATE驻留预取无fault下降亦保留。5B-7/8仍待后续，4.5跳过，未commit/push。下方为历史。
+
 阶段5B-3/4限定门禁已完成：[完整契约](../docs/gpgpu-qwen-full-v1.md)、[实现、真实问题与调试](../docs/阶段5B3-5B4实现记录.md)、[冻结证据](../docs/实验记录/阶段5B34/README.md)。完整原24层，主集合160步、362408次fast dispatch、fallback=0；FP32三prompt三轮及teacher、2GiB混合普通/诊断路径通过。64MiB混合流式诊断曾超时，最终诊断采用4GiB显存/512KiB view，失败与中断记录单列。5B-5/6尚未实施，4.5继续跳过。下方较早进度保留为历史。
 
 5A-7/8保留**固定随机权重 tiny**；5B-1/2新增真实Qwen资产与前1/2/4层验证，详见[资产契约](../docs/gpgpu-qwen-assets-v1.md)和[实现/调试/复现](../docs/阶段5B1-5B2实现记录.md)。原prefix接口不裁hidden/词表，用于少层验证；完整24层GPU生成使用顶部的新接口。tiny支持1/2/4层、FP32、batch1、causal GQA、half-rotate RoPE、QKV bias、双残差、gated SiLU、tied embedding/LM head。真实资产路径复用相同层执行顺序，并采用有界FP32权重tile；tiny首版维度限制独立保留。
@@ -28,3 +30,21 @@ python3 gpgpu-llm/scripts/运行阶段5A78验收.py --layers 1 --backend fast --
 接口当前要求caller串行使用同一model。Append中途失败会poison会话，不声称已写入的KV被回滚；Reset只清逻辑有效长度，底层设备LOST仍需Close/Open。所有中间张量在GPU BO，tap只下载诊断值，不把CPU计算结果喂回设备。CPU token检查、bias排布和标量参数准备不等于CPU推理回退。
 
 5B-1/2入口：[源版本锁](config/qwen2.5-0.5b-v1.json)、[只读资产接口](include/gpgpu_qwen.h)、[导出器](tools/qwen_assets.py)、[独立官方参考](tools/qwen_reference.py)、[guest对照](tests/gpgpu-qwen-test.c)。准备环境/部署/运行命令见实现记录，所有大产物在build/。
+
+
+## 模型剖析与受控参数A/B
+
+- `gpgpuLlmDirectArgs(model,0/1)`：在已完成边界切换同一参数策略；默认旧路径。
+- `gpgpuLlmProfileReset(model,1)`：清本轮op/layer/move/KV计数并启用；0关闭逐算子/逐层计时。
+- `gpgpuLlmGetProfile()`：获取固定26×20桶；0–23为真实层、24为embedding、25为head/greedy。
+- `gpgpuLlmSetProfileObserver()`：只有边界观察，不重入或改张量；开销单列且仍计入端到端。
+
+provider的weight_pack/upload/map/bytes/windows及创建时verify_ns是生命周期累计量，不被ProfileReset清掉，按前后差分读取。
+wait包含原fence和runtime收尾；run/queue/sync/PT由KMD补充，存在统计重叠，不能相加冒充纯GPU compute。
+完整模型A/B只做一次Create/首次H2D，每轮重置逻辑KV；host导出和文本解码另计。
+统一内存是单独46页Q投影片段，不把普通模型的BO路径写成“全模型HMM”。
+
+```bash
+# host：本轮独立全门禁，需已有冻结Qwen资产；按顺序跑诊断和普通完整模型。
+bash gpgpu-llm/scripts/运行阶段5B56全门禁.sh /tmp/一个不存在的5b56验收目录
+```

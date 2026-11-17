@@ -98,3 +98,22 @@ if (status == GPGPU_STATUS_OK) {
 device已LOST时，ManagedAlloc/Register/Query/Prefetch/Launch拒绝新工作，有效参数的分配请求因LOST被拒绝时，输出为NULL。空任务表不能证明内核未接受过任务；DeviceSynchronize在没有更具体的缓存任务错误时返回DEVICE_LOST，既有TIMEOUT等仍保留。ManagedFree不会将无法同步的块重新出借；Unregister/Close继续尝试撤销授权和归还资源。
 
 权限、跨mm、越界与缺能力的EPERM/EXDEV/ERANGE/EOPNOTSUPP归为INVALID，不能据此声称设备丢失；该枚举不提供细分errno ABI。根因、主机契约测试及真实PRIVATE测试见[复审记录](../docs/阶段4A-4B复审记录.md)。
+
+
+## 5B-5/6：CPU值参数与任务前准备
+
+`gpgpuLaunchValues()`只接8个CPU标量，info中的args/args_size/args_offset必须为空。
+地址仍用address_arg_mask及本device的BO+offset重定位；独占SYSTEM参数快照直到原fence终态。
+它减少旧算子路径重复COPY，但不替代可能读取GPU已写参数BO的`gpgpuLaunchKernel()`。
+`gpgpuGetRuntimeProfile()`返回累计被内核接受的VM_BIND/COPY/COMPUTE数及COPY字节，不等于已完成次数。
+
+`gpgpuLaunchManagedStart()`需要新PREFETCH_ON_START能力，显式ManagedRegister整个≤64页低地址范围。
+普通ManagedAlloc会登记整1MiB，超过新准备上限；不能只Alloc小块便假设登记范围也变小。
+SYSTEM/PRIVATE仅选驻留策略，新flag不永久pin；Wait后才读取结果，跨任务重新验证。
+准备失败、完成fd导出失败等仍沿原LOST/Close合同，不因参数策略额外“自动恢复”。
+本轮实现位于正式accel runtime，旧legacy没有自动降级。契约和带注释操作见
+[准备/参数合同](../docs/gpgpu-prefetch-start-v1.md)、[真实问题与调试](../docs/阶段5B5-5B6实现记录.md)。
+
+
+共用头的新LaunchValues/LaunchManagedStart/GetRuntimeProfile在legacy也提供可链接符号，但明确返回INVALID。
+`gpgpu-legacy-extension-test`只检查这个后端契约；它不充当真实旧cdev的GPU功能测试。

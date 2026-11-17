@@ -38,7 +38,11 @@ void gpgpu_fault_reset(struct gpgpu_accel *gpu)
  */
 void gpgpu_fault_gate(struct gpgpu_accel *gpu, unsigned stage)
 {
-    unsigned elapsed = 0, limit = stage == 5 ? 1500 : 500;
+    /* gate6若无人放行，必须耗尽既有准备预算，使下一页检查失败；不能像
+     * 旧500ms门闩那样自动放行后悄悄发布COMPUTE，破坏未发布竞争窗口。
+     * 这里只改变新诊断门闩，不延长prepare/repair/硬件/scheduler期限。 */
+    unsigned elapsed = 0, limit = stage == 6 ? GPGPU_PREFETCH_START_TIMEOUT_MS :
+                                 stage == 5 ? 1500 : 500;
 
     if (atomic_cmpxchg(&gpu->fault_gate, stage, -(int)stage) != stage)
         return;

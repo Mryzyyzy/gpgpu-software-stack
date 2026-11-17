@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/运行阶段5B56验收.py", line 127, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/运行阶段5B56验收.py", line 122, in main
+    try:result=validate(text,a.suite,a.diagnostic)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/运行阶段5B56验收.py", line 17, in validate
+    assert not any(x in text for x in ('BUG:','WARNING:','KASAN:','Kernel panic','possible circular locking','5B56_MANAGED_FAIL','5B34 FAIL','5B34 STATUS','5B56_DIAGNOSTIC_FAIL'))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

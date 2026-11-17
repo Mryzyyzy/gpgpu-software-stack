@@ -1,0 +1,104 @@
+{
+  "tokenizer_open_ns": 190642114,
+  "records": [
+    {
+      "round": 0,
+      "strategy": "snapshot",
+      "gpu_ids": [
+        11,
+        358,
+        1079,
+        4460,
+        311,
+        1855,
+        264,
+        729
+      ],
+      "text": ", I am trying to create a function",
+      "decode_ns": 263045
+    },
+    {
+      "round": 1,
+      "strategy": "direct",
+      "gpu_ids": [
+        11,
+        358,
+        1079,
+        4460,
+        311,
+        1855,
+        264,
+        729
+      ],
+      "text": ", I am trying to create a function",
+      "decode_ns": 35435
+    },
+    {
+      "round": 2,
+      "strategy": "direct",
+      "gpu_ids": [
+        11,
+        358,
+        1079,
+        4460,
+        311,
+        1855,
+        264,
+        729
+      ],
+      "text": ", I am trying to create a function",
+      "decode_ns": 21145
+    },
+    {
+      "round": 3,
+      "strategy": "snapshot",
+      "gpu_ids": [
+        11,
+        358,
+        1079,
+        4460,
+        311,
+        1855,
+        264,
+        729
+      ],
+      "text": ", I am trying to create a function",
+      "decode_ns": 19601
+    },
+    {
+      "round": 4,
+      "strategy": "snapshot",
+      "gpu_ids": [
+        11,
+        358,
+        1079,
+        4460,
+        311,
+        1855,
+        264,
+        729
+      ],
+      "text": ", I am trying to create a function",
+      "decode_ns": 18385
+    },
+    {
+      "round": 5,
+      "strategy": "direct",
+      "gpu_ids": [
+        11,
+        358,
+        1079,
+        4460,
+        311,
+        1855,
+        264,
+        729
+      ],
+      "text": ", I am trying to create a function",
+      "decode_ns": 18885
+    }
+  ],
+  "source_log_sha256": "2f3f08bebc92fd4587ade8d7726ace6632f3acc46e9deb89b37b63741a43ae21",
+  "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+  "source_sha256": "255dbccd1a72612a9b6bc6638aa094f9fba61e9051d13c16ff606cdd92df9ef0"
+}

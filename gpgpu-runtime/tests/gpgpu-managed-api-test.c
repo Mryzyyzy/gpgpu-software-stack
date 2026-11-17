@@ -65,6 +65,15 @@ int main(void)
     assert(gpgpuLaunchManaged(&d,&info,args,1,&job)==GPGPU_STATUS_DEVICE_LOST && !calls);
     assert(gpgpuManagedRegister(&d,d.managed,4096)==GPGPU_STATUS_DEVICE_LOST && !calls);
     d.lost=false;
+    /* 新准备能力必须协商，且64页上限针对整登记范围；runtime不能悄悄
+     * 改为只准备其中一段，更不能缺能力时改走普通demand而假称成功。 */
+    d.accel_caps=0;calls=0;
+    assert(gpgpuLaunchManagedStart(&d,&info,args,GPGPU_MANAGED_SYSTEM,&job)==GPGPU_STATUS_INVALID&&!calls);
+    d.accel_caps=GPGPU_ACCEL_CAP_PREFETCH_ON_START;d.managed_bytes=65*4096;
+    assert(gpgpuLaunchManagedStart(&d,&info,args,GPGPU_MANAGED_SYSTEM,&job)==GPGPU_STATUS_INVALID&&!calls);
+    d.managed_bytes=8*4096;
+    assert(gpgpuLaunchManagedStart(&d,&info,args,(gpgpu_managed_target)2,&job)==GPGPU_STATUS_INVALID&&!calls);
+    d.accel_caps=GPGPU_ACCEL_CAP_PRIVATE_MIGRATE|GPGPU_ACCEL_CAP_PRIVATE_POLICY;
     /* 权限、跨mm、地址宽度和缺能力是调用条件错误，不应被压成不明IO错误。 */
     const int denied[]={EPERM,EXDEV,ERANGE,EOPNOTSUPP};
     for(unsigned i=0;i<sizeof(denied)/sizeof(denied[0]);i++) {

@@ -1,0 +1,35 @@
+{
+  "format": "gpgpu-5b56-acceptance-v1",
+  "model_revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "profile": "mixed-ranked40",
+  "prompt_case": 0,
+  "steps": 8,
+  "rounds": 3,
+  "ab_order": [
+    "snapshot",
+    "direct",
+    "direct",
+    "snapshot",
+    "snapshot",
+    "direct"
+  ],
+  "full_guest_timeout_seconds": 7200,
+  "managed_guest_timeout_seconds": 1800,
+  "prepare_flag": 16,
+  "prepare_cap": 8192,
+  "prepare_max_pages": 64,
+  "prepare_timeout_ms": 2000,
+  "cold_min_faults": 16,
+  "prepared_fault_reduction_min": 0.5,
+  "fragment": {
+    "tensor": "model.layers.0.self_attn.q_proj.weight",
+    "layer": 0,
+    "token": 9707,
+    "m": 2,
+    "n": 48,
+    "k": 896,
+    "arena_pages": 45
+  },
+  "diagnostic_required": true,
+  "skip_stage_4_5": true
+}

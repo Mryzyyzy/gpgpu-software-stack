@@ -74,6 +74,7 @@ struct gpgpu_device {
     bool lost;
     gpgpu_device_info info;
     gpgpu_memory_stats memory;
+    gpgpu_runtime_profile profile; /* device锁保护，失败提交不冒充完成工作量。 */
     uint64_t accel_caps; /* 驱动能力与设备caps不同，不能拿replay设备位冒充runtime支持。 */
     void *managed;
     size_t managed_bytes;
@@ -204,6 +205,7 @@ static gpgpu_status bind_one(gpgpu_buffer *b, bool unmap)
     if (sync_create(d, &h)) return status_errno(errno);
     a.out_syncobj = h;
     int ret = ioctl(d->fd, DRM_IOCTL_GPGPU_VM_BIND, &a);
+    if (!ret) d->profile.vm_binds++;
     gpgpu_status s = ret ? status_errno(errno) : GPGPU_STATUS_OK;
     int fd = ret ? -1 : sync_export(d, h);
     if (!ret) s = fd < 0 ? status_errno(errno) : fence_wait(fd, UINT64_MAX, NULL);
@@ -298,6 +300,7 @@ static gpgpu_status copy_fence(gpgpu_device *d, uint64_t src, uint64_t dst, size
     if (sync_create(d, &h)) return status_errno(errno);
     a.out_syncobj = h;
     int ret = ioctl(d->fd, DRM_IOCTL_GPGPU_COPY, &a);
+    if (!ret) { d->profile.copies++; d->profile.copy_bytes += n; }
     gpgpu_status s = ret ? status_errno(errno) : GPGPU_STATUS_OK;
     if (!ret) {
         *fence = sync_export(d, h);
@@ -441,6 +444,31 @@ gpgpu_status gpgpuMemcpyH2D(gpgpu_buffer *b, size_t off, const void *p, size_t n
 gpgpu_status gpgpuMemcpyD2H(void *p, gpgpu_buffer *b, size_t off, size_t n, gpgpu_job *out)
 { return transfer(b, off, p, n, true, out); }
 
+/* caller持device锁，temporary已独占且CPU_FINISH。两个参数策略在此汇合，
+ * 导出sync_file失败由既有sync_export置LOST，Close隔离未记录的在途对象。
+ * 不直接敲doorbell，不跳过dma_resv，也不把提交成功当作计算完成。 */
+static gpgpu_status launch_submit_locked(gpgpu_device *d, const gpgpu_launch_info *a,
+                                         struct pending *j)
+{
+    uint32_t sync = 0;
+    gpgpu_status s;
+    struct drm_gpgpu_submit submit = { INIT(submit),
+        .kernel_gpuva = a->kernel->va + a->kernel_offset, .args_gpuva = j->temporary->va,
+        .args_bytes = 64, .max_cycles = a->max_cycles,
+        .grid = {a->grid[0], a->grid[1], a->grid[2]},
+        .block = {a->block[0], a->block[1], a->block[2]} };
+    if (sync_create(d, &sync)) { s = status_errno(errno); return s; }
+    submit.out_syncobj = sync;
+    if (ioctl(d->fd, DRM_IOCTL_GPGPU_SUBMIT, &submit)) s = status_errno(errno);
+    else {
+        d->profile.computes++;
+        j->fence = sync_export(d, sync);
+        s = j->fence < 0 ? status_errno(errno) : GPGPU_STATUS_OK;
+    }
+    sync_destroy(d, sync);
+    return s;
+}
+
 /* kernel/args/binding必须属于同一device；不接受裸用户指针作为GPU参数。
  * 原参数可能被前序GPU写过，因此COPY最新64B到独占SYSTEM BO，再按mask
  * 重定位GPUVA。参数快照COPY同步完成，真正compute异步执行，临时args保留至终态。 */
@@ -458,7 +486,6 @@ gpgpu_status gpgpuLaunchKernel(gpgpu_device *d, const gpgpu_launch_info *a, gpgp
     pthread_mutex_lock(&d->lock);
     struct pending *j = job_new(d);
     gpgpu_status s = j ? buffer_new(d, 64, GPGPU_ACCEL_DOMAIN_SYSTEM, &j->temporary) : GPGPU_STATUS_BUSY;
-    uint32_t sync = 0;
     int fd = -1;
     if (s != GPGPU_STATUS_OK) goto out;
     /* 不假设原参数的 CPU shadow 有效：先 COPY 最新参数，再在独立槽内重定位。 */
@@ -474,19 +501,7 @@ gpgpu_status gpgpuLaunchKernel(gpgpu_device *d, const gpgpu_launch_info *a, gpgp
             slots[i] = htole64(a->arg_bindings[i].buffer->va + a->arg_bindings[i].offset);
     s = cpu_access(j->temporary, GPGPU_ACCEL_CPU_READ | GPGPU_ACCEL_CPU_WRITE, true);
     if (s != GPGPU_STATUS_OK) goto out;
-    struct drm_gpgpu_submit submit = { INIT(submit),
-        .kernel_gpuva = a->kernel->va + a->kernel_offset, .args_gpuva = j->temporary->va,
-        .args_bytes = 64, .max_cycles = a->max_cycles,
-        .grid = {a->grid[0], a->grid[1], a->grid[2]},
-        .block = {a->block[0], a->block[1], a->block[2]} };
-    if (sync_create(d, &sync)) { s = status_errno(errno); goto out; }
-    submit.out_syncobj = sync;
-    if (ioctl(d->fd, DRM_IOCTL_GPGPU_SUBMIT, &submit)) s = status_errno(errno);
-    else {
-        j->fence = sync_export(d, sync);
-        s = j->fence < 0 ? status_errno(errno) : GPGPU_STATUS_OK;
-    }
-    sync_destroy(d, sync);
+    s = launch_submit_locked(d, a, j);
     if (s == GPGPU_STATUS_OK) { job_publish(d, j, out); j = NULL; }
 out:
     if (j) {
@@ -496,6 +511,50 @@ out:
     }
     pthread_mutex_unlock(&d->lock); return s;
 }
+/* 无可变args BO时，直接快照可省一次H2D和一次参数COPY及其临时映射。
+ * 每job仍独占64B SYSTEM BO并保留到真实完成，因此异步修改values不会串写。
+ * 默认算子仍可选择旧路径；调用方不能用它读取GPU生成的参数。 */
+gpgpu_status gpgpuLaunchValues(gpgpu_device *d, const gpgpu_launch_info *a,
+                                const uint64_t values[8], gpgpu_job *out)
+{
+    if (!d || !a || !values || !out || !a->kernel || a->kernel->dev != d ||
+        a->args || a->args_size || a->args_offset || (a->kernel_offset & 3) ||
+        !range(a->kernel, a->kernel_offset, 4)) return GPGPU_STATUS_INVALID;
+    for (unsigned i = 0; i < 8; i++)
+        if ((a->address_arg_mask & (1U << i)) &&
+            (!a->arg_bindings[i].buffer || a->arg_bindings[i].buffer->dev != d ||
+             !range(a->arg_bindings[i].buffer, a->arg_bindings[i].offset, 1)))
+            return GPGPU_STATUS_INVALID;
+    pthread_mutex_lock(&d->lock);
+    struct pending *j = job_new(d);
+    gpgpu_status s = j ? buffer_new(d, 64, GPGPU_ACCEL_DOMAIN_SYSTEM, &j->temporary) : GPGPU_STATUS_BUSY;
+    if (s != GPGPU_STATUS_OK) goto done;
+    s = cpu_access(j->temporary, GPGPU_ACCEL_CPU_WRITE, false);
+    if (s != GPGPU_STATUS_OK) goto done;
+    for (unsigned i = 0; i < 8; i++) {
+        uint64_t value = (a->address_arg_mask & (1U << i)) ?
+            a->arg_bindings[i].buffer->va + a->arg_bindings[i].offset : values[i];
+        ((uint64_t *)j->temporary->map)[i] = htole64(value);
+    }
+    s = cpu_access(j->temporary, GPGPU_ACCEL_CPU_WRITE, true);
+    if (s == GPGPU_STATUS_OK) s = launch_submit_locked(d, a, j);
+    if (s == GPGPU_STATUS_OK) { job_publish(d, j, out); j = NULL; }
+done:
+    if (j) {
+        if (s == GPGPU_STATUS_DEVICE_LOST) d->lost = true;
+        if (j->temporary) buffer_delete(j->temporary);
+        free(j);
+    }
+    pthread_mutex_unlock(&d->lock);
+    return s;
+}
+gpgpu_status gpgpuGetRuntimeProfile(gpgpu_device *d, gpgpu_runtime_profile *out)
+{
+    if (!d || !out) return GPGPU_STATUS_INVALID;
+    pthread_mutex_lock(&d->lock); *out = d->profile; pthread_mutex_unlock(&d->lock);
+    return GPGPU_STATUS_OK;
+}
+
 /* 先收尾队列中到目标为止的任务，保证先前D2H也已写回CPU目标；
  * 仅消费目标记录，其他完成状态仍缓存供以后乱序Wait。所有前序等待共享总预算。 */
 gpgpu_status gpgpuWait(gpgpu_device *d, gpgpu_job job, uint64_t timeout)
@@ -670,7 +729,7 @@ done:
  * 参数使用独占SYSTEM BO，返回之前已拍快照，调用者栈上的args可以立即复用。
  * 设备仍逐次GPUVM检查任意计算得到的地址；不信任应用声称“只访问某个数组”。 */
 static gpgpu_status launch_managed(gpgpu_device *d, const gpgpu_launch_info *a,
-        const uint64_t args[8], unsigned prefetch_pages, bool private, gpgpu_job *out)
+        const uint64_t args[8], unsigned prefetch_pages, bool private, bool prepare, gpgpu_job *out)
 {
     if (!d || !a || !args || !out || !a->kernel || a->kernel->dev != d ||
         a->args || a->address_arg_mask || (a->kernel_offset & 3) ||
@@ -683,6 +742,8 @@ static gpgpu_status launch_managed(gpgpu_device *d, const gpgpu_launch_info *a,
     uint32_t sync = 0;
     if (d->lost) { s = GPGPU_STATUS_DEVICE_LOST; goto done; }
     if (!d->managed || (private && !(d->accel_caps & GPGPU_ACCEL_CAP_PRIVATE_COMPUTE))) goto done;
+    if (prepare && (!(d->accel_caps & GPGPU_ACCEL_CAP_PREFETCH_ON_START) ||
+        d->managed_bytes > GPGPU_PREFETCH_START_MAX_PAGES * PAGE_BYTES)) goto done;
     j = job_new(d);
     if (!j) { s = GPGPU_STATUS_BUSY; goto done; }
     s = buffer_new(d, 64, GPGPU_ACCEL_DOMAIN_SYSTEM, &j->temporary);
@@ -693,6 +754,7 @@ static gpgpu_status launch_managed(gpgpu_device *d, const gpgpu_launch_info *a,
     s = cpu_access(j->temporary, GPGPU_ACCEL_CPU_WRITE, true);
     if (s != GPGPU_STATUS_OK) goto done;
     struct drm_gpgpu_submit submit = { INIT(submit), .flags = GPGPU_SUBMIT_MANAGED | (private ? GPGPU_SUBMIT_PRIVATE : 0) |
+        (prepare ? GPGPU_SUBMIT_PREFETCH_ON_START : 0) |
         (prefetch_pages == 4 ? GPGPU_SUBMIT_PREFETCH_4 : prefetch_pages == 16 ? GPGPU_SUBMIT_PREFETCH_16 : 0),
         .userptr_handle = d->managed_handle, .kernel_gpuva = a->kernel->va + a->kernel_offset,
         .args_gpuva = j->temporary->va, .args_bytes = 64, .max_cycles = a->max_cycles,
@@ -701,6 +763,7 @@ static gpgpu_status launch_managed(gpgpu_device *d, const gpgpu_launch_info *a,
     submit.out_syncobj = sync;
     if (ioctl(d->fd, DRM_IOCTL_GPGPU_SUBMIT, &submit)) s = status_errno(errno);
     else {
+        d->profile.computes++;
         j->fence = sync_export(d, sync);
         s = j->fence < 0 ? status_errno(errno) : GPGPU_STATUS_OK;
     }
@@ -718,10 +781,10 @@ done:
 /* 两个入口共用锁/参数快照/完成fd与错误收尾，避免两套调度路径逐渐分叉。 */
 gpgpu_status gpgpuLaunchManaged(gpgpu_device *d, const gpgpu_launch_info *a,
         const uint64_t args[8], unsigned window, gpgpu_job *job)
-{ return launch_managed(d, a, args, window, false, job); }
+{ return launch_managed(d, a, args, window, false, false, job); }
 gpgpu_status gpgpuLaunchManagedPrivate(gpgpu_device *d, const gpgpu_launch_info *a,
         const uint64_t args[8], unsigned window, gpgpu_job *job)
-{ return launch_managed(d, a, args, window, true, job); }
+{ return launch_managed(d, a, args, window, true, false, job); }
 
 /* 累计DMA字节与当前驻留量是不同维度；页级结果只描述各窗口提交时状态，
  * 后面的窗口或CPU访问都可能改变驻留，不能拿private_pages当最终resident。 */
@@ -948,4 +1011,12 @@ gpgpu_status gpgpuGetMemoryStats(gpgpu_device *d,gpgpu_memory_stats *out,int res
         *out=d->memory;
     }
     pthread_mutex_unlock(&d->lock);return r;
+}
+
+/* 准备上限由已登记范围限定，target非法时在发任何ioctl前拒绝。 */
+gpgpu_status gpgpuLaunchManagedStart(gpgpu_device *d, const gpgpu_launch_info *a,
+    const uint64_t args[8], gpgpu_managed_target target, gpgpu_job *out)
+{
+    if (target != GPGPU_MANAGED_SYSTEM && target != GPGPU_MANAGED_PRIVATE) return GPGPU_STATUS_INVALID;
+    return launch_managed(d, a, args, 1, target == GPGPU_MANAGED_PRIVATE, true, out);
 }

@@ -484,3 +484,15 @@ gpgpu_status gpgpuGetMemoryLimits(gpgpu_device *d,gpgpu_memory_limits *out)
 { (void)d;(void)out;return GPGPU_STATUS_INVALID; }
 gpgpu_status gpgpuGetMemoryStats(gpgpu_device *d,gpgpu_memory_stats *out,int reset)
 { (void)d;(void)out;(void)reset;return GPGPU_STATUS_INVALID; }
+
+/* 公共头新增符号也须在legacy后端可链接，但它没有accel的GPUVA/短租期
+ * 合同。显式返回不支持，不能复制标量后拿旧VRAM offset冒充新接口。
+ * 剖析同样不伪造0次“成功”；调用者必须先检查返回状态。 */
+gpgpu_status gpgpuLaunchValues(gpgpu_device *d, const gpgpu_launch_info *a,
+                               const uint64_t values[8], gpgpu_job *out)
+{ (void)d;(void)a;(void)values;(void)out;return GPGPU_STATUS_INVALID; }
+gpgpu_status gpgpuLaunchManagedStart(gpgpu_device *d, const gpgpu_launch_info *a,
+        const uint64_t args[8], gpgpu_managed_target target, gpgpu_job *out)
+{ (void)d;(void)a;(void)args;(void)target;(void)out;return GPGPU_STATUS_INVALID; }
+gpgpu_status gpgpuGetRuntimeProfile(gpgpu_device *d, gpgpu_runtime_profile *out)
+{ (void)d;(void)out;return GPGPU_STATUS_INVALID; }

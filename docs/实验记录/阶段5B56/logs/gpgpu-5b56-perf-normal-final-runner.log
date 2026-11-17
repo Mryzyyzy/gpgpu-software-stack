@@ -1,0 +1,1 @@
+5B56_RUNNER=PASS perf diagnostic=False seconds=2307.102982280019 manifest=/tmp/gpgpu-5b56-perf-normal-final.json

@@ -1,0 +1,20 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'
+make -C "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0" M="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel" MO="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b56/module" modules
+make[1]: Entering directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0'
+make[2]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b56/module'
+  CC [M]  gpgpu_debugfs.o
+  CC [M]  gpgpu_userptr.o
+/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/gpgpu_debugfs.c: In function ‘stats_show’:
+/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/gpgpu_debugfs.c:83:31: error: ‘GPGPU_REG_CAPS’ undeclared (first use in this function)
+   83 |         if (readl(gpu->bar0 + GPGPU_REG_CAPS) & GPGPU_V7_CAP_KERNEL_ABI) {
+      |                               ^~~~~~~~~~~~~~
+/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/gpgpu_debugfs.c:83:31: note: each undeclared identifier is reported only once for each function it appears in
+make[4]: *** [/home/yzy/work/gpgpu/linux-7.2/scripts/Makefile.build:289: gpgpu_debugfs.o] Error 1
+make[4]: *** Waiting for unfinished jobs....
+make[3]: *** [/home/yzy/work/gpgpu/linux-7.2/Makefile:2187: .] Error 2
+make[2]: *** [/home/yzy/work/gpgpu/linux-7.2/Makefile:248: __sub-make] Error 2
+make[2]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b56/module'
+make[1]: *** [/home/yzy/work/gpgpu/linux-7.2/Makefile:248: __sub-make] Error 2
+make[1]: Leaving directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0'
+make: *** [Makefile:20: modules] Error 2
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'

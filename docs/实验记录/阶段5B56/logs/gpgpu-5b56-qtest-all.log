@@ -1,0 +1,9 @@
+make -C /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build -j16
+make[1]: Entering directory '/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build'
+[1/57] Generating rust_riscv64_softmmu.rs with a custom command (wrapped by meson to capture output)
+[2/56] Generating rust_x86_64_softmmu.rs with a custom command (wrapped by meson to capture output)
+[3/55] Generating qemu-version.h with a custom command (wrapped by meson to capture output)
+make[1]: Leaving directory '/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build'
+--- Build done ---
+--- GPGPU experiment: 0/17 tests passed, score 0/100 ---
+make: *** [Makefile.camp:137: test-gpgpu] Error 1

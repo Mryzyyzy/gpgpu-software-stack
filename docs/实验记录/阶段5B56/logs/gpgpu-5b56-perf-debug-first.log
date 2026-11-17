@@ -1,0 +1,822 @@
+c[?7l[2J[0mSeaBIOS (version rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org)
+
+
+iPXE (http://ipxe.org) 00:02.0 CA00 PCI2.10 PnP PMM+7EFD1930+7EF31930 CA00
+Press Ctrl-B to configure iPXE (PCI 00:02.0)...                                                                               
+
+
+Booting from ROM...
+c[?7l[2J[    0.000000] Linux version 7.2.0-gpgpu-4b0-debug (yzy@DESKTOP-EO73S8O) (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #1 SMP PREEMPT_DYNAMIC Sat Nov 14 10:58:01 CST 2026
+[    0.000000] Command line: console=ttyS0 root=/dev/vda rw nokaslr
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000000a0000-0x00000000000effff]
+[    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff]  device reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000007ffd8fff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000007ffd9000-0x000000007fffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x0000000080000000-0x00000000afffffff]
+[    0.000000] BIOS-e820: [mem 0x00000000b0000000-0x00000000bfffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000c0000000-0x00000000fed1bfff]
+[    0.000000] BIOS-e820: [mem 0x00000000fed1c000-0x00000000fed1ffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000fed20000-0x00000000fffbffff]
+[    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x0000000100000000-0x000000fcffffffff]
+[    0.000000] BIOS-e820: [mem 0x000000fd00000000-0x000000ffffffffff]  device reserved
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] APIC: Static calls initialized
+[    0.000000] DMI: SMBIOS 2.8 present.
+[    0.000000] DMI: QEMU Standard PC (Q35 + ICH9, 2009), BIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org 04/01/2014
+[    0.000000] DMI: Memory slots populated: 1/1
+[    0.000000] tsc: Fast TSC calibration failed
+[    0.000000] last_pfn = 0x7ffd9 max_arch_pfn = 0x400000000
+[    0.000000] MTRR map: 4 entries (3 fixed + 1 variable; max 19), built from 8 variable MTRRs
+[    0.000000] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+[    0.000000] found SMP MP-table at [mem 0x000f54a0-0x000f54af]
+[    0.000000] ACPI: Early table checksum verification disabled
+[    0.000000] ACPI: RSDP 0x00000000000F52C0 000014 (v00 BOCHS )
+[    0.000000] ACPI: RSDT 0x000000007FFE230C 000034 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: FACP 0x000000007FFE2134 0000F4 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: DSDT 0x000000007FFE0040 0020F4 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: FACS 0x000000007FFE0000 000040
+[    0.000000] ACPI: APIC 0x000000007FFE2228 000080 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: MCFG 0x000000007FFE22A8 00003C (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: WAET 0x000000007FFE22E4 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: Reserving FACP table memory at [mem 0x7ffe2134-0x7ffe2227]
+[    0.000000] ACPI: Reserving DSDT table memory at [mem 0x7ffe0040-0x7ffe2133]
+[    0.000000] ACPI: Reserving FACS table memory at [mem 0x7ffe0000-0x7ffe003f]
+[    0.000000] ACPI: Reserving APIC table memory at [mem 0x7ffe2228-0x7ffe22a7]
+[    0.000000] ACPI: Reserving MCFG table memory at [mem 0x7ffe22a8-0x7ffe22e3]
+[    0.000000] ACPI: Reserving WAET table memory at [mem 0x7ffe22e4-0x7ffe230b]
+[    0.000000] No NUMA configuration found
+[    0.000000] Faking a node at [mem 0x0000000000000000-0x000000007ffd8fff]
+[    0.000000] NODE_DATA(0) allocated [mem 0x7ffd3e00-0x7ffd8fff]
+[    0.000000] KernelAddressSanitizer initialized (generic)
+[    0.000000] ACPI: PM-Timer IO Port: 0x608
+[    0.000000] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.000000] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[    0.000000] ACPI: Using ACPI (MADT) for SMP configuration information
+[    0.000000] CPU topo: Max. logical packages:   1
+[    0.000000] CPU topo: Max. logical nodes:      1
+[    0.000000] CPU topo: Num. nodes per package:  1
+[    0.000000] CPU topo: Max. logical dies:       1
+[    0.000000] CPU topo: Max. dies per package:   1
+[    0.000000] CPU topo: Max. threads per core:   1
+[    0.000000] CPU topo: Num. cores per package:     2
+[    0.000000] CPU topo: Num. threads per package:   2
+[    0.000000] CPU topo: Allowing 2 present CPUs plus 0 hotplug CPUs
+[    0.000000] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+[    0.000000] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+[    0.000000] [gap 0xc0000000-0xfed1bfff] available for PCI devices
+[    0.000000] Booting paravirtualized kernel on bare hardware
+[    0.000000] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+[    0.000000]   DMA32    [mem 0x0000000001000000-0x000000007ffd8fff]
+[    0.000000]   Normal   empty
+[    0.000000]   Device   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.000000]   node   0: [mem 0x0000000000100000-0x000000007ffd8fff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000000001000-0x000000007ffd8fff]
+[    0.000000] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.000000] On node 0, zone DMA: 97 pages in unavailable ranges
+[    0.000000] On node 0, zone DMA32: 39 pages in unavailable ranges
+[    0.000000] setup_percpu: NR_CPUS:64 nr_cpumask_bits:2 nr_cpu_ids:2 nr_node_ids:1
+[    0.000000] percpu: Embedded 67 pages/cpu s237392 r8192 d28848 u1048576
+[    0.000000] Kernel command line: console=ttyS0 root=/dev/vda rw nokaslr
+[    0.000000] Unknown kernel command line parameters "nokaslr", will be passed to user space.
+[    0.000000] printk: log buffer data + meta data: 262144 + 917504 = 1179648 bytes
+[    0.000000] Dentry cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.000000] Fallback order for Node 0: 0 
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 524151
+[    0.000000] Policy zone: DMA32
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] stackdepot: allocating hash table via alloc_large_system_hash
+[    0.000000] stackdepot hash table entries: 1048576 (order: 12, 16777216 bytes, linear)
+[    0.000000] stackdepot: allocating space for 8192 stack pools via memblock
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+[    0.000000] Dynamic Preempt: lazy
+[    0.000000] Running RCU self tests
+[    0.000000] Running RCU synchronous self tests
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU event tracing is enabled.
+[    0.000000] rcu: 	RCU lockdep checking is enabled.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=64 to nr_cpu_ids=2.
+[    0.000000] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+[    0.000000] Running RCU synchronous self tests
+[    0.000000] RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.000000] NR_IRQS: 4352, nr_irqs: 440, preallocated irqs: 16
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.000000] Console: colour VGA+ 80x25
+[    0.000000] printk: legacy console [ttyS0] enabled
+[    0.000000] Lock dependency validator: Copyright (c) 2006 Red Hat, Inc., Ingo Molnar
+[    0.000000] ... MAX_LOCKDEP_SUBCLASSES:  8
+[    0.000000] ... MAX_LOCK_DEPTH:          48
+[    0.000000] ... MAX_LOCKDEP_KEYS:        8192
+[    0.000000] ... CLASSHASH_SIZE:          4096
+[    0.000000] ... MAX_LOCKDEP_ENTRIES:     32768
+[    0.000000] ... MAX_LOCKDEP_CHAINS:      65536
+[    0.000000] ... CHAINHASH_SIZE:          32768
+[    0.000000]  memory used by lock dependency info: 6429 kB
+[    0.000000]  memory used for stack traces: 16896 kB
+[    0.000000]  per task-struct memory footprint: 1920 bytes
+[    0.000000] ACPI: Core revision 20260408
+[    0.011000] APIC: Switch to symmetric I/O mode setup
+[    0.034000] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    0.042000] tsc: Unable to calibrate against PIT
+[    0.042000] tsc: using PMTIMER reference calibration
+[    0.043000] tsc: Detected 3686.432 MHz processor
+[    0.003030] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x6a468a55368, max_idle_ns: 881591157212 ns
+[    0.007926] Calibrating delay loop (skipped), value calculated using timer frequency.. 7372.86 BogoMIPS (lpj=3686432)
+[    0.024168] Last level iTLB entries: 4KB 512, 2MB 255, 4MB 127
+[    0.024616] Last level dTLB entries: 4KB 512, 2MB 255, 4MB 127, 1GB 0
+[    0.025844] mitigations: Enabled attack vectors: user_kernel, user_user, SMT mitigations: auto
+[    0.027948] Spectre V2 : Mitigation: Retpolines
+[    0.029045] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+[    0.029752] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+[    0.035743] x86/fpu: x87 FPU will use FXSAVE
+[    0.779881] pid_max: default: 32768 minimum: 301
+[    0.841709] SELinux:  Initializing.
+[    0.884998] Mount-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.885599] Mountpoint-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.971983] VFS: Finished mounting rootfs on nullfs
+[    1.049968] Running RCU synchronous self tests
+[    1.050918] Running RCU synchronous self tests
+[    1.258637] smpboot: CPU0: AMD QEMU Virtual CPU version 2.5+ (family: 0xf, model: 0x6b, stepping: 0x1)
+[    1.343916] Performance Events: PMU not available due to virtualization, using software events only.
+[    1.349192] signal: max sigframe size: 1440
+[    1.360810] rcu: Hierarchical SRCU implementation.
+[    1.361128] rcu: 	Max phase no-delay instances is 400.
+[    1.372997] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    1.433610] smp: Bringing up secondary CPUs ...
+[    1.491120] smpboot: x86: Booting SMP configuration:
+[    1.491784] .... node  #0, CPUs:      #1
+[    1.664602] smp: Brought up 1 node, 2 CPUs
+[    1.665738] smpboot: Total of 2 processors activated (14745.53 BogoMIPS)
+[    1.730520] Memory: 1637332K/2096604K available (57037K kernel code, 10275K rwdata, 13408K rodata, 6716K init, 24440K bss, 453748K reserved, 0K cma-reserved)
+[    1.818666] devtmpfs: initialized
+[    1.874549] x86/mm: Memory block size: 128MB
+[    2.218930] Running RCU synchronous self tests
+[    2.220452] Running RCU synchronous self tests
+[    2.228480] Running RCU Tasks wait API self tests
+[    2.241442] Running RCU Tasks Trace wait API self tests
+[    2.280424] posixtimers hash table entries: 1024 (order: 5, 73728 bytes, linear)
+[    2.283068] futex hash table entries: 512 (65536 bytes on 1 NUMA nodes, total 64 KiB, linear).
+[    2.287540] Callback from call_rcu_tasks_trace() invoked.
+[    2.312571] PM: RTC time: 08:29:09, date: 2026-11-17
+[    2.358540] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    2.410241] audit: initializing netlink subsys (disabled)
+[    2.429425] audit: type=2000 audit(1794904148.466:1): state=initialized audit_enabled=0 res=1
+[    2.449696] Callback from call_rcu_tasks() invoked.
+[    2.508177] thermal_sys: Registered thermal governor 'step_wise'
+[    2.512533] cpuidle: using governor menu
+[    2.529680] Freeing SMP alternatives memory: 52K
+[    2.568617] PCI: ECAM [mem 0xb0000000-0xbfffffff] (base 0xb0000000) for domain 0000 [bus 00-ff]
+[    2.573926] PCI: ECAM [mem 0xb0000000-0xbfffffff] reserved as E820 entry
+[    2.652485] PCI: Using configuration type 1 for base access
+[    2.655782] mtrr: your CPUs had inconsistent fixed MTRR settings
+[    2.656099] mtrr: your CPUs had inconsistent variable MTRR settings
+[    2.656437] mtrr: your CPUs had inconsistent MTRRdefType settings
+[    2.656672] mtrr: probably your BIOS does not setup all CPUs.
+[    2.656888] mtrr: corrected configuration.
+[    2.674572] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[    2.707429] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    2.707853] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+[    2.806588] ACPI: Added _OSI(Module Device)
+[    2.806883] ACPI: Added _OSI(Processor Device)
+[    2.807071] ACPI: Added _OSI(Processor Aggregator Device)
+[    3.846421] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    3.998032] ACPI: \_SB_: platform _OSC: OS support mask [002a7eee]
+[    4.101555] ACPI: Interpreter enabled
+[    4.111791] ACPI: PM: (supports S0 S3 S4 S5)
+[    4.112504] ACPI: Using IOAPIC for interrupt routing
+[    4.134739] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    4.135208] PCI: Using E820 reservations for host bridge windows
+[    4.178979] ACPI: Enabled 2 GPEs in block 00 to 3F
+[    5.410204] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    5.413803] acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI HPX-Type3]
+[    5.460874] acpi PNP0A08:00: _OSC: platform does not support [LTR]
+[    5.537516] acpi PNP0A08:00: _OSC: OS now controls [PME PCIeCapability]
+[    5.552755] acpi PNP0A08:00: host bridge window [mem 0xfd00000000-0x10cffffffff window] ([0x10000000000-0x10cffffffff] ignored, not CPU addressable)
+[    5.581064] PCI host bridge to bus 0000:00
+[    5.585257] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    5.585737] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    5.586414] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    5.586748] pci_bus 0000:00: root bus resource [mem 0x80000000-0xafffffff window]
+[    5.587067] pci_bus 0000:00: root bus resource [mem 0xc0000000-0xfebfffff window]
+[    5.587430] pci_bus 0000:00: root bus resource [mem 0xfd00000000-0xffffffffff window]
+[    5.588945] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    5.600909] pci 0000:00:00.0: [8086:29c0] type 00 class 0x060000 conventional PCI endpoint
+[    5.664983] pci 0000:00:01.0: [1234:1111] type 00 class 0x030000 conventional PCI endpoint
+[    5.669747] pci 0000:00:01.0: BAR 0 [mem 0xfd000000-0xfdffffff pref]
+[    5.670480] pci 0000:00:01.0: BAR 2 [mem 0xfebe4000-0xfebe4fff]
+[    5.670711] pci 0000:00:01.0: ROM [mem 0xfebc0000-0xfebcffff pref]
+[    5.673688] pci 0000:00:01.0: Video device with shadowed ROM at [mem 0x000c0000-0x000dffff]
+[    5.711006] pci 0000:00:02.0: [8086:10d3] type 00 class 0x020000 PCIe Root Complex Integrated Endpoint
+[    5.713449] pci 0000:00:02.0: BAR 0 [mem 0xfeb80000-0xfeb9ffff]
+[    5.713760] pci 0000:00:02.0: BAR 1 [mem 0xfeba0000-0xfebbffff]
+[    5.714456] pci 0000:00:02.0: BAR 2 [io  0xc140-0xc15f]
+[    5.714659] pci 0000:00:02.0: BAR 3 [mem 0xfebe0000-0xfebe3fff]
+[    5.714864] pci 0000:00:02.0: ROM [mem 0xfeb40000-0xfeb7ffff pref]
+[    5.717145] pci 0000:00:02.0: enabling Extended Tags
+[    5.754793] pci 0000:00:03.0: [1af4:1001] type 00 class 0x010000 conventional PCI endpoint
+[    5.756549] pci 0000:00:03.0: BAR 0 [io  0xc000-0xc07f]
+[    5.756889] pci 0000:00:03.0: BAR 1 [mem 0xfebe5000-0xfebe5fff]
+[    5.757582] pci 0000:00:03.0: BAR 4 [mem 0xff00000000-0xff00003fff 64bit pref]
+[    5.789623] pci 0000:00:04.0: [1234:1337] type 00 class 0x030200 conventional PCI endpoint
+[    5.792449] pci 0000:00:04.0: BAR 0 [mem 0xfd00000000-0xfd000fffff 64bit]
+[    5.793607] pci 0000:00:04.0: BAR 2 [mem 0xfe00000000-0xfeffffffff 64bit pref]
+[    5.793829] pci 0000:00:04.0: BAR 4 [mem 0xfebd0000-0xfebdffff]
+[    5.827908] pci 0000:00:05.0: [1af4:1001] type 00 class 0x010000 conventional PCI endpoint
+[    5.831474] pci 0000:00:05.0: BAR 0 [io  0xc080-0xc0ff]
+[    5.832409] pci 0000:00:05.0: BAR 1 [mem 0xfebe6000-0xfebe6fff]
+[    5.832639] pci 0000:00:05.0: BAR 4 [mem 0xff00004000-0xff00007fff 64bit pref]
+[    5.867396] pci 0000:00:1f.0: [8086:2918] type 00 class 0x060100 conventional PCI endpoint
+[    5.871458] pci 0000:00:1f.0: quirk: [io  0x0600-0x067f] claimed by ICH6 ACPI/GPIO/TCO
+[    5.903024] pci 0000:00:1f.2: [8086:2922] type 00 class 0x010601 conventional PCI endpoint
+[    5.905456] pci 0000:00:1f.2: BAR 4 [io  0xc160-0xc17f]
+[    5.905774] pci 0000:00:1f.2: BAR 5 [mem 0xfebe7000-0xfebe7fff]
+[    5.938705] pci 0000:00:1f.3: [8086:2930] type 00 class 0x0c0500 conventional PCI endpoint
+[    5.940467] pci 0000:00:1f.3: BAR 4 [io  0x0700-0x073f]
+[    6.091830] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    6.133995] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    6.175893] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    6.218033] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    6.259199] ACPI: PCI: Interrupt link LNKE configured for IRQ 10
+[    6.299521] ACPI: PCI: Interrupt link LNKF configured for IRQ 10
+[    6.340055] ACPI: PCI: Interrupt link LNKG configured for IRQ 11
+[    6.379231] ACPI: PCI: Interrupt link LNKH configured for IRQ 11
+[    6.388222] ACPI: PCI: Interrupt link GSIA configured for IRQ 16
+[    6.394739] ACPI: PCI: Interrupt link GSIB configured for IRQ 17
+[    6.400383] ACPI: PCI: Interrupt link GSIC configured for IRQ 18
+[    6.406154] ACPI: PCI: Interrupt link GSID configured for IRQ 19
+[    6.411606] ACPI: PCI: Interrupt link GSIE configured for IRQ 20
+[    6.417757] ACPI: PCI: Interrupt link GSIF configured for IRQ 21
+[    6.423421] ACPI: PCI: Interrupt link GSIG configured for IRQ 22
+[    6.428641] ACPI: PCI: Interrupt link GSIH configured for IRQ 23
+[    6.507093] iommu: Default domain type: Translated
+[    6.507438] iommu: DMA domain TLB invalidation policy: lazy mode
+[    6.557172] SCSI subsystem initialized
+[    6.580955] ACPI: bus type USB registered
+[    6.590564] usbcore: registered new interface driver usbfs
+[    6.595593] usbcore: registered new interface driver hub
+[    6.598844] usbcore: registered new device driver usb
+[    6.606479] pps_core: LinuxPPS API ver. 1 registered
+[    6.606776] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    6.608476] PTP clock support registered
+[    6.633130] Advanced Linux Sound Architecture Driver Initialized.
+[    6.734684] NetLabel: Initializing
+[    6.734952] NetLabel:  domain hash size = 128
+[    6.735136] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    6.743019] NetLabel:  unlabeled traffic allowed by default
+[    6.790917] PCI: Using ACPI for IRQ routing
+[    6.829972] e820: register RAM buffer resource [mem 0x0009fc00-0x0009ffff]
+[    6.831671] e820: register RAM buffer resource [mem 0x7ffd9000-0x7fffffff]
+[    6.847318] pci 0000:00:01.0: vgaarb: setting as boot VGA device
+[    6.847318] pci 0000:00:01.0: vgaarb: bridge control possible
+[    6.847318] pci 0000:00:01.0: vgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none
+[    6.848425] vgaarb: loaded
+[    6.864722] clocksource: Switched to clocksource tsc-early
+[    6.918102] VFS: Disk quotas dquot_6.6.0
+[    6.919433] VFS: Dquot-cache hash table entries: 512 (4096 bytes)
+[    6.978621] acpi PNP0C01:00: Reserved [mem 0xb0000000-0xbfffffff]
+[    6.982521] pnp: PnP ACPI init
+[    7.107518] pnp: PnP ACPI: found 4 devices
+[    7.644659] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[    7.655833] NET: Registered PF_INET protocol family
+[    7.667442] IP idents hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    7.728049] tcp_listen_portaddr_hash hash table entries: 1024 (order: 5, 73728 bytes, linear)
+[    7.729613] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    7.731119] TCP established hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    7.735121] TCP bind hash table entries: 16384 (order: 10, 2359296 bytes, linear)
+[    7.748268] TCP: Hash tables configured (established 16384 bind 16384)
+[    7.757759] UDP hash table entries: 1024 (order: 6, 262144 bytes, linear)
+[    7.787473] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    7.827240] RPC: Registered named UNIX socket transport module.
+[    7.827997] RPC: Registered udp transport module.
+[    7.828214] RPC: Registered tcp transport module.
+[    7.828400] RPC: Registered tcp-with-tls transport module.
+[    7.828588] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    7.862711] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    7.863359] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    7.863651] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    7.864099] pci_bus 0000:00: resource 7 [mem 0x80000000-0xafffffff window]
+[    7.864345] pci_bus 0000:00: resource 8 [mem 0xc0000000-0xfebfffff window]
+[    7.864562] pci_bus 0000:00: resource 9 [mem 0xfd00000000-0xffffffffff window]
+[    7.873243] PCI: CLS 0 bytes, default 64
+[    8.018074] Initialise system trusted keyrings
+[    8.031656] workingset: timestamp_bits=56 (anon: 51) max_order=19 bucket_order=0 (anon: 0)
+[    8.111300] NFS: Registering the id_resolver key type
+[    8.114277] Key type id_resolver registered
+[    8.114772] Key type id_legacy registered
+[    8.115527] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    8.118226] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    8.127647] 9p: Installing v9fs 9p2000 file system support
+[    8.193404] Key type asymmetric registered
+[    8.194249] Asymmetric key parser 'x509' registered
+[    8.198377] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 251)
+[    8.203660] io scheduler mq-deadline registered
+[    8.204297] io scheduler kyber registered
+[    8.245602] input: Power Button as /devices/platform/LNXPWRBN:00/input/input0
+[    8.261365] ACPI: button: Power Button [PWRF]
+[    8.799629] ACPI: \_SB_.GSIH: Enabled at IRQ 23
+[    8.954012] tsc: Refined TSC clocksource calibration: 3686.367 MHz
+[    8.957003] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x6a460e40050, max_idle_ns: 881590686607 ns
+[    8.974133] clocksource: Switched to clocksource tsc
+[    9.289173] ACPI: \_SB_.GSIF: Enabled at IRQ 21
+[    9.330196] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    9.426146] 00:03: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    9.607166] Non-volatile memory driver v1.3
+[    9.649783] ACPI: bus type drm_connector registered
+[   10.316153] loop: module loaded
+[   10.325363] virtio_blk virtio0: 2/0/0 default/read/poll queues
+[   10.440000] virtio_blk virtio0: [vda] 196608 512-byte logical blocks (101 MB/96.0 MiB)
+[   10.624266] virtio_blk virtio1: 2/0/0 default/read/poll queues
+[   10.676884] virtio_blk virtio1: [vdb] 8388608 512-byte logical blocks (4.29 GB/4.00 GiB)
+[   11.240642] ACPI: \_SB_.GSIA: Enabled at IRQ 16
+[   11.290850] ahci 0000:00:1f.2: AHCI vers 0001.0000, 32 command slots, 1.5 Gbps, SATA mode
+[   11.291552] ahci 0000:00:1f.2: 6/6 ports implemented (port mask 0x3f)
+[   11.292021] ahci 0000:00:1f.2: flags: 64bit ncq only 
+[   11.562855] scsi host0: ahci
+[   11.625093] scsi host1: ahci
+[   11.661623] scsi host2: ahci
+[   11.699020] scsi host3: ahci
+[   11.739123] scsi host4: ahci
+[   11.784015] scsi host5: ahci
+[   11.815117] ata1: SATA max UDMA/133 abar m4096@0xfebe7000 port 0xfebe7100 irq 30 lpm-pol 1
+[   11.815983] ata2: SATA max UDMA/133 abar m4096@0xfebe7000 port 0xfebe7180 irq 30 lpm-pol 1
+[   11.816274] ata3: SATA max UDMA/133 abar m4096@0xfebe7000 port 0xfebe7200 irq 30 lpm-pol 1
+[   11.816838] ata4: SATA max UDMA/133 abar m4096@0xfebe7000 port 0xfebe7280 irq 30 lpm-pol 1
+[   11.817135] ata5: SATA max UDMA/133 abar m4096@0xfebe7000 port 0xfebe7300 irq 30 lpm-pol 1
+[   11.817760] ata6: SATA max UDMA/133 abar m4096@0xfebe7000 port 0xfebe7380 irq 30 lpm-pol 1
+[   11.944779] e100: Intel(R) PRO/100 Network Driver
+[   11.945124] e100: Copyright(c) 1999-2006 Intel Corporation
+[   11.949869] e1000: Intel(R) PRO/1000 Network Driver
+[   11.950157] e1000: Copyright (c) 1999-2006 Intel Corporation.
+[   11.955198] e1000e: Intel(R) PRO/1000 Network Driver
+[   11.955668] e1000e: Copyright(c) 1999 - 2015 Intel Corporation.
+[   12.210142] ata4: SATA link down (SStatus 0 SControl 300)
+[   12.220724] ata6: SATA link down (SStatus 0 SControl 300)
+[   12.221680] ata1: SATA link down (SStatus 0 SControl 300)
+[   12.223211] ata2: SATA link down (SStatus 0 SControl 300)
+[   12.230848] ata3: SATA link up 1.5 Gbps (SStatus 113 SControl 300)
+[   12.256633] ata3.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+[   12.258247] ata3.00: applying bridge limits
+[   12.264686] ata5: SATA link down (SStatus 0 SControl 300)
+[   12.268310] ata3.00: configured for UDMA/100
+[   12.365763] scsi 2:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+[   12.415290] ACPI: \_SB_.GSIG: Enabled at IRQ 22
+[   12.438559] e1000e 0000:00:02.0: Interrupt Throttling Rate (ints/sec) set to dynamic conservative mode
+[   12.485052] sr 2:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+[   12.512910] cdrom: Uniform CD-ROM driver Revision: 3.20
+[   12.571541] e1000e 0000:00:02.0 0000:00:02.0 (uninitialized): registered PHC clock
+[   12.723717] e1000e 0000:00:02.0 eth0: (PCI Express:2.5GT/s:Width x1) 52:54:00:12:34:56
+[   12.724321] e1000e 0000:00:02.0 eth0: Intel(R) PRO/1000 Network Connection
+[   12.728908] e1000e 0000:00:02.0 eth0: MAC: 3, PHY: 8, PBA No: 000000-000
+[   12.739915] sky2: driver version 1.30
+[   12.743728] sr 2:0:0:0: Attached scsi generic sg0 type 5
+[   12.826365] usbcore: registered new interface driver usblp
+[   12.834826] usbcore: registered new interface driver usb-storage
+[   12.850033] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[   12.879005] serio: i8042 KBD port at 0x60,0x64 irq 1
+[   12.884440] serio: i8042 AUX port at 0x60,0x64 irq 12
+[   12.940276] rtc_cmos PNP0B00:00: RTC can wake from S4
+[   12.961153] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+[   12.999717] rtc_cmos PNP0B00:00: registered as rtc0
+[   13.013234] rtc_cmos PNP0B00:00: alarms up to one day, y3k, 242 bytes nvram
+[   13.140953] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[   13.171858] hid: raw HID events driver (C) Jiri Kosina
+[   13.233981] usbcore: registered new interface driver usbhid
+[   13.234401] usbhid: USB HID core driver
+[   13.363772] nf_conntrack_irc: The irc conntrack helper is scheduled for removal.
+[   13.363772] Please contact the netfilter-devel mailing list if you still need this.
+[   13.382002] Initializing XFRM netlink socket
+[   13.393132] NET: Registered PF_INET6 protocol family
+[   13.437232] i801_smbus 0000:00:1f.3: SMBus using PCI interrupt
+[   13.470990] i2c i2c-0: Memory type 0x07 not supported yet, not instantiating SPD
+[   13.503323] Segment Routing with IPv6
+[   13.506653] In-situ OAM (IOAM) with IPv6
+[   13.519089] NET: Registered PF_PACKET protocol family
+[   13.532256] 9pnet: Installing 9P2000 support
+[   13.537655] Key type dns_resolver registered
+[   13.582278] IPI shorthand broadcast: enabled
+[   13.605361] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input3
+[   16.105593] sched_clock: Marking stable (16148098734, -42681867)->(16273968230, -168551076)
+[   16.138710] registered taskstats version 1
+[   16.139945] Loading compiled-in X.509 certificates
+[   17.389207] Demotion targets for Node 0: null
+[   17.416189] PM:   Magic number: 2:83:473
+[   17.421253] netconsole: network logging started
+[   17.438338] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[   17.509038] kworker/u8:5 (74) used greatest stack depth: 29064 bytes left
+[   17.594731] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[   17.602026] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[   17.612305] ALSA device list:
+[   17.614190]   No soundcards found.
+[   17.636326] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[   17.642537] cfg80211: failed to load regulatory.db
+[   17.686066] md: Waiting for all devices to be available before autodetect
+[   17.687514] md: If you don't use raid, use raid=noautodetect
+[   17.687934] md: Autodetecting RAID arrays.
+[   17.689286] md: autorun ...
+[   17.690123] md: ... autorun DONE.
+[   17.793800] EXT4-fs (vda): mounting ext2 file system using the ext4 subsystem
+[   17.878160] EXT4-fs (vda): warning: mounting unchecked fs, running e2fsck is recommended
+[   17.964894] EXT4-fs (vda): mounted filesystem 1d64ee6d-978c-48ad-81b6-9d070da163a4 r/w without journal. Quota mode: none.
+[   17.995196] VFS: Mounted root (ext2 filesystem) on device 253:0.
+[   18.020838] devtmpfs: mounted
+[   18.038053] VFS: Pivoted into new rootfs
+[   18.407162] Freeing unused kernel image (initmem) memory: 6716K
+[   18.409162] Write protecting the kernel read-only data: 71680k
+[   18.419652] Freeing unused kernel image (text/rodata gap) memory: 304K
+[   18.427904] Freeing unused kernel image (rodata/data gap) memory: 928K
+[   18.842228] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[   18.843900] Run /sbin/init as init process
+[   19.870215] mount (79) used greatest stack depth: 26808 bytes left
+[   20.060346] EXT4-fs (vda): re-mounted 1d64ee6d-978c-48ad-81b6-9d070da163a4.
+[   20.829182] ln (86) used greatest stack depth: 25816 bytes left
+Seeding 256 bits without crediting
+Saving 256 bits of non-creditable seed for next boot
+[   21.840578] seedrng (92) used greatest stack depth: 25112 bytes left
+Starting syslogd: OK
+Starting klogd: OK
+Running sysctl: OK
+Starting network: OK
+Starting crond: OK
+
+Welcome to Buildroot
+buildroot login: root
+# mount -t debugfs none /sys/kernel/debug 2>/dev/null || true; modprobe gpu-sche
+d sched_policy=0 && modprobe drm_exec && modprobe drm_gpuvm && insmod /gpgpu_acc
+el.ko && mkdir -p /model && mount -o ro /dev/vdb /model && /gpgpu-qwen-bench /mo
+del --diagnostic; rc=$?; echo 5B56_SUITE_RESULT=$rc; read base end flags < /sys/
+bus/pci/devices/0000:00:04.0/resource; echo 5B56_COUNTS=$(devmem $((base+0x8e0))
+ 32),$(devmem $((base+0x8e8)) 32); cat /sys/kernel/debug/accel/0000:00:04.0/gpgp
+u/stats; echo 5B56_INSPECTION_READY
+[   27.963114] gpgpu_accel: loading out-of-tree module taints kernel.
+[   28.417252] ACPI: \_SB_.GSIE: Enabled at IRQ 20
+[   29.633575] [drm] Initialized gpgpu_accel 0.1.0 for 0000:00:04.0 on minor 0
+[   29.639057] gpgpu_accel 0000:00:04.0: DRM/accel BO/PRIME/scheduler 可用，设备 ABI 1.3
+[   29.677324] insmod (127) used greatest stack depth: 24376 bytes left
+[   29.966948] EXT4-fs (vdb): mounting ext2 file system using the ext4 subsystem
+[   30.028695] EXT4-fs (vdb): mounted filesystem 9571b51c-632b-4762-bc42-005ac444e929 ro without journal. Quota mode: none.
+[   48.007803] clocksource: Watchdog remote CPU 1 read timed out
+[  208.662044] random: crng init done
+5B56_CREATE open_ns=134800033 create_ns=442926066828 pack_ns=1568572699 upload_ns=264666932752 map_ns=79268960315 upload_bytes=748224512 shared_once=1 cache=resident_weights
+5B56_STEP_BEGIN round=0 strategy=direct step=0
+5B34_LOGITS case=0 round=0 kind=greedy step=0 count=151936 next=11 max_abs=0.00083386898 max_rel=12.9037445 rms=0.000182049381 worst=55819 cosine=0.999999998598 top5=5 margin=0.447031021 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=0 strategy=direct step=1
+5B34_LOGITS case=0 round=0 kind=greedy step=1 count=151936 next=358 max_abs=6.96182251e-05 max_rel=6.72873264 rms=1.78883608e-05 worst=41511 cosine=0.999999999986 top5=5 margin=1.82183075 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=0 strategy=direct step=2
+5B34_LOGITS case=0 round=0 kind=greedy step=2 count=151936 next=1079 max_abs=4.91142273e-05 max_rel=0.132061298 rms=1.03781316e-05 worst=144766 cosine=0.999999999994 top5=5 margin=0.12437439 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=0 strategy=direct step=3
+5B34_LOGITS case=0 round=0 kind=greedy step=3 count=151936 next=4460 max_abs=4.95910645e-05 max_rel=0.705756579 rms=8.7450145e-06 worst=220 cosine=0.999999999997 top5=5 margin=0.806488991 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=0 strategy=direct step=4
+5B34_LOGITS case=0 round=0 kind=greedy step=4 count=151936 next=311 max_abs=4.57763672e-05 max_rel=0.238403614 rms=8.88097343e-06 worst=51406 cosine=0.999999999995 top5=5 margin=7.07720184 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=0 strategy=direct step=5
+5B34_LOGITS case=0 round=0 kind=greedy step=5 count=151936 next=1855 max_abs=3.6239624e-05 max_rel=0.351895363 rms=7.29444566e-06 worst=5602 cosine=0.999999999997 top5=5 margin=0.702604294 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=0 strategy=direct step=6
+5B34_LOGITS case=0 round=0 kind=greedy step=6 count=151936 next=264 max_abs=4.95910645e-05 max_rel=1.05415076 rms=1.41878235e-05 worst=51958 cosine=0.999999999987 top5=5 margin=2.04078865 nan=0 inf=0 PASS
+5B56_STEP_BEGIN round=0 strategy=direct step=7
+5B34_LOGITS case=0 round=0 kind=greedy step=7 count=151936 next=729 max_abs=5.76972961e-05 max_rel=2.27748494 rms=1.33160383e-05 worst=57074 cosine=0.999999999992 top5=5 margin=0.521047592 nan=0 inf=0 PASS
+5B56_LAYER round=0 strategy=direct bucket=0 wall_ns=119434364494 weight_ns=16292340047 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=41591104011 queue_ns=2778458017 run_ns=6235690203 sync_objects=140368 sync_ns=60112542558 fast_macs=119440368 fast_bytes=147060576
+5B56_OP round=0 bucket=0 op=4 calls=16 submit_ns=1955360348 wait_ns=507677464
+5B56_OP round=0 bucket=0 op=5 calls=16 submit_ns=2018005376 wait_ns=473637147
+5B56_OP round=0 bucket=0 op=6 calls=8 submit_ns=1007997001 wait_ns=225159769
+5B56_OP round=0 bucket=0 op=7 calls=8 submit_ns=993801279 wait_ns=297134799
+5B56_OP round=0 bucket=0 op=8 calls=8 submit_ns=980558459 wait_ns=323201464
+5B56_OP round=0 bucket=0 op=13 calls=40 submit_ns=4896482696 wait_ns=1217876874
+5B56_OP round=0 bucket=0 op=14 calls=544 submit_ns=67863448333 wait_ns=17801482026
+5B56_OP round=0 bucket=0 op=16 calls=16 submit_ns=1948216570 wait_ns=618955725
+5B56_LAYER round=0 strategy=direct bucket=1 wall_ns=120962289102 weight_ns=16289170434 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9680 pt_build_ns=41977358703 queue_ns=2891553443 run_ns=6281654245 sync_objects=140352 sync_ns=61021199511 fast_macs=119440368 fast_bytes=147060576
+5B56_OP round=0 bucket=1 op=4 calls=16 submit_ns=2033876967 wait_ns=544036917
+5B56_OP round=0 bucket=1 op=5 calls=16 submit_ns=2055688215 wait_ns=480277596
+5B56_OP round=0 bucket=1 op=6 calls=8 submit_ns=992804317 wait_ns=224661807
+5B56_OP round=0 bucket=1 op=7 calls=8 submit_ns=1038387966 wait_ns=305197231
+5B56_OP round=0 bucket=1 op=8 calls=8 submit_ns=1007377325 wait_ns=320922964
+5B56_OP round=0 bucket=1 op=13 calls=40 submit_ns=5044057700 wait_ns=1183517437
+5B56_OP round=0 bucket=1 op=14 calls=544 submit_ns=68418259735 wait_ns=18341436900
+5B56_OP round=0 bucket=1 op=16 calls=16 submit_ns=2087799008 wait_ns=588548903
+5B56_LAYER round=0 strategy=direct bucket=2 wall_ns=120634849671 weight_ns=16221501487 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9680 pt_build_ns=41933729772 queue_ns=2836084723 run_ns=6273793369 sync_objects=140352 sync_ns=60939147246 fast_macs=119440368 fast_bytes=147060576
+5B56_OP round=0 bucket=2 op=4 calls=16 submit_ns=2066390119 wait_ns=514917094
+5B56_OP round=0 bucket=2 op=5 calls=16 submit_ns=2007498136 wait_ns=481877624
+5B56_OP round=0 bucket=2 op=6 calls=8 submit_ns=1026001190 wait_ns=209941662
+5B56_OP round=0 bucket=2 op=7 calls=8 submit_ns=1008621163 wait_ns=322170724
+5B56_OP round=0 bucket=2 op=8 calls=8 submit_ns=992219309 wait_ns=321575944
+5B56_OP round=0 bucket=2 op=13 calls=40 submit_ns=5150542026 wait_ns=1213320394
+5B56_OP round=0 bucket=2 op=14 calls=544 submit_ns=68162998984 wait_ns=18299050250
+5B56_OP round=0 bucket=2 op=16 calls=16 submit_ns=2012105452 wait_ns=619091299
+5B56_LAYER round=0 strategy=direct bucket=3 wall_ns=121024716448 weight_ns=16231120208 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9680 pt_build_ns=41981550215 queue_ns=2868061357 run_ns=6286618141 sync_objects=140352 sync_ns=61125863003 fast_macs=119440368 fast_bytes=147060576
+5B56_OP round=0 bucket=3 op=4 calls=16 submit_ns=2000307457 wait_ns=538305342
+5B56_OP round=0 bucket=3 op=5 calls=16 submit_ns=2062060589 wait_ns=507684836
+5B56_OP round=0 bucket=3 op=6 calls=8 submit_ns=1023507111 wait_ns=223316505
+5B56_OP round=0 bucket=3 op=7 calls=8 submit_ns=988892068 wait_ns=321590100
+5B56_OP round=0 bucket=3 op=8 calls=8 submit_ns=1019252990 wait_ns=325758301
+5B56_OP round=0 bucket=3 op=13 calls=40 submit_ns=5182760251 wait_ns=1175703898
+5B56_OP round=0 bucket=3 op=14 calls=544 submit_ns=68518746870 wait_ns=18242543365
+5B56_OP round=0 bucket=3 op=16 calls=16 submit_ns=2043812668 wait_ns=614186736
+5B56_LAYER round=0 strategy=direct bucket=4 wall_ns=127411111787 weight_ns=22148979194 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=10800 pt_build_ns=47250106977 queue_ns=3106121621 run_ns=6270072275 sync_objects=140576 sync_ns=61483363956 fast_macs=119440368 fast_bytes=195000160
+5B56_OP round=0 bucket=4 op=4 calls=16 submit_ns=1993899211 wait_ns=517488245
+5B56_OP round=0 bucket=4 op=5 calls=16 submit_ns=2039861625 wait_ns=505171102
+5B56_OP round=0 bucket=4 op=6 calls=8 submit_ns=1032618912 wait_ns=230985898
+5B56_OP round=0 bucket=4 op=7 calls=8 submit_ns=1046026399 wait_ns=324236589
+5B56_OP round=0 bucket=4 op=8 calls=8 submit_ns=1004672724 wait_ns=338705921
+5B56_OP round=0 bucket=4 op=13 calls=40 submit_ns=5145743738 wait_ns=1152112490
+5B56_OP round=0 bucket=4 op=14 calls=544 submit_ns=68940070164 wait_ns=18389914895
+5B56_OP round=0 bucket=4 op=16 calls=16 submit_ns=2005198385 wait_ns=588869255
+5B56_LAYER round=0 strategy=direct bucket=5 wall_ns=119834573269 weight_ns=16457870940 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=41930952699 queue_ns=2880448540 run_ns=6244369221 sync_objects=140368 sync_ns=60229310039 fast_macs=119440368 fast_bytes=147060576
+5B56_OP round=0 bucket=5 op=4 calls=16 submit_ns=1967515744 wait_ns=508833785
+5B56_OP round=0 bucket=5 op=5 calls=16 submit_ns=2054729189 wait_ns=492167154
+5B56_OP round=0 bucket=5 op=6 calls=8 submit_ns=985460750 wait_ns=227740876
+5B56_OP round=0 bucket=5 op=7 calls=8 submit_ns=979282542 wait_ns=311765950
+5B56_OP round=0 bucket=5 op=8 calls=8 submit_ns=979777430 wait_ns=326734559
+5B56_OP round=0 bucket=5 op=13 calls=40 submit_ns=5003737384 wait_ns=1174244877
+5B56_OP round=0 bucket=5 op=14 calls=544 submit_ns=67650847173 wait_ns=18080936833
+5B56_OP round=0 bucket=5 op=16 calls=16 submit_ns=2022623545 wait_ns=602609642
+5B56_LAYER round=0 strategy=direct bucket=6 wall_ns=120399690273 weight_ns=16507448512 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=42033447267 queue_ns=2791250065 run_ns=6258901332 sync_objects=140368 sync_ns=60745849243 fast_macs=119440368 fast_bytes=147060576
+5B56_OP round=0 bucket=6 op=4 calls=16 submit_ns=2037272692 wait_ns=534436002
+5B56_OP round=0 bucket=6 op=5 calls=16 submit_ns=1966134071 wait_ns=484461593
+5B56_OP round=0 bucket=6 op=6 calls=8 submit_ns=1021225911 wait_ns=231735100
+5B56_OP round=0 bucket=6 op=7 calls=8 submit_ns=1018559190 wait_ns=304794909
+5B56_OP round=0 bucket=6 op=8 calls=8 submit_ns=1032756468 wait_ns=320694530
+5B56_OP round=0 bucket=6 op=13 calls=40 submit_ns=4968712088 wait_ns=1163095215
+5B56_OP round=0 bucket=6 op=14 calls=544 submit_ns=68134531773 wait_ns=18046911275
+5B56_OP round=0 bucket=6 op=16 calls=16 submit_ns=2001816360 wait_ns=620459260
+5B56_LAYER round=0 strategy=direct bucket=7 wall_ns=113586085195 weight_ns=10918077602 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=8720 pt_build_ns=36967180871 queue_ns=2538820393 run_ns=6249513430 sync_objects=140160 sync_ns=59803925249 fast_macs=119440368 fast_bytes=99120992
+5B56_OP round=0 bucket=7 op=4 calls=16 submit_ns=1983124205 wait_ns=523995391
+5B56_OP round=0 bucket=7 op=5 calls=16 submit_ns=1944294913 wait_ns=451684495
+5B56_OP round=0 bucket=7 op=6 calls=8 submit_ns=981489844 wait_ns=236357492
+5B56_OP round=0 bucket=7 op=7 calls=8 submit_ns=973684780 wait_ns=321199867
+5B56_OP round=0 bucket=7 op=8 calls=8 submit_ns=966967614 wait_ns=292583087
+5B56_OP round=0 bucket=7 op=13 calls=40 submit_ns=4908620624 wait_ns=1184444583
+5B56_OP round=0 bucket=7 op=14 calls=544 submit_ns=67369442826 wait_ns=17978933780
+5B56_OP round=0 bucket=7 op=16 calls=16 submit_ns=1963190857 wait_ns=582781991
+5B56_LAYER round=0 strategy=direct bucket=8 wall_ns=114333627534 weight_ns=10917357717 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=8720 pt_build_ns=37191345242 queue_ns=2603436145 run_ns=6241632382 sync_objects=140160 sync_ns=60249445496 fast_macs=119440368 fast_bytes=99120992
+5B56_OP round=0 bucket=8 op=4 calls=16 submit_ns=2020917885 wait_ns=477683832
+5B56_OP round=0 bucket=8 op=5 calls=16 submit_ns=1945163095 wait_ns=488272038
+5B56_OP round=0 bucket=8 op=6 calls=8 submit_ns=981128132 wait_ns=233871623
+5B56_OP round=0 bucket=8 op=7 calls=8 submit_ns=998734274 wait_ns=322160410
+5B56_OP round=0 bucket=8 op=8 calls=8 submit_ns=1006768005 wait_ns=322652801
+5B56_OP round=0 bucket=8 op=13 calls=40 submit_ns=4938565364 wait_ns=1148316586
+5B56_OP round=0 bucket=8 op=14 calls=544 submit_ns=67907728315 wait_ns=17974820999
+5B56_OP round=0 bucket=8 op=16 calls=16 submit_ns=2019363098 wait_ns=625143571
+5B56_LAYER round=0 strategy=direct bucket=9 wall_ns=119384574156 weight_ns=15869724224 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9680 pt_build_ns=41361874481 queue_ns=2689680138 run_ns=6226927550 sync_objects=140352 sync_ns=60609760609 fast_macs=119440368 fast_bytes=147060576
+5B56_OP round=0 bucket=9 op=4 calls=16 submit_ns=2027104800 wait_ns=469766398
+5B56_OP round=0 bucket=9 op=5 calls=16 submit_ns=1953888879 wait_ns=482447575
+5B56_OP round=0 bucket=9 op=6 calls=8 submit_ns=993224575 wait_ns=214749440
+5B56_OP round=0 bucket=9 op=7 calls=8 submit_ns=999819462 wait_ns=324967852
+5B56_OP round=0 bucket=9 op=8 calls=8 submit_ns=974757669 wait_ns=331786723
+5B56_OP round=0 bucket=9 op=13 calls=40 submit_ns=4995111810 wait_ns=1236863272
+5B56_OP round=0 bucket=9 op=14 calls=544 submit_ns=67948968081 wait_ns=17879138906
+5B56_OP round=0 bucket=9 op=16 calls=16 submit_ns=2075476660 wait_ns=601766880
+5B56_LAYER round=0 strategy=direct bucket=10 wall_ns=127384569074 weight_ns=22156253721 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=10800 pt_build_ns=47231034305 queue_ns=3024497950 run_ns=6327490098 sync_objects=140576 sync_ns=61623881859 fast_macs=119440368 fast_bytes=195000160
+5B56_OP round=0 bucket=10 op=4 calls=16 submit_ns=2004537802 wait_ns=550761635
+5B56_OP round=0 bucket=10 op=5 calls=16 submit_ns=2024881118 wait_ns=478448468
+5B56_OP round=0 bucket=10 op=6 calls=8 submit_ns=980513302 wait_ns=232734326
+5B56_OP round=0 bucket=10 op=7 calls=8 submit_ns=984314966 wait_ns=314980814
+5B56_OP round=0 bucket=10 op=8 calls=8 submit_ns=1020560228 wait_ns=303249982
+5B56_OP round=0 bucket=10 op=13 calls=40 submit_ns=5136637440 wait_ns=1229606821
+5B56_OP round=0 bucket=10 op=14 calls=544 submit_ns=69054487855 wait_ns=18341976018
+5B56_OP round=0 bucket=10 op=16 calls=16 submit_ns=1996479775 wait_ns=566699532
+5B56_LAYER round=0 strategy=direct bucket=11 wall_ns=120296760282 weight_ns=16353824237 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=41771417529 queue_ns=2719627628 run_ns=6266201162 sync_objects=140368 sync_ns=61021233409 fast_macs=119440368 fast_bytes=147060576
+5B56_OP round=0 bucket=11 op=4 calls=16 submit_ns=2065013780 wait_ns=511000463
+5B56_OP round=0 bucket=11 op=5 calls=16 submit_ns=2003500264 wait_ns=472800232
+5B56_OP round=0 bucket=11 op=6 calls=8 submit_ns=1011759493 wait_ns=231387951
+5B56_OP round=0 bucket=11 op=7 calls=8 submit_ns=1034379292 wait_ns=313625294
+5B56_OP round=0 bucket=11 op=8 calls=8 submit_ns=1029123612 wait_ns=321153680
+5B56_OP round=0 bucket=11 op=13 calls=40 submit_ns=5022476629 wait_ns=1167420246
+5B56_OP round=0 bucket=11 op=14 calls=544 submit_ns=67989617467 wait_ns=18193977268
+5B56_OP round=0 bucket=11 op=16 calls=16 submit_ns=1986914812 wait_ns=582901527
+5B56_LAYER round=0 strategy=direct bucket=12 wall_ns=116219560756 weight_ns=11144065275 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=8720 pt_build_ns=37705207583 queue_ns=2660608355 run_ns=6287808148 sync_objects=140160 sync_ns=61280640121 fast_macs=119440368 fast_bytes=99120992
+5B56_OP round=0 bucket=12 op=4 calls=16 submit_ns=2046214561 wait_ns=502361276
+5B56_OP round=0 bucket=12 op=5 calls=16 submit_ns=1943180135 wait_ns=450830981
+5B56_OP round=0 bucket=12 op=6 calls=8 submit_ns=984023618 wait_ns=228182498
+5B56_OP round=0 bucket=12 op=7 calls=8 submit_ns=1000732352 wait_ns=294474123
+5B56_OP round=0 bucket=12 op=8 calls=8 submit_ns=995737990 wait_ns=318347729
+5B56_OP round=0 bucket=12 op=13 calls=40 submit_ns=5011981065 wait_ns=1167008300
+5B56_OP round=0 bucket=12 op=14 calls=544 submit_ns=69216359317 wait_ns=18280085774
+5B56_OP round=0 bucket=12 op=16 calls=16 submit_ns=2006414198 wait_ns=623494328
+5B56_LAYER round=0 strategy=direct bucket=13 wall_ns=119961894829 weight_ns=16515103606 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=41818669984 queue_ns=2851189704 run_ns=6230980950 sync_objects=140368 sync_ns=60342815473 fast_macs=119440368 fast_bytes=147060576
+5B56_OP round=0 bucket=13 op=4 calls=16 submit_ns=2076265053 wait_ns=502198958
+5B56_OP round=0 bucket=13 op=5 calls=16 submit_ns=2022942401 wait_ns=476860582
+5B56_OP round=0 bucket=13 op=6 calls=8 submit_ns=971195034 wait_ns=227568580
+5B56_OP round=0 bucket=13 op=7 calls=8 submit_ns=995722637 wait_ns=303503786
+5B56_OP round=0 bucket=13 op=8 calls=8 submit_ns=973142695 wait_ns=332536353
+5B56_OP round=0 bucket=13 op=13 calls=40 submit_ns=4902724268 wait_ns=1135019382
+5B56_OP round=0 bucket=13 op=14 calls=544 submit_ns=67840667426 wait_ns=18120997422
+5B56_OP round=0 bucket=13 op=16 calls=16 submit_ns=1974064611 wait_ns=585624467
+5B56_LAYER round=0 strategy=direct bucket=14 wall_ns=119119518893 weight_ns=16168114720 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=41571418640 queue_ns=2745780205 run_ns=6265699977 sync_objects=140368 sync_ns=60186702690 fast_macs=119440368 fast_bytes=147060576
+5B56_OP round=0 bucket=14 op=4 calls=16 submit_ns=1953830687 wait_ns=506234376
+5B56_OP round=0 bucket=14 op=5 calls=16 submit_ns=1949833891 wait_ns=467749463
+5B56_OP round=0 bucket=14 op=6 calls=8 submit_ns=950637855 wait_ns=227672926
+5B56_OP round=0 bucket=14 op=7 calls=8 submit_ns=996084501 wait_ns=274801192
+5B56_OP round=0 bucket=14 op=8 calls=8 submit_ns=978749206 wait_ns=331732629
+5B56_OP round=0 bucket=14 op=13 calls=40 submit_ns=4962301739 wait_ns=1208176496
+5B56_OP round=0 bucket=14 op=14 calls=544 submit_ns=67678154578 wait_ns=17900381856
+5B56_OP round=0 bucket=14 op=16 calls=16 submit_ns=1976275701 wait_ns=584736357
+5B56_LAYER round=0 strategy=direct bucket=15 wall_ns=128763853345 weight_ns=26282163634 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=11760 pt_build_ns=50044599534 queue_ns=3033101877 run_ns=6303424168 sync_objects=140768 sync_ns=60035039643 fast_macs=119440368 fast_bytes=242939744
+5B56_OP round=0 bucket=15 op=4 calls=16 submit_ns=1959145629 wait_ns=488790545
+5B56_OP round=0 bucket=15 op=5 calls=16 submit_ns=2006958174 wait_ns=482195013
+5B56_OP round=0 bucket=15 op=6 calls=8 submit_ns=1024267107 wait_ns=214222929
+5B56_OP round=0 bucket=15 op=7 calls=8 submit_ns=1011437884 wait_ns=307347614
+5B56_OP round=0 bucket=15 op=8 calls=8 submit_ns=989024441 wait_ns=319525917
+5B56_OP round=0 bucket=15 op=13 calls=40 submit_ns=4896518633 wait_ns=1213910710
+5B56_OP round=0 bucket=15 op=14 calls=544 submit_ns=67049629480 wait_ns=17829624588
+5B56_OP round=0 bucket=15 op=16 calls=16 submit_ns=2034593883 wait_ns=649602541
+5B56_LAYER round=0 strategy=direct bucket=16 wall_ns=121067515939 weight_ns=16574047586 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=42401637193 queue_ns=2772132800 run_ns=6323950224 sync_objects=140368 sync_ns=60892959150 fast_macs=119440368 fast_bytes=147060576
+5B56_OP round=0 bucket=16 op=4 calls=16 submit_ns=2011544513 wait_ns=514355231
+5B56_OP round=0 bucket=16 op=5 calls=16 submit_ns=2048173981 wait_ns=472929264
+5B56_OP round=0 bucket=16 op=6 calls=8 submit_ns=1042545114 wait_ns=220629477
+5B56_OP round=0 bucket=16 op=7 calls=8 submit_ns=991490328 wait_ns=303610450
+5B56_OP round=0 bucket=16 op=8 calls=8 submit_ns=1022082874 wait_ns=307604108
+5B56_OP round=0 bucket=16 op=13 calls=40 submit_ns=5043179977 wait_ns=1153951190
+5B56_OP round=0 bucket=16 op=14 calls=544 submit_ns=68583766588 wait_ns=18175945779
+5B56_OP round=0 bucket=16 op=16 calls=16 submit_ns=1997578763 wait_ns=599210319
+5B56_LAYER round=0 strategy=direct bucket=17 wall_ns=121523458033 weight_ns=16676706035 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=9760 pt_build_ns=42423876113 queue_ns=2892444197 run_ns=6309395968 sync_objects=140368 sync_ns=61212816011 fast_macs=119440368 fast_bytes=147060576
+5B56_OP round=0 bucket=17 op=4 calls=16 submit_ns=1955452763 wait_ns=509641511
+5B56_OP round=0 bucket=17 op=5 calls=16 submit_ns=2041757376 wait_ns=469180154
+5B56_OP round=0 bucket=17 op=6 calls=8 submit_ns=1010268021 wait_ns=227233289
+5B56_OP round=0 bucket=17 op=7 calls=8 submit_ns=994496617 wait_ns=333177304
+5B56_OP round=0 bucket=17 op=8 calls=8 submit_ns=1006101254 wait_ns=324736226
+5B56_OP round=0 bucket=17 op=13 calls=40 submit_ns=5000379911 wait_ns=1179065117
+5B56_OP round=0 bucket=17 op=14 calls=544 submit_ns=68886831554 wait_ns=18264137950
+5B56_OP round=0 bucket=17 op=16 calls=16 submit_ns=1989435130 wait_ns=650134594
+5B56_LAYER round=0 strategy=direct bucket=18 wall_ns=114081518565 weight_ns=10990679900 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=8720 pt_build_ns=37181351870 queue_ns=2628438750 run_ns=6296958964 sync_objects=140160 sync_ns=60083267776 fast_macs=119440368 fast_bytes=99120992
+5B56_OP round=0 bucket=18 op=4 calls=16 submit_ns=1952565828 wait_ns=539755025
+5B56_OP round=0 bucket=18 op=5 calls=16 submit_ns=1955910173 wait_ns=479695321
+5B56_OP round=0 bucket=18 op=6 calls=8 submit_ns=983240995 wait_ns=214865482
+5B56_OP round=0 bucket=18 op=7 calls=8 submit_ns=1003449525 wait_ns=308315959
+5B56_OP round=0 bucket=18 op=8 calls=8 submit_ns=1001688512 wait_ns=308338759
+5B56_OP round=0 bucket=18 op=13 calls=40 submit_ns=5015687520 wait_ns=1151147820
+5B56_OP round=0 bucket=18 op=14 calls=544 submit_ns=67692208909 wait_ns=17863055431
+5B56_OP round=0 bucket=18 op=16 calls=16 submit_ns=2028181770 wait_ns=588069787
+5B56_LAYER round=0 strategy=direct bucket=19 wall_ns=131803234488 weight_ns=26998822830 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=11760 pt_build_ns=51087687669 queue_ns=3200187920 run_ns=6318490170 sync_objects=140768 sync_ns=61557956274 fast_macs=119440368 fast_bytes=242939744
+5B56_OP round=0 bucket=19 op=4 calls=16 submit_ns=2019026524 wait_ns=524471911
+5B56_OP round=0 bucket=19 op=5 calls=16 submit_ns=1998560789 wait_ns=492818820
+5B56_OP round=0 bucket=19 op=6 calls=8 submit_ns=997693352 wait_ns=224691847
+5B56_OP round=0 bucket=19 op=7 calls=8 submit_ns=1003342885 wait_ns=320945349
+5B56_OP round=0 bucket=19 op=8 calls=8 submit_ns=1009719383 wait_ns=333578354
+5B56_OP round=0 bucket=19 op=13 calls=40 submit_ns=5070149716 wait_ns=1171107626
+5B56_OP round=0 bucket=19 op=14 calls=544 submit_ns=68698464857 wait_ns=18341055659
+5B56_OP round=0 bucket=19 op=16 calls=16 submit_ns=1987513088 wait_ns=603046444
+5B56_LAYER round=0 strategy=direct bucket=20 wall_ns=130308586633 weight_ns=26863922937 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=11760 pt_build_ns=50778282783 queue_ns=3079938167 run_ns=6319822027 sync_objects=140768 sync_ns=60679854896 fast_macs=119440368 fast_bytes=242939744
+5B56_OP round=0 bucket=20 op=4 calls=16 submit_ns=2029749122 wait_ns=520287987
+5B56_OP round=0 bucket=20 op=5 calls=16 submit_ns=1999048300 wait_ns=491553034
+5B56_OP round=0 bucket=20 op=6 calls=8 submit_ns=1000399848 wait_ns=218263418
+5B56_OP round=0 bucket=20 op=7 calls=8 submit_ns=1000817020 wait_ns=307563192
+5B56_OP round=0 bucket=20 op=8 calls=8 submit_ns=1008759601 wait_ns=338237295
+5B56_OP round=0 bucket=20 op=13 calls=40 submit_ns=5091218010 wait_ns=1174551616
+5B56_OP round=0 bucket=20 op=14 calls=544 submit_ns=67571832319 wait_ns=18088981986
+5B56_OP round=0 bucket=20 op=16 calls=16 submit_ns=1968000560 wait_ns=627968111
+5B56_LAYER round=0 strategy=direct bucket=21 wall_ns=124323585390 weight_ns=21273824507 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=10720 pt_build_ns=45845746466 queue_ns=2933280832 run_ns=6294580388 sync_objects=140560 sync_ns=60304591580 fast_macs=119440368 fast_bytes=195000160
+5B56_OP round=0 bucket=21 op=4 calls=16 submit_ns=1970548552 wait_ns=498902897
+5B56_OP round=0 bucket=21 op=5 calls=16 submit_ns=1952926142 wait_ns=466756146
+5B56_OP round=0 bucket=21 op=6 calls=8 submit_ns=969771843 wait_ns=218712529
+5B56_OP round=0 bucket=21 op=7 calls=8 submit_ns=963427500 wait_ns=328256571
+5B56_OP round=0 bucket=21 op=8 calls=8 submit_ns=984926429 wait_ns=286240449
+5B56_OP round=0 bucket=21 op=13 calls=40 submit_ns=4860015660 wait_ns=1164200148
+5B56_OP round=0 bucket=21 op=14 calls=544 submit_ns=67806065254 wait_ns=18007792009
+5B56_OP round=0 bucket=21 op=16 calls=16 submit_ns=1960402270 wait_ns=605219996
+5B56_LAYER round=0 strategy=direct bucket=22 wall_ns=124775679891 weight_ns=21095797967 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=10720 pt_build_ns=45914546485 queue_ns=2994794797 run_ns=6292523184 sync_objects=140560 sync_ns=60643984854 fast_macs=119440368 fast_bytes=195000160
+5B56_OP round=0 bucket=22 op=4 calls=16 submit_ns=1995364132 wait_ns=491717772
+5B56_OP round=0 bucket=22 op=5 calls=16 submit_ns=2004008655 wait_ns=456978620
+5B56_OP round=0 bucket=22 op=6 calls=8 submit_ns=1029386874 wait_ns=218836887
+5B56_OP round=0 bucket=22 op=7 calls=8 submit_ns=1015746322 wait_ns=321250000
+5B56_OP round=0 bucket=22 op=8 calls=8 submit_ns=1020767599 wait_ns=322039875
+5B56_OP round=0 bucket=22 op=13 calls=40 submit_ns=4999904177 wait_ns=1157685068
+5B56_OP round=0 bucket=22 op=14 calls=544 submit_ns=67869020529 wait_ns=18148982989
+5B56_OP round=0 bucket=22 op=16 calls=16 submit_ns=2029156360 wait_ns=590011831
+5B56_LAYER round=0 strategy=direct bucket=23 wall_ns=129415445341 weight_ns=26581540866 fast_jobs=656 fallback_jobs=0 copy_bytes=0 pt_allocs=11760 pt_build_ns=50317569351 queue_ns=3121654337 run_ns=6322641467 sync_objects=140768 sync_ns=60221962834 fast_macs=119440368 fast_bytes=242939744
+5B56_OP round=0 bucket=23 op=4 calls=16 submit_ns=1953761422 wait_ns=496507065
+5B56_OP round=0 bucket=23 op=5 calls=16 submit_ns=2033653498 wait_ns=489559846
+5B56_OP round=0 bucket=23 op=6 calls=8 submit_ns=996594320 wait_ns=219101125
+5B56_OP round=0 bucket=23 op=7 calls=8 submit_ns=980834864 wait_ns=305565799
+5B56_OP round=0 bucket=23 op=8 calls=8 submit_ns=967475856 wait_ns=316436102
+5B56_OP round=0 bucket=23 op=13 calls=40 submit_ns=4879401335 wait_ns=1179957747
+5B56_OP round=0 bucket=23 op=14 calls=544 submit_ns=67557646893 wait_ns=17839942878
+5B56_OP round=0 bucket=23 op=16 calls=16 submit_ns=1983712503 wait_ns=627904283
+5B56_LAYER round=0 strategy=direct bucket=24 wall_ns=2455259235 weight_ns=0 fast_jobs=8 fallback_jobs=0 copy_bytes=28704 pt_allocs=240 pt_build_ns=1011374366 queue_ns=315326957 run_ns=44894730 sync_objects=1784 sync_ns=792484593 fast_macs=0 fast_bytes=57376
+5B56_OP round=0 bucket=24 op=10 calls=8 submit_ns=1028624426 wait_ns=231058449
+5B56_LAYER round=0 strategy=direct bucket=25 wall_ns=1048082793965 weight_ns=244597901997 fast_jobs=5072 fallback_jobs=0 copy_bytes=4861984 pt_allocs=98400 pt_build_ns=423261001472 queue_ns=25600096497 run_ns=52747767870 sync_objects=1089920 sync_ns=470443424417 fast_macs=1089091584 fast_bytes=2205056608
+5B56_OP round=0 bucket=25 op=4 calls=8 submit_ns=1010674025 wait_ns=244751085
+5B56_OP round=0 bucket=25 op=12 calls=304 submit_ns=38137514704 wait_ns=9563100370
+5B56_OP round=0 bucket=25 op=14 calls=4752 submit_ns=592597762564 wait_ns=158587732367
+5B56_OP round=0 bucket=25 op=19 calls=8 submit_ns=1001150821 wait_ns=222276383
+5B56_CSV 0,direct,506773754391,3471542236076,3979460016211,1116001643,1719416184,2604515014397,690484164074,3230797212,20856,68080,32,28704,4861984,196608,0
+5B56_ROUND round=0 strategy=direct tokens=11,358,1079,4460,311,1855,264,729 PASS
+5B56_MEMORY maxrss_kib=734956 min_available_kib=822812
+5B56_BENCH_TOTAL=PASS rounds=1 resources_zero=1
+5B56_SUITE_RESULT=0
+5B56_COUNTS=0x00005158,0x00000000
+migration_pools 0
+migration_quarantined 0
+contexts 0
+jobs 0
+images 0
+mappings 0
+system_bos 0
+vram_bos 0
+vram_bytes 0
+attachments 0
+dma_maps 0
+submitted 99728
+run 99728
+finished 99728
+errors 0
+irq 99728
+poll 170253
+resets 0
+full_resets 0
+vm_reuse 23216
+vm_replace 76511
+vm_switch 1
+descriptors 222672
+doorbells 99728
+copy_bytes 760440164
+run_ns 303561150337
+total_ns 421534848523
+pt_allocs 373771
+cpu_syncs 23216
+userptr_ranges 0
+userptr_pins 0
+userptr_dma_maps 0
+userptr_hmm 0
+userptr_invalidations 0
+userptr_retries 0
+fault_received 0
+fault_repaired 0
+fault_stale 0
+fault_fatal 0
+userptr_revoked 0
+userptr_resumed 0
+userptr_rebased 0
+userptr_nonblock_retry 0
+fault_workers 0
+userptr_ack_failures 0
+userptr_mm_released 0
+pt_copied_bytes 0
+pt_l2_shared 0
+userptr_private_refs 0
+private_pte_installs 0
+private_fault_attempts 0
+start_prepare_jobs 0
+start_prepare_pages 0
+start_prepare_ns 0
+start_prepare_errors 0
+sync_objects 4477552
+sync_ns 1935246164839
+pt_build_ns 1617221836376
+queue_ns 117973698186
+peak_userptr_pins 0
+pt_bytes 0
+system_bytes 0
+peak_contexts 1
+peak_jobs 2
+peak_images 3
+peak_mappings 525
+peak_system_bos 2
+peak_vram_bos 209
+peak_vram_bytes 762208256
+peak_attachments 0
+peak_dma_maps 0
+peak_pt_bytes 122880
+peak_system_bytes 614400
+epoch 0
+content_epoch 0
+stopping 0
+pending 0
+last_context 0
+last_gpuva 0
+last_seqno 0
+last_reason 0
+last_error 0
+fault_gate 0
+fault_gate_reached 0
+fault_inject 0
+fast_jobs 20824
+fallback_jobs 0
+fast_macs 3955660416
+fast_bytes 6118084480
+tlb_hits 57480536
+tlb_misses 2247136
+pte_reads 4494272
+tlb_evictions 1915701
+fault_records_pending 0
+replay_status 0
+5B56_INSPECTION_READY
+# poweroff -f
+[ 4457.043478] e1000e: EEE TX LPI TIMER: 00000000
+[ 4457.098169] ACPI: PM: Preparing to enter system sleep state S5
+[ 4457.118092] reboot: Power down
