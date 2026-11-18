@@ -1,0 +1,10 @@
+LLM_CONTROL mode=0 rows=1 fail=0 paired=3 norm_calls=3 rope_calls=2 PASS
+LLM_CONTROL mode=0 rows=1 fail=1 paired=2 norm_calls=1 rope_calls=2 PASS
+LLM_CONTROL mode=1 rows=1 fail=0 paired=3 norm_calls=3 rope_calls=2 PASS
+LLM_CONTROL mode=1 rows=1 fail=1 paired=2 norm_calls=1 rope_calls=2 PASS
+LLM_CONTROL mode=2 rows=1 fail=0 paired=3 norm_calls=3 rope_calls=2 PASS
+LLM_CONTROL mode=2 rows=1 fail=1 paired=2 norm_calls=1 rope_calls=2 PASS
+LLM_CONTROL mode=2 rows=17 fail=0 paired=3 norm_calls=6 rope_calls=4 PASS
+LLM_CONTROL mode=2 rows=31 fail=0 paired=3 norm_calls=6 rope_calls=4 PASS
+LLM_CONTROL mode=2 rows=256 fail=0 paired=3 norm_calls=48 rope_calls=32 PASS
+LLM_CONTROL_TOTAL=PASS

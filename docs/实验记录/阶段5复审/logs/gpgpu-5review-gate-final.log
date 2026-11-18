@@ -1,0 +1,7 @@
+test_complete_and_actual_diagnostic_marker (__main__.ReviewAcceptance.test_complete_and_actual_diagnostic_marker) ... ok
+test_reject_missing_duplicate_and_corrupt_records (__main__.ReviewAcceptance.test_reject_missing_duplicate_and_corrupt_records) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.105s
+
+OK

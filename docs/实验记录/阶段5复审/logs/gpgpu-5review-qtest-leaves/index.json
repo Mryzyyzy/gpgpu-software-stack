@@ -1,0 +1,160 @@
+{
+  "cases": {
+    "gpgpu-device-id.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/device-id",
+      "bytes": 1294,
+      "sha256": "e571551992dc3c4a4fab186f08ac155eaff49904eae77340a6776b7edead46e8"
+    },
+    "gpgpu-vram-size.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/vram-size",
+      "bytes": 1294,
+      "sha256": "68c114272d7dbd7f238c25715ddab5863dc3ef517f10362edd3efca693a08d29"
+    },
+    "gpgpu-global-ctrl.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/global-ctrl",
+      "bytes": 1296,
+      "sha256": "bbf6419a13f78a5c1394de5b0286799486207d03dc31bb48a3d6fbce70cff37f"
+    },
+    "gpgpu-dispatch-regs.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/dispatch-regs",
+      "bytes": 1298,
+      "sha256": "cee8c0c040a4edd68fa00b583fcdbb69896ee74a6575a4d64df419a7b0e33ce1"
+    },
+    "gpgpu-vram-access.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/vram-access",
+      "bytes": 1296,
+      "sha256": "f5c027e63354e799f167f432d040459198dd81fc6ecc1d21ce6df81984704d52"
+    },
+    "gpgpu-dma-regs.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/dma-regs",
+      "bytes": 1293,
+      "sha256": "2c33e674b6978a29ee37efef7acad1ae4c46141311802fb873022e138725044f"
+    },
+    "gpgpu-irq-regs.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/irq-regs",
+      "bytes": 1293,
+      "sha256": "53e4f43294af1f20ef1823dce0fa4e4cda6334332100f27095764090936f5f2e"
+    },
+    "gpgpu-simt-thread-id.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/simt-thread-id",
+      "bytes": 1299,
+      "sha256": "8075ea42053d90cc3abbae8a98f97281f417da503806efafadf51646aaf42d4a"
+    },
+    "gpgpu-simt-block-id.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/simt-block-id",
+      "bytes": 1298,
+      "sha256": "7a94bf6fda28977db837f8864ed7e5da281df492c1c5083ba447cfbcad8a36a3"
+    },
+    "gpgpu-simt-warp-lane.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/simt-warp-lane",
+      "bytes": 1299,
+      "sha256": "be72654dc42a2037f85b59ba57165e519d6fa992bfa6999f701317da392b5289"
+    },
+    "gpgpu-simt-thread-mask.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/simt-thread-mask",
+      "bytes": 1301,
+      "sha256": "321428e7b44649698b31b659d4643c136b6f370b730092aa6c001252e510e4ba"
+    },
+    "gpgpu-simt-reset.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/simt-reset",
+      "bytes": 1295,
+      "sha256": "1537164d6b7506bb48ebfd061eeb470606741f2ba092a2f53ca4fd0ae4c4c7d6"
+    },
+    "gpgpu-kernel-exec.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/kernel-exec",
+      "bytes": 1296,
+      "sha256": "2e72968dd5952e96935f74f117034d1579e2c6d36c7d8510a69529a704aee1c6"
+    },
+    "gpgpu-fp-kernel-exec.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/fp-kernel-exec",
+      "bytes": 1299,
+      "sha256": "ca1426ca717b43210e958c52f63927ef6d5408d9a426172fc5bdc6e8b8d9ba65"
+    },
+    "gpgpu-lp-convert.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/lp-convert",
+      "bytes": 1295,
+      "sha256": "44ce4cf578f9f50a7e9f810277066138714dd697ce107339f7305c11369cde18"
+    },
+    "gpgpu-lp-convert-e5m2-e2m1.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/lp-convert-e5m2-e2m1",
+      "bytes": 1305,
+      "sha256": "f6e71c0079fd26d5f2290333a69ada68613ee4d7c32f2d97fbe9f4c023aa073b"
+    },
+    "gpgpu-lp-convert-saturate.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu/gpgpu-tests/lp-convert-saturate",
+      "bytes": 1304,
+      "sha256": "e2615b51b5c8dd4c90adff9283c8324376c2684d5874670ef61d6957a9b23db1"
+    },
+    "gpgpu-stage1-abi-queue.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/abi-queue",
+      "bytes": 1336,
+      "sha256": "4c3395aa8fd74124ef1683099989dd79c56d8459d548bc01e61f0c1873f6b9c8"
+    },
+    "gpgpu-stage1-ring-nop-fence.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/ring-nop-fence",
+      "bytes": 1341,
+      "sha256": "b9d5c2ee403d5cd567a1439e008639de6d5f207e40715b5950ea5e5af043427c"
+    },
+    "gpgpu-stage1-dma-paths.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/dma-paths",
+      "bytes": 1336,
+      "sha256": "aa7c3b9f4c5f0f3a1854e8abc16b1fbece3cd86985bc71ad9550ac4192818e7d"
+    },
+    "gpgpu-stage1-compute.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/compute",
+      "bytes": 1334,
+      "sha256": "14511a6a4d4ae0b3fcba46e5a24151d1519a90c159dd6e9de9bf3424a274ae05"
+    },
+    "gpgpu-stage1-msix-events.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/msix-events",
+      "bytes": 1338,
+      "sha256": "71ea7c4981c710bcc4c2a03fb9f21a39cc893577d1e777fb952cced5dad75581"
+    },
+    "gpgpu-stage1-irq-mask-ack-poll.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/irq-mask-ack-poll",
+      "bytes": 1344,
+      "sha256": "47a2164456bfc456d660563385ae7a7c6151e8a1104e7eacd16d02930ed8c596"
+    },
+    "gpgpu-stage1-ring-edges.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/ring-edges",
+      "bytes": 1337,
+      "sha256": "ad2ba77c4b5c19ad676313f7e788f4a9fba6f7f3bb9d2750691d7dac64bc584f"
+    },
+    "gpgpu-stage1-lifecycle.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/lifecycle",
+      "bytes": 1336,
+      "sha256": "d80e78e1729c0a964f8dd886d9d2b7a359cec969b47bdd6ab53e36717b0ef516"
+    },
+    "gpgpu-stage1-isa-integer-control.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/isa-integer-control",
+      "bytes": 1346,
+      "sha256": "11b9bdc22116d501735ebca9e813425a989d3744904be0af32cf6a78e977098c"
+    },
+    "gpgpu-stage1-softfloat-rv32f.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/softfloat-rv32f",
+      "bytes": 1342,
+      "sha256": "604a88914a86bd04ff64338c605f412cd1c5f989469cdb761ef8a52dd9ef5d96"
+    },
+    "gpgpu-stage1-vector-add-multidim.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/vector-add-multidim",
+      "bytes": 1346,
+      "sha256": "9d7497b6a432a0c6ecf4a7d2ab6ee0cea2bd4e2c4d28836799abf0fd2067e865"
+    },
+    "gpgpu-stage1-relu.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/relu",
+      "bytes": 1331,
+      "sha256": "ef34773fb2d2ede45235c675a9834cb6c398306c7c5b62b9682930c21a6aae76"
+    },
+    "gpgpu-stage1-gemm-8x8.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/gemm-8x8",
+      "bytes": 1335,
+      "sha256": "a246af1d5af44eb2f31c1b8032a79c0c736ed10f0ac5967e1b9d16cca818d99f"
+    },
+    "gpgpu-stage1-compute-faults.log": {
+      "case": "/riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-stage1/gpgpu-stage1-tests/compute-faults",
+      "bytes": 1341,
+      "sha256": "e84dcd67d7ae85a287ea2fe8ff8616d25aec6ed61ad75090b4d7f6a4dbf650bc"
+    }
+  },
+  "count": 31
+}

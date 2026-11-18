@@ -88,10 +88,14 @@ static void load_cases(FILE *f,gpgpu_qwen_archive *a,struct sample cases[3])
 static unsigned expected_dispatches(unsigned t,unsigned profile)
 {
     /* 独立冻结dispatch清单：F32每层36*T投影，低精度256列时68*T；
-     * attention为3*T，其余逐元素按4096切块。全局为embedding+norm、
-     * 297或594个head tile、38局部argmax和1 merge，不读内部执行游标。 */
-    unsigned layer=(profile?71:39)*t+3*((t*896+4095)/4096)+(t*4864+4095)/4096+6;
-    return 24*layer+(profile?635:338);
+     * attention为3*T；Q与两个残差按896列、K/V bias按128列各切4096元素。
+     * 两个norm和两个RoPE各按16行切片，不能把长prefill也固定算成4次。
+     * 全局为embedding、分片final norm、297或594个head tile、38局部
+     * argmax和1 merge。此处独立冻结公式，不读内部执行游标得出期望。 */
+    unsigned rows=(t+15)/16;
+    unsigned layer=(profile?71:39)*t+3*((t*896+4095)/4096)+
+        2*((t*128+4095)/4096)+(t*4864+4095)/4096+4*rows;
+    return 24*layer+(profile?634:337)+rows;
 }
 int main(int argc,char **argv)
 {
@@ -99,9 +103,9 @@ int main(int argc,char **argv)
      * 普通CLI与固定数量验收共用GenerateStep，但EOS策略明确分开。 */
     setvbuf(stdout,NULL,_IOLBF,0);
     if(argc<2||!strcmp(argv[1],"--help")){
-        puts("guest用法：/gpgpu-qwen-full /model [--mode both|greedy|teacher] [--rounds 1|3] [--residency stream|resident|auto] [--case 0|1|2] [--tokens token文件 --max-new N]；普通tokens模式遇EOS停止，验收固定8步。");return argc<2?2:0;
+        puts("guest用法：/gpgpu-qwen-full /model [--mode both|greedy|teacher] [--rounds 1|3] [--residency stream|resident|auto] [--case 0|1|2] [--tokens token文件 --max-new N --context 1..256]；普通tokens模式遇EOS停止，验收固定8步。");return argc<2?2:0;
     }
-    const char *directory=argv[1],*mode="both",*token_file=NULL;unsigned rounds=3,residency=GPGPU_QWEN_AUTO,only=UINT32_MAX,max_new=8;
+    const char *directory=argv[1],*mode="both",*token_file=NULL;unsigned rounds=3,residency=GPGPU_QWEN_AUTO,only=UINT32_MAX,max_new=8,context=64;
     for(int i=2;i<argc;i++){
         /* 只接受固定选项/范围，不把用户文本拼接成shell或传给设备猜测。
          * 不认识的选项直接报错，不能默默忽略使复现实验配置发生变化。 */
@@ -116,30 +120,34 @@ int main(int argc,char **argv)
             if(!strcmp(key,"--rounds")){REQUIRE(n==1||n==3);rounds=n;}
             else if(!strcmp(key,"--case")){REQUIRE(n<3);only=n;}
             else if(!strcmp(key,"--max-new")){REQUIRE(n&&n<=32);max_new=n;}
+            else if(!strcmp(key,"--context")){REQUIRE(n&&n<=GPGPU_QWEN_CONTEXT_LIMIT);context=n;}
             else REQUIRE(0);
         }
     }
+    /* 原冻结fixture仍在64上下文验收；普通CLI可显式扩到资产允许的256。 */
+    REQUIRE(token_file||context==64);
     char path[1024],error[128];REQUIRE(snprintf(path,sizeof(path),"%s/model.gpq",directory)<(int)sizeof(path));
     gpgpu_qwen_archive *a=NULL;if(gpgpuQwenOpen(path,&a,error,sizeof(error))){fprintf(stderr,"5B34 ASSET_REJECT %s\n",error);return 1;}
     struct sample cases[3];FILE *fixture=NULL;
     if(!token_file){REQUIRE(snprintf(path,sizeof(path),"%s/reference.bin",directory)<(int)sizeof(path));fixture=fopen(path,"rb");REQUIRE(fixture);load_cases(fixture,a,cases);}
-    printf("5B34_BEGIN model_layers=24 hidden=896 intermediate=4864 vocab=%u profile=%u context=64 eos_acceptance=fixed8 eos_cli=stop\n",V,gpgpuQwenProfile(a));
-    gpgpu_device *d=NULL;OK(gpgpuOpen(&d));gpgpu_llm_model *m=NULL;gpgpu_qwen_options options={64,residency,0,0};
+    printf("5B34_BEGIN model_layers=24 hidden=896 intermediate=4864 vocab=%u profile=%u context=%u eos_acceptance=fixed8 eos_cli=stop\n",V,gpgpuQwenProfile(a),context);
+    gpgpu_device *d=NULL;OK(gpgpuOpen(&d));gpgpu_llm_model *m=NULL;gpgpu_qwen_options options={context,residency,0,0};
     /* Create先验证全部24层权重；4G+resident只做一次大权重H2D，
      * 64M+stream每个tile搬运。下面核对实际策略，防止请求被静默替换。 */
     OK(gpgpuLlmCreateFull(d,a,&options,&m));gpgpu_llm_stats info;OK(gpgpuLlmGetStats(m,&info));
-    REQUIRE(info.layers==24&&info.context==64&&(residency==0||info.residency==residency));
-    printf("5B34_MODEL residency=%u storage_required=%llu layers=24 context=64 profile=%u\n",info.residency,(unsigned long long)info.weight_storage_bytes,info.profile);
+    REQUIRE(info.layers==24&&info.context==context&&(residency==0||info.residency==residency));
+    printf("5B34_MODEL residency=%u storage_required=%llu layers=24 context=%u profile=%u\n",info.residency,(unsigned long long)info.weight_storage_bytes,context,info.profile);
     float *actual=malloc(V*4),*reference=malloc(V*4);REQUIRE(actual&&reference);
     uint64_t minimum=available_kib(),calls=0,expected=0,checked=0,sequences=0;
     if(token_file){
-        FILE *tokens=fopen(token_file,"r");REQUIRE(tokens);uint32_t prompt[64],n=0,next=0; char word[64];
+        FILE *tokens=fopen(token_file,"r");REQUIRE(tokens);uint32_t prompt[GPGPU_QWEN_CONTEXT_LIMIT],n=0,next=0; char word[64];
         /* 先读文本再检查范围，避免%u把超过32位的输入悄悄截断。 */
         while(fscanf(tokens,"%63s",word)==1){
             char *end;errno=0;unsigned long long value=strtoull(word,&end,10);
-            REQUIRE(word[0]!='-'&&!errno&&!*end&&n<64&&value<V);
+            REQUIRE(word[0]!='-'&&!errno&&!*end&&n<context&&value<V);
             prompt[n++]=(uint32_t)value;
-        }REQUIRE(feof(tokens)&&n&&n+max_new<=64);fclose(tokens);
+        }/* 最后一次生成的next尚未回灌，实际消耗n+max_new-1个KV位置。 */
+        REQUIRE(feof(tokens)&&n&&max_new-1<=context-n);fclose(tokens);
         printf("5B34_CLI_GENERATED tokens=");
         for(unsigned step=0;step<max_new;step++){
             OK(gpgpuLlmGenerateStep(m,step?&next:prompt,step?1:n,actual,V,&next,NULL,NULL));

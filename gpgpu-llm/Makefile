@@ -23,16 +23,18 @@ build/qwen-asset-test: tests/qwen-asset-test.c qwen_asset.c hash.c | build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
 build/gpgpu-qwen-test: tests/gpgpu-qwen-test.c $(SOURCES) $(RUNTIME) $(OPS)/build/libgpgpu_ops.a | build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -pthread -lm -o $@
-check: all
+check: all build/llm-control-test
 	python3 tools/tiny_reference.py
 	./build/asset-test build/tiny-1.bin
 	./build/llm-allocation-test build/tiny-1.bin
+	./build/llm-control-test
 	python3 tests/test_acceptance.py
 	python3 tests/test_qwen_full_acceptance.py
 	python3 -B tests/test_qwen_performance.py
 	python3 -B tests/test_qwen_recovery_acceptance.py
 	python3 -B tests/test_stage5_evidence.py
 	python3 -B tests/test_qwen_full_fixture.py
+	python3 -B tests/test_review_acceptance.py
 .PHONY: all check
 
 FORCE:
@@ -70,3 +72,7 @@ build/gpgpu-llm-recovery: tests/gpgpu-llm-recovery.c $(SOURCES) $(RUNTIME) $(OPS
 build/llm-allocation-test: tests/llm-allocation-test.c $(SOURCES) $(RUNTIME) $(OPS)/build/libgpgpu_ops.a $(HEADERS) | build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $< $(SOURCES) $(RUNTIME) $(OPS)/build/libgpgpu_ops.a -Wl,--wrap=calloc,--wrap=gpgpuGetComputeInfo -pthread -lm -o $@
 check: build/llm-allocation-test
+
+# 直接测产品层执行器的成功/失败剖析与长prefill分片，不需要真实资产或GPU。
+build/llm-control-test: tests/llm-control-test.c llm.c $(HEADERS) $(OPS)/stream.c | build
+	$(CC) $(CPPFLAGS) $(CFLAGS) -ffunction-sections -fdata-sections $< $(OPS)/stream.c -Wl,--gc-sections -pthread -lm -o $@

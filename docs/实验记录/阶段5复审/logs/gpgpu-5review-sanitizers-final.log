@@ -1,0 +1,38 @@
+host 构建/日志目录：/tmp/build/qwen-lifetime-h9hrw5on
+ASan=on UBSan=on LSan=on
+test_actual_plan_and_cross_query_writes (__main__.QwenLifetime.test_actual_plan_and_cross_query_writes) ... QWEN_PLAN_HOST=PASS simulations=17 legacy_plan=1
+ok
+test_model_profile_and_long_prefill_control (__main__.QwenLifetime.test_model_profile_and_long_prefill_control) ... FAIL
+test_real_runtime_unmap_error_ownership (__main__.QwenLifetime.test_real_runtime_unmap_error_ownership) ... QWEN_UNMAP_HOST=PASS cases=4 real_runtime=1
+ok
+test_storage_policy_typed_tiles_and_windows (__main__.QwenLifetime.test_storage_policy_typed_tiles_and_windows) ... QWEN_STORAGE_HOST=PASS cases=30 typed_formats=3 window_caps=64MiB,512KiB,2MiB
+ok
+
+======================================================================
+FAIL: test_model_profile_and_long_prefill_control (__main__.QwenLifetime.test_model_profile_and_long_prefill_control)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/tests/test_qwen_lifetime.py", line 78, in test_model_profile_and_long_prefill_control
+    self.execute("llm-control-test", "LLM_CONTROL_TOTAL=PASS")
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/tests/test_qwen_lifetime.py", line 72, in execute
+    self.assertEqual(result.returncode, 0, output)
+AssertionError: -6 != 0 : LLM_CONTROL_FAIL line=105: m.stats.poisoned==(unsigned)fail
+
+=================================================================
+==2290394==ERROR: LeakSanitizer: detected memory leaks
+
+Direct leak of 3072 byte(s) in 1 object(s) allocated from:
+    #0 0x7bc408afd340 in calloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:77
+    #1 0x40fde4 in simulate /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/tests/llm-control-test.c:102
+    #2 0x410d51 in main /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/tests/llm-control-test.c:114
+    #3 0x7bc407e2a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: a4a7992a8e66555c8141ab2a08a8465ff6e0ea65)
+    #4 0x7bc407e2a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: a4a7992a8e66555c8141ab2a08a8465ff6e0ea65)
+    #5 0x402534 in _start (/tmp/build/qwen-lifetime-h9hrw5on/llm-control-test+0x402534) (BuildId: d14219dbfdfffb75556b5d56c1eb3989f839ab00)
+
+SUMMARY: AddressSanitizer: 3072 byte(s) leaked in 1 allocation(s).
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 14.302s
+
+FAILED (failures=1)

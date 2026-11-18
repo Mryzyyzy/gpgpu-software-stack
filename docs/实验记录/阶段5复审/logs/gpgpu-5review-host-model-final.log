@@ -1,0 +1,36 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm'
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror -c llm.c -o build/llm.o
+ar rcs build/libgpgpu_llm.a build/llm.o build/layout.o build/asset.o build/qwen_asset.o build/hash.o build/qwen_storage.o
+make -C ../gpgpu-ops all
+make[1]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror tests/gpgpu-tiny-test.c llm.c layout.c asset.c qwen_asset.c hash.c qwen_storage.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/build/libgpgpu_ops.a -pthread -lm -o build/gpgpu-tiny-test
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror tests/gpgpu-qwen-test.c llm.c layout.c asset.c qwen_asset.c hash.c qwen_storage.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/build/libgpgpu_ops.a -pthread -lm -o build/gpgpu-qwen-test
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror tests/gpgpu-qwen-full.c llm.c layout.c asset.c qwen_asset.c hash.c qwen_storage.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/build/libgpgpu_ops.a -pthread -lm -o build/gpgpu-qwen-full
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror tests/gpgpu-qwen-managed.c llm.c layout.c asset.c qwen_asset.c hash.c qwen_storage.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/build/libgpgpu_ops.a -pthread -lm -o build/gpgpu-qwen-managed
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror tests/gpgpu-qwen-bench.c llm.c layout.c asset.c qwen_asset.c hash.c qwen_storage.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/build/libgpgpu_ops.a -pthread -lm -o build/gpgpu-qwen-bench
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror tests/gpgpu-prefetch-start-life.c llm.c layout.c asset.c qwen_asset.c hash.c qwen_storage.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/build/libgpgpu_ops.a -pthread -lm -o build/gpgpu-prefetch-start-life
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror tests/gpgpu-direct-tiny-test.c llm.c layout.c asset.c qwen_asset.c hash.c qwen_storage.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/build/libgpgpu_ops.a -pthread -lm -o build/gpgpu-direct-tiny-test
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror tests/gpgpu-llm-recovery.c llm.c layout.c asset.c qwen_asset.c hash.c qwen_storage.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/build/libgpgpu_ops.a -pthread -lm -o build/gpgpu-llm-recovery
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror -ffunction-sections -fdata-sections tests/llm-control-test.c ../gpgpu-ops/stream.c -Wl,--gc-sections -pthread -lm -o build/llm-control-test
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror tests/llm-allocation-test.c llm.c layout.c asset.c qwen_asset.c hash.c qwen_storage.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/build/libgpgpu_ops.a -Wl,--wrap=calloc,--wrap=gpgpuGetComputeInfo -pthread -lm -o build/llm-allocation-test
+python3 tools/tiny_reference.py
+5A78_REFERENCE=PASS {"1": {"names": ["prefill", "input-change", "sequence", "decode-0", "decode-1", "decode-2", "decode-3", "decode-4", "weight-change"], "greedy": [1, 1, 1, 1, 1, 1, 1, 1], "trace_tensors": 180}, "2": {"names": ["prefill", "input-change", "sequence", "decode-0", "decode-1", "decode-2", "decode-3", "decode-4", "weight-change"], "greedy": [3, 3, 3, 3, 3, 3, 1, 1], "trace_tensors": 333}, "4": {"names": ["prefill", "input-change", "sequence", "decode-0", "decode-1", "decode-2", "decode-3", "decode-4", "weight-change"], "greedy": [3, 3, 3, 3, 3, 3, 3, 3], "trace_tensors": 639}}
+./build/asset-test build/tiny-1.bin
+5A78_ASSET=PASS checks=129
+./build/llm-allocation-test build/tiny-1.bin
+LLM_HOST_ALLOC_FAILURE=PASS failure_once=1 no_gpu_submission=1 out_null=1
+./build/llm-control-test
+LLM_CONTROL_FAIL line=105: m.stats.poisoned==(unsigned)fail
+LLM_CONTROL mode=0 rows=1 fail=0 paired=3 norm_calls=3 rope_calls=2 PASS
+LLM_CONTROL mode=0 rows=1 fail=1 paired=2 norm_calls=1 rope_calls=2 PASS
+LLM_CONTROL mode=1 rows=1 fail=0 paired=3 norm_calls=3 rope_calls=2 PASS
+LLM_CONTROL mode=1 rows=1 fail=1 paired=2 norm_calls=1 rope_calls=2 PASS
+LLM_CONTROL mode=2 rows=1 fail=0 paired=3 norm_calls=3 rope_calls=2 PASS
+LLM_CONTROL mode=2 rows=1 fail=1 paired=2 norm_calls=1 rope_calls=2 PASS
+LLM_CONTROL mode=2 rows=17 fail=0 paired=3 norm_calls=6 rope_calls=4 PASS
+LLM_CONTROL mode=2 rows=31 fail=0 paired=3 norm_calls=6 rope_calls=4 PASS
+LLM_CONTROL mode=2 rows=256 fail=0 paired=3 norm_calls=48 rope_calls=32 PASS
+make: *** [Makefile:30: check] Error 1
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm'

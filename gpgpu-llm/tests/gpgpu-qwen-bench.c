@@ -51,15 +51,17 @@ int main(int argc,char **argv)
      * 总验收可在普通/诊断两类guest使用同一入口，避免把轮数误当内核身份。
      * 保留--diagnostic旧拼法以便复现5B56；两者都不改变数学/参考或8步。 */
     setvbuf(stdout,NULL,_IOLBF,0);REQUIRE(argc==2||(argc==3&&
-        (!strcmp(argv[2],"--diagnostic")||!strcmp(argv[2],"--single"))));
+        (!strcmp(argv[2],"--diagnostic")||!strcmp(argv[2],"--single")||!strcmp(argv[2],"--context-256"))));
     unsigned rounds=argc==3?1:6;const unsigned order[]={0,1,1,0,0,1};
     char path[1024],error[128];REQUIRE(snprintf(path,sizeof(path),"%s/model.gpq",argv[1])<(int)sizeof(path));
     uint64_t begin=clock_ns();gpgpu_qwen_archive *a=NULL;REQUIRE(!gpgpuQwenOpen(path,&a,error,sizeof(error)));
     uint64_t open_ns=clock_ns()-begin;REQUIRE(gpgpuQwenProfile(a)==1);
     REQUIRE(snprintf(path,sizeof(path),"%s/reference.bin",argv[1])<(int)sizeof(path));
     FILE *fixture=fopen(path,"rb");REQUIRE(fixture);struct sample cases[3];load_cases(fixture,a,cases);REQUIRE(cases[0].n==1);
-    gpgpu_device *d=NULL;OK(gpgpuOpen(&d));gpgpu_llm_model *m=NULL;gpgpu_qwen_options options={64,GPGPU_QWEN_RESIDENT,0,0};
+    gpgpu_device *d=NULL;OK(gpgpuOpen(&d));gpgpu_llm_model *m=NULL;unsigned context=argc==3&&!strcmp(argv[2],"--context-256")?256:64;
+    gpgpu_qwen_options options={context,GPGPU_QWEN_RESIDENT,0,0};
     begin=clock_ns();OK(gpgpuLlmCreateFull(d,a,&options,&m));uint64_t create_ns=clock_ns()-begin;
+    if(context==256){gpgpu_llm_stats actual;OK(gpgpuLlmGetStats(m,&actual));REQUIRE(actual.context==256);puts("5REVIEW_FULL_CONTEXT=256");}
     gpgpu_llm_profile initial;OK(gpgpuLlmGetProfile(m,&initial));
     printf("5B56_CREATE open_ns=%llu create_ns=%llu pack_ns=%llu upload_ns=%llu map_ns=%llu upload_bytes=%llu verify_ns=%llu shared_once=1 cache=resident_weights\n",
         (unsigned long long)open_ns,(unsigned long long)create_ns,(unsigned long long)initial.weight_pack_ns,

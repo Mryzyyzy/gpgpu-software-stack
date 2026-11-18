@@ -52,7 +52,12 @@ static void pack(gpgpu_qwen_store *s,unsigned index,const struct location *l)
     uint64_t started=store_clock_ns();
     gpgpu_qwen_tensor t=gpgpuQwenTensor(s->archive,index);unsigned row_bytes=gpgpu_weight_row_bytes(t.format,t.columns);
     unsigned part_bytes=gpgpu_weight_row_bytes(t.format,l->k),start_bytes=gpgpu_weight_row_bytes(t.format,l->k0);
-    uint8_t *out=s->pack;memset(out,0,l->bytes);
+    uint8_t *out=s->pack;
+    /* 数据行和scale行随后全部覆盖，只需清零中间64B对齐的空洞。
+     * 省去每块最多2MiB的重复写，不改变布局/原始编码；空洞仍清零，
+     * 不能把上一个tile或未初始化host内存经COPY泄露到guest显存。 */
+    if(l->scale_offset>l->data_bytes)
+        memset(out+l->data_bytes,0,l->scale_offset-l->data_bytes);
     for(unsigned row=0;row<l->n;row++){
         memcpy(out+(size_t)row*part_bytes,(const uint8_t *)t.data+(size_t)(l->n0+row)*row_bytes+start_bytes,part_bytes);
         if(t.format==GPGPU_WEIGHT_INT4)memcpy(out+l->scale_offset+(size_t)row*(l->k/32)*4,

@@ -13,6 +13,9 @@
 enum activation {
     X0,X1,N1,Q0,K0,V0,QB,KB,QR,SCORE,PROB,ATT,O,R1,N2,G,U,ACT,DOWN,FINAL,LOGITS,NACT
 };
+/* 单任务仍使用既有100万成功tick预算。RMSNorm/RoPE每元素最多五阶段，
+ * 固定模型H=896时16行至多71680 tick；长prefill按行切片，不扩大设备预算。 */
+#define GPGPU_LLM_ROW_BATCH 16U
 struct gpgpu_llm_model {
     gpgpu_device *dev;             /* 借用，由调用方保证Destroy之前有效。 */
     gpgpu_llm_config cfg;          /* 固定值快照，Create之后不借host配置指针。 */
@@ -23,7 +26,7 @@ struct gpgpu_llm_model {
     gpgpu_operator_session *op[20];
     gpgpu_llm_stats stats;
     uint32_t scale_bits;
-    int profiling; unsigned profile_bucket;
+    int profiling, profile_active; unsigned profile_bucket;
     uint64_t layer_started; gpgpu_llm_profile profile;
     uint64_t verify_ns; /* 生命周期统计；ProfileReset只清本轮，不抹掉Create校验成本。 */
     gpgpu_llm_profile_observer observer; void *observer_context;
@@ -48,13 +51,17 @@ static void profile_begin(gpgpu_llm_model *m,unsigned bucket)
 {
     m->profile_bucket=bucket;
     if (!m->profiling) return;
+    m->profile_active=1;
     if (m->observer) m->observer(m->observer_context,bucket,1);
     m->layer_started=llm_clock_ns();
 }
 static void profile_end(gpgpu_llm_model *m)
 {
-    if (!m->profiling) return;
+    if (!m->profiling || !m->profile_active) return;
     m->profile.layer_ns[m->profile_bucket]+=llm_clock_ns()-m->layer_started;
+    /* 先关闭本区间再通知观察者。成功、poison两个出口共用，避免重复exit；
+     * 失败耗时也记录，但不能以区间存在推断该层或token成功。 */
+    m->profile_active=0;
     if (m->observer) m->observer(m->observer_context,m->profile_bucket,0);
 }
 /* arena只有一个物理BO，view携带字节offset；所有算子的精确范围检查
@@ -156,20 +163,39 @@ static gpgpu_status add(gpgpu_llm_model *m,gpgpu_arg_binding a,
 static gpgpu_status norm(gpgpu_llm_model *m,gpgpu_arg_binding x,
     gpgpu_arg_binding w,gpgpu_arg_binding y,uint32_t t)
 {
-    gpgpu_operator_params p={0};p.binding[0]=x;p.binding[1]=w;p.binding[2]=y;
-    p.scalar[3]=t;p.scalar[4]=m->cfg.hidden;p.scalar[5]=m->cfg.epsilon_bits;
-    return run(m,GPGPU_KERNEL_RMSNORM,&p);
+    /* 每行归约独立，切T不改变任何一行的加法顺序；weight仍从同一行首读。
+     * 一片失败即向上返回，append_impl毒化会话，不发布部分KV有效长度。 */
+    for(unsigned row=0;row<t;row+=GPGPU_LLM_ROW_BATCH){
+        unsigned count=t-row<GPGPU_LLM_ROW_BATCH?t-row:GPGPU_LLM_ROW_BATCH;
+        size_t offset=(size_t)row*m->cfg.hidden*4;
+        gpgpu_operator_params p={0};p.binding[0]=x;p.binding[1]=w;p.binding[2]=y;
+        p.binding[0].offset+=offset;p.binding[2].offset+=offset;
+        p.scalar[3]=count;p.scalar[4]=m->cfg.hidden;p.scalar[5]=m->cfg.epsilon_bits;
+        gpgpu_status r=run(m,GPGPU_KERNEL_RMSNORM,&p);
+        if(r!=GPGPU_STATUS_OK)return r;
+    }
+    return GPGPU_STATUS_OK;
 }
 /* position是当前会话已提交的token数。cos/sin从表起点传入，算子按
  * 绝对position取行；decode不能每次从位置0开始旋转。 */
 static gpgpu_status rope(gpgpu_llm_model *m,gpgpu_arg_binding x,
     gpgpu_arg_binding y,uint32_t t,uint32_t heads,uint32_t position)
 {
-    gpgpu_operator_params p={0};p.binding[0]=x;
-    p.binding[1]=(gpgpu_arg_binding){m->weight[2],0};
-    p.binding[2]=(gpgpu_arg_binding){m->weight[3],0};p.binding[3]=y;
-    p.scalar[4]=t;p.scalar[5]=(uint64_t)m->cfg.head_dim<<32|heads;p.scalar[6]=position;
-    return run(m,GPGPU_KERNEL_ROPE,&p);
+    for(unsigned row=0;row<t;row+=GPGPU_LLM_ROW_BATCH){
+        unsigned count=t-row<GPGPU_LLM_ROW_BATCH?t-row:GPGPU_LLM_ROW_BATCH;
+        size_t offset=(size_t)row*heads*m->cfg.head_dim*4;
+        gpgpu_operator_params p={0};p.binding[0]=x;
+        p.binding[1]=(gpgpu_arg_binding){m->weight[2],0};
+        p.binding[2]=(gpgpu_arg_binding){m->weight[3],0};p.binding[3]=y;
+        p.binding[0].offset+=offset;p.binding[3].offset+=offset;
+        /* 数据指针切到本片首行，表仍指向完整cos/sin；绝对position加row，
+         * 不能只改T却让第二片又从原位置旋转。K写入cache也使用相同规则。 */
+        p.scalar[4]=count;p.scalar[5]=(uint64_t)m->cfg.head_dim<<32|heads;
+        p.scalar[6]=position+row;
+        gpgpu_status r=run(m,GPGPU_KERNEL_ROPE,&p);
+        if(r!=GPGPU_STATUS_OK)return r;
+    }
+    return GPGPU_STATUS_OK;
 }
 /* 静态生命期列表是执行顺序的摘要，closed interval禁止同一op原地覆盖。
  * X0/X1跨整层ping-pong；其余激活按最后消费者释放，KV始终在arena之外。
@@ -365,7 +391,8 @@ gpgpu_status gpgpuLlmDirectArgs(gpgpu_llm_model *m,int enable)
 gpgpu_status gpgpuLlmProfileReset(gpgpu_llm_model *m,int enable)
 {
     if(!m||(enable!=0&&enable!=1))return GPGPU_STATUS_INVALID;
-    memset(&m->profile,0,sizeof(m->profile));m->profiling=enable;return GPGPU_STATUS_OK;
+    memset(&m->profile,0,sizeof(m->profile));m->profiling=enable;m->profile_active=0;
+    return GPGPU_STATUS_OK;
 }
 gpgpu_status gpgpuLlmSetProfileObserver(gpgpu_llm_model *m,gpgpu_llm_profile_observer fn,void *ctx)
 {
@@ -543,12 +570,13 @@ static gpgpu_status append_impl(gpgpu_llm_model *m,const uint32_t *tokens,uint32
     if(m->full&&next){
         uint32_t token;TRY(greedy_full(m,&token));
         profile_end(m);
-    m->stats.valid_tokens=total;m->stats.append_calls++;*next=token;
+        m->stats.valid_tokens=total;m->stats.append_calls++;*next=token;
         return GPGPU_STATUS_OK;
     }
     if(m->wide){
         /* 5B-2的唯一成功提交点：全词表末位置logits已经数值检查。
          * 不执行CPU argmax，不伪造token；完整生成策略留给5B-3。 */
+        profile_end(m);
         m->stats.valid_tokens=total;m->stats.append_calls++;
         return GPGPU_STATUS_OK;
     }
@@ -558,11 +586,13 @@ static gpgpu_status append_impl(gpgpu_llm_model *m,const uint32_t *tokens,uint32
     uint8_t raw[4];TRY(move(m,m->next,0,raw,4,1));uint32_t token=gpgpu_kernel_le32(raw);
     if(token>=c->vocab){r=GPGPU_STATUS_IO;goto poison;}
     /* 唯一成功提交点。此前即使某层cache尾部已写也不发布全局valid length。 */
+    profile_end(m);
     m->stats.valid_tokens=total;m->stats.append_calls++;*next=token;
 #undef TAP
 #undef TRY
     return GPGPU_STATUS_OK;
 poison:
+    profile_end(m);
     m->stats.poisoned=1;return r;
 }
 

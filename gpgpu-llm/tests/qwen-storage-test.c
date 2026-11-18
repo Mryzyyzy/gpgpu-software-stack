@@ -205,6 +205,9 @@ static uint64_t packed_modes(gpgpu_device *d, gpgpu_qwen_archive *a, void *work)
         if (a->profile && a->tensor[4 + LLM_WQ].format == GPGPU_WEIGHT_F32)
             limit = GPGPU_QWEN_WORK_BYTES;
         mock.map_limit = limit;
+        /* 工作区按真实运行方式复用，预填非零值，不能依赖malloc恰好清零。
+         * resident在Create打包，stream在Bind打包，两处都要覆盖此条件。 */
+        memset(work, 0xa5, GPGPU_QWEN_WORK_BYTES);
         gpgpu_qwen_store *s = NULL;
         CHECK(gpgpuQwenStoreCreate(d, a, mode, work, &s) == GPGPU_STATUS_OK);
         CHECK(s && gpgpuQwenStoreMode(s) == mode);
@@ -223,6 +226,7 @@ static uint64_t packed_modes(gpgpu_device *d, gpgpu_qwen_archive *a, void *work)
             CHECK(gpgpuQwenStoreTiles(s, index) == count && count > 1);
             for (unsigned j = 0; j < count; j++) {
                 gpgpu_qwen_tile tile;
+                memset(work, 0xa5, GPGPU_QWEN_WORK_BYTES);
                 CHECK(gpgpuQwenStoreBind(s, index, j, &tile) == GPGPU_STATUS_OK);
                 check_tile(a, index, j, &tile); bound++;
                 if (mode == GPGPU_QWEN_RESIDENT) {

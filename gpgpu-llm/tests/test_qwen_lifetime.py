@@ -7,7 +7,7 @@
 仍然强制开启，不能用该参数关闭 UAF/越界检查，所有权账本断言也仍执行。
 
 默认在 /tmp/build 下创建独立构建目录，保留二进制及编译/运行日志便于复查。
-三个 C 程序直接编入被测产品实现，链接器只裁剪未被调用的 GPU 路径；不需要
+四个 C 程序直接编入被测产品实现，链接器只裁剪未被调用的 GPU 路径；不需要
 模型资产、参考 Python 环境或仓库内已有 .a。plan 另链接实际 stream.c 中的
 activation planner。全部测试强制 ASan/UBSan，默认同时启用 LSan，缺 sanitizer 应编译失败，
 不能跳过后输出通过。退出码/成功行/诊断输出共同决定结果。
@@ -41,7 +41,7 @@ class QwenLifetime(unittest.TestCase):
         cls.env["UBSAN_OPTIONS"] = "halt_on_error=1:print_stacktrace=1"
         print(f"ASan=on UBSan=on LSan={'on' if leaks else 'off（显式参数）'}", flush=True)
         cls.binaries = {}
-        for stem in ("qwen-plan-test", "qwen-storage-test", "qwen-unmap-test"):
+        for stem in ("qwen-plan-test", "qwen-storage-test", "qwen-unmap-test", "llm-control-test"):
             binary = cls.build / stem
             command = shlex.split(OPTIONS.cc) + [
                 "-std=c11", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-D_GNU_SOURCE",
@@ -51,7 +51,7 @@ class QwenLifetime(unittest.TestCase):
                 f"-I{STACK / 'include/uapi'}", f"-I{STACK / 'gpgpu-runtime/include'}",
                 str(ROOT / "tests" / f"{stem}.c"),
             ]
-            if stem == "qwen-plan-test":
+            if stem in ("qwen-plan-test", "llm-control-test"):
                 command.append(str(STACK / "gpgpu-ops/stream.c"))
             command += ["-Wl,--gc-sections", "-pthread", "-lm", "-o", str(binary)]
             result = subprocess.run(command, cwd=cls.build, env=cls.env,
@@ -73,6 +73,9 @@ class QwenLifetime(unittest.TestCase):
         self.assertEqual(sum(line.startswith(marker) for line in result.stdout.splitlines()), 1, output)
         self.assertEqual(result.stderr, "", output)
         print(result.stdout.rstrip(), flush=True)
+
+    def test_model_profile_and_long_prefill_control(self):
+        self.execute("llm-control-test", "LLM_CONTROL_TOTAL=PASS")
 
     def test_actual_plan_and_cross_query_writes(self):
         self.execute("qwen-plan-test", "QWEN_PLAN_HOST=PASS ")

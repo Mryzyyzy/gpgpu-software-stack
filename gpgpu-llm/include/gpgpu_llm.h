@@ -88,6 +88,7 @@ typedef struct {
     uint64_t verify_ns; /* 创建时已有tensor SHA校验，一次计量，不重复读模型。 */
 } gpgpu_llm_profile;
 /* observer只采样计数，不返回/改写张量；enter=1在计时前，0在计时后。
+ * 成功和poison都会结束已开始的区间；exit不表示该层成功。
  * 单model串行使用，回调不可重入model；其开销由应用单列并包含在端到端。 */
 typedef void (*gpgpu_llm_profile_observer)(void *, unsigned bucket, int enter);
 gpgpu_status gpgpuLlmProfileReset(gpgpu_llm_model *, int enable);
