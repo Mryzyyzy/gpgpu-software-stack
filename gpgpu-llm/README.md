@@ -1,5 +1,7 @@
 # GPGPU 层执行器、tiny 与真实 Qwen 验证
 
+5B-7/8限定任务完成：[模型恢复/总验收与真实问题](../docs/阶段5B7-5B8实现记录.md)、[整阶段学习路线](../项目总结文档/阶段5A-5B任务总结报告.md)、[14组当前证据](../docs/实验记录/阶段5B78/README.md)。统一入口`scripts/运行阶段5B验收.sh --help`，完整mixed在普通/真实KASAN-lockdep各8步，原容限和7200秒总预算保持；历史版本/失败/负结果不回填或删除。本轮未commit/push。
+
 5B-5/6限定任务已完成：[合同](../docs/gpgpu-prefetch-start-v1.md)、[实现、真实问题与调试](../docs/阶段5B5-5B6实现记录.md)、[原始CSV/JSON与性能证据](../docs/实验记录/阶段5B56/README.md)。完整24层普通六轮48步/诊断8步、当前direct tiny、真实片段/准备生命周期和原129题均通过。参数策略本机TCG中位393.88→306.15秒（约1.2865×）；三轮片段cold46fault、准备后0fault，PRIVATE驻留预取无fault下降亦保留。5B-7/8仍待后续，4.5跳过，未commit/push。下方为历史。
 
 阶段5B-3/4限定门禁已完成：[完整契约](../docs/gpgpu-qwen-full-v1.md)、[实现、真实问题与调试](../docs/阶段5B3-5B4实现记录.md)、[冻结证据](../docs/实验记录/阶段5B34/README.md)。完整原24层，主集合160步、362408次fast dispatch、fallback=0；FP32三prompt三轮及teacher、2GiB混合普通/诊断路径通过。64MiB混合流式诊断曾超时，最终诊断采用4GiB显存/512KiB view，失败与中断记录单列。5B-5/6尚未实施，4.5继续跳过。下方较早进度保留为历史。

@@ -1,0 +1,14 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-runtime'
+cc  -O2 -g -Wall -Wextra -Werror -Iinclude -I../gpgpu-kmd/include/uapi -I../include/uapi -D_GNU_SOURCE tests/gpgpu-bind-failure-test.c -pthread -o gpgpu-bind-failure-test
+./gpgpu-completion-test
+runtime完成单测通过：超时/EINTR/缓存、单叶快路径/多叶错误、长等待与导出失败
+./gpgpu-managed-api-test
+runtime managed契约通过：SYSTEM方向/范围空洞/部分成功/预算查询/缺能力拒绝
+./gpgpu-values-test
+runtime CPU值快照：重定位/独占生命周期/无COPY/接受后EMFILE隔离 PASS
+./gpgpu-legacy-extension-test
+5B56_LEGACY_EXTENSIONS=PASS symbols=3 unsupported=explicit
+./gpgpu-bind-failure-test
+gpgpu-bind-failure-test: tests/gpgpu-bind-failure-test.c:40: main: Assertion `s==(i==0?GPGPU_STATUS_OK:i==1?GPGPU_STATUS_NO_MEMORY:i==2?GPGPU_STATUS_IO:GPGPU_STATUS_TIMEOUT)' failed.
+make: *** [Makefile:31: check] Aborted (core dumped)
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-runtime'

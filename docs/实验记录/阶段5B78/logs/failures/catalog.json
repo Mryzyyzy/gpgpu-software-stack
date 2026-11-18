@@ -1,0 +1,52 @@
+[
+  {
+    "kind": "test-build",
+    "evidence": "gpgpu-5b78-build-recovery.log",
+    "reason": "EMFILE枚举名被系统errno宏替换；修正为ACT_EMFILE，不改产品。"
+  },
+  {
+    "kind": "launch-before-deploy",
+    "evidence": "gpgpu-5b78-recovery-normal-first-runner.log",
+    "reason": "根盘尚未生成，guest未启动；添加部署预检。"
+  },
+  {
+    "kind": "suite-command",
+    "evidence": "gpgpu-5b78-recovery-normal-second.log",
+    "reason": "无参数recovery被多传fragment路径，argc拒绝；入口分支修正。"
+  },
+  {
+    "kind": "product-bug",
+    "evidence": "gpgpu-5b78-recovery-normal-third.log",
+    "reason": "已接受VM_BIND终态ETIMEDOUT漏设runtime LOST，模型Reset可能假成功；产品修复并补8项host/两种guest回归。"
+  },
+  {
+    "kind": "validator-prompt",
+    "evidence": "gpgpu-5b78-recovery-debug-first.log",
+    "reason": "C的11例与16轮全过，但旧runner不识别诊断输出前的shell提示符；保留host失败，最终重跑。"
+  },
+  {
+    "kind": "host-test-expectation",
+    "evidence": "gpgpu-5b78-runtime-all-fixed.log",
+    "reason": "测试按IO期望EIO，而产品公开映射为DEVICE_LOST；修正测试期望。"
+  },
+  {
+    "kind": "host-fixture",
+    "evidence": "gpgpu-5b78-host-alloc-final.log",
+    "reason": "能力查询先于calloc，哨兵device造成测试进程SIGSEGV；此stdout为空，shell信号未重定向进文件，不冒称有栈。增加明确的只读能力查询桩后通过。"
+  },
+  {
+    "kind": "evidence-tool",
+    "evidence": "gpgpu-5b78-qtest-leaves-first-failure.log",
+    "reason": "初版工具误记官方前两题ID；按实际Makefile改device-id/vram-size，逐题保留。"
+  },
+  {
+    "kind": "review-fix-not-observed-oom",
+    "evidence": "../device-final.log",
+    "reason": "g_new0宿主OOM终止风险为源码复审发现；未主动耗尽RAM，用一次性NULL注入验证真实分支/同进程恢复。"
+  },
+  {
+    "kind": "collector-format",
+    "evidence": "gpgpu-5b78-freeze-trial.log",
+    "reason": "sanitizer实际字段是simulations=17，初版collector误要求cases=17；按真实协议修正，不改测试或容限。"
+  }
+]

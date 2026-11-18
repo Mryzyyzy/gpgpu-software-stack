@@ -198,3 +198,9 @@ fast首版tile为一个输出元素，保存输出索引、K、A值、FP32累加
 实现、真实问题和带中文注释的调试命令见[5A-2/3实现记录](阶段5A2-5A3实现记录.md)。
 
 5A-4补充：[新算子语义与接口](gpgpu-operators-v1.md)、[实现和真实问题记录](阶段5A4实现记录.md)。旧5A-2/3数值和历史日志仍保留，未改原快照。
+
+## 宿主执行对象分配失败
+
+replay的固定执行对象含数值scratch，使用可返回NULL的`g_try_new0()`。失败在backend begin/数值访存前经现有队列kernel错误、撤销和ERROR IRQ结束；不会终止整个宿主QEMU，也不自动重放该job。宿主属性`x-exec-alloc-fail-after=-1`默认关闭，0为下次失败一次，N>0为允许N次后失败一次；失败后回到-1，reset不重新注入。这是宿主诊断属性，不增加kernel包/UAPI字段，不改变256KiB上界、step预算或默认后端。
+
+两个后端的0/1计数边界及同进程reset恢复见[设备错误测试](../gpgpu-llm/tests/device_recovery.py)。该测试注入真实NULL分支，未主动耗尽宿主RAM，不把它宣称为一次现场全局OOM。

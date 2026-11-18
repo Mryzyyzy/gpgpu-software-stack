@@ -211,7 +211,12 @@ static gpgpu_status bind_one(gpgpu_buffer *b, bool unmap)
     if (!ret) s = fd < 0 ? status_errno(errno) : fence_wait(fd, UINT64_MAX, NULL);
     if (fd >= 0) close(fd);
     sync_destroy(d, h);
-    if (s == GPGPU_STATUS_DEVICE_LOST) d->lost = true;
+    /* 同步MAP也可能先被接受、再由scheduler/fence报告IO或超时。
+     * 这与准入前ENOMEM不同：不能仅按DEVICE_LOST这一errno分类判断
+     * 是否可复用VA。接受后的失败一律停止此runtime，映射由Close收回；
+     * 原始IO/TIMEOUT仍返回给本次调用，下一次API才报告DEVICE_LOST。 */
+    if ((!ret && s != GPGPU_STATUS_OK) || s == GPGPU_STATUS_DEVICE_LOST)
+        d->lost = true;
     return s;
 }
 /* 调用方持device锁；这里只统计已拥有的物理BO，不统计GPUVA view。 */

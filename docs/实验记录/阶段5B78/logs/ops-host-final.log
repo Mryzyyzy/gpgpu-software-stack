@@ -1,0 +1,33 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+cc -std=c11 -O2 -Wall -Wextra -Werror -D_GNU_SOURCE -I../include/uapi -I../gpgpu-runtime/include tests/stream-plan-test.c ../gpgpu-runtime/gpgpu_runtime.c build/libgpgpu_ops.a -pthread -lm -o build/stream-plan-test
+./build/stream-plan-test
+5A56_PLAN=PASS tile-budget/tail/overflow/closed-lifetime/atomic-failure
+python3 tests/check_stream.py
+5A56_CODEC=PASS 67212
+./build/runtime-range-test
+5A4_RUNTIME_RANGE=PASS
+python3 tests/emit_operator_vectors.py
+5A4_VECTORS=PASS 14 12088
+python3 tests/build_operators.py
+5A4_RV32=PASS {"4": {"name": "rmsnorm", "body_bytes": 392, "body_sha256": "b97e46d4f83a7e51a0e8f12c6199f11326c09c241b7525fd3cf22d45acfd41f2", "stack_upper": 16}, "5": {"name": "rope", "body_bytes": 328, "body_sha256": "f91bb1ff0172af196fe8e712edd9c9ba988a44a60d1c83a515fbc9ff1b5f20fe", "stack_upper": 16}, "6": {"name": "softmax", "body_bytes": 1124, "body_sha256": "7a918ca4a588a7ba344e267a9f76468aef7a86b684f39ae071158cdbaf318971", "stack_upper": 32}, "7": {"name": "qk", "body_bytes": 636, "body_sha256": "33fdfdb4739d059cbe6ab3ee830c4d7bc317e9745f0783ec8ae92ebba505d5d1", "stack_upper": 64}, "8": {"name": "pv", "body_bytes": 392, "body_sha256": "67f4858af2b58a56fcbc678adbff94a07969f6b97f1f8d780cc34abf34806af2", "stack_upper": 32}, "9": {"name": "mlp", "body_bytes": 980, "body_sha256": "dadf12d411e528382e22da8e10bb4f87b4f0d6e16f1abe95bc16d5d9fccf128e", "stack_upper": 32}, "10": {"name": "embedding", "body_bytes": 180, "body_sha256": "ef026c4458fab8bd7202f326bdb52af6f931087d6d015be76fc7469184b39dcf", "stack_upper": 0}, "11": {"name": "lm-head", "body_bytes": 220, "body_sha256": "eb77032b19e03f068f1af5ee7cc419cbadc01346a7550e3466b5b3e7bf04c4d2", "stack_upper": 0}, "12": {"name": "argmax", "body_bytes": 208, "body_sha256": "92d901c1024d7b319b25e6204ba37c708ef804c246acd56ea5a892d1c0482056", "stack_upper": 0}}
+python3 tests/build_stream.py
+5A56_RV32=PASS {"14": {"name": "qmat", "body_bytes": 1156, "body_sha256": "2a52eaac152a79397564bcfdfb47768a7d3751f8668cc072e782dae814d3993e", "stack_upper": 96}, "15": {"name": "online", "body_bytes": 1748, "body_sha256": "8492e33859fd19cb09c150c72de48f8452dddd0121247ec081c2aaadb98c7cd3", "stack_upper": 640}, "16": {"name": "gate", "body_bytes": 516, "body_sha256": "5c2c1ee826d4e7611756e5b407d0e1c945a87197d4af975c1fbf3a98f7e5af71", "stack_upper": 0}, "17": {"name": "silu", "body_bytes": 480, "body_sha256": "744864233de70023ab7d62dc5eabdd4367379b9fb51f953103780bc6ab3a578e", "stack_upper": 0}, "18": {"name": "multiply", "body_bytes": 132, "body_sha256": "ffc06afab05441ac8d6eaed413a54f2f4d680577fd4fbacee2d4812835f0b2ab", "stack_upper": 0}, "19": {"name": "argmax_merge", "body_bytes": 232, "body_sha256": "25d6e7028a6daf1bfd56cebc7090047508008464f65d3503a6545f4859ac8ad7", "stack_upper": 0}}
+python3 tests/build_kernels.py
+RV32_PACKAGES=PASS stack=0
+RV32_MATH=PASS stack=0 whitelist=checked
+RV32_TOOLCHAIN_LOCK=PASS
+./build/math-contract-test
+5A23_CONTRACT=PASS
+cmp ../include/compute/gpgpu_stream_abi.h ../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_stream_abi.h
+cmp ../include/compute/gpgpu_stream_bodies.h ../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_stream_bodies.h
+cmp ../include/compute/gpgpu_operator_abi.h ../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_operator_abi.h
+cmp ../include/compute/gpgpu_kernel_abi.h ../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_kernel_abi.h
+cmp ../include/hw/gpgpu_abi_v7.h ../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_abi_v7.h
+./build/contract-test
+5A1_CONTRACT=PASS
+./build/emit-package > build/demo-add1.bin
+python3 tests/check_formats.py
+5A1_FORMATS=PASS
+5A1_PACKAGE_BYTES=PASS
+5A23_REGISTRY=PASS complete-bytes
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'

@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/运行阶段5B78验收.py", line 120, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/运行阶段5B78验收.py", line 115, in main
+    try:result=validate(text,a.suite,a.diagnostic)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/运行阶段5B78验收.py", line 15, in validate
+    assert re.findall(r'^5B78_SUITE_RESULT=(\d+)$',text,re.M)==['0']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

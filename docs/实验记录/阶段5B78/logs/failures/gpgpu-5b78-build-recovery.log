@@ -1,0 +1,26 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm'
+make -C ../gpgpu-ops all
+make[1]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+cc -I../gpgpu-runtime/include -I../include/uapi -D_GNU_SOURCE -std=c11 -O2 -Wall -Wextra -Werror tests/gpgpu-llm-recovery.c llm.c layout.c asset.c qwen_asset.c hash.c qwen_storage.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/build/libgpgpu_ops.a -pthread -lm -o build/gpgpu-llm-recovery
+In file included from /usr/include/asm-generic/errno.h:5,
+                 from /usr/include/x86_64-linux-gnu/asm/errno.h:1,
+                 from /usr/include/linux/errno.h:1,
+                 from /usr/include/x86_64-linux-gnu/bits/errno.h:26,
+                 from /usr/include/errno.h:28,
+                 from tests/gpgpu-llm-recovery.c:7:
+tests/gpgpu-llm-recovery.c:92:51: error: expected identifier before numeric constant
+   92 | enum action { DROP_IRQ,BAD_DESC,HANG,RESET,UNBIND,EMFILE,CALLBACK };
+      |                                                   ^~~~~~
+tests/gpgpu-llm-recovery.c: In function ‘trigger’:
+tests/gpgpu-llm-recovery.c:109:19: error: ‘CALLBACK’ undeclared (first use in this function)
+  109 |     if(t->action==CALLBACK)return GPGPU_STATUS_IO;
+      |                   ^~~~~~~~
+tests/gpgpu-llm-recovery.c:109:19: note: each undeclared identifier is reported only once for each function it appears in
+tests/gpgpu-llm-recovery.c: In function ‘failure’:
+tests/gpgpu-llm-recovery.c:138:20: error: ‘CALLBACK’ undeclared (first use in this function)
+  138 |         if(action==CALLBACK){OK(gpgpuLlmReset(m));compare_step(m,0,&token);}
+      |                    ^~~~~~~~
+make: *** [Makefile:64: build/gpgpu-llm-recovery] Error 1
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm'

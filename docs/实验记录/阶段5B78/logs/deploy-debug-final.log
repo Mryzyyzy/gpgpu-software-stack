@@ -1,0 +1,9 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'
+make -C "/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug" M="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel" MO="/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b78/module-debug" modules
+make[1]: Entering directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug'
+make[2]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b78/module-debug'
+make[2]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b78/module-debug'
+make[1]: Leaving directory '/home/yzy/work/gpgpu/linux-7.2/build-gpgpu-4b0-debug'
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel'
+1230e8cd8bbd3d52842a01874e5528d4a343115e1f319beeabdabc96728517b7  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b78/rootfs-debug.ext2
+866e3b54637916841b0155b1a46007d49ce0cad58ce99f2098b7a70c5e695456  /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b78/module-debug/gpgpu_accel.ko

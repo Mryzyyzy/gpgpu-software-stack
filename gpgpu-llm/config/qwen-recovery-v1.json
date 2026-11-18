@@ -1,0 +1,13 @@
+{
+  "format": "gpgpu-qwen-recovery-v1",
+  "scope": "5B-7/8; real guest failure recovery plus immutable prior numerical evidence",
+  "guest_timeout_seconds": 1800,
+  "stress_rounds": 16,
+  "stress_tokens_per_round": 8,
+  "guest_ram_bytes": 2147483648,
+  "vram_bytes": 67108864,
+  "numerical_tolerance": "unchanged tiny 1e-3 + 1e-3*abs(double oracle); full Qwen historical frozen thresholds",
+  "vortex": "skipped by user; not passed",
+  "policy": "no silent skip; historical manifests/log bytes read-only; new run identity before launch",
+  "full_guest_timeout_seconds": 7200
+}

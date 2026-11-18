@@ -1,0 +1,25 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm'
+make -C ../gpgpu-ops all
+make[1]: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-ops'
+python3 -B tests/test_qwen_full_assets.py
+test_00_manifest_identity_and_wire_layout (__main__.QwenFullAssetsTest.test_00_manifest_identity_and_wire_layout) ... ok
+test_01_real_c_accepts_all_24_layers_and_v1_prefix (__main__.QwenFullAssetsTest.test_01_real_c_accepts_all_24_layers_and_v1_prefix) ... ok
+test_02_sparse_control_distinguishes_open_from_verify (__main__.QwenFullAssetsTest.test_02_sparse_control_distinguishes_open_from_verify) ... ok
+test_03_header_profile_and_metadata_hash (__main__.QwenFullAssetsTest.test_03_header_profile_and_metadata_hash) ... ok
+test_04_dtype_shape_names_and_duplicates (__main__.QwenFullAssetsTest.test_04_dtype_shape_names_and_duplicates) ... ok
+test_05_tensor_offsets_lengths_overlap_and_padding (__main__.QwenFullAssetsTest.test_05_tensor_offsets_lengths_overlap_and_padding) ... ok
+test_06_scale_metadata_boundaries (__main__.QwenFullAssetsTest.test_06_scale_metadata_boundaries) ... ok
+test_07_truncation_and_trailing_bytes (__main__.QwenFullAssetsTest.test_07_truncation_and_trailing_bytes) ... ok
+test_08_real_tensor_and_scale_hash_failures (__main__.QwenFullAssetsTest.test_08_real_tensor_and_scale_hash_failures) ... ok
+test_09_rehashed_nonfinite_weights_and_invalid_scales (__main__.QwenFullAssetsTest.test_09_rehashed_nonfinite_weights_and_invalid_scales) ... ok
+test_10_v1_metadata_contract_remains_strict (__main__.QwenFullAssetsTest.test_10_v1_metadata_contract_remains_strict) ... ok
+test_11_ranked_mixed_requires_at_least_one_int4 (__main__.QwenFullAssetsTest.test_11_ranked_mixed_requires_at_least_one_int4) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 62.281s
+
+OK
+5B34_ASSET_GATE=PASS c_accept=7 malformed=142 v1=PASS
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm'

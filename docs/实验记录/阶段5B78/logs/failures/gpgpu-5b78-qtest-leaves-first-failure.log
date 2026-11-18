@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/tools/qwen_qtest_evidence.py", line 43, in <module>
+    collect(p.parse_args().output_dir)
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/tools/qwen_qtest_evidence.py", line 26, in collect
+    raw = path.read_bytes()
+          ^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1021, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/gpgpu-pci-config.log'

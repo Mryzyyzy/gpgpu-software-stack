@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/收集阶段5B78证据.py", line 172, in <module>
+    main()
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/收集阶段5B78证据.py", line 168, in main
+    a=p.parse_args();freeze(a.run_dir.resolve(),a.output.resolve())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/收集阶段5B78证据.py", line 109, in freeze
+    raise ValueError(f'host门禁不完整：{name}')
+ValueError: host门禁不完整：sanitizer-final.log

@@ -1,0 +1,8 @@
+test_incomplete_current_gate_never_publishes (__main__.EvidenceIntegrity.test_incomplete_current_gate_never_publishes) ... ok
+test_missing_wrong_size_and_escape (__main__.EvidenceIntegrity.test_missing_wrong_size_and_escape) ... ok
+test_raw_bytes_and_legacy_formats (__main__.EvidenceIntegrity.test_raw_bytes_and_legacy_formats) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.054s
+
+OK

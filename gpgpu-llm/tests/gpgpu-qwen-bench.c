@@ -47,7 +47,11 @@ static void observe(void *opaque,unsigned bucket,int enter)
 }
 int main(int argc,char **argv)
 {
-    setvbuf(stdout,NULL,_IOLBF,0);REQUIRE(argc==2||(argc==3&&!strcmp(argv[2],"--diagnostic")));
+    /* --single只选择一轮direct，内核是否启用KASAN由host单独证明。
+     * 总验收可在普通/诊断两类guest使用同一入口，避免把轮数误当内核身份。
+     * 保留--diagnostic旧拼法以便复现5B56；两者都不改变数学/参考或8步。 */
+    setvbuf(stdout,NULL,_IOLBF,0);REQUIRE(argc==2||(argc==3&&
+        (!strcmp(argv[2],"--diagnostic")||!strcmp(argv[2],"--single"))));
     unsigned rounds=argc==3?1:6;const unsigned order[]={0,1,1,0,0,1};
     char path[1024],error[128];REQUIRE(snprintf(path,sizeof(path),"%s/model.gpq",argv[1])<(int)sizeof(path));
     uint64_t begin=clock_ns();gpgpu_qwen_archive *a=NULL;REQUIRE(!gpgpuQwenOpen(path,&a,error,sizeof(error)));

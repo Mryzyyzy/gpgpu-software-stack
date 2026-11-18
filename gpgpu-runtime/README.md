@@ -117,3 +117,9 @@ SYSTEM/PRIVATE仅选驻留策略，新flag不永久pin；Wait后才读取结果�
 
 共用头的新LaunchValues/LaunchManagedStart/GetRuntimeProfile在legacy也提供可链接符号，但明确返回INVALID。
 `gpgpu-legacy-extension-test`只检查这个后端契约；它不充当真实旧cdev的GPU功能测试。
+
+### VM_BIND接受后的错误与LOST
+
+同步MAP/UNMAP也经过异步scheduler/fence。ioctl准入前的ENOMEM/ENOSPC没有接受任务，保留原状态并返回NO_MEMORY；ioctl成功后出现错误fence、终态超时或完成fd导出失败，则保留本次错误并把runtime置为LOST。下一次调用拒绝，必须Close/Open重建；不能通过模型逻辑Reset复用可能不可信的映射。有限Wait到期但任务仍在途则继续保活job/fd/临时BO，不当作终态释放。
+
+回归：[8项真实bind_one边界](tests/gpgpu-bind-failure-test.c)、[真实guest的模型错误/恢复](../gpgpu-llm/tests/gpgpu-llm-recovery.c)，问题定位见[5B-7/8记录](../docs/阶段5B7-5B8实现记录.md)。

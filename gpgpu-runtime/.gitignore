@@ -6,3 +6,5 @@ gpgpu-completion-test
 /gpgpu-managed-test
 /gpgpu-values-test
 /gpgpu-legacy-extension-test
+
+/gpgpu-bind-failure-test

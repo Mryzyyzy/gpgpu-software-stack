@@ -28,6 +28,7 @@ check: gpgpu-completion-test gpgpu-managed-api-test gpgpu-values-test gpgpu-lega
 	./gpgpu-managed-api-test
 	./gpgpu-values-test
 	./gpgpu-legacy-extension-test
+	./gpgpu-bind-failure-test
 
 gpgpu-legacy-extension-test: tests/gpgpu-legacy-extension-test.c gpgpu_runtime_legacy.c include/gpgpu.h
 	$(CC) $(CFLAGS) -DGPGPU_RUNTIME_LEGACY $< gpgpu_runtime_legacy.c $(LDLIBS) -o $@
@@ -49,8 +50,13 @@ gpgpu-smoke: gpgpu_runtime_$(TRANSPORT).o tests/gpgpu-smoke.c include/gpgpu.h
 	$(CC) $(CFLAGS) $< tests/gpgpu-smoke.c $(LDLIBS) -o $@
 
 clean:
-	rm -f gpgpu_runtime.o gpgpu_runtime_accel.o gpgpu_runtime_legacy.o gpgpu-smoke gpgpu-completion-test gpgpu-managed-api-test gpgpu-managed-test gpgpu-values-test gpgpu-legacy-extension-test
+	rm -f gpgpu_runtime.o gpgpu_runtime_accel.o gpgpu_runtime_legacy.o gpgpu-smoke gpgpu-completion-test gpgpu-managed-api-test gpgpu-managed-test gpgpu-values-test gpgpu-legacy-extension-test gpgpu-bind-failure-test
 
 # 检查公开managed接口的错误/部分成功契约；真实迁移仍须guest。
 gpgpu-managed-api-test: tests/gpgpu-managed-api-test.c gpgpu_runtime.c include/gpgpu.h ../include/uapi/drm/gpgpu_accel.h
 	$(CC) $(CFLAGS) $< $(LDLIBS) -o $@
+
+# 已接受VM_BIND的错误fence必须终止runtime；ENOMEM准入拒绝允许调用方重试。
+gpgpu-bind-failure-test: tests/gpgpu-bind-failure-test.c gpgpu_runtime.c include/gpgpu.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) $< -pthread -o $@
+check: gpgpu-bind-failure-test

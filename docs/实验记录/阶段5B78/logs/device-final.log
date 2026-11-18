@@ -1,0 +1,16 @@
+5B78_DEVICE case=exec-alloc-builtin same_process_reset=1 PASS
+5B78_DEVICE case=exec-alloc-fast same_process_reset=1 PASS
+5B78_DEVICE case=exec-alloc-after-one-builtin same_process_reset=1 PASS
+5B78_DEVICE case=exec-alloc-after-one-fast same_process_reset=1 PASS
+REPLAY k PASS
+REPLAY output PASS
+REPLAY package PASS
+REPLAY args PASS
+REPLAY permission PASS
+REPLAY reset PASS
+REPLAY abort PASS
+REPLAY timeout PASS
+REPLAY bad-dma PASS
+REPLAY bad-dma-output PASS
+REPLAY revoke-permission stale-token PASS
+5B78_DEVICE_TOTAL=PASS

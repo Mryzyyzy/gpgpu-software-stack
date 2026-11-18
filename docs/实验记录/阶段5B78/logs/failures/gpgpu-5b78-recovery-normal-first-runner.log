@@ -1,0 +1,10 @@
+cp: cannot stat '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b78/rootfs.ext2': No such file or directory
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/运行阶段5B78验收.py", line 120, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/scripts/运行阶段5B78验收.py", line 54, in main
+    subprocess.run(['cp','--reflink=auto',str(DEST/f'rootfs{suffix}.ext2'),str(disk/'rootfs.ext2')],check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['cp', '--reflink=auto', '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b78/rootfs.ext2', '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/build/5b78/runs/gpgpu-5b78-recovery-normal-first-eeeeb53c5a48/rootfs.ext2']' returned non-zero exit status 1.

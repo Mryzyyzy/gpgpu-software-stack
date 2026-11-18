@@ -1,0 +1,15 @@
+{
+  "format": "gpgpu-stage5-evidence-lock-v1",
+  "policy": "historical manifests and raw evidence read-only; source hashes are historical, not current source pass claims",
+  "stages": {
+    "阶段5P": "6efa5e1f7b119b17b57329c36ba16e41478deea4ae3ba5eb1e74f3eec2df3996",
+    "阶段5A1": "ab5f82ec7ce0958dbeeda0fd337bee08f0aba19db467ad106f7b3cc224b05307",
+    "阶段5A2-5A3": "04e1a94591bd0b59f32c01422456ad8c8476632dfbe27a51ee17cefce798132a",
+    "阶段5A4": "d578015e457eb59033a140ab3120cd9aaa20a6b11570cd998dec59bce4e1a686",
+    "阶段5A56": "ec97a40b2e3a1508af8fccd552b415e089b283e0bc54113a39a9e3725622c093",
+    "阶段5A78": "0240c8ce1a9bbc85770f7075e834ea178a2ec9789a9d83fae8873d466e472a97",
+    "阶段5B12": "170987d197e46e0579a2c14d8a0a57c26b4eb9eebea579f18cbfc3c253eeca45",
+    "阶段5B34": "fa68c9ecc5f196f170e0daf838475d98799867ae2b76b3bc2178f16c6b518b81",
+    "阶段5B56": "aa210c50f495f5053c5d9c99654ed6b9f134b27d93a72b0156461be1b603a3f4"
+  }
+}

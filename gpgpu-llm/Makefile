@@ -6,7 +6,7 @@ OPS := ../gpgpu-ops
 HEADERS := $(wildcard include/*.h ../gpgpu-ops/include/*.h ../include/compute/*.h) qwen_storage.h
 SOURCES := llm.c layout.c asset.c qwen_asset.c hash.c qwen_storage.c
 RUNTIME := ../gpgpu-runtime/gpgpu_runtime.c
-all: build/libgpgpu_llm.a build/asset-test build/gpgpu-tiny-test build/qwen-asset-test build/gpgpu-qwen-test build/gpgpu-qwen-full build/gpgpu-qwen-managed build/gpgpu-qwen-bench build/gpgpu-prefetch-start-life build/gpgpu-direct-tiny-test
+all: build/libgpgpu_llm.a build/asset-test build/gpgpu-tiny-test build/qwen-asset-test build/gpgpu-qwen-test build/gpgpu-qwen-full build/gpgpu-qwen-managed build/gpgpu-qwen-bench build/gpgpu-prefetch-start-life build/gpgpu-direct-tiny-test build/gpgpu-llm-recovery
 build:
 	mkdir -p $@
 $(OPS)/build/libgpgpu_ops.a: FORCE
@@ -26,9 +26,12 @@ build/gpgpu-qwen-test: tests/gpgpu-qwen-test.c $(SOURCES) $(RUNTIME) $(OPS)/buil
 check: all
 	python3 tools/tiny_reference.py
 	./build/asset-test build/tiny-1.bin
+	./build/llm-allocation-test build/tiny-1.bin
 	python3 tests/test_acceptance.py
 	python3 tests/test_qwen_full_acceptance.py
 	python3 -B tests/test_qwen_performance.py
+	python3 -B tests/test_qwen_recovery_acceptance.py
+	python3 -B tests/test_stage5_evidence.py
 	python3 -B tests/test_qwen_full_fixture.py
 .PHONY: all check
 
@@ -58,3 +61,12 @@ build/gpgpu-qwen-managed build/gpgpu-qwen-bench build/gpgpu-prefetch-start-life 
 # 两个入口复用既有oracle的C源码，变更oracle也须重编；不把它再次独立链接。
 build/gpgpu-qwen-bench: tests/gpgpu-qwen-full.c
 build/gpgpu-direct-tiny-test: tests/gpgpu-tiny-test.c
+
+# 模型级故障/恢复使用真实runtime；同一源码部署普通与诊断guest。
+build/gpgpu-llm-recovery: tests/gpgpu-llm-recovery.c $(SOURCES) $(RUNTIME) $(OPS)/build/libgpgpu_ops.a $(HEADERS) | build
+	$(CC) $(CPPFLAGS) $(CFLAGS) $< $(SOURCES) $(RUNTIME) $(OPS)/build/libgpgpu_ops.a -pthread -lm -o $@
+
+# 仅在独立测试ELF链接时替换calloc，不向产品API添加分配故障开关。
+build/llm-allocation-test: tests/llm-allocation-test.c $(SOURCES) $(RUNTIME) $(OPS)/build/libgpgpu_ops.a $(HEADERS) | build
+	$(CC) $(CPPFLAGS) $(CFLAGS) $< $(SOURCES) $(RUNTIME) $(OPS)/build/libgpgpu_ops.a -Wl,--wrap=calloc,--wrap=gpgpuGetComputeInfo -pthread -lm -o $@
+check: build/llm-allocation-test
