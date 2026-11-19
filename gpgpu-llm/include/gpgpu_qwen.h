@@ -34,6 +34,10 @@ typedef struct gpgpu_qwen_options {
     uint32_t flags,reserved;       /* 本版本必须为零，避免静默接受未来语义。 */
 } gpgpu_qwen_options;
 gpgpu_status gpgpuLlmCreateFull(gpgpu_device *,gpgpu_qwen_archive *,const gpgpu_qwen_options *,gpgpu_llm_model **);
+/* 阶段6可选调度优化：每个query只访问因果可见KV前缀。默认关闭，保留
+ * 原Base/完整Tk基线；仅完整模型支持，调用方须在已完成step边界串行设置。
+ * 带逐张量tap时仍采用原完整Tk形状，便于直接比较既有诊断参考。 */
+gpgpu_status gpgpuLlmCausalBounds(gpgpu_llm_model *,int enable);
 /* GPU局部argmax+GPU merge选出全词表token，平分选小ID。CPU下载logits仅
  * 用于有限性/独立对照；不以CPU top1覆盖next。失败不发布KV有效长度。 */
 gpgpu_status gpgpuLlmGenerateStep(gpgpu_llm_model *,const uint32_t *,uint32_t,

@@ -1,0 +1,28 @@
+{
+  "captured_unix_ns": 1794994011243922334,
+  "scope": "本次构建使用的工具链环境补充；捕获于编译之后，不冒充早期run启动字段。",
+  "cross_version": "x86_64-buildroot-linux-gnu-gcc.br_real (Buildroot 2025.02) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "host_cc_version": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "compiler_files": {
+    "/home/yzy/work/gpgpu/buildroot-2025.02/output/host/bin/x86_64-buildroot-linux-gnu-gcc": {
+      "sha256": "1f426d0b293111a164724163ecedf569b10d46fcd3b81110b807ec5d56a31d5e",
+      "mtime_unix_ns": 1789577008176084629
+    },
+    "/home/yzy/work/gpgpu/buildroot-2025.02/output/host/bin/x86_64-buildroot-linux-gnu-gcc.br_real": {
+      "sha256": "a278fefbf43b87dd1acd6cdbad9e82317b25998bc1998e3ea37884ed2180131f",
+      "mtime_unix_ns": 1789577364290145560
+    }
+  },
+  "kernel_compiler_config": {
+    "build-gpgpu-4b0": [
+      "CONFIG_CC_VERSION_TEXT=\"gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\"",
+      "CONFIG_GCC_VERSION=130300",
+      "CONFIG_CLANG_VERSION=0"
+    ],
+    "build-gpgpu-4b0-debug": [
+      "CONFIG_CC_VERSION_TEXT=\"gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\"",
+      "CONFIG_GCC_VERSION=130300",
+      "CONFIG_CLANG_VERSION=0"
+    ]
+  }
+}

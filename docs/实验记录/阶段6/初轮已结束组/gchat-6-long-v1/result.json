@@ -1,0 +1,8 @@
+{
+  "status": "FAIL",
+  "reason": "TIMEOUT",
+  "budget_seconds": 14400,
+  "elapsed_seconds": 14400.303091846989,
+  "numerical_pass": false,
+  "note": "旧runner finally结束QEMU时exit_code=0，不代表数值组通过；见queue traceback与guest日志。"
+}

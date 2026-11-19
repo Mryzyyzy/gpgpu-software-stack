@@ -1,0 +1,13 @@
+{
+  "expected_failure": true,
+  "returncode": -6,
+  "meaning": "旧worker终态先清busy，定向暂停于state发布之前时，旧epoch请求被错误准入",
+  "worker_sha256": "47fc7d658d508da0988ca2fc3726e8f908a289c1ec791b455aae17ddc45a4c4e",
+  "harness_sha256": "40332ea28275dc6f41999f98dbcd4463e7a8725c84b8b03104bfde9f1d6caae6",
+  "retained_source_directory": "gpgpu-chat/build/6-chat/review",
+  "cpu_affinity": [
+    15
+  ],
+  "compile_seconds": 0.246542297,
+  "scope": "轻量host定向旧实现复现，无新增GPU VM；不修改正式性能组源码/ELF"
+}

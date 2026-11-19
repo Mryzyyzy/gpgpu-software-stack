@@ -1,0 +1,6 @@
+{
+  "saved_after_launch": true,
+  "sha256": "a7dc19d1b32ad1c0a28e96075e42e7e77182989ca035ef7bee36b63715948c75",
+  "matches_launch_artifact": true,
+  "method": "sparse-copy EXDEV fallback"
+}

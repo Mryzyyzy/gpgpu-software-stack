@@ -1,0 +1,27 @@
+TAP version 13
+# random seed: R02S60deff3acf109019b204e508bb863a93
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-2440746.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-2440746.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-maint tests
+# Start of gpgpu-maint-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-2440746.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-2440746.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=07.0,experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-maint/gpgpu-maint-tests/cap-and-page-dma
+ok 2 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-maint/gpgpu-maint-tests/device-vram-xor
+ok 3 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-maint/gpgpu-maint-tests/bounds-and-no-partial-write
+ok 4 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-maint/gpgpu-maint-tests/bus-master-gate
+qemu-system-riscv64: warning: Blocked re-entrant IO on MemoryRegion: gpgpu-ctrl at addr: 0x818
+ok 5 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-maint/gpgpu-maint-tests/self-mmio-reentrancy
+ok 6 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-maint/gpgpu-maint-tests/paused-compute-independent-maint
+# End of gpgpu-maint-tests tests
+# End of gpgpu-maint tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..6

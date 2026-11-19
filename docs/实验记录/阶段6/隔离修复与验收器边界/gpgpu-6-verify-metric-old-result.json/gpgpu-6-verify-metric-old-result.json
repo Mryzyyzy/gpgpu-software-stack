@@ -1,0 +1,7 @@
+{
+  "expected_failure": true,
+  "returncode": -6,
+  "before_sha256": "d6343d88f13aee55ca86657888a52330d662d616a612956e40c8904c3e7c8098",
+  "after_sha256": "816f8bead614c45c5badc7e5e0203a04b457e72fd50626a6466322faa9ed43b5",
+  "scope": "host验收器全零向量负例；并非观测到真实模型产生NaN"
+}

@@ -1,0 +1,7 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat'
+mkdir -p "build/final-sanitizer"
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O1 -g -Wall -Wextra -Werror -fno-omit-frame-pointer -fno-pie -no-pie -fsanitize=address,undefined worker.c tests/engine_fake.c ../gpgpu-llm/hash.c -pthread -lm -o "build/final-sanitizer/worker-fake"
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O1 -g -Wall -Wextra -Werror -fno-omit-frame-pointer -fno-pie -no-pie -fsanitize=address,undefined -ffunction-sections -fdata-sections tests/attention-bounds-test.c -Wl,--gc-sections -pthread -lm -o "build/final-sanitizer/attention-bounds-test"
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O1 -g -Wall -Wextra -Werror -fno-omit-frame-pointer -fno-pie -no-pie -fsanitize=address,undefined tests/worker-publication-test.c ../gpgpu-llm/hash.c -pthread -lm -o "build/final-sanitizer/worker-publication-test"
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O1 -g -Wall -Wextra -Werror -fno-omit-frame-pointer -fno-pie -no-pie -fsanitize=address,undefined tests/verify-metric-test.c ../gpgpu-llm/hash.c -pthread -lm -o "build/final-sanitizer/verify-metric-test"
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat'

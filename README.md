@@ -1,5 +1,8 @@
 # gpgpu-software-stack
 
+2026-11-19：阶段6已完成：[常驻文字问答入口](gpgpu-chat/README.md)、[协议契约](docs/gpgpu-chat-v1.md)、[实现与真实问题](docs/阶段6实现记录.md)、[学习报告](项目总结文档/阶段6任务总结报告.md)。真实四问/三轮/取消恢复、完整256输入、三策略各三轮性能、32项host/sanitizer及最终真实tiny诊断通过；默认首token本机中位数约890秒。原129题通过，QEMU/KMD本轮未改，4.5跳过；下方为历史。
+
+
 2026-11-18：[阶段5A–5B整阶段复审](docs/阶段5A-5B复审记录.md)与[7组当前证据](docs/实验记录/阶段5复审/README.md)。修复统计区间闭合、长prefill的norm/RoPE预算，减少pack重复清零并补中文注释。129QTest、host/sanitizer、普通/诊断长行/tiny/恢复及正常完整24层8步通过；容量256与完整256-token长prompt端到端压力分开，后者未新增实测。未commit/push。
 
 2026-11-17：**5A/5B限定阶段任务完成，4.5按用户要求跳过。** 新增[5B-7/8实现、真实问题与调试](docs/阶段5B7-5B8实现记录.md)、[普通/真实诊断14组当前证据](docs/实验记录/阶段5B78/README.md)及[整阶段学习报告](项目总结文档/阶段5A-5B任务总结报告.md)。当前完整24层mixed正常/诊断各8步、20824fast/fallback0；模型恢复各11例和128token压力、旧链路、129QTest通过；历史9阶段527份证据只读核验。统一入口`gpgpu-llm/scripts/运行阶段5B验收.sh`无skip，保存源码/实际根盘产物与失败。未commit/push；下方进度保留为历史。

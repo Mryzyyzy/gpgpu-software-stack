@@ -1,0 +1,393 @@
+{
+  "format": "gpgpu-qwen-precision-ranking-v1",
+  "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "reference_source": {
+    "tag": "v4.46.3",
+    "commit": "052e652d6d53c2b26ffde87e039b723949a53493",
+    "modeling_qwen2_sha256": "4568d588b45dd28152d97c37300a5e227589bc70b9fef5224af29977ecf6abdc"
+  },
+  "calibration_utf8": "In a computer, data is processed by instructions. Parallel processors can perform many independent calculations.",
+  "calibration_tokens": [
+    641,
+    264,
+    6366,
+    11,
+    821,
+    374,
+    15233,
+    553,
+    11221,
+    13,
+    49272,
+    36586,
+    646,
+    2736,
+    1657,
+    9489,
+    28117,
+    13
+  ],
+  "selection_rule": "按独立校准文本单矩阵INT4导致的最终logits cosine距离从小到大排序；组合仍过原质量门禁",
+  "ranking": [
+    {
+      "tensor": "model.layers.1.mlp.gate_proj.weight",
+      "cosine_distance": 3.095834312094592e-05,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.0.mlp.gate_proj.weight",
+      "cosine_distance": 3.826551959462687e-05,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.7.mlp.gate_proj.weight",
+      "cosine_distance": 3.8986854665745696e-05,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.8.mlp.gate_proj.weight",
+      "cosine_distance": 4.600058193504619e-05,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.13.mlp.down_proj.weight",
+      "cosine_distance": 5.801399191884826e-05,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.14.mlp.down_proj.weight",
+      "cosine_distance": 6.65279339469027e-05,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.13.mlp.gate_proj.weight",
+      "cosine_distance": 6.757173817961704e-05,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.8.mlp.down_proj.weight",
+      "cosine_distance": 7.534461763436529e-05,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.4.mlp.down_proj.weight",
+      "cosine_distance": 7.535518424217624e-05,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.11.mlp.gate_proj.weight",
+      "cosine_distance": 7.637594454534824e-05,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.11.mlp.down_proj.weight",
+      "cosine_distance": 7.701541017035574e-05,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.6.mlp.down_proj.weight",
+      "cosine_distance": 9.691607964257276e-05,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.11.mlp.up_proj.weight",
+      "cosine_distance": 9.708689842358176e-05,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.7.mlp.down_proj.weight",
+      "cosine_distance": 9.723592250288071e-05,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.6.mlp.gate_proj.weight",
+      "cosine_distance": 9.919249936529706e-05,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.2.mlp.gate_proj.weight",
+      "cosine_distance": 9.981724013197191e-05,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.12.mlp.gate_proj.weight",
+      "cosine_distance": 0.00010040905045838322,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.0.mlp.down_proj.weight",
+      "cosine_distance": 0.00010428799668693589,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.4.mlp.up_proj.weight",
+      "cosine_distance": 0.00010724715444876409,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.2.mlp.up_proj.weight",
+      "cosine_distance": 0.0001145765862218262,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.18.mlp.up_proj.weight",
+      "cosine_distance": 0.00011577787854955002,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.5.mlp.gate_proj.weight",
+      "cosine_distance": 0.00011869308420198177,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.17.mlp.gate_proj.weight",
+      "cosine_distance": 0.0001213160309009309,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.10.mlp.up_proj.weight",
+      "cosine_distance": 0.00012166709918970398,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.18.mlp.gate_proj.weight",
+      "cosine_distance": 0.00012363614370425324,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.10.mlp.down_proj.weight",
+      "cosine_distance": 0.00012871059933761142,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.7.mlp.up_proj.weight",
+      "cosine_distance": 0.00013388862611607433,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.15.mlp.down_proj.weight",
+      "cosine_distance": 0.0001370388228729702,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.14.mlp.up_proj.weight",
+      "cosine_distance": 0.000137066781662587,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.9.mlp.down_proj.weight",
+      "cosine_distance": 0.000138772064962156,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.12.mlp.down_proj.weight",
+      "cosine_distance": 0.00013964497799667797,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.14.mlp.gate_proj.weight",
+      "cosine_distance": 0.0001441504168633312,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.17.mlp.down_proj.weight",
+      "cosine_distance": 0.0001443833358258928,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.15.mlp.gate_proj.weight",
+      "cosine_distance": 0.00014468164373770964,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.12.mlp.up_proj.weight",
+      "cosine_distance": 0.00014593824625019902,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.22.mlp.gate_proj.weight",
+      "cosine_distance": 0.00015465585778495772,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.1.mlp.up_proj.weight",
+      "cosine_distance": 0.00015760901226313795,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.9.mlp.gate_proj.weight",
+      "cosine_distance": 0.00015920068454289282,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.13.mlp.up_proj.weight",
+      "cosine_distance": 0.0001824313785815379,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.16.mlp.down_proj.weight",
+      "cosine_distance": 0.0001899458040409696,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.4.mlp.gate_proj.weight",
+      "cosine_distance": 0.0002010559071659035,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.18.mlp.down_proj.weight",
+      "cosine_distance": 0.00020213418496506375,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.20.mlp.gate_proj.weight",
+      "cosine_distance": 0.00020914392754423083,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.8.mlp.up_proj.weight",
+      "cosine_distance": 0.00022726863310884582,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.17.mlp.up_proj.weight",
+      "cosine_distance": 0.0002392798753234615,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.9.mlp.up_proj.weight",
+      "cosine_distance": 0.0002430903775806348,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.5.mlp.down_proj.weight",
+      "cosine_distance": 0.000245207888769583,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.3.mlp.gate_proj.weight",
+      "cosine_distance": 0.00024651518008089734,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.5.mlp.up_proj.weight",
+      "cosine_distance": 0.0002517906311310103,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.19.mlp.down_proj.weight",
+      "cosine_distance": 0.00026037440015491686,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.16.mlp.gate_proj.weight",
+      "cosine_distance": 0.0002662051182502623,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.10.mlp.gate_proj.weight",
+      "cosine_distance": 0.0002711444616234626,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.0.mlp.up_proj.weight",
+      "cosine_distance": 0.0002735096540541493,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.21.mlp.gate_proj.weight",
+      "cosine_distance": 0.00028646099100826383,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.23.mlp.gate_proj.weight",
+      "cosine_distance": 0.0002996380426563139,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.15.mlp.up_proj.weight",
+      "cosine_distance": 0.0003146154946773727,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.19.mlp.gate_proj.weight",
+      "cosine_distance": 0.0003186074969745434,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.16.mlp.up_proj.weight",
+      "cosine_distance": 0.00032518659809077644,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.19.mlp.up_proj.weight",
+      "cosine_distance": 0.00033237997254409457,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.1.mlp.down_proj.weight",
+      "cosine_distance": 0.0003488011430567983,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.20.mlp.up_proj.weight",
+      "cosine_distance": 0.000362871893024308,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.22.mlp.down_proj.weight",
+      "cosine_distance": 0.00037460731830196714,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.20.mlp.down_proj.weight",
+      "cosine_distance": 0.0004428874582758091,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.23.mlp.up_proj.weight",
+      "cosine_distance": 0.0005217361540613696,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.6.mlp.up_proj.weight",
+      "cosine_distance": 0.0005614596552528939,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.3.mlp.up_proj.weight",
+      "cosine_distance": 0.0007249416475901826,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.21.mlp.up_proj.weight",
+      "cosine_distance": 0.0008090742729721656,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.22.mlp.up_proj.weight",
+      "cosine_distance": 0.0008700881827971019,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.21.mlp.down_proj.weight",
+      "cosine_distance": 0.0017929148842491527,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.3.mlp.down_proj.weight",
+      "cosine_distance": 0.002077893544344289,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.2.mlp.down_proj.weight",
+      "cosine_distance": 0.004610597600623989,
+      "weight_elements": 4358144
+    },
+    {
+      "tensor": "model.layers.23.mlp.down_proj.weight",
+      "cosine_distance": 0.006481995779185512,
+      "weight_elements": 4358144
+    }
+  ]
+}

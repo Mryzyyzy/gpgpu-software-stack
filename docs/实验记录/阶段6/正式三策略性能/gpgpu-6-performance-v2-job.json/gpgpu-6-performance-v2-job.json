@@ -1,0 +1,18 @@
+{
+  "status": "FINISHED",
+  "started_unix_ns": 1795015856785065738,
+  "command": [
+    "bash",
+    "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/scripts/运行阶段6验收.sh",
+    "--group",
+    "performance",
+    "--run-dir",
+    "/tmp/gchat-6-performance-v2",
+    "--performance-baseline",
+    "/tmp/gchat-6-performance-v1/perf-direct"
+  ],
+  "cancel_file": "/tmp/gpgpu-6-performance-v2.cancel",
+  "supervisor_sha256": "96d7fa37253c976d085a62b08e99784bec46b9d9c50db0a67837ae0c9cd1d1fe",
+  "exit_code": 0,
+  "finished_unix_ns": 1795055403675271468
+}

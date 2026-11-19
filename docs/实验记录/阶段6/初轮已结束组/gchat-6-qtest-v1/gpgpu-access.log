@@ -1,0 +1,28 @@
+TAP version 13
+# random seed: R02S802d034fb6299ed7ffbc1c3d3a0bc3fe
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-2440757.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-2440757.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-access tests
+# Start of gpgpu-access-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-2440757.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-2440757.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=07.0,experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on,experimental-access=on -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-access/gpgpu-access-tests/cap-migration-not-hot
+ok 2 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-access/gpgpu-access-tests/atomic-take-clear
+ok 3 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-access/gpgpu-access-tests/slot-w1c-neighbor
+ok 4 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-access/gpgpu-access-tests/invalid-index
+ok 5 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-access/gpgpu-access-tests/gpuvm-read-write
+ok 6 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-access/gpgpu-access-tests/tlb-hit-marks-again
+ok 7 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-access/gpgpu-access-tests/cross-page
+ok 8 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-access/gpgpu-access-tests/reset-clears
+# End of gpgpu-access-tests tests
+# End of gpgpu-access tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..8

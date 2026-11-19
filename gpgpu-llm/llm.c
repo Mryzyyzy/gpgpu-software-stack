@@ -34,6 +34,7 @@ struct gpgpu_llm_model {
      * 权重打包工作区固定2MiB，不把2GB资产塞进普通BO或展开整模型FP32。
      * 所有中间激活留在GPU；host仅准备权重格式及小型配置。 */
     int wide,full;
+    int causal_bounds; /* 默认0；只裁掉因果不可见尾部，不移动KV或改变位置。 */
     gpgpu_qwen_archive *archive;
     gpgpu_qwen_store *store;
     gpgpu_buffer *partial;
@@ -388,6 +389,13 @@ gpgpu_status gpgpuLlmDirectArgs(gpgpu_llm_model *m,int enable)
     }
     return GPGPU_STATUS_OK;
 }
+gpgpu_status gpgpuLlmCausalBounds(gpgpu_llm_model *m,int enable)
+{
+    if(!m||!m->full||(enable!=0&&enable!=1))return GPGPU_STATUS_INVALID;
+    if(m->profile_active)return GPGPU_STATUS_BUSY;
+    m->causal_bounds=enable;
+    return GPGPU_STATUS_OK;
+}
 gpgpu_status gpgpuLlmProfileReset(gpgpu_llm_model *m,int enable)
 {
     if(!m||(enable!=0&&enable!=1))return GPGPU_STATUS_INVALID;
@@ -416,18 +424,24 @@ static gpgpu_status attention_full(gpgpu_llm_model *m,unsigned layer,unsigned t,
 {
     const gpgpu_llm_config *c=&m->cfg;
     for(unsigned q=0;q<t;q++){
+        /* 原路径为所有query遍历total列，未来列写-Inf/0后仍进入Softmax/PV。
+         * query的合法key恰为[0,pos+q]，因此裁到pos+q+1就能省掉无效尾部。
+         * 保留可见元素原有顺序、原kernel/fence与绝对position；非空正exp和
+         * RNE归约的尾零不改变结果。tap走原形状，避免改变外部诊断契约。
+         * 任一query失败仍由append_impl poison整次追加，不发布部分KV长度。 */
+        unsigned keys=m->causal_bounds&&!fn?pos+q+1:total;
         gpgpu_operator_params p={0};p.binding[0]=view(m,QR);p.binding[0].offset+=(size_t)q*c->hidden*4;
         p.binding[1]=(gpgpu_arg_binding){m->key[layer],0};p.binding[2]=view(m,SCORE);
-        p.scalar[3]=(uint64_t)total<<32|1;p.scalar[4]=(uint64_t)c->head_dim<<32|(uint64_t)c->kv_heads<<16|c->heads;
+        p.scalar[3]=(uint64_t)keys<<32|1;p.scalar[4]=(uint64_t)c->head_dim<<32|(uint64_t)c->kv_heads<<16|c->heads;
         p.scalar[5]=UINT64_C(1)<<32|m->scale_bits;p.scalar[6]=pos+q;
         gpgpu_status r=run(m,GPGPU_KERNEL_QK,&p);if(r!=GPGPU_STATUS_OK)return r;
         r=tap(m,fn,ctx,layer,LLM_SCORE,view(m,SCORE),(size_t)c->heads*total);if(r!=GPGPU_STATUS_OK)return r;
-        p=(gpgpu_operator_params){0};p.binding[0]=view(m,SCORE);p.binding[1]=view(m,PROB);p.scalar[2]=c->heads;p.scalar[3]=total;
+        p=(gpgpu_operator_params){0};p.binding[0]=view(m,SCORE);p.binding[1]=view(m,PROB);p.scalar[2]=c->heads;p.scalar[3]=keys;
         r=run(m,GPGPU_KERNEL_SOFTMAX,&p);if(r!=GPGPU_STATUS_OK)return r;
         r=tap(m,fn,ctx,layer,LLM_PROB,view(m,PROB),(size_t)c->heads*total);if(r!=GPGPU_STATUS_OK)return r;
         p=(gpgpu_operator_params){0};p.binding[0]=view(m,PROB);p.binding[1]=(gpgpu_arg_binding){m->value[layer],0};
         p.binding[2]=view(m,ATT);p.binding[2].offset+=(size_t)q*c->hidden*4;
-        p.scalar[3]=(uint64_t)total<<32|1;p.scalar[4]=(uint64_t)c->head_dim<<32|(uint64_t)c->kv_heads<<16|c->heads;
+        p.scalar[3]=(uint64_t)keys<<32|1;p.scalar[4]=(uint64_t)c->head_dim<<32|(uint64_t)c->kv_heads<<16|c->heads;
         r=run(m,GPGPU_KERNEL_PV,&p);if(r!=GPGPU_STATUS_OK)return r;
     }
     return GPGPU_STATUS_OK;

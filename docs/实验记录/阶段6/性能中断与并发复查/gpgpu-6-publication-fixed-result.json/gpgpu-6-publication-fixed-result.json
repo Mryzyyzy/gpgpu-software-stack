@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "scope": "隔离副本host并发定向验证，尚未合入产品/未作为GPU验收",
+  "before_sha256": "47fc7d658d508da0988ca2fc3726e8f908a289c1ec791b455aae17ddc45a4c4e",
+  "after_sha256": "bf897865ff96d746199453ba7d6019f1be1cb3a46ad3a417302d74b488a71e52",
+  "log": "/tmp/gpgpu-6-publication-fixed.log"
+}

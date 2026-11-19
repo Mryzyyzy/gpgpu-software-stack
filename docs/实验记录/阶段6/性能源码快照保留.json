@@ -1,0 +1,20 @@
+{
+  "saved_unix_ns": 1795055478517609758,
+  "files": [
+    {
+      "original_path": "/tmp/gchat-6-performance-v1/perf-direct/source.tar.gz",
+      "retained_path": "gpgpu-chat/build/6-chat/source-cache/7cb0f75c3e344d5019eb97c88b65e3f5df1ec161f14a7ff0000ed8c17bdd6b35.tar.gz",
+      "sha256": "7cb0f75c3e344d5019eb97c88b65e3f5df1ec161f14a7ff0000ed8c17bdd6b35"
+    },
+    {
+      "original_path": "/tmp/gchat-6-performance-v2/perf-causal/source.tar.gz",
+      "retained_path": "gpgpu-chat/build/6-chat/source-cache/ca72eaf795e12e63ff0bc81ca2b3c0d462c5ac2f989647a9b83cbe583b170de5.tar.gz",
+      "sha256": "ca72eaf795e12e63ff0bc81ca2b3c0d462c5ac2f989647a9b83cbe583b170de5"
+    },
+    {
+      "original_path": "/tmp/gchat-6-performance-v2/perf-snapshot/source.tar.gz",
+      "retained_path": "gpgpu-chat/build/6-chat/source-cache/7551df22692d51593a94431a990db5696bfa367a13fab014423c113c0b6fedc4.tar.gz",
+      "sha256": "7551df22692d51593a94431a990db5696bfa367a13fab014423c113c0b6fedc4"
+    }
+  ]
+}

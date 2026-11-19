@@ -1,0 +1,149 @@
+{
+  "recovered_direct": {
+    "run_dir": "/tmp/gchat-6-performance-v1/perf-direct",
+    "source_archive_sha256": "7cb0f75c3e344d5019eb97c88b65e3f5df1ec161f14a7ff0000ed8c17bdd6b35",
+    "samples": [
+      {
+        "event": "done",
+        "monotonic_ns": 395998970337609,
+        "request_id": 2,
+        "ids": [
+          17,
+          151645
+        ],
+        "reason": "eos",
+        "ttft_ns": 938976895925,
+        "total_ns": 990639920372,
+        "token_elapsed_ns": [
+          938976895925,
+          990638078111
+        ],
+        "reused_tokens": 0,
+        "prefill_tokens": 29,
+        "valid_tokens": 30,
+        "epoch": 6175908057,
+        "dispatches": 54239,
+        "creates": 1,
+        "weight_storage_bytes": 844103680,
+        "round": 0
+      },
+      {
+        "event": "done",
+        "monotonic_ns": 396994695938198,
+        "request_id": 4,
+        "ids": [
+          17,
+          151645
+        ],
+        "reason": "eos",
+        "ttft_ns": 943908904099,
+        "total_ns": 995723312807,
+        "token_elapsed_ns": [
+          943908904099,
+          995721829536
+        ],
+        "reused_tokens": 0,
+        "prefill_tokens": 29,
+        "valid_tokens": 30,
+        "epoch": 6175908058,
+        "dispatches": 54239,
+        "creates": 1,
+        "weight_storage_bytes": 844103680,
+        "round": 1
+      },
+      {
+        "event": "done",
+        "monotonic_ns": 398010174719662,
+        "request_id": 6,
+        "ids": [
+          17,
+          151645
+        ],
+        "reason": "eos",
+        "ttft_ns": 960591452454,
+        "total_ns": 1015475802259,
+        "token_elapsed_ns": [
+          960591452454,
+          1015474495054
+        ],
+        "reused_tokens": 0,
+        "prefill_tokens": 29,
+        "valid_tokens": 30,
+        "epoch": 6175908059,
+        "dispatches": 54239,
+        "creates": 1,
+        "weight_storage_bytes": 844103680,
+        "round": 2
+      }
+    ],
+    "ttft_median_seconds": 943.908904099,
+    "ttft_p95_nearest_rank_seconds": 960.591452454,
+    "decode_median_seconds": 51.812925437,
+    "decode_p95_nearest_rank_seconds": 54.8830426,
+    "decode_tokens_per_second": 0.018944518739920313,
+    "resources": {
+      "contexts": 0,
+      "jobs": 0,
+      "images": 0,
+      "mappings": 0,
+      "system_bos": 0,
+      "vram_bos": 0,
+      "vram_bytes": 0,
+      "attachments": 0,
+      "dma_maps": 0,
+      "userptr_ranges": 0,
+      "userptr_pins": 0,
+      "pt_bytes": 0,
+      "system_bytes": 0
+    },
+    "cold_hello_to_ready_ns": 212054858251,
+    "create_profile": {
+      "total_ns": 204092357881,
+      "tensor_verify_ns": 28830081705,
+      "pack_ns": 1108042765,
+      "upload_ns": 132754063694,
+      "map_ns": 7593504869,
+      "upload_bytes": 844103680
+    },
+    "request_memory_profiles": [
+      {
+        "id": 2,
+        "weight_upload_total": 844103680,
+        "memory_status": 0,
+        "allocations": 56816,
+        "h2d_total": 872769948,
+        "d2h_total": 1215496,
+        "vram": 898686976,
+        "system": 0
+      },
+      {
+        "id": 4,
+        "weight_upload_total": 844103680,
+        "memory_status": 0,
+        "allocations": 111063,
+        "h2d_total": 872877588,
+        "d2h_total": 2430992,
+        "vram": 898686976,
+        "system": 0
+      },
+      {
+        "id": 6,
+        "weight_upload_total": 844103680,
+        "memory_status": 0,
+        "allocations": 165310,
+        "h2d_total": 872985228,
+        "d2h_total": 3646488,
+        "vram": 898686976,
+        "system": 0
+      }
+    ],
+    "host_usage": {
+      "maxrss_kib": 2047796,
+      "user_seconds": 2302.983576,
+      "system_seconds": 301.353449,
+      "seconds": 3214.583988304017
+    }
+  },
+  "incomplete_rejected": true,
+  "source_drift_rejected": true
+}

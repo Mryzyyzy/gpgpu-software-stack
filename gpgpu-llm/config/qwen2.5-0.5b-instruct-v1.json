@@ -1,0 +1,82 @@
+{
+  "format": "gpgpu-qwen-source-lock-v1",
+  "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+  "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "reference": {
+    "transformers": "4.46.3",
+    "torch": "2.5.1+cpu",
+    "safetensors": "0.4.5",
+    "tokenizers": "0.20.3",
+    "huggingface_hub": "0.26.5",
+    "numpy": "2.1.3",
+    "transformers_commit": "052e652d6d53c2b26ffde87e039b723949a53493",
+    "modeling_qwen2_sha256": "4568d588b45dd28152d97c37300a5e227589bc70b9fef5224af29977ecf6abdc",
+    "torch_commit": "a8d6afb511a69687bbb2b7e88a3cf67917e1697e"
+  },
+  "prompts": [
+    "只用一句话回答：什么是显存？",
+    "Answer briefly: what is a GPU?",
+    "只回答结果：1+1等于几？",
+    "Write one Python expression that adds 1 and 2."
+  ],
+  "truncated_layers": [
+    1,
+    2,
+    4
+  ],
+  "context_limit": 256,
+  "rules": "阶段6 Instruct独立源锁；原Base锁不改。greedy、真实GPU全24层，EOS按冻结generation配置。",
+  "license": "Apache-2.0",
+  "source_entries": {
+    "LICENSE": {
+      "rfilename": "LICENSE",
+      "blobId": "6634c8cc3133b3848ec74b9f275acaaa1ea618ab",
+      "size": 11343
+    },
+    "README.md": {
+      "rfilename": "README.md",
+      "blobId": "4b8373851d093eb9f3017443f27781c6971eff24",
+      "size": 4917
+    },
+    "config.json": {
+      "rfilename": "config.json",
+      "blobId": "0dbb161213629a23f0fc00ef286e6b1e366d180f",
+      "size": 659
+    },
+    "generation_config.json": {
+      "rfilename": "generation_config.json",
+      "blobId": "dfc11073787daf1b0f9c0f1499487ab5f4c93738",
+      "size": 242
+    },
+    "merges.txt": {
+      "rfilename": "merges.txt",
+      "blobId": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0",
+      "size": 1671839
+    },
+    "model.safetensors": {
+      "rfilename": "model.safetensors",
+      "blobId": "d7db405a3f0d9bf1ba5bdd4e4211db8022ebe4eb",
+      "size": 988097824,
+      "lfs": {
+        "sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+        "size": 988097824,
+        "pointerSize": 134
+      }
+    },
+    "tokenizer.json": {
+      "rfilename": "tokenizer.json",
+      "blobId": "443909a61d429dff23010e5bddd28ff530edda00",
+      "size": 7031645
+    },
+    "tokenizer_config.json": {
+      "rfilename": "tokenizer_config.json",
+      "blobId": "07bfe0640cb5a0037f9322287fbfc682806cf672",
+      "size": 7305
+    },
+    "vocab.json": {
+      "rfilename": "vocab.json",
+      "blobId": "4783fe10ac3adce15ac8f358ef5462739852c569",
+      "size": 2776833
+    }
+  }
+}

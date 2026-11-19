@@ -1,0 +1,12 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-runtime'
+./gpgpu-completion-test
+runtime完成单测通过：超时/EINTR/缓存、单叶快路径/多叶错误、长等待与导出失败
+./gpgpu-managed-api-test
+runtime managed契约通过：SYSTEM方向/范围空洞/部分成功/预算查询/缺能力拒绝
+./gpgpu-values-test
+runtime CPU值快照：重定位/独占生命周期/无COPY/接受后EMFILE隔离 PASS
+./gpgpu-legacy-extension-test
+5B56_LEGACY_EXTENSIONS=PASS symbols=3 unsupported=explicit
+./gpgpu-bind-failure-test
+RUNTIME_BIND_FAILURE=PASS cases=8 preaccept_rollback=1 accepted_error_lost=1
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-runtime'

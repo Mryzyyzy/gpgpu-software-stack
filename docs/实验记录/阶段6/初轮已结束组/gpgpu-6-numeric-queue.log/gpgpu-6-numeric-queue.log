@@ -1,0 +1,9 @@
+START prefix-1
+PASS prefix-1 81.45840035099536
+START long
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/launch.py", line 109, in wait_numeric
+    self.proc.returncode=os.waitstatus_to_exitcode(status)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: 数值组耗尽预先冻结预算

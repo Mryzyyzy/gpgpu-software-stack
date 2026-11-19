@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "steps": 87,
+  "scope": "仅复查已结束GPU组统计，全部cosine有限；不冒充重新执行逐点全词表验证",
+  "files": [
+    {
+      "path": "/tmp/gchat-6-chat-v1/chat/guest.log",
+      "sha256": "f3646aeacfb7eaddbca331bc8d0db7ffc69b1f7a0807895420dcd5c4824df9fa",
+      "steps": 65,
+      "minimum_cosine": 0.999999999969,
+      "maximum_abs": 0.000123500824
+    },
+    {
+      "path": "/tmp/gchat-6-chat-causal-v1/chat-causal/guest.log",
+      "sha256": "0dec1e8940b46d01032a5065d88163c62a9d42cbb739b86a5d15f14bc5e4eeae",
+      "steps": 16,
+      "minimum_cosine": 0.999999999981,
+      "maximum_abs": 0.000123500824
+    },
+    {
+      "path": "/tmp/gchat-6-prefix-v1/prefix-1/guest.log",
+      "sha256": "99d5f3ec03d9742d352fef1c3a061f2639b3dd042b0324af29cdf5914d7ce65e",
+      "steps": 1,
+      "minimum_cosine": 0.999999999999,
+      "maximum_abs": 2.67028809e-05
+    },
+    {
+      "path": "/tmp/gchat-6-prefix-v1/prefix-2/guest.log",
+      "sha256": "b49de0ae9b35c7d3163e6679884a8f453bc3c2dd14df93ed5c5bfb539ef24bd3",
+      "steps": 1,
+      "minimum_cosine": 0.999999999999,
+      "maximum_abs": 3.05175781e-05
+    },
+    {
+      "path": "/tmp/gchat-6-prefix-v1/prefix-4/guest.log",
+      "sha256": "58cadc828440f8590d55974ce1134c0f865447b8c119316c08fd5f85241a5764",
+      "steps": 1,
+      "minimum_cosine": 1.0,
+      "maximum_abs": 3.24249268e-05
+    },
+    {
+      "path": "/tmp/gchat-6-long-causal-v1/long-causal/guest.log",
+      "sha256": "baafedf11ae01b0c897515a097fd1ff2dec108bb05facb430b84fddab6a97fa2",
+      "steps": 1,
+      "minimum_cosine": 0.99999999974,
+      "maximum_abs": 0.00040563941
+    },
+    {
+      "path": "/tmp/gchat-6-profile-parallel-v1/profile-prefill/guest.log",
+      "sha256": "33530fdf0e07060adb664cdc45ea83b9260a22b558d767ec8bf17a27e1eac4a8",
+      "steps": 1,
+      "minimum_cosine": 0.999999999984,
+      "maximum_abs": 7.82012939e-05
+    },
+    {
+      "path": "/tmp/gchat-6-profile-causal-v1/profile-causal/guest.log",
+      "sha256": "a16449bffbdb7797bc57d9bbf1a35a6857f3f84705e64df6178c430c16e8b53d",
+      "steps": 1,
+      "minimum_cosine": 0.999999999984,
+      "maximum_abs": 7.82012939e-05
+    }
+  ]
+}

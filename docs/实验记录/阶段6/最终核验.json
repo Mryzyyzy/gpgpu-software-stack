@@ -1,0 +1,14 @@
+{
+  "evidence_files_sha_verified": 170,
+  "document_links_verified": 102,
+  "diff_whitespace": "PASS",
+  "shell_syntax": "PASS",
+  "qemu_worktree": "UNCHANGED",
+  "plan_12_packages": "COMPLETE",
+  "host_and_sanitizer": "32 Python + 12 attention + publication + 5 metric cases PASS",
+  "final_real_guest": "tiny lifecycle + inflight disconnect KASAN/lockdep PASS",
+  "performance": "direct/snapshot/causal three samples each PASS",
+  "source_archive_reaudit": "6 completed runs / 2127 entries SHA verified before this report",
+  "status": "PASS",
+  "observed_unix_ns": 1795056558615800745
+}

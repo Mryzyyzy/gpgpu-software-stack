@@ -1,0 +1,76 @@
+{
+  "format": "gpgpu-chat-evidence-v1",
+  "interpretation": "仅归档文本；实际通过/失败以每组result、预算及原始输出为准",
+  "files": {
+    "gchat-6-performance-v2/perf-causal/attempt.json": {
+      "bytes": 43747,
+      "sha256": "acf41b45af0614f6f28cd9255dc8caeb38ceddfe2ab009ea98e3de31b12c3ccc",
+      "original_path": "/tmp/gchat-6-performance-v2/perf-causal/attempt.json"
+    },
+    "gchat-6-performance-v2/perf-causal/events.jsonl": {
+      "bytes": 16167,
+      "sha256": "d1305ee2d826983e43dfacb55798d7d91c5ba67ea1a8e9a0a9dddc0985288b96",
+      "original_path": "/tmp/gchat-6-performance-v2/perf-causal/events.jsonl"
+    },
+    "gchat-6-performance-v2/perf-causal/guest.log": {
+      "bytes": 33880,
+      "sha256": "b6aa1c7a03d64e51819f72cf301edabe028ecf3bab882c6ff80d17ff43a4b47b",
+      "original_path": "/tmp/gchat-6-performance-v2/perf-causal/guest.log"
+    },
+    "gchat-6-performance-v2/perf-causal/terminal-states.log": {
+      "bytes": 4849,
+      "sha256": "9bcc81ad15a92c866be5a677ffe7ffc1e956b40cf8a8bf0613cabc1e589c7f97",
+      "original_path": "/tmp/gchat-6-performance-v2/perf-causal/terminal-states.log"
+    },
+    "gchat-6-performance-v2/perf-causal/terminal.txt": {
+      "bytes": 6,
+      "sha256": "579df6754926501d51d60a23a65d15dacc5cfa485e604a2a5252243f8e8d1022",
+      "original_path": "/tmp/gchat-6-performance-v2/perf-causal/terminal.txt"
+    },
+    "gchat-6-performance-v2/perf-snapshot/attempt.json": {
+      "bytes": 43758,
+      "sha256": "30ab061a84df1049769bbe170038226fb833c5f401f12bc02e6df5498e67d149",
+      "original_path": "/tmp/gchat-6-performance-v2/perf-snapshot/attempt.json"
+    },
+    "gchat-6-performance-v2/perf-snapshot/events.jsonl": {
+      "bytes": 20204,
+      "sha256": "11632bcb18d6c2f7d08eba6c190ca84c94285ce0b7f7309d94b58473ab16837d",
+      "original_path": "/tmp/gchat-6-performance-v2/perf-snapshot/events.jsonl"
+    },
+    "gchat-6-performance-v2/perf-snapshot/guest.log": {
+      "bytes": 33842,
+      "sha256": "858bc50acc82269a8fb91a1443922f7fd559689e77754bce88c5525d075c2e3f",
+      "original_path": "/tmp/gchat-6-performance-v2/perf-snapshot/guest.log"
+    },
+    "gchat-6-performance-v2/perf-snapshot/terminal-states.log": {
+      "bytes": 6607,
+      "sha256": "a937b21ad6cfce48b6cc82a46f8526ad4e6010a25e65f91ca5649b27aa41c412",
+      "original_path": "/tmp/gchat-6-performance-v2/perf-snapshot/terminal-states.log"
+    },
+    "gchat-6-performance-v2/perf-snapshot/terminal.txt": {
+      "bytes": 6,
+      "sha256": "579df6754926501d51d60a23a65d15dacc5cfa485e604a2a5252243f8e8d1022",
+      "original_path": "/tmp/gchat-6-performance-v2/perf-snapshot/terminal.txt"
+    },
+    "gchat-6-performance-v2/performance-progress.json": {
+      "bytes": 12009,
+      "sha256": "ca644748c3b1998f58478295c538e41f15da7ac9d2b6b580fe7b891aac1bc3d5",
+      "original_path": "/tmp/gchat-6-performance-v2/performance-progress.json"
+    },
+    "gchat-6-performance-v2/result.json": {
+      "bytes": 12076,
+      "sha256": "36590f4d5d66836fd593bd85004597cde33068605fa9f6611ad680d7df4715c4",
+      "original_path": "/tmp/gchat-6-performance-v2/result.json"
+    },
+    "gpgpu-6-performance-v2-job.json/gpgpu-6-performance-v2-job.json": {
+      "bytes": 561,
+      "sha256": "4875ee4c8a39c846ded234a69cba6ad040d35e394d5132879c6f77cdceb35724",
+      "original_path": "/tmp/gpgpu-6-performance-v2-job.json"
+    },
+    "gpgpu-6-performance-v2.log/gpgpu-6-performance-v2.log": {
+      "bytes": 35,
+      "sha256": "e68e848b3e60c71274758588c67f6637d46fddf9932b9bdf88c6b60217fb2727",
+      "original_path": "/tmp/gpgpu-6-performance-v2.log"
+    }
+  }
+}

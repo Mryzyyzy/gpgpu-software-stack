@@ -1,0 +1,20 @@
+{
+  "format": "gpgpu-chat-assets-lock-v1",
+  "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "profiles": {
+    "fp32": {
+      "manifest_sha256": "7cd443e02c7826e56957dc89ffb77177129a1ce697146d826a95fb2127089820",
+      "boot_sha256": "bed0a45becd4ca50656b45dbd09ee9a4e5813f15d17a9f4ec9a83509e57394b6",
+      "container_sha256": "ad5a809475306e225cece6d97bad6257f228899103d417427dd1b5cfdc21ff88",
+      "metadata_sha256": "486ad60cc918f6efaf20c692cf2e69376806cee5d4accf3d1d4acc088a77ea24",
+      "int4_count": 0
+    },
+    "mixed": {
+      "manifest_sha256": "ec1e4bdd389d11ba6dbb5fc06a4acd9863a873b7a04429a26cd5c750872a7056",
+      "boot_sha256": "1fcc47347f5c236bd27e9553c0def490d3f4d02856b9fcd2dc2a2a2601fe315c",
+      "container_sha256": "4c60e65fa4a8b160e833667768d4de1afa0593d630a8f04d2c98084e2584f43b",
+      "metadata_sha256": "187e41c05521a8ed6e382c33e8bf076dd764f4b9c76e4eeb4598742ef2f0e5c6",
+      "int4_count": 24
+    }
+  }
+}

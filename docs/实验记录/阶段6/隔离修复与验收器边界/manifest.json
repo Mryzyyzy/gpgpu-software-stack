@@ -1,0 +1,41 @@
+{
+  "format": "gpgpu-chat-evidence-v1",
+  "interpretation": "仅归档文本；实际通过/失败以每组result、预算及原始输出为准",
+  "files": {
+    "gpgpu-6-publication-fixed-sanitizer.log/gpgpu-6-publication-fixed-sanitizer.log": {
+      "bytes": 181,
+      "sha256": "ca120c8fff610fe7bbbff246fdc8b27b00484751cc20d334fe64f8b03b49d9d1",
+      "original_path": "/tmp/gpgpu-6-publication-fixed-sanitizer.log"
+    },
+    "gpgpu-6-demo-isolated-check-v2.log/gpgpu-6-demo-isolated-check-v2.log": {
+      "bytes": 496,
+      "sha256": "df76e7aee358ef636ab6b9e97b2da86b56da2c00045b197aa3b50c727b09cc3d",
+      "original_path": "/tmp/gpgpu-6-demo-isolated-check-v2.log"
+    },
+    "gpgpu-6-verify-metric-old.log/gpgpu-6-verify-metric-old.log": {
+      "bytes": 303,
+      "sha256": "a07496a338dd040f22492bec49fa528becc6f745ec52d377c8aa2d9133c7a734",
+      "original_path": "/tmp/gpgpu-6-verify-metric-old.log"
+    },
+    "gpgpu-6-verify-metric-old-result.json/gpgpu-6-verify-metric-old-result.json": {
+      "bytes": 309,
+      "sha256": "e21aa515b90c01914456575b5cbb9590507683c99d3e4b56873f2138412ed10e",
+      "original_path": "/tmp/gpgpu-6-verify-metric-old-result.json"
+    },
+    "gpgpu-6-verify-metric-fixed.log/gpgpu-6-verify-metric-fixed.log": {
+      "bytes": 328,
+      "sha256": "365e263867d6012a8c687622c0db66e8ab008f19d3cefa1812cb1929bcb22e1a",
+      "original_path": "/tmp/gpgpu-6-verify-metric-fixed.log"
+    },
+    "gpgpu-6-verify-metric-fixed-sanitizer.log/gpgpu-6-verify-metric-fixed-sanitizer.log": {
+      "bytes": 328,
+      "sha256": "365e263867d6012a8c687622c0db66e8ab008f19d3cefa1812cb1929bcb22e1a",
+      "original_path": "/tmp/gpgpu-6-verify-metric-fixed-sanitizer.log"
+    },
+    "gpgpu-6-finite-metric-reaudit.json/gpgpu-6-finite-metric-reaudit.json": {
+      "bytes": 2196,
+      "sha256": "99ae58cdd91ddd7068974d23c561de3d280611dc4026f78b9ca529b9bd6ffdac",
+      "original_path": "/tmp/gpgpu-6-finite-metric-reaudit.json"
+    }
+  }
+}

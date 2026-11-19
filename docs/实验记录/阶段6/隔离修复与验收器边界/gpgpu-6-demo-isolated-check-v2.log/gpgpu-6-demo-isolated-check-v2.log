@@ -1,0 +1,8 @@
+test_invalid_budget_precedes_asset_and_vm_side_effects (__main__.Entry.test_invalid_budget_precedes_asset_and_vm_side_effects) ... ok
+test_original_error_is_recorded_before_owned_vm_cleanup (__main__.Entry.test_original_error_is_recorded_before_owned_vm_cleanup) ... ok
+test_same_connection_product_route_and_single_owner (__main__.Entry.test_same_connection_product_route_and_single_owner) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.004s
+
+OK

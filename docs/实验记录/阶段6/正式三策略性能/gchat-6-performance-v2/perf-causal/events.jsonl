@@ -1,0 +1,135 @@
+{"event": "request", "monotonic_ns": 4921308935049, "type": "HELLO", "request_id": 1}
+{"event": "loading", "monotonic_ns": 4929261645773, "stage": 1}
+{"event": "waiting", "monotonic_ns": 4951489799775, "phase": "loading", "elapsed_ns": 30180875010}
+{"event": "waiting", "monotonic_ns": 4981527938263, "phase": "loading", "elapsed_ns": 60219014129}
+{"event": "waiting", "monotonic_ns": 5011569542459, "phase": "loading", "elapsed_ns": 90260616602}
+{"event": "waiting", "monotonic_ns": 5041612102435, "phase": "loading", "elapsed_ns": 120303175671}
+{"event": "waiting", "monotonic_ns": 5071655072505, "phase": "loading", "elapsed_ns": 150346143717}
+{"event": "waiting", "monotonic_ns": 5101696333313, "phase": "loading", "elapsed_ns": 180387405486}
+{"event": "waiting", "monotonic_ns": 5131740410033, "phase": "loading", "elapsed_ns": 210431485372}
+{"event": "ready", "monotonic_ns": 5132411538009, "elapsed_ns": 211102576797, "model_sha": "1fcc47347f5c236bd27e9553c0def490d3f4d02856b9fcd2dc2a2a2601fe315c", "creates": 1}
+{"event": "question", "monotonic_ns": 5132413459495, "text": "只回答结果：1+1等于几？", "tokens": [151644, 8948, 198, 56568, 101909, 110485, 9370, 110498, 1773, 151645, 198, 151644, 872, 198, 91680, 102104, 59151, 5122, 16, 10, 16, 107106, 99195, 11319, 151645, 198, 151644, 77091, 198], "removed_turns": 0}
+{"event": "request", "monotonic_ns": 5132413557250, "type": "GENERATE", "request_id": 2}
+{"event": "input", "monotonic_ns": 5132413569592, "request_id": 2, "tokens": [151644, 8948, 198, 56568, 101909, 110485, 9370, 110498, 1773, 151645, 198, 151644, 872, 198, 91680, 102104, 59151, 5122, 16, 10, 16, 107106, 99195, 11319, 151645, 198, 151644, 77091, 198], "suffix": [151644, 8948, 198, 56568, 101909, 110485, 9370, 110498, 1773, 151645, 198, 151644, 872, 198, 91680, 102104, 59151, 5122, 16, 10, 16, 107106, 99195, 11319, 151645, 198, 151644, 77091, 198], "base_tokens": 0, "epoch": 6108446813, "maximum": 16}
+{"event": "prefill", "monotonic_ns": 5132414905007, "request_id": 2, "suffix": 29, "reused": 0}
+{"event": "waiting", "monotonic_ns": 5162454340917, "phase": "prefill", "elapsed_ns": 30040742189}
+{"event": "waiting", "monotonic_ns": 5192493335471, "phase": "prefill", "elapsed_ns": 60079750732}
+{"event": "waiting", "monotonic_ns": 5222532379197, "phase": "prefill", "elapsed_ns": 90118790569}
+{"event": "waiting", "monotonic_ns": 5252571372229, "phase": "prefill", "elapsed_ns": 120157787256}
+{"event": "waiting", "monotonic_ns": 5282610057750, "phase": "prefill", "elapsed_ns": 150196442955}
+{"event": "waiting", "monotonic_ns": 5312649359035, "phase": "prefill", "elapsed_ns": 180235775111}
+{"event": "waiting", "monotonic_ns": 5342687638984, "phase": "prefill", "elapsed_ns": 210274054463}
+{"event": "waiting", "monotonic_ns": 5372727219836, "phase": "prefill", "elapsed_ns": 240313635115}
+{"event": "waiting", "monotonic_ns": 5402766486789, "phase": "prefill", "elapsed_ns": 270352901409}
+{"event": "waiting", "monotonic_ns": 5432805415342, "phase": "prefill", "elapsed_ns": 300391828253}
+{"event": "waiting", "monotonic_ns": 5462844354674, "phase": "prefill", "elapsed_ns": 330430770345}
+{"event": "waiting", "monotonic_ns": 5492884536834, "phase": "prefill", "elapsed_ns": 360470952043}
+{"event": "waiting", "monotonic_ns": 5522924656474, "phase": "prefill", "elapsed_ns": 390511072261}
+{"event": "waiting", "monotonic_ns": 5552963649512, "phase": "prefill", "elapsed_ns": 420550064924}
+{"event": "waiting", "monotonic_ns": 5583002762795, "phase": "prefill", "elapsed_ns": 450589178020}
+{"event": "waiting", "monotonic_ns": 5613041857153, "phase": "prefill", "elapsed_ns": 480628272510}
+{"event": "waiting", "monotonic_ns": 5643080914111, "phase": "prefill", "elapsed_ns": 510667328543}
+{"event": "waiting", "monotonic_ns": 5673120535326, "phase": "prefill", "elapsed_ns": 540706950687}
+{"event": "waiting", "monotonic_ns": 5703159918573, "phase": "prefill", "elapsed_ns": 570746334367}
+{"event": "waiting", "monotonic_ns": 5733200594688, "phase": "prefill", "elapsed_ns": 600787009785}
+{"event": "waiting", "monotonic_ns": 5763240608843, "phase": "prefill", "elapsed_ns": 630827024488}
+{"event": "waiting", "monotonic_ns": 5793278608559, "phase": "prefill", "elapsed_ns": 660865024121}
+{"event": "waiting", "monotonic_ns": 5823317916736, "phase": "prefill", "elapsed_ns": 690904331865}
+{"event": "waiting", "monotonic_ns": 5853357108806, "phase": "prefill", "elapsed_ns": 720943524591}
+{"event": "waiting", "monotonic_ns": 5883395876448, "phase": "prefill", "elapsed_ns": 750982291625}
+{"event": "waiting", "monotonic_ns": 5913436572579, "phase": "prefill", "elapsed_ns": 781022987826}
+{"event": "waiting", "monotonic_ns": 5943475492590, "phase": "prefill", "elapsed_ns": 811061907691}
+{"event": "waiting", "monotonic_ns": 5973515191814, "phase": "prefill", "elapsed_ns": 841101604694}
+{"event": "waiting", "monotonic_ns": 6003554417055, "phase": "prefill", "elapsed_ns": 871140832563}
+{"event": "token", "monotonic_ns": 6021980386471, "request_id": 2, "token": 17, "index": 0, "elapsed_ns": 889564323827}
+{"event": "first_visible_text", "monotonic_ns": 6021980463960, "elapsed_ns": 889568880362}
+{"event": "waiting", "monotonic_ns": 6033596182698, "phase": "generating", "elapsed_ns": 901182594680}
+{"event": "waiting", "monotonic_ns": 6063637040480, "phase": "generating", "elapsed_ns": 931223455336}
+{"event": "token", "monotonic_ns": 6072700409247, "request_id": 2, "token": 151645, "index": 1, "elapsed_ns": 940285016642}
+{"event": "done", "monotonic_ns": 6072702786788, "request_id": 2, "ids": [17, 151645], "reason": "eos", "ttft_ns": 889564323827, "total_ns": 940287240423, "token_elapsed_ns": [889564323827, 940285016642], "reused_tokens": 0, "prefill_tokens": 29, "valid_tokens": 30, "epoch": 6108446813, "dispatches": 54239, "creates": 1, "weight_storage_bytes": 844103680}
+{"event": "answer", "monotonic_ns": 6072702841329, "text": "2", "reason": "eos"}
+{"event": "request", "monotonic_ns": 6072702968280, "type": "RESET", "request_id": 3}
+{"event": "question", "monotonic_ns": 6072704571822, "text": "只回答结果：1+1等于几？", "tokens": [151644, 8948, 198, 56568, 101909, 110485, 9370, 110498, 1773, 151645, 198, 151644, 872, 198, 91680, 102104, 59151, 5122, 16, 10, 16, 107106, 99195, 11319, 151645, 198, 151644, 77091, 198], "removed_turns": 0}
+{"event": "request", "monotonic_ns": 6072704665991, "type": "GENERATE", "request_id": 4}
+{"event": "input", "monotonic_ns": 6072704677918, "request_id": 4, "tokens": [151644, 8948, 198, 56568, 101909, 110485, 9370, 110498, 1773, 151645, 198, 151644, 872, 198, 91680, 102104, 59151, 5122, 16, 10, 16, 107106, 99195, 11319, 151645, 198, 151644, 77091, 198], "suffix": [151644, 8948, 198, 56568, 101909, 110485, 9370, 110498, 1773, 151645, 198, 151644, 872, 198, 91680, 102104, 59151, 5122, 16, 10, 16, 107106, 99195, 11319, 151645, 198, 151644, 77091, 198], "base_tokens": 0, "epoch": 6108446814, "maximum": 16}
+{"event": "prefill", "monotonic_ns": 6072705158778, "request_id": 4, "suffix": 29, "reused": 0}
+{"event": "waiting", "monotonic_ns": 6102745545868, "phase": "prefill", "elapsed_ns": 30040852332}
+{"event": "waiting", "monotonic_ns": 6132785990925, "phase": "prefill", "elapsed_ns": 60081297695}
+{"event": "waiting", "monotonic_ns": 6162825030325, "phase": "prefill", "elapsed_ns": 90120337010}
+{"event": "waiting", "monotonic_ns": 6192868044611, "phase": "prefill", "elapsed_ns": 120163350652}
+{"event": "waiting", "monotonic_ns": 6222905332435, "phase": "prefill", "elapsed_ns": 150200638213}
+{"event": "waiting", "monotonic_ns": 6252943699462, "phase": "prefill", "elapsed_ns": 180239005839}
+{"event": "waiting", "monotonic_ns": 6282981857396, "phase": "prefill", "elapsed_ns": 210277164598}
+{"event": "waiting", "monotonic_ns": 6313022362573, "phase": "prefill", "elapsed_ns": 240317669423}
+{"event": "waiting", "monotonic_ns": 6343141444667, "phase": "prefill", "elapsed_ns": 270436751378}
+{"event": "waiting", "monotonic_ns": 6373322485078, "phase": "prefill", "elapsed_ns": 300617790924}
+{"event": "waiting", "monotonic_ns": 6403488342288, "phase": "prefill", "elapsed_ns": 330783648928}
+{"event": "waiting", "monotonic_ns": 6433527557389, "phase": "prefill", "elapsed_ns": 360822864636}
+{"event": "waiting", "monotonic_ns": 6463565772234, "phase": "prefill", "elapsed_ns": 390861078969}
+{"event": "waiting", "monotonic_ns": 6493604481364, "phase": "prefill", "elapsed_ns": 420899788725}
+{"event": "waiting", "monotonic_ns": 6523645970441, "phase": "prefill", "elapsed_ns": 450941277184}
+{"event": "waiting", "monotonic_ns": 6553686145470, "phase": "prefill", "elapsed_ns": 480981452106}
+{"event": "waiting", "monotonic_ns": 6583726201887, "phase": "prefill", "elapsed_ns": 511021508299}
+{"event": "waiting", "monotonic_ns": 6613765604179, "phase": "prefill", "elapsed_ns": 541060909699}
+{"event": "waiting", "monotonic_ns": 6643805719709, "phase": "prefill", "elapsed_ns": 571101026432}
+{"event": "waiting", "monotonic_ns": 6673845075632, "phase": "prefill", "elapsed_ns": 601140382518}
+{"event": "waiting", "monotonic_ns": 6703885429534, "phase": "prefill", "elapsed_ns": 631180736751}
+{"event": "waiting", "monotonic_ns": 6733924219661, "phase": "prefill", "elapsed_ns": 661219525490}
+{"event": "waiting", "monotonic_ns": 6763963539378, "phase": "prefill", "elapsed_ns": 691258846070}
+{"event": "waiting", "monotonic_ns": 6794003862692, "phase": "prefill", "elapsed_ns": 721299162109}
+{"event": "waiting", "monotonic_ns": 6824043828692, "phase": "prefill", "elapsed_ns": 751339134991}
+{"event": "waiting", "monotonic_ns": 6854083718211, "phase": "prefill", "elapsed_ns": 781379025077}
+{"event": "waiting", "monotonic_ns": 6884124054261, "phase": "prefill", "elapsed_ns": 811419359389}
+{"event": "waiting", "monotonic_ns": 6914163031576, "phase": "prefill", "elapsed_ns": 841458338500}
+{"event": "waiting", "monotonic_ns": 6944202943788, "phase": "prefill", "elapsed_ns": 871498250922}
+{"event": "token", "monotonic_ns": 6959949898483, "request_id": 4, "token": 17, "index": 0, "elapsed_ns": 887234394117}
+{"event": "first_visible_text", "monotonic_ns": 6959949977117, "elapsed_ns": 887245857749}
+{"event": "waiting", "monotonic_ns": 6974368675536, "phase": "generating", "elapsed_ns": 901663981958}
+{"event": "waiting", "monotonic_ns": 7004408333746, "phase": "generating", "elapsed_ns": 931703640745}
+{"event": "token", "monotonic_ns": 7010142411099, "request_id": 4, "token": 151645, "index": 1, "elapsed_ns": 937425316142}
+{"event": "done", "monotonic_ns": 7010142661068, "request_id": 4, "ids": [17, 151645], "reason": "eos", "ttft_ns": 887234394117, "total_ns": 937426994288, "token_elapsed_ns": [887234394117, 937425316142], "reused_tokens": 0, "prefill_tokens": 29, "valid_tokens": 30, "epoch": 6108446814, "dispatches": 54239, "creates": 1, "weight_storage_bytes": 844103680}
+{"event": "answer", "monotonic_ns": 7010142688937, "text": "2", "reason": "eos"}
+{"event": "request", "monotonic_ns": 7010142791070, "type": "RESET", "request_id": 5}
+{"event": "question", "monotonic_ns": 7010143690694, "text": "只回答结果：1+1等于几？", "tokens": [151644, 8948, 198, 56568, 101909, 110485, 9370, 110498, 1773, 151645, 198, 151644, 872, 198, 91680, 102104, 59151, 5122, 16, 10, 16, 107106, 99195, 11319, 151645, 198, 151644, 77091, 198], "removed_turns": 0}
+{"event": "request", "monotonic_ns": 7010143773257, "type": "GENERATE", "request_id": 6}
+{"event": "input", "monotonic_ns": 7010143785018, "request_id": 6, "tokens": [151644, 8948, 198, 56568, 101909, 110485, 9370, 110498, 1773, 151645, 198, 151644, 872, 198, 91680, 102104, 59151, 5122, 16, 10, 16, 107106, 99195, 11319, 151645, 198, 151644, 77091, 198], "suffix": [151644, 8948, 198, 56568, 101909, 110485, 9370, 110498, 1773, 151645, 198, 151644, 872, 198, 91680, 102104, 59151, 5122, 16, 10, 16, 107106, 99195, 11319, 151645, 198, 151644, 77091, 198], "base_tokens": 0, "epoch": 6108446815, "maximum": 16}
+{"event": "prefill", "monotonic_ns": 7010144299758, "request_id": 6, "suffix": 29, "reused": 0}
+{"event": "waiting", "monotonic_ns": 7040184888976, "phase": "prefill", "elapsed_ns": 30041089532}
+{"event": "waiting", "monotonic_ns": 7070224386383, "phase": "prefill", "elapsed_ns": 60080584818}
+{"event": "waiting", "monotonic_ns": 7100263058721, "phase": "prefill", "elapsed_ns": 90119258186}
+{"event": "waiting", "monotonic_ns": 7130302807183, "phase": "prefill", "elapsed_ns": 120159005944}
+{"event": "waiting", "monotonic_ns": 7160341297507, "phase": "prefill", "elapsed_ns": 150197496708}
+{"event": "waiting", "monotonic_ns": 7190379317111, "phase": "prefill", "elapsed_ns": 180235516947}
+{"event": "waiting", "monotonic_ns": 7220417731965, "phase": "prefill", "elapsed_ns": 210273929636}
+{"event": "waiting", "monotonic_ns": 7250458041373, "phase": "prefill", "elapsed_ns": 240314241621}
+{"event": "waiting", "monotonic_ns": 7280499072289, "phase": "prefill", "elapsed_ns": 270355272597}
+{"event": "waiting", "monotonic_ns": 7310539595459, "phase": "prefill", "elapsed_ns": 300395790358}
+{"event": "waiting", "monotonic_ns": 7340580038661, "phase": "prefill", "elapsed_ns": 330436238663}
+{"event": "waiting", "monotonic_ns": 7370620332370, "phase": "prefill", "elapsed_ns": 360476532443}
+{"event": "waiting", "monotonic_ns": 7400661285185, "phase": "prefill", "elapsed_ns": 390517484764}
+{"event": "waiting", "monotonic_ns": 7430703293734, "phase": "prefill", "elapsed_ns": 420559492704}
+{"event": "waiting", "monotonic_ns": 7460742389460, "phase": "prefill", "elapsed_ns": 450598587992}
+{"event": "waiting", "monotonic_ns": 7490781101201, "phase": "prefill", "elapsed_ns": 480637298374}
+{"event": "waiting", "monotonic_ns": 7520821087130, "phase": "prefill", "elapsed_ns": 510677285007}
+{"event": "waiting", "monotonic_ns": 7550861147302, "phase": "prefill", "elapsed_ns": 540717346341}
+{"event": "waiting", "monotonic_ns": 7580901009764, "phase": "prefill", "elapsed_ns": 570757208131}
+{"event": "waiting", "monotonic_ns": 7610940513030, "phase": "prefill", "elapsed_ns": 600796712515}
+{"event": "waiting", "monotonic_ns": 7640979379784, "phase": "prefill", "elapsed_ns": 630835579085}
+{"event": "waiting", "monotonic_ns": 7671017653931, "phase": "prefill", "elapsed_ns": 660873853115}
+{"event": "waiting", "monotonic_ns": 7701057097430, "phase": "prefill", "elapsed_ns": 690913297799}
+{"event": "waiting", "monotonic_ns": 7731095142159, "phase": "prefill", "elapsed_ns": 720951341194}
+{"event": "waiting", "monotonic_ns": 7761134899798, "phase": "prefill", "elapsed_ns": 750991098715}
+{"event": "waiting", "monotonic_ns": 7791174317086, "phase": "prefill", "elapsed_ns": 781030514876}
+{"event": "waiting", "monotonic_ns": 7821213808898, "phase": "prefill", "elapsed_ns": 811070006963}
+{"event": "waiting", "monotonic_ns": 7851252467873, "phase": "prefill", "elapsed_ns": 841108666434}
+{"event": "waiting", "monotonic_ns": 7881290956512, "phase": "prefill", "elapsed_ns": 871147155639}
+{"event": "waiting", "monotonic_ns": 7911329306984, "phase": "prefill", "elapsed_ns": 901185506678}
+{"event": "token", "monotonic_ns": 7919248298133, "request_id": 6, "token": 17, "index": 0, "elapsed_ns": 909103728164}
+{"event": "first_visible_text", "monotonic_ns": 7919248412789, "elapsed_ns": 909105097323}
+{"event": "waiting", "monotonic_ns": 7941477424973, "phase": "generating", "elapsed_ns": 931333616330}
+{"event": "waiting", "monotonic_ns": 7971516337747, "phase": "generating", "elapsed_ns": 961372536692}
+{"event": "token", "monotonic_ns": 7972315052256, "request_id": 6, "token": 151645, "index": 1, "elapsed_ns": 962170414007}
+{"event": "done", "monotonic_ns": 7972316767157, "request_id": 6, "ids": [17, 151645], "reason": "eos", "ttft_ns": 909103728164, "total_ns": 962172363976, "token_elapsed_ns": [909103728164, 962170414007], "reused_tokens": 0, "prefill_tokens": 29, "valid_tokens": 30, "epoch": 6108446815, "dispatches": 54239, "creates": 1, "weight_storage_bytes": 844103680}
+{"event": "answer", "monotonic_ns": 7972316814420, "text": "2", "reason": "eos"}
+{"event": "request", "monotonic_ns": 7972316982259, "type": "RESET", "request_id": 7}
+{"event": "request", "monotonic_ns": 7972317624480, "type": "CLOSE", "request_id": 8}

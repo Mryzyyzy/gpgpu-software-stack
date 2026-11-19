@@ -1,0 +1,296 @@
+{
+  "chat": {
+    "status": "PASS",
+    "cases": [
+      {
+        "name": "single-0",
+        "text": "显存是显卡与内存之间的一种数据传输通道。",
+        "ids": [
+          99580,
+          24360,
+          20412,
+          99580,
+          99603,
+          57218,
+          111390,
+          101920,
+          104491,
+          20074,
+          107468,
+          102257,
+          1773,
+          151645
+        ],
+        "reason": "eos",
+        "ttft_ns": 934033453501,
+        "total_ns": 1645537403015,
+        "token_elapsed_ns": [
+          934033453501,
+          986977844915,
+          1039582055685,
+          1092360423696,
+          1145589763762,
+          1199330568092,
+          1254011184922,
+          1309345593745,
+          1364606935088,
+          1420289628041,
+          1475421840846,
+          1530955439508,
+          1588887876853,
+          1645535911468
+        ],
+        "reused_tokens": 0,
+        "prefill_tokens": 28,
+        "valid_tokens": 41,
+        "epoch": 6179825194
+      },
+      {
+        "name": "single-1",
+        "text": "A GPU is a type of computer processing unit that is specialized for handling graphics and",
+        "ids": [
+          32,
+          22670,
+          374,
+          264,
+          943,
+          315,
+          6366,
+          8692,
+          4982,
+          429,
+          374,
+          27076,
+          369,
+          11589,
+          14181,
+          323
+        ],
+        "reason": "length",
+        "ttft_ns": 904157467220,
+        "total_ns": 1722847019774,
+        "token_elapsed_ns": [
+          904157467220,
+          957119446998,
+          1010608653860,
+          1064165394736,
+          1118268280959,
+          1171947339259,
+          1226194471818,
+          1280440249237,
+          1334693585123,
+          1389340146110,
+          1444390329890,
+          1499358026332,
+          1554908271275,
+          1610621396062,
+          1666768289839,
+          1722844767548
+        ],
+        "reused_tokens": 0,
+        "prefill_tokens": 27,
+        "valid_tokens": 42,
+        "epoch": 6179825195
+      },
+      {
+        "name": "single-2",
+        "text": "2",
+        "ids": [
+          17,
+          151645
+        ],
+        "reason": "eos",
+        "ttft_ns": 964716825132,
+        "total_ns": 1017446653663,
+        "token_elapsed_ns": [
+          964716825132,
+          1017445020520
+        ],
+        "reused_tokens": 0,
+        "prefill_tokens": 29,
+        "valid_tokens": 30,
+        "epoch": 6179825196
+      },
+      {
+        "name": "single-3",
+        "text": "```python\n1 + 2\n```",
+        "ids": [
+          73594,
+          12669,
+          198,
+          16,
+          488,
+          220,
+          17,
+          198,
+          73594,
+          151645
+        ],
+        "reason": "eos",
+        "ttft_ns": 1041163454670,
+        "total_ns": 1532325272577,
+        "token_elapsed_ns": [
+          1041163454670,
+          1094702213741,
+          1148289779924,
+          1201966405525,
+          1256460128438,
+          1311340220849,
+          1365711477251,
+          1420836449087,
+          1476357218014,
+          1532321173157
+        ],
+        "reused_tokens": 0,
+        "prefill_tokens": 31,
+        "valid_tokens": 40,
+        "epoch": 6179825197
+      },
+      {
+        "name": "dialogue-0",
+        "text": "小林",
+        "ids": [
+          30709,
+          99463,
+          151645
+        ],
+        "reason": "eos",
+        "ttft_ns": 861846189681,
+        "total_ns": 970305405314,
+        "token_elapsed_ns": [
+          861846189681,
+          915817485444,
+          970304947393
+        ],
+        "reused_tokens": 0,
+        "prefill_tokens": 26,
+        "valid_tokens": 28,
+        "epoch": 6179825198
+      },
+      {
+        "name": "dialogue-1",
+        "text": "您说的“我叫小林",
+        "ids": [
+          87026,
+          36587,
+          9370,
+          2073,
+          35946,
+          99882,
+          30709,
+          99463
+        ],
+        "reason": "length",
+        "ttft_ns": 567969935495,
+        "total_ns": 969627438358,
+        "token_elapsed_ns": [
+          567969935495,
+          625027340617,
+          682525209730,
+          740351302764,
+          797622566447,
+          854813430386,
+          911895649820,
+          969626134393
+        ],
+        "reused_tokens": 28,
+        "prefill_tokens": 15,
+        "valid_tokens": 50,
+        "epoch": 6179825198
+      },
+      {
+        "name": "dialogue-2",
+        "text": "小林",
+        "ids": [
+          30709,
+          99463,
+          151645
+        ],
+        "reason": "eos",
+        "ttft_ns": 917190718956,
+        "total_ns": 1038108514284,
+        "token_elapsed_ns": [
+          917190718956,
+          977506450915,
+          1038106617945
+        ],
+        "reused_tokens": 50,
+        "prefill_tokens": 22,
+        "valid_tokens": 74,
+        "epoch": 6179825198
+      },
+      {
+        "name": "single-2",
+        "text": "2",
+        "ids": [
+          17,
+          151645
+        ],
+        "reason": "eos",
+        "ttft_ns": 949444229941,
+        "total_ns": 1000830748379,
+        "token_elapsed_ns": [
+          949444229941,
+          1000829113798
+        ],
+        "reused_tokens": 0,
+        "prefill_tokens": 29,
+        "valid_tokens": 30,
+        "epoch": 6179825199
+      },
+      {
+        "name": "single-2",
+        "text": "2",
+        "ids": [
+          17,
+          151645
+        ],
+        "reason": "eos",
+        "ttft_ns": 931477429959,
+        "total_ns": 984154412417,
+        "token_elapsed_ns": [
+          931477429959,
+          984153167150
+        ],
+        "reused_tokens": 0,
+        "prefill_tokens": 29,
+        "valid_tokens": 30,
+        "epoch": 6179825201
+      },
+      {
+        "name": "single-2",
+        "text": "2",
+        "ids": [
+          17,
+          151645
+        ],
+        "reason": "eos",
+        "ttft_ns": 942671065623,
+        "total_ns": 995207261073,
+        "token_elapsed_ns": [
+          942671065623,
+          995206431346
+        ],
+        "reused_tokens": 0,
+        "prefill_tokens": 29,
+        "valid_tokens": 30,
+        "epoch": 6179825203
+      }
+    ],
+    "resources": {
+      "contexts": 0,
+      "jobs": 0,
+      "images": 0,
+      "mappings": 0,
+      "system_bos": 0,
+      "vram_bos": 0,
+      "vram_bytes": 0,
+      "attachments": 0,
+      "dma_maps": 0,
+      "userptr_ranges": 0,
+      "userptr_pins": 0,
+      "pt_bytes": 0,
+      "system_bytes": 0
+    }
+  }
+}

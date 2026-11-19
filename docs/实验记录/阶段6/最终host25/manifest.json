@@ -1,0 +1,31 @@
+{
+  "format": "gpgpu-chat-evidence-v1",
+  "interpretation": "仅归档文本；实际通过/失败以每组result、预算及原始输出为准",
+  "files": {
+    "gpgpu-6-final-host-25.log/gpgpu-6-final-host-25.log": {
+      "bytes": 3486,
+      "sha256": "ff9be9e884192982035aad37e65ab2a8bb89a5425b3c69996894807d65ad1fcb",
+      "original_path": "/tmp/gpgpu-6-final-host-25.log"
+    },
+    "gpgpu-6-final-sanitizer-25.log/gpgpu-6-final-sanitizer-25.log": {
+      "bytes": 2729,
+      "sha256": "03813b80f0e9c48ae3520b9dbef93d275009633469dd38ae7a7349e533c8df61",
+      "original_path": "/tmp/gpgpu-6-final-sanitizer-25.log"
+    },
+    "gpgpu-6-text-version.log/gpgpu-6-text-version.log": {
+      "bytes": 622,
+      "sha256": "6de388e997bca7fc91b30dae15490c786f8f9e8c60dbfcff679c3161c5b406ed",
+      "original_path": "/tmp/gpgpu-6-text-version.log"
+    },
+    "gpgpu-6-cli-stats.log/gpgpu-6-cli-stats.log": {
+      "bytes": 628,
+      "sha256": "93b47667b10fd624c6c54853ec8aab18a38e1833e95d3cfd2d76252bbc5bb30c",
+      "original_path": "/tmp/gpgpu-6-cli-stats.log"
+    },
+    "gpgpu-6-text-only.log/gpgpu-6-text-only.log": {
+      "bytes": 250,
+      "sha256": "7cd6a2ccf67a91bd097becb906e0631a5e2ace357e160e4fb9182a489e804aca",
+      "original_path": "/tmp/gpgpu-6-text-only.log"
+    }
+  }
+}

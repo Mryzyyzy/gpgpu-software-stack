@@ -1,0 +1,4 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat'
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O1 -g -Wall -Wextra -Werror -fno-omit-frame-pointer -fno-pie -no-pie -fsanitize=address,undefined worker.c tests/engine_fake.c ../gpgpu-llm/hash.c -pthread -lm -o "build/sanitizer/worker-fake"
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O1 -g -Wall -Wextra -Werror -fno-omit-frame-pointer -fno-pie -no-pie -fsanitize=address,undefined -ffunction-sections -fdata-sections tests/attention-bounds-test.c -Wl,--gc-sections -pthread -lm -o "build/sanitizer/attention-bounds-test"
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat'

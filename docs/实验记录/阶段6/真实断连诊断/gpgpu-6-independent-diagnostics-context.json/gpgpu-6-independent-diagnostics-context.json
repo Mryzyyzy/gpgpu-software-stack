@@ -1,0 +1,15 @@
+{
+  "reason": "资源检查16个逻辑CPU、可用内存足够，独立诊断与聊天数值组并行；非正式A/B时延样本。",
+  "other_run": "/tmp/gchat-6-chat-v1/chat",
+  "diagnostic_affinity": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "started_unix_ns": 1794990005630029070
+}

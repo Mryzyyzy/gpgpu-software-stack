@@ -1,0 +1,36 @@
+{
+  "format": "gpgpu-chat-evidence-v1",
+  "interpretation": "仅归档文本；实际通过/失败以每组result、预算及原始输出为准",
+  "files": {
+    "gchat-6-tiny-disconnect-parallel-v1/result.json": {
+      "bytes": 431,
+      "sha256": "85ef8bd981afe99c04e9202cc585f0c8c8edd23e07ab87030f24fda854fea523",
+      "original_path": "/tmp/gchat-6-tiny-disconnect-parallel-v1/result.json"
+    },
+    "gchat-6-tiny-disconnect-parallel-v1/tiny-disconnect/attempt.json": {
+      "bytes": 43312,
+      "sha256": "a7ed3032f9324f0b25237ecedd9d198f2440eeb07aa4554cd161bea65104cce7",
+      "original_path": "/tmp/gchat-6-tiny-disconnect-parallel-v1/tiny-disconnect/attempt.json"
+    },
+    "gchat-6-tiny-disconnect-parallel-v1/tiny-disconnect/events.jsonl": {
+      "bytes": 1494,
+      "sha256": "de3e1e9b06a87bfe1f2d77aaf769a4f1f687629b3c03c1f0771f5e1bf77d032b",
+      "original_path": "/tmp/gchat-6-tiny-disconnect-parallel-v1/tiny-disconnect/events.jsonl"
+    },
+    "gchat-6-tiny-disconnect-parallel-v1/tiny-disconnect/guest.log": {
+      "bytes": 34941,
+      "sha256": "9d644fbdeab31a96d416244f956176f5a16cf5a0077576609b9b42ced9477f1d",
+      "original_path": "/tmp/gchat-6-tiny-disconnect-parallel-v1/tiny-disconnect/guest.log"
+    },
+    "gpgpu-6-independent-diagnostics-context.json/gpgpu-6-independent-diagnostics-context.json": {
+      "bytes": 314,
+      "sha256": "8ab36052ad8d3c04af0effebddeba1d102b053131c6fe8cd62fb29537d3134e9",
+      "original_path": "/tmp/gpgpu-6-independent-diagnostics-context.json"
+    },
+    "gpgpu-6-tiny-disconnect-parallel-v1.log/gpgpu-6-tiny-disconnect-parallel-v1.log": {
+      "bytes": 43,
+      "sha256": "5dbc2416690027a5afd320f047a0174d094169a068524b2b48d2bae18556520f",
+      "original_path": "/tmp/gpgpu-6-tiny-disconnect-parallel-v1.log"
+    }
+  }
+}

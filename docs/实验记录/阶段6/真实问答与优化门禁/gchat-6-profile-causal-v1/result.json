@@ -1,0 +1,8 @@
+{
+  "profile-causal": {
+    "status": "PASS",
+    "kind": "profile-causal",
+    "seconds": 1126.6603416440194,
+    "budget_seconds": 7200
+  }
+}

@@ -1,0 +1,3 @@
+6_VERIFY step=1 valid=1 logits=151936 next=0 max_abs=0 cosine=1 top5=5 PASS
+6_VERIFY step=1 valid=1 logits=151936 next=0 max_abs=0 cosine=-nan top5=5 PASS
+gpgpu-6-verify-metric-old: /tmp/gpgpu-6-verify-metric-test.c:21: trial: Assertion `__wrap_chat_engine_step(&engine,&input,1,&next)==status' failed.

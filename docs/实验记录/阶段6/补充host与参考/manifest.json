@@ -1,0 +1,41 @@
+{
+  "format": "gpgpu-chat-evidence-v1",
+  "interpretation": "仅归档文本；实际通过/失败以每组result、预算及原始输出为准",
+  "files": {
+    "gpgpu-6-host-23.log/gpgpu-6-host-23.log": {
+      "bytes": 2487,
+      "sha256": "20d7ab10b5aaf3f4427ea6415639dbf8a9564b21ac31cd9882f9412b5dbde9d5",
+      "original_path": "/tmp/gpgpu-6-host-23.log"
+    },
+    "gpgpu-6-sanitizer-24.log/gpgpu-6-sanitizer-24.log": {
+      "bytes": 2613,
+      "sha256": "19e1d482d0414c83ce05f67c0569935b55ac0a5cd38bc34f73ab8b88111d679b",
+      "original_path": "/tmp/gpgpu-6-sanitizer-24.log"
+    },
+    "gpgpu-6-cli-final.log/gpgpu-6-cli-final.log": {
+      "bytes": 628,
+      "sha256": "d9920fcf5de1aeb8187562dc1731fa75e7fff39d9a3dd582f11df61065b9f627",
+      "original_path": "/tmp/gpgpu-6-cli-final.log"
+    },
+    "reference-summary.json/reference-summary.json": {
+      "bytes": 24531,
+      "sha256": "9629137dd57d5e429e46480546ffef37d36a71902748908ef82d5a3f17da3857",
+      "original_path": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/6-chat/reference-summary.json"
+    },
+    "precision-ranking.json/precision-ranking.json": {
+      "bytes": 11552,
+      "sha256": "f040e0b69b90f144d22a943fa9065c8559267ef344592597c448e0678183922c",
+      "original_path": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/6-chat/precision-ranking.json"
+    },
+    "mixed-chat-model.json-8c7a139a/chat-model.json": {
+      "bytes": 3976,
+      "sha256": "ec1e4bdd389d11ba6dbb5fc06a4acd9863a873b7a04429a26cd5c750872a7056",
+      "original_path": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/6-chat/mixed/chat-model.json"
+    },
+    "fp32-chat-model.json-a2021588/chat-model.json": {
+      "bytes": 3976,
+      "sha256": "7cd443e02c7826e56957dc89ffb77177129a1ce697146d826a95fb2127089820",
+      "original_path": "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-llm/build/6-chat/fp32/chat-model.json"
+    }
+  }
+}

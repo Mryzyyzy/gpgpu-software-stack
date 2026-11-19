@@ -1,0 +1,8 @@
+{
+  "long-causal": {
+    "status": "PASS",
+    "kind": "long-causal",
+    "seconds": 14090.757786098984,
+    "budget_seconds": 14400
+  }
+}

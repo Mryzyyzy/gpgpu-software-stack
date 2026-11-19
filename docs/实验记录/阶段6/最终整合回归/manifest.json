@@ -1,0 +1,96 @@
+{
+  "format": "gpgpu-chat-evidence-v1",
+  "interpretation": "仅归档文本；实际通过/失败以每组result、预算及原始输出为准",
+  "files": {
+    "gpgpu-6-final-host-normal.log/gpgpu-6-final-host-normal.log": {
+      "bytes": 10384,
+      "sha256": "ee7be17b8b19bfbc738315ec19a777f2b40751ae623935547f3ceefe1ca73ed7",
+      "original_path": "/tmp/gpgpu-6-final-host-normal.log"
+    },
+    "gpgpu-6-final-sanitizer-32-build.log/gpgpu-6-final-sanitizer-32-build.log": {
+      "bytes": 1341,
+      "sha256": "98e4d1cb06deaa535da88f2056a6231ccb1a8e0e2b4cb1af9d66760fdae91acd",
+      "original_path": "/tmp/gpgpu-6-final-sanitizer-32-build.log"
+    },
+    "gpgpu-6-final-sanitizer-32.log/gpgpu-6-final-sanitizer-32.log": {
+      "bytes": 4982,
+      "sha256": "da4dbdfe5265de4e6244b08ca6c7f88d008e0b54f8c0653c6b1b14a30ec6316d",
+      "original_path": "/tmp/gpgpu-6-final-sanitizer-32.log"
+    },
+    "gpgpu-6-final-deploy-normal.log/gpgpu-6-final-deploy-normal.log": {
+      "bytes": 7156,
+      "sha256": "6390c110799f61ff79d89f7510009949cead3373dd18d684fed1d16a3e5f030c",
+      "original_path": "/tmp/gpgpu-6-final-deploy-normal.log"
+    },
+    "gpgpu-6-final-deploy-debug.log/gpgpu-6-final-deploy-debug.log": {
+      "bytes": 7258,
+      "sha256": "354b9cdd6e9c120a4d5fc1608d9a8cefda9a59468d4c81ca3edd20a90dbe23d0",
+      "original_path": "/tmp/gpgpu-6-final-deploy-debug.log"
+    },
+    "gpgpu-6-final-tiny.log/gpgpu-6-final-tiny.log": {
+      "bytes": 21,
+      "sha256": "2b6587e030195ee7423285228937428ad4098cd486851abfb2a18fcd4bed24b3",
+      "original_path": "/tmp/gpgpu-6-final-tiny.log"
+    },
+    "gpgpu-6-final-tiny-disconnect.log/gpgpu-6-final-tiny-disconnect.log": {
+      "bytes": 43,
+      "sha256": "5dbc2416690027a5afd320f047a0174d094169a068524b2b48d2bae18556520f",
+      "original_path": "/tmp/gpgpu-6-final-tiny-disconnect.log"
+    },
+    "gchat-6-final-tiny/result.json": {
+      "bytes": 143,
+      "sha256": "f86d6e309f5a126d4065c9c995ec980cfc2cad2439a872b89f9e37105d8f9470",
+      "original_path": "/tmp/gchat-6-final-tiny/result.json"
+    },
+    "gchat-6-final-tiny/tiny-0/attempt.json": {
+      "bytes": 44077,
+      "sha256": "649068f5f79f1e719f92667b27ad3adc5c349d4e60d30df14d24516a0ab002c1",
+      "original_path": "/tmp/gchat-6-final-tiny/tiny-0/attempt.json"
+    },
+    "gchat-6-final-tiny/tiny-0/events.jsonl": {
+      "bytes": 5273,
+      "sha256": "d98b8164c5180509b0a2ac71834d320b33336670384af39e17bdc80694ec073b",
+      "original_path": "/tmp/gchat-6-final-tiny/tiny-0/events.jsonl"
+    },
+    "gchat-6-final-tiny/tiny-0/guest.log": {
+      "bytes": 35071,
+      "sha256": "67011b4f113d61ae993447f24f3fdab768f5e5b947fca69e71bac00cb54b35b5",
+      "original_path": "/tmp/gchat-6-final-tiny/tiny-0/guest.log"
+    },
+    "gchat-6-final-tiny/tiny-1/attempt.json": {
+      "bytes": 44080,
+      "sha256": "5087e96f788ce7d8299fb7c42ad9d18b9da1e7c7ee0f28c8f940a48806879721",
+      "original_path": "/tmp/gchat-6-final-tiny/tiny-1/attempt.json"
+    },
+    "gchat-6-final-tiny/tiny-1/events.jsonl": {
+      "bytes": 5273,
+      "sha256": "2284a3cfa6aac1496536392e46543dbff99b51d4f4e46fccf1711fc8aa6b7663",
+      "original_path": "/tmp/gchat-6-final-tiny/tiny-1/events.jsonl"
+    },
+    "gchat-6-final-tiny/tiny-1/guest.log": {
+      "bytes": 35086,
+      "sha256": "6eedd3ea8a0cf770a207d04ce44371477a6fe2d1d1e0552d90c8ff52b25dbd6a",
+      "original_path": "/tmp/gchat-6-final-tiny/tiny-1/guest.log"
+    },
+    "gchat-6-final-tiny-disconnect/result.json": {
+      "bytes": 431,
+      "sha256": "85ef8bd981afe99c04e9202cc585f0c8c8edd23e07ab87030f24fda854fea523",
+      "original_path": "/tmp/gchat-6-final-tiny-disconnect/result.json"
+    },
+    "gchat-6-final-tiny-disconnect/tiny-disconnect/attempt.json": {
+      "bytes": 44137,
+      "sha256": "ddb4325591443fbd1e27b1bb0d4a34ff1630f3a1ce77c53f97f84fb6ec5ca6e2",
+      "original_path": "/tmp/gchat-6-final-tiny-disconnect/tiny-disconnect/attempt.json"
+    },
+    "gchat-6-final-tiny-disconnect/tiny-disconnect/events.jsonl": {
+      "bytes": 1470,
+      "sha256": "069da5905bb6c90184227abba1c126c5d8c42e86ed17033f3d5491b5914a5050",
+      "original_path": "/tmp/gchat-6-final-tiny-disconnect/tiny-disconnect/events.jsonl"
+    },
+    "gchat-6-final-tiny-disconnect/tiny-disconnect/guest.log": {
+      "bytes": 34561,
+      "sha256": "6465f6bd6c305cb857bf8dbb62fd6b2b4b88bb56034a35ac671e313ab1f4e5a0",
+      "original_path": "/tmp/gchat-6-final-tiny-disconnect/tiny-disconnect/guest.log"
+    }
+  }
+}

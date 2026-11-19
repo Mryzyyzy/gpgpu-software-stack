@@ -1,0 +1,110 @@
+{
+  "format": "gpgpu-chat-profile-v1",
+  "run": "/tmp/gchat-6-profile-parallel-v1/profile-prefill",
+  "source_archive_sha256": "abbebcd613c251ef6a54bd0c8e2b4b17e45a1b6dea9edf91d53a2454f64b2e00",
+  "mode": "profile-prefill",
+  "host_affinity": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "causal_bounds": false,
+  "operators": [
+    {
+      "id": 14,
+      "name": "QMAT",
+      "calls": 46290,
+      "submit_seconds": 158.701379136,
+      "wait_seconds": 580.370737489,
+      "submit_wait_seconds": 739.072116625
+    },
+    {
+      "id": 8,
+      "name": "PV",
+      "calls": 672,
+      "submit_seconds": 2.376160256,
+      "wait_seconds": 79.345885225,
+      "submit_wait_seconds": 81.722045481
+    },
+    {
+      "id": 7,
+      "name": "QK",
+      "calls": 672,
+      "submit_seconds": 2.500516687,
+      "wait_seconds": 40.951720398,
+      "submit_wait_seconds": 43.452237085
+    },
+    {
+      "id": 16,
+      "name": "GATE",
+      "calls": 816,
+      "submit_seconds": 2.923841646,
+      "wait_seconds": 21.883003046,
+      "submit_wait_seconds": 24.806844692
+    },
+    {
+      "id": 13,
+      "name": "VECTOR_ADD",
+      "calls": 552,
+      "submit_seconds": 1.929835398,
+      "wait_seconds": 13.320076077,
+      "submit_wait_seconds": 15.249911475
+    },
+    {
+      "id": 4,
+      "name": "RMSNORM",
+      "calls": 98,
+      "submit_seconds": 0.349036202,
+      "wait_seconds": 14.116053935,
+      "submit_wait_seconds": 14.465090137
+    },
+    {
+      "id": 5,
+      "name": "ROPE",
+      "calls": 96,
+      "submit_seconds": 0.341641809,
+      "wait_seconds": 7.945980642,
+      "submit_wait_seconds": 8.287622451
+    },
+    {
+      "id": 6,
+      "name": "SOFTMAX",
+      "calls": 672,
+      "submit_seconds": 2.478527263,
+      "wait_seconds": 4.084974278,
+      "submit_wait_seconds": 6.563501541
+    },
+    {
+      "id": 12,
+      "name": "ARGMAX",
+      "calls": 38,
+      "submit_seconds": 0.138658524,
+      "wait_seconds": 0.392575494,
+      "submit_wait_seconds": 0.531234018
+    },
+    {
+      "id": 10,
+      "name": "EMBEDDING",
+      "calls": 1,
+      "submit_seconds": 0.008811319,
+      "wait_seconds": 0.116796827,
+      "submit_wait_seconds": 0.125608146
+    },
+    {
+      "id": 19,
+      "name": "ARGMAX_MERGE",
+      "calls": 1,
+      "submit_seconds": 0.003631185,
+      "wait_seconds": 0.004425112,
+      "submit_wait_seconds": 0.008056297
+    }
+  ],
+  "submit_seconds": 171.75203942500002,
+  "wait_seconds": 762.5322285230001,
+  "meaning": "单step软件提交/等待定位；不冒称纯GPU计时或正式独占性能A/B。"
+}

@@ -1,0 +1,56 @@
+TAP version 13
+# random seed: R02S99d13c1415649af174a385be1bcc2079
+# QTEST_QEMU_STORAGE_DAEMON_BINARY not defined, skipping vhost-user-blk-test
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-2440728.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-2440728.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -machine none -accel qtest
+# Start of riscv64 tests
+# Start of virt tests
+# Start of generic-pcihost tests
+# Start of pci-bus-generic tests
+# Start of pci-bus tests
+# Start of gpgpu-replay tests
+# Start of gpgpu-replay-tests tests
+# starting QEMU: exec /home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-riscv64 -qtest unix:/tmp/qtest-2440728.sock -qtest-log /dev/null -chardev socket,path=/tmp/qtest-2440728.qmp,id=char0 -mon chardev=char0,mode=control -display none -audio none -run-with exit-with-parent=on -M virt,aclint=on,aia=aplic-imsic -device gpgpu,addr=07.0,experimental-gpuvm=on,experimental-replay=on -accel qtest
+ok 1 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/abi-negotiation
+ok 2 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/fq-invalid-size
+ok 3 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/fq-invalid-address
+ok 4 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/mailbox-invalid-arguments
+ok 5 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/paused-ring-no-completion
+ok 6 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/install-root-resume-once
+ok 7 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/multi-lane-warp-block
+ok 8 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/cross-page-fetch
+ok 9 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/cross-page-sw
+ok 10 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/cross-page-fsw-fcsr
+ok 11 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/fcsr-nv-sticky
+ok 12 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/copy-source-fault
+ok 13 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/copy-destination-fault
+ok 14 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/copy-distinct-page-boundaries
+ok 15 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/reject-wrong-token
+ok 16 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/reject-wrong-context
+ok 17 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/reject-wrong-epoch
+ok 18 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/reject-wrong-seqno
+ok 19 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/reject-token-after-reset
+ok 20 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/reject-token-after-context-reuse
+ok 21 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/quiesce-ack-idempotent
+ok 22 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/abort-paused-task
+ok 23 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/fq-order-consume-wrap
+ok 24 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/fq-invalid-consumer
+ok 25 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/fq-full-no-overwrite
+ok 26 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/irq-mask-lost-poll
+ok 27 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/irq-msix-pending
+ok 28 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/irq-ack-not-resume
+ok 29 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/repair-timeout
+ok 30 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/task-total-timeout
+ok 31 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/execution-budget-across-resume
+qemu-system-riscv64: warning: Blocked re-entrant IO on MemoryRegion: gpgpu-ctrl at addr: 0x100
+ok 32 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/self-mmio-dma-fatal
+ok 33 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/queue-reset-retains-context
+ok 34 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/stop-allows-context-destroy
+ok 35 /riscv64/virt/generic-pcihost/pci-bus-generic/pci-bus/gpgpu-replay/gpgpu-replay-tests/args-data-dma-fatal
+# End of gpgpu-replay-tests tests
+# End of gpgpu-replay tests
+# End of pci-bus tests
+# End of pci-bus-generic tests
+# End of generic-pcihost tests
+# End of virt tests
+# End of riscv64 tests
+1..35

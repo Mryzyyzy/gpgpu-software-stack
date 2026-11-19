@@ -1,0 +1,55 @@
+{
+  "format": "gpgpu-chat-source-retention-v1",
+  "saved_unix_ns": 1795012954703011992,
+  "meaning": "已结束组源tar按原字节保存在被忽略的build缓存，保存时间不冒称启动时间；旧chat/long的C闭包另见补定位sidecar",
+  "files": [
+    {
+      "original_path": "/tmp/gchat-6-prefix-v1/prefix-1/source.tar.gz",
+      "retained_path": "gpgpu-chat/build/6-chat/source-cache/b510e1730e29d9062831f026817fb087b194b2024d567c612e7c4aaeb8d89eab.tar.gz",
+      "sha256": "b510e1730e29d9062831f026817fb087b194b2024d567c612e7c4aaeb8d89eab",
+      "bytes": 835983
+    },
+    {
+      "original_path": "/tmp/gchat-6-prefix-v1/prefix-2/source.tar.gz",
+      "retained_path": "gpgpu-chat/build/6-chat/source-cache/416611c171d5a5e7a67b5f982c4466b4717682b79cec9329f0da9fb651a42a59.tar.gz",
+      "sha256": "416611c171d5a5e7a67b5f982c4466b4717682b79cec9329f0da9fb651a42a59",
+      "bytes": 835983
+    },
+    {
+      "original_path": "/tmp/gchat-6-prefix-v1/prefix-4/source.tar.gz",
+      "retained_path": "gpgpu-chat/build/6-chat/source-cache/48eab0a1df2eef7891714e008ac92ccf58b663b971791940bde99b7c152f2861.tar.gz",
+      "sha256": "48eab0a1df2eef7891714e008ac92ccf58b663b971791940bde99b7c152f2861",
+      "bytes": 835983
+    },
+    {
+      "original_path": "/tmp/gchat-6-chat-causal-v1/chat-causal/source.tar.gz",
+      "retained_path": "gpgpu-chat/build/6-chat/source-cache/419d5924e529cb16def8deaa049b1f09be07f9332a80bf437502545e54265bf6.tar.gz",
+      "sha256": "419d5924e529cb16def8deaa049b1f09be07f9332a80bf437502545e54265bf6",
+      "bytes": 835385
+    },
+    {
+      "original_path": "/tmp/gchat-6-long-causal-v1/long-causal/source.tar.gz",
+      "retained_path": "gpgpu-chat/build/6-chat/source-cache/419d5924e529cb16def8deaa049b1f09be07f9332a80bf437502545e54265bf6.tar.gz",
+      "sha256": "419d5924e529cb16def8deaa049b1f09be07f9332a80bf437502545e54265bf6",
+      "bytes": 835385
+    },
+    {
+      "original_path": "/tmp/gchat-6-profile-causal-v1/profile-causal/source.tar.gz",
+      "retained_path": "gpgpu-chat/build/6-chat/source-cache/72a820ae327f9dee61a9bc655bea5c1823a29a967800918e4da19a609e4b6262.tar.gz",
+      "sha256": "72a820ae327f9dee61a9bc655bea5c1823a29a967800918e4da19a609e4b6262",
+      "bytes": 833491
+    },
+    {
+      "original_path": "/tmp/gchat-6-profile-parallel-v1/profile-prefill/source.tar.gz",
+      "retained_path": "gpgpu-chat/build/6-chat/source-cache/abbebcd613c251ef6a54bd0c8e2b4b17e45a1b6dea9edf91d53a2454f64b2e00.tar.gz",
+      "sha256": "abbebcd613c251ef6a54bd0c8e2b4b17e45a1b6dea9edf91d53a2454f64b2e00",
+      "bytes": 829755
+    },
+    {
+      "original_path": "/tmp/gchat-6-tiny-disconnect-parallel-v1/tiny-disconnect/source.tar.gz",
+      "retained_path": "gpgpu-chat/build/6-chat/source-cache/61a7f6e34cd5ed37c5cf8ea06ead018929194662aeee06e2ccbc0063a5aa22e4.tar.gz",
+      "sha256": "61a7f6e34cd5ed37c5cf8ea06ead018929194662aeee06e2ccbc0063a5aa22e4",
+      "bytes": 829755
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "format": "gpgpu-chat-evidence-v1",
+  "interpretation": "仅归档文本；实际通过/失败以每组result、预算及原始输出为准",
+  "files": {
+    "gchat-6-profile-parallel-v1/profile-prefill/attempt.json": {
+      "bytes": 43563,
+      "sha256": "06fddc8b16dc008a0a9cc37ae5fe637b1d4e7b0e506ae00ab5459c2c6dffbbfd",
+      "original_path": "/tmp/gchat-6-profile-parallel-v1/profile-prefill/attempt.json"
+    },
+    "gchat-6-profile-parallel-v1/profile-prefill/guest.log": {
+      "bytes": 36040,
+      "sha256": "33530fdf0e07060adb664cdc45ea83b9260a22b558d767ec8bf17a27e1eac4a8",
+      "original_path": "/tmp/gchat-6-profile-parallel-v1/profile-prefill/guest.log"
+    },
+    "gchat-6-profile-parallel-v1/result.json": {
+      "bytes": 123,
+      "sha256": "78105019ae65cf592ddbed6b6e1e9e67911eb8730e76b97693deee4a0503ebcf",
+      "original_path": "/tmp/gchat-6-profile-parallel-v1/result.json"
+    },
+    "gpgpu-6-profile-baseline.json/gpgpu-6-profile-baseline.json": {
+      "bytes": 2589,
+      "sha256": "5a07185e875cfdd8ee061c20e130f38908602b74dbdf386760868c5c4c9c7290",
+      "original_path": "/tmp/gpgpu-6-profile-baseline.json"
+    },
+    "gpgpu-6-profile-baseline-report-v2.log/gpgpu-6-profile-baseline-report-v2.log": {
+      "bytes": 412,
+      "sha256": "06764c7205a0764bfcdd531ee1eba0dc01b0c388a0b9ec10a9f4e126aad22c67",
+      "original_path": "/tmp/gpgpu-6-profile-baseline-report-v2.log"
+    },
+    "gpgpu-6-independent-diagnostics-context.json/gpgpu-6-independent-diagnostics-context.json": {
+      "bytes": 314,
+      "sha256": "8ab36052ad8d3c04af0effebddeba1d102b053131c6fe8cd62fb29537d3134e9",
+      "original_path": "/tmp/gpgpu-6-independent-diagnostics-context.json"
+    },
+    "gpgpu-6-causal-host-v2.log/gpgpu-6-causal-host-v2.log": {
+      "bytes": 1245,
+      "sha256": "2384ec7afe9a2b0ccef4cf640d52bf9181cfde38233d71126c21e22168a5642d",
+      "original_path": "/tmp/gpgpu-6-causal-host-v2.log"
+    },
+    "gpgpu-6-causal-sanitizer.log/gpgpu-6-causal-sanitizer.log": {
+      "bytes": 1325,
+      "sha256": "99065257cbe4bbb48e6744d6318348d3090951f74657380b9dc055343dc33bab",
+      "original_path": "/tmp/gpgpu-6-causal-sanitizer.log"
+    }
+  }
+}

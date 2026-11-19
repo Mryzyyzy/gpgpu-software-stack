@@ -1,0 +1,20 @@
+{
+  "saved_unix_ns": 1795056114912841927,
+  "files": [
+    {
+      "original_path": "/tmp/gchat-6-final-tiny/tiny-0/source.tar.gz",
+      "retained_path": "gpgpu-chat/build/6-chat/source-cache/e092507f17490f9f49fb2bdb2dc5cd0757460accc52ed3901c4365249be9cad2.tar.gz",
+      "sha256": "e092507f17490f9f49fb2bdb2dc5cd0757460accc52ed3901c4365249be9cad2"
+    },
+    {
+      "original_path": "/tmp/gchat-6-final-tiny/tiny-1/source.tar.gz",
+      "retained_path": "gpgpu-chat/build/6-chat/source-cache/6e6af09aa732656f9e9bcbed3710fe857d958dc1e12b040b9b46b9877ab61e3e.tar.gz",
+      "sha256": "6e6af09aa732656f9e9bcbed3710fe857d958dc1e12b040b9b46b9877ab61e3e"
+    },
+    {
+      "original_path": "/tmp/gchat-6-final-tiny-disconnect/tiny-disconnect/source.tar.gz",
+      "retained_path": "gpgpu-chat/build/6-chat/source-cache/c88c15881c972e45e62309cd0ab8c2ea4ed0b7114fbfdffe8216719304e58e18.tar.gz",
+      "sha256": "c88c15881c972e45e62309cd0ab8c2ea4ed0b7114fbfdffe8216719304e58e18"
+    }
+  ]
+}

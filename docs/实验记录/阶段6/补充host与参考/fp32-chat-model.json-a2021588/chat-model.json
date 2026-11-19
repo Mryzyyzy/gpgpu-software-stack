@@ -1,0 +1,117 @@
+{
+  "format": "gpgpu-chat-model-v1",
+  "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+  "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "context": 256,
+  "vocab": 151936,
+  "stop_ids": [
+    151645,
+    151643
+  ],
+  "metadata_sha256": "486ad60cc918f6efaf20c692cf2e69376806cee5d4accf3d1d4acc088a77ea24",
+  "chat_template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+  "precision": "fp32",
+  "files": {
+    "LICENSE": {
+      "bytes": 11343,
+      "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e"
+    },
+    "config.json": {
+      "bytes": 659,
+      "sha256": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45"
+    },
+    "generation_config.json": {
+      "bytes": 242,
+      "sha256": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6"
+    },
+    "merges.txt": {
+      "bytes": 1671839,
+      "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+    },
+    "model.gpq": {
+      "bytes": 1976262208,
+      "sha256": "ad5a809475306e225cece6d97bad6257f228899103d417427dd1b5cfdc21ff88"
+    },
+    "model.json": {
+      "bytes": 121191,
+      "sha256": "8597acc8023c39d4a479d414c1b2e25c88119d25a42020eb42172b8e5f310cbb"
+    },
+    "prefix-1.bin": {
+      "bytes": 607852,
+      "sha256": "901a0fa1c8dfba232d53da2489bc499eaef4fd8d260b2bf8faeee43f0216a2d3"
+    },
+    "prefix-2.bin": {
+      "bytes": 607852,
+      "sha256": "c503cc16ea1a17b7936851525fce190ef04c44f84cb7fa6ea1b10a04ed8357f5"
+    },
+    "prefix-4.bin": {
+      "bytes": 607852,
+      "sha256": "578a5e1adb1c90ab8b8cf974326eea84b1c47f95fd09a6589bd9708e7fffba77"
+    },
+    "reference.bin": {
+      "bytes": 36467092,
+      "sha256": "ae9a72579b06bf74355c1cbd1c617be48d1cb3f7b227f1c0b0e4bf4b0454fc9d"
+    },
+    "reference.json": {
+      "bytes": 9540,
+      "sha256": "4bacf96380452b50c28a98a3db3f30c6cf36a50fe2d296e730093e03b9c83deb"
+    },
+    "tokenizer.json": {
+      "bytes": 7031645,
+      "sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+    },
+    "tokenizer_config.json": {
+      "bytes": 7305,
+      "sha256": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+    },
+    "vocab.json": {
+      "bytes": 2776833,
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  },
+  "reference_source": {
+    "tag": "v4.46.3",
+    "commit": "052e652d6d53c2b26ffde87e039b723949a53493",
+    "modeling_qwen2_sha256": "4568d588b45dd28152d97c37300a5e227589bc70b9fef5224af29977ecf6abdc"
+  },
+  "source_files": {
+    "LICENSE": {
+      "bytes": 11343,
+      "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e"
+    },
+    "README.md": {
+      "bytes": 4917,
+      "sha256": "b19c806a904db6dc878a0462e70b551f6b7ac78dfbb88c2eb966ca2b9109ae15"
+    },
+    "config.json": {
+      "bytes": 659,
+      "sha256": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45"
+    },
+    "generation_config.json": {
+      "bytes": 242,
+      "sha256": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6"
+    },
+    "merges.txt": {
+      "bytes": 1671839,
+      "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+    },
+    "model.safetensors": {
+      "bytes": 988097824,
+      "sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe"
+    },
+    "tokenizer.json": {
+      "bytes": 7031645,
+      "sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+    },
+    "tokenizer_config.json": {
+      "bytes": 7305,
+      "sha256": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+    },
+    "vocab.json": {
+      "bytes": 2776833,
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  },
+  "source_lock_sha256": "ea25833c4386c13979f531f1d97fa13d9c765678394e50d535ae841413a2f0f2",
+  "acceptance_sha256": "ff57b6c29557d597cc9d8ed7996464d8236926698d61e218df69f2f085c744da"
+}

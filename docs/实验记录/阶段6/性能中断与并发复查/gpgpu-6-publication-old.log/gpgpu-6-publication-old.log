@@ -1,0 +1,1 @@
+gpgpu-6-publication-old: /tmp/gpgpu-6-publication-test.c:75: main: Assertion `chat_u32(reply->data+CHAT_HEADER)==CHAT_BUSY' failed.

@@ -1,0 +1,12 @@
+{
+  "status": "INTERRUPTED",
+  "observed_unix_ns": 1795015680257243531,
+  "reason": "控制工具会话不可用、测量锁已释放，snapshot第三轮事件停止；没有成功终态，不能计PASS。无法从现有日志确认外部中断的具体原因。",
+  "completed": {
+    "direct": 3,
+    "snapshot": 2,
+    "causal": 0
+  },
+  "last_snapshot_request_incomplete": true,
+  "original_logs_unchanged": true
+}

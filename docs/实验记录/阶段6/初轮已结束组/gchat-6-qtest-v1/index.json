@@ -1,0 +1,145 @@
+{
+  "count": 129,
+  "cases": {
+    "gpgpu-device-id": {
+      "count": 1,
+      "sha256": "df3a99c22a8ba6c78944746029a0e0544af35924296561159ff27ef3d584ca10"
+    },
+    "gpgpu-vram-size": {
+      "count": 1,
+      "sha256": "c7ed5a4b3c4e43c366b8b7cee8ce65c0f946460d4072e3ef24c763df87660b37"
+    },
+    "gpgpu-global-ctrl": {
+      "count": 1,
+      "sha256": "8b897482485e388a9366460bcf4df87c12c0d5b2670183294391d23720455fec"
+    },
+    "gpgpu-dispatch-regs": {
+      "count": 1,
+      "sha256": "6c517655e570b0e301845c01aafa60b9413fb9b9433a366823f46b0b8a49fff9"
+    },
+    "gpgpu-vram-access": {
+      "count": 1,
+      "sha256": "bb6be0d0b8c3a27e9e1f5c2801b8955f2daf24eeb7a3635126e138a9731cba67"
+    },
+    "gpgpu-dma-regs": {
+      "count": 1,
+      "sha256": "11b58070766764776701199c29f9d81c20a592be146ce1dc7927883abbf6c3f6"
+    },
+    "gpgpu-irq-regs": {
+      "count": 1,
+      "sha256": "bd73433055a5f56d1c4fd178fae72d2359fe0eb0383180bbf64af183a06a2e43"
+    },
+    "gpgpu-simt-thread-id": {
+      "count": 1,
+      "sha256": "192726b24956f015d970df8f239470ca075a75f60e6b5900b55ca1603a3e1c68"
+    },
+    "gpgpu-simt-block-id": {
+      "count": 1,
+      "sha256": "f02a536b0b4cfccdacfcbb68d29d06d282d86d596fd79fe2311d3ab7b65db8cd"
+    },
+    "gpgpu-simt-warp-lane": {
+      "count": 1,
+      "sha256": "ff18ba4174ef8f3ae1f65b3ffe4b7132e4d39c6eef4ced5b8a2d8f0a3cde4fdc"
+    },
+    "gpgpu-simt-thread-mask": {
+      "count": 1,
+      "sha256": "f15689075dcb646ac637c123373534837e62712e07cbe3623567063449053c38"
+    },
+    "gpgpu-simt-reset": {
+      "count": 1,
+      "sha256": "58219c5829c42fbefdb2e0d365f0f26b9dd302a4403c03e153c10645fc50650c"
+    },
+    "gpgpu-kernel-exec": {
+      "count": 1,
+      "sha256": "79985683c72f08c6df8df9224d359aba6c3b66eae8d2295e5a41a5368c5c82d5"
+    },
+    "gpgpu-fp-kernel-exec": {
+      "count": 1,
+      "sha256": "b4c3d39ce3d4307393033b24de0f726f1c6f93f38df244dcb06a596fa1347216"
+    },
+    "gpgpu-lp-convert": {
+      "count": 1,
+      "sha256": "c774f8b286a4b106126e1153b5cdaf2584fa128cdc07b97c792ea2079fd69529"
+    },
+    "gpgpu-lp-convert-e5m2-e2m1": {
+      "count": 1,
+      "sha256": "f96026f590b75a9f0c8dc4bd45fc7d4158983255335efa2c760b290e810274f4"
+    },
+    "gpgpu-lp-convert-saturate": {
+      "count": 1,
+      "sha256": "ade4b079fc4da9bbb574edcad3909f85bd0ec8ceb164e956e84f5a7533e6b5b6"
+    },
+    "gpgpu-stage1-abi-queue": {
+      "count": 1,
+      "sha256": "f8dfbbdf8b73df5f569158cc0f5b1765e3be0a6ff2024d363a3bb3d4c538a29e"
+    },
+    "gpgpu-stage1-ring-nop-fence": {
+      "count": 1,
+      "sha256": "494aeaf32e01a721f671ed2151ec9cd6df91c3e4358b53bc9d7fbf03e05c593a"
+    },
+    "gpgpu-stage1-dma-paths": {
+      "count": 1,
+      "sha256": "be9f344118e3663c25b453a2b6f95495b34a785d8e4d82ae337f801d3fee54fe"
+    },
+    "gpgpu-stage1-compute": {
+      "count": 1,
+      "sha256": "648e4cb665340887c3826bcf43be47bf05b78afee68a8a3459f73345f914eb78"
+    },
+    "gpgpu-stage1-msix-events": {
+      "count": 1,
+      "sha256": "317ca5cfec77df1456164b96273b09bf9bfbf4be0f5a31dd36871e635d414e3e"
+    },
+    "gpgpu-stage1-irq-mask-ack-poll": {
+      "count": 1,
+      "sha256": "c7ccabe677aa7d8e461b6b4a6f3c5f3473db8e9583064dd6a8c55d3aa458284d"
+    },
+    "gpgpu-stage1-ring-edges": {
+      "count": 1,
+      "sha256": "9875eea97a0fe161784b4c15f3a88119001c48e29e6c92bc6111109ea6cb9666"
+    },
+    "gpgpu-stage1-lifecycle": {
+      "count": 1,
+      "sha256": "1cd7adbb3de083399b8ea4e172109995b55e4d724af14c81810a5fa363952782"
+    },
+    "gpgpu-stage1-isa-integer-control": {
+      "count": 1,
+      "sha256": "2ca4812d614e63e7985e7d9099e2001fb4e6b760fa479d056cfbc64d3d7696a3"
+    },
+    "gpgpu-stage1-softfloat-rv32f": {
+      "count": 1,
+      "sha256": "83c450fe9131c137d4e4247dc580cd3527c0b61446094cc9e41af1aaf4911e78"
+    },
+    "gpgpu-stage1-vector-add-multidim": {
+      "count": 1,
+      "sha256": "7cd272276be049c236a00b086349a475b955b2bcb7fa30314752d20a09652744"
+    },
+    "gpgpu-stage1-relu": {
+      "count": 1,
+      "sha256": "52d2a91b7237eb324e655e9328ec5e2a6e9c5fa442746ae74c52c528690b4a44"
+    },
+    "gpgpu-stage1-gemm-8x8": {
+      "count": 1,
+      "sha256": "4bd118f010769d0f7369f5daedb44253f23cef8c7ff1095349b8680ecdb34523"
+    },
+    "gpgpu-stage1-compute-faults": {
+      "count": 1,
+      "sha256": "2fcf776dfd254ecb185a5c8ee0186eeed333acb249617623239ead8a095d0f7b"
+    },
+    "gpgpu-gpuvm": {
+      "count": 49,
+      "sha256": "5b5d0c957e51d06babc635968f80ff7ec2741653c3673a3ebb99aba34251abf5"
+    },
+    "gpgpu-replay": {
+      "count": 35,
+      "sha256": "4359f6d624fcb1a4d44baee650d459e0ff836483a8e98b8a9cf4f9c0dd056f71"
+    },
+    "gpgpu-maint": {
+      "count": 6,
+      "sha256": "e089ebb4faa195f1657134f7bafff048cf332a7907f47b4f8307942df5045676"
+    },
+    "gpgpu-access": {
+      "count": 8,
+      "sha256": "98107dbace67004e36d2675a00fe5af0ae17f98051517a930308ec7231ee3c4e"
+    }
+  }
+}

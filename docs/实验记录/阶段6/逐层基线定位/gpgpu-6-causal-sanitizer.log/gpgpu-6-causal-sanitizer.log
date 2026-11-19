@@ -1,0 +1,16 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat'
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O1 -g -Wall -Wextra -Werror -fno-omit-frame-pointer -fno-pie -no-pie -fsanitize=address,undefined -ffunction-sections -fdata-sections tests/attention-bounds-test.c -Wl,--gc-sections -pthread -lm -o "build/sanitizer/attention-bounds-test"
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat'
+ATTENTION_BOUNDS pos=0 input=1 enabled=0 tap=0 fail=0 keys=1 PASS
+ATTENTION_BOUNDS pos=7 input=17 enabled=0 tap=0 fail=0 keys=408 PASS
+ATTENTION_BOUNDS pos=0 input=256 enabled=0 tap=0 fail=0 keys=65536 PASS
+ATTENTION_BOUNDS pos=255 input=1 enabled=0 tap=0 fail=0 keys=256 PASS
+ATTENTION_BOUNDS pos=7 input=17 enabled=0 tap=1 fail=0 keys=408 PASS
+ATTENTION_BOUNDS pos=7 input=17 enabled=0 tap=0 fail=1 keys=48 PASS
+ATTENTION_BOUNDS pos=0 input=1 enabled=1 tap=0 fail=0 keys=1 PASS
+ATTENTION_BOUNDS pos=7 input=17 enabled=1 tap=0 fail=0 keys=272 PASS
+ATTENTION_BOUNDS pos=0 input=256 enabled=1 tap=0 fail=0 keys=32896 PASS
+ATTENTION_BOUNDS pos=255 input=1 enabled=1 tap=0 fail=0 keys=256 PASS
+ATTENTION_BOUNDS pos=7 input=17 enabled=1 tap=1 fail=0 keys=408 PASS
+ATTENTION_BOUNDS pos=7 input=17 enabled=1 tap=0 fail=1 keys=17 PASS
+ATTENTION_BOUNDS_TOTAL=PASS

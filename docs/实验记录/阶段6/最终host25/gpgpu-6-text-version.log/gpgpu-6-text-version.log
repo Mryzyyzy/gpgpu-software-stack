@@ -1,0 +1,10 @@
+test_frozen_chat_prompt_ids (test_text_session.Text.test_frozen_chat_prompt_ids) ... ok
+test_stream_matches_whole_decode (test_text_session.Text.test_stream_matches_whole_decode) ... ok
+test_strict_token_prefix_not_text_guess (test_text_session.Text.test_strict_token_prefix_not_text_guess) ... ok
+test_unknown_or_corrupt_manifest_rejected (test_text_session.Text.test_unknown_or_corrupt_manifest_rejected) ... ok
+test_whole_turn_trimming_and_admission (test_text_session.Text.test_whole_turn_trimming_and_admission) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.744s
+
+OK

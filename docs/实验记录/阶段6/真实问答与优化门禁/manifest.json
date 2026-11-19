@@ -1,0 +1,141 @@
+{
+  "format": "gpgpu-chat-evidence-v1",
+  "interpretation": "仅归档文本；实际通过/失败以每组result、预算及原始输出为准",
+  "files": {
+    "gchat-6-chat-v1/chat/attempt.json": {
+      "bytes": 42831,
+      "sha256": "8c17529d89f44d2638da09b34de61150b5ef079b52347e88b1730045ee818b89",
+      "original_path": "/tmp/gchat-6-chat-v1/chat/attempt.json"
+    },
+    "gchat-6-chat-v1/chat/events.jsonl": {
+      "bytes": 31176,
+      "sha256": "09d12b8749760713a5104547e507aa1c914a086e20da0bdcdc52be511b796878",
+      "original_path": "/tmp/gchat-6-chat-v1/chat/events.jsonl"
+    },
+    "gchat-6-chat-v1/chat/guest.log": {
+      "bytes": 42086,
+      "sha256": "f3646aeacfb7eaddbca331bc8d0db7ffc69b1f7a0807895420dcd5c4824df9fa",
+      "original_path": "/tmp/gchat-6-chat-v1/chat/guest.log"
+    },
+    "gchat-6-chat-v1/chat/source-closure-provenance.json": {
+      "bytes": 13200,
+      "sha256": "b3f90c7bfc3d504f917c5cc28a426c6e358149199117041a07b464ff675dab2d",
+      "original_path": "/tmp/gchat-6-chat-v1/chat/source-closure-provenance.json"
+    },
+    "gchat-6-chat-v1/result.json": {
+      "bytes": 6529,
+      "sha256": "3689d8b38ab669f163e4295f1b05f908146e219f636d3bfbbbc3a52d62560d6d",
+      "original_path": "/tmp/gchat-6-chat-v1/result.json"
+    },
+    "gchat-6-prefix-v1/prefix-1/attempt.json": {
+      "bytes": 43711,
+      "sha256": "f1690edd95838eba1220dc04096f9b48474fc78894f5a022a1838490c7299e7f",
+      "original_path": "/tmp/gchat-6-prefix-v1/prefix-1/attempt.json"
+    },
+    "gchat-6-prefix-v1/prefix-1/guest.log": {
+      "bytes": 32612,
+      "sha256": "99d5f3ec03d9742d352fef1c3a061f2639b3dd042b0324af29cdf5914d7ce65e",
+      "original_path": "/tmp/gchat-6-prefix-v1/prefix-1/guest.log"
+    },
+    "gchat-6-prefix-v1/prefix-2/attempt.json": {
+      "bytes": 43699,
+      "sha256": "cb710a6ce9afacb915403b2135832fd154849be2dfc0e3a5afd3ad103a984d82",
+      "original_path": "/tmp/gchat-6-prefix-v1/prefix-2/attempt.json"
+    },
+    "gchat-6-prefix-v1/prefix-2/guest.log": {
+      "bytes": 32668,
+      "sha256": "b49de0ae9b35c7d3163e6679884a8f453bc3c2dd14df93ed5c5bfb539ef24bd3",
+      "original_path": "/tmp/gchat-6-prefix-v1/prefix-2/guest.log"
+    },
+    "gchat-6-prefix-v1/prefix-4/attempt.json": {
+      "bytes": 43704,
+      "sha256": "3ce78be32a3e4805f635e35ce8e1e129699bfcdf112479b69cc29b7588c70c51",
+      "original_path": "/tmp/gchat-6-prefix-v1/prefix-4/attempt.json"
+    },
+    "gchat-6-prefix-v1/prefix-4/guest.log": {
+      "bytes": 32618,
+      "sha256": "58cadc828440f8590d55974ce1134c0f865447b8c119316c08fd5f85241a5764",
+      "original_path": "/tmp/gchat-6-prefix-v1/prefix-4/guest.log"
+    },
+    "gchat-6-prefix-v1/result.json": {
+      "bytes": 316,
+      "sha256": "c73ac6484147c18f855206aeaf61c91621599fbbb7e35289c2f9bef0bc51e001",
+      "original_path": "/tmp/gchat-6-prefix-v1/result.json"
+    },
+    "gchat-6-chat-causal-v1/chat-causal/attempt.json": {
+      "bytes": 43719,
+      "sha256": "16ecbe21a60176071fb1ec9b3f3122b0924222508323ad5fa76e4e685eb7a9c2",
+      "original_path": "/tmp/gchat-6-chat-causal-v1/chat-causal/attempt.json"
+    },
+    "gchat-6-chat-causal-v1/chat-causal/events.jsonl": {
+      "bytes": 24695,
+      "sha256": "e66134c9fbdecb5c02dbb5b1a4f7000d769963e1c238270b705efca00c3c5bcb",
+      "original_path": "/tmp/gchat-6-chat-causal-v1/chat-causal/events.jsonl"
+    },
+    "gchat-6-chat-causal-v1/chat-causal/guest.log": {
+      "bytes": 35393,
+      "sha256": "0dec1e8940b46d01032a5065d88163c62a9d42cbb739b86a5d15f14bc5e4eeae",
+      "original_path": "/tmp/gchat-6-chat-causal-v1/chat-causal/guest.log"
+    },
+    "gchat-6-chat-causal-v1/result.json": {
+      "bytes": 2814,
+      "sha256": "cbe60b45d7943e4092deead0179eea0d67dd17c86438b2feed1e99def75963a6",
+      "original_path": "/tmp/gchat-6-chat-causal-v1/result.json"
+    },
+    "gchat-6-long-causal-v1/long-causal/attempt.json": {
+      "bytes": 43836,
+      "sha256": "51f59f8ccc7997d70553bfea355ba6f0becac1499c21bcfd7224a779028dce64",
+      "original_path": "/tmp/gchat-6-long-causal-v1/long-causal/attempt.json"
+    },
+    "gchat-6-long-causal-v1/long-causal/guest.log": {
+      "bytes": 36347,
+      "sha256": "baafedf11ae01b0c897515a097fd1ff2dec108bb05facb430b84fddab6a97fa2",
+      "original_path": "/tmp/gchat-6-long-causal-v1/long-causal/guest.log"
+    },
+    "gchat-6-long-causal-v1/result.json": {
+      "bytes": 139,
+      "sha256": "f555fdf52e156a88aeedb6af4f9e8bd0870dc432577bdcfd47d585d4bd95bb87",
+      "original_path": "/tmp/gchat-6-long-causal-v1/result.json"
+    },
+    "gchat-6-profile-causal-v1/profile-causal/attempt.json": {
+      "bytes": 44045,
+      "sha256": "b7ed27c481f0f379c9bdbcfe1bb48753d5d2a88b96fdd0dd039b883727a73532",
+      "original_path": "/tmp/gchat-6-profile-causal-v1/profile-causal/attempt.json"
+    },
+    "gchat-6-profile-causal-v1/profile-causal/guest.log": {
+      "bytes": 36137,
+      "sha256": "a16449bffbdb7797bc57d9bbf1a35a6857f3f84705e64df6178c430c16e8b53d",
+      "original_path": "/tmp/gchat-6-profile-causal-v1/profile-causal/guest.log"
+    },
+    "gchat-6-profile-causal-v1/result.json": {
+      "bytes": 144,
+      "sha256": "c4ba8cc0606bbfa271caab220b4eea9fa42b53edc6d25382c40aabcf8e247807",
+      "original_path": "/tmp/gchat-6-profile-causal-v1/result.json"
+    },
+    "gpgpu-6-profile-baseline.json/gpgpu-6-profile-baseline.json": {
+      "bytes": 2589,
+      "sha256": "5a07185e875cfdd8ee061c20e130f38908602b74dbdf386760868c5c4c9c7290",
+      "original_path": "/tmp/gpgpu-6-profile-baseline.json"
+    },
+    "gpgpu-6-profile-causal.json/gpgpu-6-profile-causal.json": {
+      "bytes": 2573,
+      "sha256": "1c802f1c33b51ddd6613b78ef9ade7c603ff107643b4cd266378625b46b61b23",
+      "original_path": "/tmp/gpgpu-6-profile-causal.json"
+    },
+    "gpgpu-6-host-sanitizer-29.log/gpgpu-6-host-sanitizer-29.log": {
+      "bytes": 4072,
+      "sha256": "8bc5a318d04c4fdb9a492af63fd18135658e67f3693967d952f6802be025899d",
+      "original_path": "/tmp/gpgpu-6-host-sanitizer-29.log"
+    },
+    "gpgpu-6-final-sanitizer-build.log/gpgpu-6-final-sanitizer-build.log": {
+      "bytes": 734,
+      "sha256": "312c5dfdddadcbf3eff5f2340e660b921d147b5cfd849adcae2ca91ae33ab13f",
+      "original_path": "/tmp/gpgpu-6-final-sanitizer-build.log"
+    },
+    "gpgpu-6-toolchains.json/gpgpu-6-toolchains.json": {
+      "bytes": 1622,
+      "sha256": "0487f59ed1ba8c46d330bb116e95cda66ab561d09212c8591d6a8b213f936bc1",
+      "original_path": "/tmp/gpgpu-6-toolchains.json"
+    }
+  }
+}

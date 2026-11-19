@@ -30,11 +30,15 @@ def expected_shapes(c,capacity):
     h=c['hidden_size'];f=c['intermediate_size'];v=c['vocab_size'];d=h//c['num_attention_heads'];kv=c['num_key_value_heads']*d
     layer=[[h],[h,h],[h],[kv,h],[kv],[kv,h],[kv],[h,h],[h],[f,h],[f,h],[h,f]]
     return [[v,h],[h],[capacity,d//2],[capacity,d//2]]+layer*c['num_hidden_layers']
-def download(source):
-    lock=json.loads(LOCK.read_text());source.mkdir(parents=True,exist_ok=True)
+def download(source,lock_path=LOCK):
+    # 新聊天资产显式指定独立源锁；默认参数保留原Base工具的字节/行为。
+    lock=json.loads(pathlib.Path(lock_path).read_text());source.mkdir(parents=True,exist_ok=True)
     url=f"https://huggingface.co/api/models/{lock['model_id']}/revision/{lock['revision']}?blobs=true"
     with urllib.request.urlopen(url,timeout=60) as f:meta=json.load(f)
     if meta['sha']!=lock['revision']:raise ValueError('revision mismatch')
+    if lock.get('source_entries') is not None:
+        entries={x['rfilename']:x for x in meta['siblings'] if x['rfilename']!='.gitattributes'}
+        if entries!=lock['source_entries']:raise ValueError('frozen upstream entries mismatch')
     for item in meta['siblings']:
         name=item['rfilename']
         if name=='.gitattributes':continue
@@ -52,12 +56,16 @@ def download(source):
     if hashlib.sha256(raw).hexdigest()!=ref['modeling_qwen2_sha256']:raise ValueError('reference source checksum')
     (source/'modeling_qwen2.py').write_bytes(raw)
     (source/'reference-source.json').write_text(json.dumps({'tag':'v4.46.3','commit':commit,'modeling_qwen2_sha256':hashlib.sha256(raw).hexdigest()},indent=2)+'\n')
-def verify_source(source):
-    lock=json.loads(LOCK.read_text());meta=json.loads((source/'upstream-metadata.json').read_text())
+def verify_source(source,lock_path=LOCK):
+    lock_path=pathlib.Path(lock_path)
+    lock=json.loads(lock_path.read_text());meta=json.loads((source/'upstream-metadata.json').read_text())
     if meta['sha']!=lock['revision']:raise ValueError('source revision mismatch')
+    if lock.get('source_entries') is not None:
+        entries={x['rfilename']:x for x in meta['siblings'] if x['rfilename']!='.gitattributes'}
+        if entries!=lock['source_entries']:raise ValueError('frozen upstream entries mismatch')
     # 已进入版本库的源摘要独立于可写build缓存。不能同时改缓存文件和
     # upstream-metadata就把另一份权重冒称固定revision。
-    frozen=ROOT/'config/qwen2.5-0.5b-assets-v1.json'
+    frozen=lock_path.with_name(lock_path.stem.removesuffix('-v1')+'-assets-v1.json')
     trusted=json.loads(frozen.read_text()) if frozen.exists() else None
     if trusted and trusted['revision']!=lock['revision']:raise ValueError('source lock/manifest revision mismatch')
     files={}

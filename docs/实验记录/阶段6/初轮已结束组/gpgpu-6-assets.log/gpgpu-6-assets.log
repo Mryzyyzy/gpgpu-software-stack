@@ -1,0 +1,660 @@
+PRECISION_SENSITIVITY model.layers.0.mlp.gate_proj 3.826551959462687e-05
+PRECISION_SENSITIVITY model.layers.0.mlp.up_proj 0.0002735096540541493
+PRECISION_SENSITIVITY model.layers.0.mlp.down_proj 0.00010428799668693589
+PRECISION_SENSITIVITY model.layers.1.mlp.gate_proj 3.095834312094592e-05
+PRECISION_SENSITIVITY model.layers.1.mlp.up_proj 0.00015760901226313795
+PRECISION_SENSITIVITY model.layers.1.mlp.down_proj 0.0003488011430567983
+PRECISION_SENSITIVITY model.layers.2.mlp.gate_proj 9.981724013197191e-05
+PRECISION_SENSITIVITY model.layers.2.mlp.up_proj 0.0001145765862218262
+PRECISION_SENSITIVITY model.layers.2.mlp.down_proj 0.004610597600623989
+PRECISION_SENSITIVITY model.layers.3.mlp.gate_proj 0.00024651518008089734
+PRECISION_SENSITIVITY model.layers.3.mlp.up_proj 0.0007249416475901826
+PRECISION_SENSITIVITY model.layers.3.mlp.down_proj 0.002077893544344289
+PRECISION_SENSITIVITY model.layers.4.mlp.gate_proj 0.0002010559071659035
+PRECISION_SENSITIVITY model.layers.4.mlp.up_proj 0.00010724715444876409
+PRECISION_SENSITIVITY model.layers.4.mlp.down_proj 7.535518424217624e-05
+PRECISION_SENSITIVITY model.layers.5.mlp.gate_proj 0.00011869308420198177
+PRECISION_SENSITIVITY model.layers.5.mlp.up_proj 0.0002517906311310103
+PRECISION_SENSITIVITY model.layers.5.mlp.down_proj 0.000245207888769583
+PRECISION_SENSITIVITY model.layers.6.mlp.gate_proj 9.919249936529706e-05
+PRECISION_SENSITIVITY model.layers.6.mlp.up_proj 0.0005614596552528939
+PRECISION_SENSITIVITY model.layers.6.mlp.down_proj 9.691607964257276e-05
+PRECISION_SENSITIVITY model.layers.7.mlp.gate_proj 3.8986854665745696e-05
+PRECISION_SENSITIVITY model.layers.7.mlp.up_proj 0.00013388862611607433
+PRECISION_SENSITIVITY model.layers.7.mlp.down_proj 9.723592250288071e-05
+PRECISION_SENSITIVITY model.layers.8.mlp.gate_proj 4.600058193504619e-05
+PRECISION_SENSITIVITY model.layers.8.mlp.up_proj 0.00022726863310884582
+PRECISION_SENSITIVITY model.layers.8.mlp.down_proj 7.534461763436529e-05
+PRECISION_SENSITIVITY model.layers.9.mlp.gate_proj 0.00015920068454289282
+PRECISION_SENSITIVITY model.layers.9.mlp.up_proj 0.0002430903775806348
+PRECISION_SENSITIVITY model.layers.9.mlp.down_proj 0.000138772064962156
+PRECISION_SENSITIVITY model.layers.10.mlp.gate_proj 0.0002711444616234626
+PRECISION_SENSITIVITY model.layers.10.mlp.up_proj 0.00012166709918970398
+PRECISION_SENSITIVITY model.layers.10.mlp.down_proj 0.00012871059933761142
+PRECISION_SENSITIVITY model.layers.11.mlp.gate_proj 7.637594454534824e-05
+PRECISION_SENSITIVITY model.layers.11.mlp.up_proj 9.708689842358176e-05
+PRECISION_SENSITIVITY model.layers.11.mlp.down_proj 7.701541017035574e-05
+PRECISION_SENSITIVITY model.layers.12.mlp.gate_proj 0.00010040905045838322
+PRECISION_SENSITIVITY model.layers.12.mlp.up_proj 0.00014593824625019902
+PRECISION_SENSITIVITY model.layers.12.mlp.down_proj 0.00013964497799667797
+PRECISION_SENSITIVITY model.layers.13.mlp.gate_proj 6.757173817961704e-05
+PRECISION_SENSITIVITY model.layers.13.mlp.up_proj 0.0001824313785815379
+PRECISION_SENSITIVITY model.layers.13.mlp.down_proj 5.801399191884826e-05
+PRECISION_SENSITIVITY model.layers.14.mlp.gate_proj 0.0001441504168633312
+PRECISION_SENSITIVITY model.layers.14.mlp.up_proj 0.000137066781662587
+PRECISION_SENSITIVITY model.layers.14.mlp.down_proj 6.65279339469027e-05
+PRECISION_SENSITIVITY model.layers.15.mlp.gate_proj 0.00014468164373770964
+PRECISION_SENSITIVITY model.layers.15.mlp.up_proj 0.0003146154946773727
+PRECISION_SENSITIVITY model.layers.15.mlp.down_proj 0.0001370388228729702
+PRECISION_SENSITIVITY model.layers.16.mlp.gate_proj 0.0002662051182502623
+PRECISION_SENSITIVITY model.layers.16.mlp.up_proj 0.00032518659809077644
+PRECISION_SENSITIVITY model.layers.16.mlp.down_proj 0.0001899458040409696
+PRECISION_SENSITIVITY model.layers.17.mlp.gate_proj 0.0001213160309009309
+PRECISION_SENSITIVITY model.layers.17.mlp.up_proj 0.0002392798753234615
+PRECISION_SENSITIVITY model.layers.17.mlp.down_proj 0.0001443833358258928
+PRECISION_SENSITIVITY model.layers.18.mlp.gate_proj 0.00012363614370425324
+PRECISION_SENSITIVITY model.layers.18.mlp.up_proj 0.00011577787854955002
+PRECISION_SENSITIVITY model.layers.18.mlp.down_proj 0.00020213418496506375
+PRECISION_SENSITIVITY model.layers.19.mlp.gate_proj 0.0003186074969745434
+PRECISION_SENSITIVITY model.layers.19.mlp.up_proj 0.00033237997254409457
+PRECISION_SENSITIVITY model.layers.19.mlp.down_proj 0.00026037440015491686
+PRECISION_SENSITIVITY model.layers.20.mlp.gate_proj 0.00020914392754423083
+PRECISION_SENSITIVITY model.layers.20.mlp.up_proj 0.000362871893024308
+PRECISION_SENSITIVITY model.layers.20.mlp.down_proj 0.0004428874582758091
+PRECISION_SENSITIVITY model.layers.21.mlp.gate_proj 0.00028646099100826383
+PRECISION_SENSITIVITY model.layers.21.mlp.up_proj 0.0008090742729721656
+PRECISION_SENSITIVITY model.layers.21.mlp.down_proj 0.0017929148842491527
+PRECISION_SENSITIVITY model.layers.22.mlp.gate_proj 0.00015465585778495772
+PRECISION_SENSITIVITY model.layers.22.mlp.up_proj 0.0008700881827971019
+PRECISION_SENSITIVITY model.layers.22.mlp.down_proj 0.00037460731830196714
+PRECISION_SENSITIVITY model.layers.23.mlp.gate_proj 0.0002996380426563139
+PRECISION_SENSITIVITY model.layers.23.mlp.up_proj 0.0005217361540613696
+PRECISION_SENSITIVITY model.layers.23.mlp.down_proj 0.006481995779185512
+5B34_PRECISION_RANKING=PASS 72
+FULL_EXPORT model.embed_tokens.weight 1 544538624 0
+FULL_EXPORT model.norm.weight 1 3584 0
+FULL_EXPORT aux.rope.cos 1 32768 0
+FULL_EXPORT aux.rope.sin 1 32768 0
+FULL_EXPORT model.layers.0.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.0.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.0.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.0.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.0.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.0.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.0.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.0.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.0.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.0.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.0.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.0.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.1.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.1.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.1.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.1.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.1.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.1.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.1.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.1.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.1.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.1.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.1.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.1.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.2.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.2.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.2.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.2.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.2.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.2.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.2.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.2.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.2.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.2.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.2.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.2.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.3.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.3.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.3.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.3.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.3.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.3.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.3.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.3.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.3.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.3.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.3.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.3.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.4.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.4.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.4.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.4.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.4.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.4.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.4.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.4.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.4.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.4.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.4.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.4.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.5.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.5.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.5.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.5.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.5.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.5.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.5.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.5.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.5.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.5.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.5.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.5.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.6.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.6.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.6.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.6.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.6.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.6.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.6.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.6.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.6.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.6.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.6.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.6.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.7.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.7.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.7.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.7.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.7.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.7.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.7.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.7.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.7.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.7.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.7.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.7.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.8.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.8.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.8.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.8.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.8.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.8.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.8.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.8.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.8.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.8.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.8.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.8.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.9.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.9.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.9.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.9.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.9.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.9.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.9.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.9.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.9.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.9.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.9.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.9.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.10.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.10.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.10.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.10.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.10.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.10.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.10.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.10.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.10.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.10.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.10.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.10.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.11.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.11.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.11.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.11.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.11.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.11.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.11.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.11.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.11.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.11.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.11.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.11.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.12.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.12.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.12.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.12.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.12.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.12.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.12.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.12.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.12.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.12.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.12.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.12.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.13.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.13.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.13.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.13.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.13.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.13.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.13.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.13.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.13.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.13.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.13.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.13.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.14.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.14.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.14.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.14.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.14.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.14.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.14.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.14.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.14.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.14.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.14.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.14.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.15.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.15.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.15.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.15.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.15.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.15.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.15.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.15.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.15.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.15.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.15.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.15.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.16.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.16.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.16.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.16.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.16.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.16.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.16.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.16.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.16.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.16.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.16.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.16.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.17.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.17.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.17.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.17.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.17.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.17.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.17.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.17.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.17.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.17.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.17.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.17.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.18.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.18.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.18.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.18.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.18.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.18.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.18.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.18.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.18.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.18.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.18.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.18.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.19.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.19.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.19.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.19.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.19.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.19.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.19.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.19.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.19.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.19.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.19.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.19.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.20.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.20.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.20.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.20.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.20.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.20.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.20.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.20.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.20.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.20.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.20.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.20.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.21.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.21.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.21.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.21.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.21.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.21.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.21.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.21.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.21.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.21.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.21.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.21.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.22.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.22.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.22.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.22.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.22.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.22.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.22.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.22.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.22.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.22.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.22.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.22.mlp.down_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.23.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.23.self_attn.q_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.23.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.23.self_attn.k_proj.weight 1 458752 0
+FULL_EXPORT model.layers.23.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.23.self_attn.v_proj.weight 1 458752 0
+FULL_EXPORT model.layers.23.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.23.self_attn.o_proj.weight 1 3211264 0
+FULL_EXPORT model.layers.23.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.23.mlp.gate_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.23.mlp.up_proj.weight 1 17432576 0
+FULL_EXPORT model.layers.23.mlp.down_proj.weight 1 17432576 0
+5B34_EXPORT=PASS 0 1 1976262208 {'1': 1976196608, '2': 0, '6': 0}
+FULL_EXPORT model.embed_tokens.weight 2 272269312 0
+FULL_EXPORT model.norm.weight 1 3584 0
+FULL_EXPORT aux.rope.cos 1 32768 0
+FULL_EXPORT aux.rope.sin 1 32768 0
+FULL_EXPORT model.layers.0.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.0.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.0.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.0.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.0.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.0.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.0.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.0.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.0.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.0.mlp.gate_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.0.mlp.up_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.0.mlp.down_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.1.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.1.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.1.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.1.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.1.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.1.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.1.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.1.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.1.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.1.mlp.gate_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.1.mlp.up_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.1.mlp.down_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.2.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.2.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.2.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.2.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.2.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.2.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.2.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.2.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.2.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.2.mlp.gate_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.2.mlp.up_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.2.mlp.down_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.3.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.3.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.3.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.3.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.3.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.3.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.3.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.3.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.3.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.3.mlp.gate_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.3.mlp.up_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.3.mlp.down_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.4.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.4.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.4.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.4.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.4.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.4.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.4.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.4.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.4.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.4.mlp.gate_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.4.mlp.up_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.4.mlp.down_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.5.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.5.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.5.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.5.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.5.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.5.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.5.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.5.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.5.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.5.mlp.gate_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.5.mlp.up_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.5.mlp.down_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.6.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.6.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.6.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.6.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.6.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.6.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.6.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.6.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.6.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.6.mlp.gate_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.6.mlp.up_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.6.mlp.down_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.7.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.7.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.7.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.7.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.7.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.7.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.7.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.7.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.7.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.7.mlp.gate_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.7.mlp.up_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.7.mlp.down_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.8.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.8.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.8.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.8.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.8.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.8.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.8.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.8.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.8.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.8.mlp.gate_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.8.mlp.up_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.8.mlp.down_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.9.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.9.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.9.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.9.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.9.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.9.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.9.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.9.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.9.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.9.mlp.gate_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.9.mlp.up_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.9.mlp.down_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.10.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.10.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.10.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.10.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.10.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.10.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.10.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.10.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.10.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.10.mlp.gate_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.10.mlp.up_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.10.mlp.down_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.11.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.11.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.11.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.11.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.11.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.11.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.11.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.11.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.11.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.11.mlp.gate_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.11.mlp.up_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.11.mlp.down_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.12.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.12.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.12.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.12.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.12.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.12.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.12.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.12.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.12.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.12.mlp.gate_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.12.mlp.up_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.12.mlp.down_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.13.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.13.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.13.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.13.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.13.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.13.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.13.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.13.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.13.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.13.mlp.gate_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.13.mlp.up_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.13.mlp.down_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.14.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.14.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.14.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.14.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.14.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.14.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.14.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.14.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.14.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.14.mlp.gate_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.14.mlp.up_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.14.mlp.down_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.15.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.15.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.15.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.15.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.15.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.15.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.15.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.15.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.15.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.15.mlp.gate_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.15.mlp.up_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.15.mlp.down_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.16.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.16.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.16.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.16.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.16.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.16.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.16.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.16.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.16.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.16.mlp.gate_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.16.mlp.up_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.16.mlp.down_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.17.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.17.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.17.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.17.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.17.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.17.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.17.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.17.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.17.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.17.mlp.gate_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.17.mlp.up_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.17.mlp.down_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.18.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.18.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.18.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.18.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.18.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.18.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.18.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.18.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.18.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.18.mlp.gate_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.18.mlp.up_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.18.mlp.down_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.19.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.19.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.19.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.19.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.19.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.19.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.19.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.19.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.19.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.19.mlp.gate_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.19.mlp.up_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.19.mlp.down_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.20.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.20.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.20.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.20.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.20.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.20.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.20.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.20.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.20.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.20.mlp.gate_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.20.mlp.up_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.20.mlp.down_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.21.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.21.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.21.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.21.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.21.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.21.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.21.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.21.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.21.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.21.mlp.gate_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.21.mlp.up_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.21.mlp.down_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.22.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.22.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.22.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.22.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.22.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.22.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.22.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.22.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.22.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.22.mlp.gate_proj.weight 6 2179072 544768
+FULL_EXPORT model.layers.22.mlp.up_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.22.mlp.down_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.23.input_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.23.self_attn.q_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.23.self_attn.q_proj.bias 1 3584 0
+FULL_EXPORT model.layers.23.self_attn.k_proj.weight 2 229376 0
+FULL_EXPORT model.layers.23.self_attn.k_proj.bias 1 512 0
+FULL_EXPORT model.layers.23.self_attn.v_proj.weight 2 229376 0
+FULL_EXPORT model.layers.23.self_attn.v_proj.bias 1 512 0
+FULL_EXPORT model.layers.23.self_attn.o_proj.weight 2 1605632 0
+FULL_EXPORT model.layers.23.post_attention_layernorm.weight 1 3584 0
+FULL_EXPORT model.layers.23.mlp.gate_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.23.mlp.up_proj.weight 2 8716288 0
+FULL_EXPORT model.layers.23.mlp.down_proj.weight 2 8716288 0
+5B34_EXPORT=PASS 1 4 748641856 {'1': 351744, '2': 639270912, '6': 108953600}
+6A_ASSETS=PASS

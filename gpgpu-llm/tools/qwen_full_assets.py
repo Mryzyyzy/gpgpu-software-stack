@@ -32,10 +32,11 @@ def int4_rows(values):
     codes=rounded.astype(np.uint8)&15
     return (codes[:,::2]|(codes[:,1::2]<<4)).tobytes(),scales
 
-def export(source,target,capacity,profile,policy,int4_count=40,ranking_path=None):
+def export(source,target,capacity,profile,policy,int4_count=40,ranking_path=None,lock_path=None):
     import torch
     from safetensors import safe_open
-    lock,c,files=verify_source(source)
+    # 显式独立锁让Instruct校准/导出与旧Base互不覆盖；旧调用保持默认。
+    lock,c,files=verify_source(source,lock_path) if lock_path else verify_source(source)
     assert 16<=capacity<=256
     if target.exists():raise FileExistsError(target)
     target.parent.mkdir(parents=True,exist_ok=True)

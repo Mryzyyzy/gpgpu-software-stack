@@ -1,0 +1,6 @@
+6_VERIFY step=1 valid=1 logits=151936 next=0 max_abs=0 cosine=1 top5=5 PASS
+6_VERIFY_FAIL next=0 expected=0 top5=5 cosine=nan
+6_VERIFY_FAIL next=0 expected=0 top5=5 cosine=nan
+6_VERIFY_FAIL vocab=0 actual=nan reference=1
+6_VERIFY_FAIL vocab=0 actual=1 reference=nan
+6_VERIFY_METRIC=PASS finite-match + four invalid-metric cases
