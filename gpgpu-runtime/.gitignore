@@ -8,3 +8,4 @@ gpgpu-completion-test
 /gpgpu-legacy-extension-test
 
 /gpgpu-bind-failure-test
+/gpgpu-launch-cache-test

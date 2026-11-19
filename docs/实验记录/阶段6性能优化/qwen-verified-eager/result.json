@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "strategy": "pooled",
+  "verified": true,
+  "rounds": 1,
+  "input_tokens": 29,
+  "samples": [
+    {
+      "event": "done",
+      "monotonic_ns": 13887950780480,
+      "request_id": 2,
+      "ids": [
+        17,
+        151645
+      ],
+      "reason": "eos",
+      "ttft_ns": 134962779667,
+      "total_ns": 145783962958,
+      "token_elapsed_ns": [
+        134962779667,
+        145782700055
+      ],
+      "reused_tokens": 0,
+      "prefill_tokens": 29,
+      "valid_tokens": 30,
+      "epoch": 3596573007,
+      "dispatches": 54239,
+      "creates": 1,
+      "weight_storage_bytes": 844103680
+    }
+  ],
+  "ttft_median_seconds": 134.962779667,
+  "decode_median_seconds": 10.819920388,
+  "resources": {
+    "contexts": 0,
+    "jobs": 0,
+    "images": 0,
+    "mappings": 0,
+    "system_bos": 0,
+    "vram_bos": 0,
+    "vram_bytes": 0,
+    "attachments": 0,
+    "dma_maps": 0,
+    "userptr_ranges": 0,
+    "userptr_pins": 0,
+    "pt_bytes": 0,
+    "system_bytes": 0
+  },
+  "requests": [
+    {
+      "id": 2,
+      "weight_upload_total": 844103680,
+      "memory_status": 0,
+      "allocations": 2578,
+      "h2d_total": 872769948,
+      "d2h_total": 1215496,
+      "vram": 898686976,
+      "system": 4096
+    }
+  ],
+  "qemu_build": "optimized",
+  "queue_scheduling": "eager"
+}

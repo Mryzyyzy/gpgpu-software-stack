@@ -29,14 +29,26 @@ class Entry(unittest.TestCase):
             self.assertIs(frontend.call_args.kwargs['connected_socket'],connection)
             self.assertIs(frontend.call_args.kwargs['text'],model.return_value)
             self.assertTrue(model.call_args.kwargs['verify_weights'])
+            vm.launch_options=factory.call_args.kwargs
             return vm,factory.call_args.kwargs['mode']
 
     def test_same_connection_product_route_and_single_owner(self):
-        for args,mode in [([], 'worker-causal'),(['--strategy','direct'],'worker'),
-                           (['--strategy','snapshot'],'worker-snapshot'),(['--strategy','causal'],'worker-causal')]:
+        for args,mode in [([], 'worker-pooled'),(['--strategy','direct'],'worker'),
+                           (['--strategy','snapshot'],'worker-snapshot'),(['--strategy','causal'],'worker-causal'),
+                           (['--strategy','pooled'],'worker-pooled')]:
             vm,actual=self.harness(args)
             self.assertEqual(actual,mode);self.assertNotIn('verified',actual)
             self.assertEqual(vm.identity['application_outcome'],'SUCCESS')
+
+    def test_build_and_scheduling_are_explicit_and_debug_remains_available(self):
+        vm,_=self.harness([])
+        self.assertEqual(vm.launch_options['qemu_build'],'optimized')
+        self.assertEqual(vm.launch_options['queue_scheduling'],'eager')
+        vm,_=self.harness(['--qemu-build','debug','--strategy','causal'])
+        self.assertEqual(vm.launch_options['qemu_build'],'debug')
+        self.assertEqual(vm.launch_options['queue_scheduling'],'idle')
+        vm,_=self.harness(['--queue-scheduling','idle'])
+        self.assertEqual(vm.launch_options['queue_scheduling'],'idle')
 
     def test_original_error_is_recorded_before_owned_vm_cleanup(self):
         vm,_=self.harness([],TimeoutError('original failure'))

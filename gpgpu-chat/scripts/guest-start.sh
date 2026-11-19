@@ -19,13 +19,15 @@ else
     echo '6_DIAGNOSTIC=OFF'
 fi
 case "$mode" in
-    worker|worker-verified|worker-snapshot|worker-tiny|worker-causal|worker-verified-causal)
+    worker|worker-verified|worker-snapshot|worker-tiny|worker-causal|worker-verified-causal|worker-pooled|worker-verified-pooled)
         # worker通过sysfs按name发现/dev/vport，不依赖枚举编号。
         binary=/gpgpu-chat-worker
         [ "$mode" != worker-verified ] || binary=/gpgpu-chat-worker-verified
         [ "$mode" != worker-snapshot ] || binary=/gpgpu-chat-worker-snapshot
         [ "$mode" != worker-causal ] || binary=/gpgpu-chat-worker-causal
         [ "$mode" != worker-verified-causal ] || binary=/gpgpu-chat-worker-verified-causal
+        [ "$mode" != worker-pooled ] || binary=/gpgpu-chat-worker-pooled
+        [ "$mode" != worker-verified-pooled ] || binary=/gpgpu-chat-worker-verified-pooled
         model=/model/model.gpq
         boot=/model/chat-model.bin
         if [ "$mode" = worker-tiny ]; then
@@ -45,9 +47,10 @@ case "$mode" in
             echo '6_WORKER_RESOURCES_END'
         ) &
         ;;
-    short|long|prefix-1|prefix-2|prefix-4|profile-prefill|long-causal|profile-causal)
+    launch-cache-test|short|long|prefix-1|prefix-2|prefix-4|profile-prefill|long-causal|profile-causal)
         rc=0
         case "$mode" in
+            launch-cache-test) /gpgpu-launch-cache-guest || rc=$?;;
             long-causal) /gpgpu-chat-numeric-causal /model/model.gpq /model/chat-model.bin /model/reference.bin long || rc=$?;;
             profile-causal) /gpgpu-chat-numeric-causal /model/model.gpq /model/chat-model.bin /chat-prefill-probe.bin || rc=$?;;
             profile-prefill) /gpgpu-chat-numeric-profile /model/model.gpq /model/chat-model.bin /chat-prefill-probe.bin || rc=$?;;

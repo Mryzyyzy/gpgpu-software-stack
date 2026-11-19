@@ -1,0 +1,9 @@
+test_build_and_scheduling_are_explicit_and_debug_remains_available (test_demo.Entry.test_build_and_scheduling_are_explicit_and_debug_remains_available) ... ok
+test_invalid_budget_precedes_asset_and_vm_side_effects (test_demo.Entry.test_invalid_budget_precedes_asset_and_vm_side_effects) ... ok
+test_original_error_is_recorded_before_owned_vm_cleanup (test_demo.Entry.test_original_error_is_recorded_before_owned_vm_cleanup) ... ok
+test_same_connection_product_route_and_single_owner (test_demo.Entry.test_same_connection_product_route_and_single_owner) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.007s
+
+OK

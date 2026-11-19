@@ -1,0 +1,65 @@
+{
+  "status": "PASS",
+  "diagnostic": false,
+  "samples": [
+    {
+      "round": 0,
+      "pages": 0,
+      "calls": 64,
+      "ns": 286669882,
+      "allocations": 64,
+      "vm_binds": 128,
+      "system_bytes": 0
+    },
+    {
+      "round": 1,
+      "pages": 1,
+      "calls": 64,
+      "ns": 139379316,
+      "allocations": 1,
+      "vm_binds": 1,
+      "system_bytes": 4096
+    },
+    {
+      "round": 2,
+      "pages": 0,
+      "calls": 64,
+      "ns": 286814198,
+      "allocations": 64,
+      "vm_binds": 128,
+      "system_bytes": 0
+    },
+    {
+      "round": 3,
+      "pages": 1,
+      "calls": 64,
+      "ns": 131077468,
+      "allocations": 1,
+      "vm_binds": 1,
+      "system_bytes": 4096
+    },
+    {
+      "round": 4,
+      "pages": 0,
+      "calls": 64,
+      "ns": 268194086,
+      "allocations": 64,
+      "vm_binds": 128,
+      "system_bytes": 0
+    },
+    {
+      "round": 5,
+      "pages": 1,
+      "calls": 64,
+      "ns": 134741226,
+      "allocations": 1,
+      "vm_binds": 1,
+      "system_bytes": 4096
+    }
+  ],
+  "median_seconds": {
+    "0": 0.286669882,
+    "1": 0.134741226
+  },
+  "speedup": 2.127558806686233
+}

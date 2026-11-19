@@ -1,0 +1,47 @@
+[
+  {
+    "run": "micro-debug",
+    "sha256": "aa447513eca19c6664d7383456345d40d3859328d8dd9f832a4519868ab739b0",
+    "local_path": "gpgpu-chat/build/6-chat/source-cache/aa447513eca19c6664d7383456345d40d3859328d8dd9f832a4519868ab739b0.tar.gz"
+  },
+  {
+    "run": "micro-optimized-idle",
+    "sha256": "039bcbb37a50562ab3434fdc2e4f14feeb3948c2a9daf56b531d21b90ddf89e2",
+    "local_path": "gpgpu-chat/build/6-chat/source-cache/039bcbb37a50562ab3434fdc2e4f14feeb3948c2a9daf56b531d21b90ddf89e2.tar.gz"
+  },
+  {
+    "run": "micro-kasan-idle",
+    "sha256": "690bf351f4b50673ff8cd80051d95cfca9a915f0258021c470f55ba69756c3a8",
+    "local_path": "gpgpu-chat/build/6-chat/source-cache/690bf351f4b50673ff8cd80051d95cfca9a915f0258021c470f55ba69756c3a8.tar.gz"
+  },
+  {
+    "run": "qwen-pooled-eager",
+    "sha256": "0c9c0a3c2cc44bcd1cdb97cb812ca16d153f16c769a3d03115f872fb86709c97",
+    "local_path": "gpgpu-chat/build/6-chat/source-cache/0c9c0a3c2cc44bcd1cdb97cb812ca16d153f16c769a3d03115f872fb86709c97.tar.gz"
+  },
+  {
+    "run": "qwen-causal-eager",
+    "sha256": "1c46f491e5d38b643c2bf5df98614567ef12eadf450974787d64391544d0cb78",
+    "local_path": "gpgpu-chat/build/6-chat/source-cache/1c46f491e5d38b643c2bf5df98614567ef12eadf450974787d64391544d0cb78.tar.gz"
+  },
+  {
+    "run": "qwen-verified-eager",
+    "sha256": "c5970b0aeadbf85f5fdd38bce5e85baf03989c0986dc71fb18f87a9b67e614ae",
+    "local_path": "gpgpu-chat/build/6-chat/source-cache/c5970b0aeadbf85f5fdd38bce5e85baf03989c0986dc71fb18f87a9b67e614ae.tar.gz"
+  },
+  {
+    "run": "micro-kasan-eager",
+    "sha256": "13a71b617c3013a540b4eb36894cfdc6553f10a47a7e145fb8c78fe9d8f742a5",
+    "local_path": "gpgpu-chat/build/6-chat/source-cache/13a71b617c3013a540b4eb36894cfdc6553f10a47a7e145fb8c78fe9d8f742a5.tar.gz"
+  },
+  {
+    "run": "探索-缺少Python依赖",
+    "sha256": "4a9054e640d8eb2dc59d03bb292d350bd9a91dab25ab15e37b5300c06da03a37",
+    "local_path": "gpgpu-chat/build/6-chat/source-cache/4a9054e640d8eb2dc59d03bb292d350bd9a91dab25ab15e37b5300c06da03a37.tar.gz"
+  },
+  {
+    "run": "探索-idle仍慢主动结束",
+    "sha256": "b82066483d7ed74ba2c0f973649ba0b1ddf76054c01fa041e6bc18b43ff12d2f",
+    "local_path": "gpgpu-chat/build/6-chat/source-cache/b82066483d7ed74ba2c0f973649ba0b1ddf76054c01fa041e6bc18b43ff12d2f.tar.gz"
+  }
+]

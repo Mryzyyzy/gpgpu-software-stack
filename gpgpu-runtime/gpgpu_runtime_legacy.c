@@ -496,3 +496,6 @@ gpgpu_status gpgpuLaunchManagedStart(gpgpu_device *d, const gpgpu_launch_info *a
 { (void)d;(void)a;(void)args;(void)target;(void)out;return GPGPU_STATUS_INVALID; }
 gpgpu_status gpgpuGetRuntimeProfile(gpgpu_device *d, gpgpu_runtime_profile *out)
 { (void)d;(void)out;return GPGPU_STATUS_INVALID; }
+/* legacy没有SYSTEM参数快照/正式GPUVA，明确拒绝缓存策略。 */
+gpgpu_status gpgpuSetLaunchCache(gpgpu_device *d, unsigned capacity)
+{ (void)d;(void)capacity;return GPGPU_STATUS_INVALID; }

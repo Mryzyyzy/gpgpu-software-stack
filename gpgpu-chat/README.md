@@ -6,6 +6,7 @@
 
 - [怎么启动](#怎么启动)
 - [运行时怎么看进度](#运行时怎么看进度)
+- [终端排版](#终端排版)
 - [资产如何重建](#资产如何重建)
 - [代码阅读顺序](#代码阅读顺序)
 - [验证和日志](#验证和日志)
@@ -18,6 +19,9 @@
 ```bash
 # 进入软件栈；后续路径均以此为起点。
 cd /home/yzy/work/gpgpu/gpgpu-software-stack
+
+# 构建独立-O2推理版QEMU；保留原build/调试版，不再沿用末尾-O0的配置。
+bash gpgpu-chat/scripts/构建推理优化QEMU.sh
 
 # 构建常驻C worker、KMD及独立根盘/只读模型盘；不覆盖阶段5根盘。
 bash gpgpu-chat/scripts/部署阶段6镜像.sh
@@ -32,7 +36,7 @@ bash gpgpu-chat/scripts/启动聊天演示.sh
 
 交互命令：`/help`看说明，`/stats`查worker状态，`/new`清历史及KV但保留权重，`/quit`等待引擎收尾后退出。生成中按Ctrl-C停止**当前问题**；它需要等当前GPU step及fence完成，不代表马上中断GPU。退出只回收脚本自己创建的QEMU。
 
-`/stats`字段速查：
+`/stats`在交互终端中显示对齐的中文统计，分为“会话统计”和“最近一轮”；重定向输出时保留原JSON格式。对应字段速查：
 
 | 字段 | 含义 |
 | --- | --- |
@@ -45,15 +49,15 @@ bash gpgpu-chat/scripts/启动聊天演示.sh
 
 前端入口只加载tokenizer，关闭Transformers的CPU模型框架自动导入；独立CPU参考脚本保留原环境，正常问答仍由guest GPU计算。
 
-默认采用direct参数和可见KV范围裁剪；`--strategy direct`保留完整Tk对照，`--strategy snapshot`再关闭direct参数。原Base/API默认策略保留。
+默认采用独立`-O2`推理版QEMU、`eager`有界续跑、direct参数、可见KV裁剪与单页参数缓存（`--strategy pooled`）。`--strategy causal`关闭缓存保留KV裁剪，`--strategy direct`再保留完整Tk对照，`--strategy snapshot`关闭direct参数。`--queue-scheduling idle`恢复原空闲续跑；`--qemu-build debug`选择原调试版，调度默认自动改回idle。原Base/API默认策略保留。机制、对照命令和完整证据见[性能优化记录](../docs/阶段6性能优化记录.md)。
 
-默认2GiB guest、4GiB VRAM、context=256、greedy、最多16个新token；可用`--max-new 1..64`，仍受上下文预算限制。模型是小型模型，回答可能错误或因长度截断。本机默认策略首token中位数约890秒（约15分钟），后续一个token约51秒；QEMU模拟延迟以分钟计，不能当作实际显卡速度。`--profile fp32`需先以`PROFILE=fp32`部署对应模型盘，guest内存使用8GiB。
+默认2GiB guest、4GiB VRAM、context=256、greedy、最多16个新token；可用`--max-new 1..64`，仍受上下文预算限制。模型是小型模型，回答可能错误或因长度截断。本机同一29-token短问题的新默认三轮首token中位数约129.6秒，后续token间隔约10.5秒；原调试构建+causal记录分别约890秒和51秒。仍是CPU上的软件GPU模拟，不能当作实际显卡速度；不同问题和历史长度不保证相同时延。`--profile fp32`需先以`PROFILE=fp32`部署对应模型盘，guest内存使用8GiB；本轮新性能样本为mixed，不宣称完整FP32重测。
 
 运行目录默认`/tmp/gchat-<随机标识>`，也可用`--run-dir /tmp/我的新目录`明确指定，**目录必须不存在**。其中`chat.jsonl`是业务事件，`guest.log`是内核/worker日志，`attempt.json`记录实际模型/ELF/模块/内核/QEMU摘要、命令和资源。它们可能包含问题与回答，分享前自行检查内容。
 
 ## 运行时怎么看进度
 
-启动命令执行时，stderr每30秒显示装载/预填充/生成/安全停止的真实等待时间。没有token返回时不显示虚假的完成百分比。已结束的direct正式样本TTFT约16分钟；中文首问14-token完整回答曾用约27分钟，完整256输入约235分钟。这是本机模拟执行速度，不能期待像真实显卡聊天那样秒回。
+启动命令执行时，stderr每30秒显示装载/预填充/生成/安全停止的真实等待时间。没有token返回时不显示虚假的完成百分比。优化后同一短问题约2分10秒返回首token；旧direct约16分钟、旧中文14-token回答约27分钟和旧完整256输入约235分钟的历史记录保留，不能当作新默认时延。本轮没有重新运行完整256-token压力组。
 
 可明确指定一个**从未存在的新目录**，方便在第二个host终端查看：
 
@@ -74,6 +78,25 @@ tail -F /tmp/gchat-my-first/guest.log
 JSONL每行是一个事件：`question`保留原问题，`input`显示真实token和KV后缀，`token`记录GPU返回ID，`done`记录原因/时延/账本，`answer`是最终文字。`first_visible_text`记录首个可见UTF-8片段；它可能晚于首TOKEN，因为一个汉字可能跨多个token。
 
 一键入口将guest串口写入`guest.log`，终端1是host聊天界面。下面的guest命令需在另行以`-nographic`交互启动的guest root shell执行；不能直接在host终端查同一路径并把宿主结果当guest设备。可沿用你原先的QEMU启动方式观察PCI，自动验收期间则以只读日志为主。
+
+## 终端排版
+
+在VS Code/WSL交互终端直接启动时，正文从左侧流式输出，每条等待日志在右侧追加一行，按顺序保留。以下仅为排版示意，时间沿用示例：
+
+```text
+你 › 你好，直接告诉我1+1等于多少
+                                                正在处理问题 · 已等待 30秒
+                                                正在处理问题 · 已等待 60秒
+
+千问 ›
+1+                                                GPU生成中 · 已等待 150秒
+1等于2                                            GPU生成中 · 已等待 181秒
+。
+```
+
+每条日志都保留，不移动游标回去覆盖或擦除旧行。等待期间左侧可以留空；有部分回答时同一行左侧显示文字、右侧显示日志，下一段文字从下一行左侧继续。长句放不下两个区域时，日志单独占一行。回答完成后，在保留全部日志的同时把耗时摘要放在下面。
+
+中文按显示列宽处理，避免按UTF-8字节数对齐。两个输出指向同一个TTY时计算空格右对齐，全程不使用擦行或游标回退指令；管道/文件使用普通文本，stdout继续只包含回答或命令结果，排版空格和换行写stderr，完整JSONL心跳也保留。token到来时不重复打印上一条日志。无需重新编译或部署guest；退出旧聊天并重新启动即可使用新排版。
 
 ## 资产如何重建
 

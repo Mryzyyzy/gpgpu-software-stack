@@ -24,6 +24,9 @@
 #define VA_BEGIN 0x80000000ULL /* 普通BO使用高半GPUVA，低半完整留给同址managed CPU VA。 */
 #define VA_END 0x100000000ULL
 #define JOB_LIMIT 1024U
+/* 只缓存已经完成的64字节参数快照，最多占8个SYSTEM页。
+ * 在途任务始终独占自己的槽；缓存不是允许覆盖在途参数的环形数组。 */
+#define LAUNCH_CACHE_MAX 8U
 #define REQUIRED_CAPS (GPGPU_ACCEL_CAP_BO | GPGPU_ACCEL_CAP_GPUVM | \
                        GPGPU_ACCEL_CAP_SCHED | GPGPU_ACCEL_CAP_PRIME)
 #define INIT(a) .size = sizeof(a), .version = GPGPU_ACCEL_UAPI_VERSION
@@ -57,6 +60,7 @@ struct pending {
     bool done;
     gpgpu_status status;
     gpgpu_buffer *temporary; /* 本job独占的staging或args，终态前不得释放/复用。 */
+    bool cache_args; /* 仅LaunchValues的参数页允许在成功终态后归还缓存。 */
     void *destination; /* D2H应用目标指针，借用而不拥有；应用负责保活。 */
     size_t bytes;
 };
@@ -72,6 +76,8 @@ struct gpgpu_device {
     uint64_t next_job;
     unsigned njobs;
     bool lost;
+    unsigned launch_cache_limit, launch_cache_count;
+    gpgpu_buffer *launch_cache[LAUNCH_CACHE_MAX]; /* 空闲页仍在buffers中，Close统一释放。 */
     gpgpu_device_info info;
     gpgpu_memory_stats memory;
     gpgpu_runtime_profile profile; /* device锁保护，失败提交不冒充完成工作量。 */
@@ -296,6 +302,26 @@ static gpgpu_status cpu_access(gpgpu_buffer *b, unsigned access, bool fini)
     return ioctl(b->dev->fd, fini ? DRM_IOCTL_GPGPU_CPU_FINI : DRM_IOCTL_GPGPU_CPU_PREP, &a)
         ? status_errno(errno) : GPGPU_STATUS_OK;
 }
+/* device锁保护取得/归还。借出的页从空闲栈移除，因此多个异步提交不共享
+ * 参数。复用仅省CREATE/mmap/VM_BIND/UNMAP，CPU_PREP/FINI、SUBMIT及
+ * 每任务独立fence仍完整执行，GPUVM权限与错误传播也不变。 */
+static gpgpu_status launch_args_acquire(gpgpu_device *d, gpgpu_buffer **out)
+{
+    if (d->lost) return GPGPU_STATUS_DEVICE_LOST;
+    if (d->launch_cache_count) {
+        *out = d->launch_cache[--d->launch_cache_count];
+        d->launch_cache[d->launch_cache_count] = NULL;
+        return GPGPU_STATUS_OK;
+    }
+    return buffer_new(d, 64, GPGPU_ACCEL_DOMAIN_SYSTEM, out);
+}
+static void launch_args_release(gpgpu_device *d, gpgpu_buffer *b, bool reusable)
+{
+    if (!b) return;
+    if (reusable && !d->lost && d->launch_cache_count < d->launch_cache_limit)
+        d->launch_cache[d->launch_cache_count++] = b;
+    else buffer_delete(b);
+}
 /* 提交后导出独立fd，随即销毁临时syncobj名字；fd已经持有fence引用，
  * 后续等待无需保留syncobj handle，也不依赖某个timeline最新点。 */
 static gpgpu_status copy_fence(gpgpu_device *d, uint64_t src, uint64_t dst, size_t n, int *fence)
@@ -332,7 +358,7 @@ static gpgpu_status finish_job(gpgpu_device *d, struct pending *j, uint64_t time
         }
     }
     if (s != GPGPU_STATUS_OK) d->lost = true;
-    if (j->temporary) buffer_delete(j->temporary);
+    launch_args_release(d, j->temporary, j->cache_args && s == GPGPU_STATUS_OK);
     j->temporary = NULL; j->done = true; j->status = s;
     return s;
 }
@@ -532,8 +558,9 @@ gpgpu_status gpgpuLaunchValues(gpgpu_device *d, const gpgpu_launch_info *a,
             return GPGPU_STATUS_INVALID;
     pthread_mutex_lock(&d->lock);
     struct pending *j = job_new(d);
-    gpgpu_status s = j ? buffer_new(d, 64, GPGPU_ACCEL_DOMAIN_SYSTEM, &j->temporary) : GPGPU_STATUS_BUSY;
+    gpgpu_status s = j ? launch_args_acquire(d, &j->temporary) : GPGPU_STATUS_BUSY;
     if (s != GPGPU_STATUS_OK) goto done;
+    j->cache_args = true;
     s = cpu_access(j->temporary, GPGPU_ACCEL_CPU_WRITE, false);
     if (s != GPGPU_STATUS_OK) goto done;
     for (unsigned i = 0; i < 8; i++) {
@@ -549,6 +576,25 @@ done:
         if (s == GPGPU_STATUS_DEVICE_LOST) d->lost = true;
         if (j->temporary) buffer_delete(j->temporary);
         free(j);
+    }
+    pthread_mutex_unlock(&d->lock);
+    return s;
+}
+/* 策略修改不等待或吞掉应用job；有任何未消费记录时返回BUSY。关闭缓存
+ * 会同步解除空闲页映射，便于精确资源验收。默认0保留原分配行为供A/B。
+ * 失败后不缓存、不复用不确定的GPUVA，沿用runtime的LOST隔离。 */
+gpgpu_status gpgpuSetLaunchCache(gpgpu_device *d, unsigned capacity)
+{
+    if (!d || capacity > LAUNCH_CACHE_MAX) return GPGPU_STATUS_INVALID;
+    pthread_mutex_lock(&d->lock);
+    gpgpu_status s = GPGPU_STATUS_OK;
+    if (d->lost) s = GPGPU_STATUS_DEVICE_LOST;
+    else if (d->jobs) s = GPGPU_STATUS_BUSY;
+    else {
+        d->launch_cache_limit = capacity;
+        while (d->launch_cache_count > capacity)
+            buffer_delete(d->launch_cache[--d->launch_cache_count]);
+        if (d->lost) s = GPGPU_STATUS_DEVICE_LOST;
     }
     pthread_mutex_unlock(&d->lock);
     return s;

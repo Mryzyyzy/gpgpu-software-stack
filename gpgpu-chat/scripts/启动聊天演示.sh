@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # host：在WSL终端执行；无需手工编码token、加载驱动或挂载模型盘。
+# 默认使用独立-O2推理版、立即安排有界续跑和单页参数缓存；首次需先运行
+# 构建推理优化QEMU.sh及部署阶段6镜像.sh。原调试版可用--qemu-build debug。
 set -euo pipefail
 CHAT=$(cd "$(dirname "$0")/.." && pwd)
 STACK=$(dirname "$CHAT")

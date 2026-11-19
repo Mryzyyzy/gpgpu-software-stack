@@ -161,6 +161,11 @@ gpgpu_status gpgpuLaunchManagedPrivate(gpgpu_device *, const gpgpu_launch_info *
  * info.args/args_size/args_offset须为空，address_arg_mask仍按8槽检查。 */
 gpgpu_status gpgpuLaunchValues(gpgpu_device *, const gpgpu_launch_info *,
                                const uint64_t values[8], gpgpu_job *);
+/* 可选的CPU值参数页缓存，capacity为0–8，默认0。只复用成功完成的参数页，
+ * 不缓存普通COPY staging，不改变LaunchKernel的GPU参数快照语义。
+ * 修改策略要求没有未消费job，否则BUSY；0同步清空空闲页。启用后SYSTEM
+ * 当前量最多额外保留capacity*4096字节，Close仍回收全部对象。 */
+gpgpu_status gpgpuSetLaunchCache(gpgpu_device *, unsigned capacity);
 /* 本机诊断统计，累计成功被内核接纳的操作，非wire/UAPI、非GPU执行时间。 */
 typedef struct { uint64_t vm_binds, copies, copy_bytes, computes; } gpgpu_runtime_profile;
 gpgpu_status gpgpuGetRuntimeProfile(gpgpu_device *, gpgpu_runtime_profile *);

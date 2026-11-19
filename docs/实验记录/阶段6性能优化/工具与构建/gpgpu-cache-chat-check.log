@@ -1,0 +1,299 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat'
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O2 -g -Wall -Wextra -Werror worker.c engine.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/operators.c ../gpgpu-ops/stream.c ../gpgpu-ops/quantize.c ../gpgpu-llm/llm.c ../gpgpu-llm/layout.c ../gpgpu-llm/asset.c ../gpgpu-llm/qwen_asset.c ../gpgpu-llm/hash.c ../gpgpu-llm/qwen_storage.c -pthread -lm -o "build/gpgpu-chat-worker"
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O2 -g -Wall -Wextra -Werror tests/gpgpu-chat-numeric.c engine.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/operators.c ../gpgpu-ops/stream.c ../gpgpu-ops/quantize.c ../gpgpu-llm/llm.c ../gpgpu-llm/layout.c ../gpgpu-llm/asset.c ../gpgpu-llm/qwen_asset.c ../gpgpu-llm/hash.c ../gpgpu-llm/qwen_storage.c -pthread -lm -o "build/gpgpu-chat-numeric"
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O2 -g -Wall -Wextra -Werror worker.c engine.c tests/engine_verify.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/operators.c ../gpgpu-ops/stream.c ../gpgpu-ops/quantize.c ../gpgpu-llm/llm.c ../gpgpu-llm/layout.c ../gpgpu-llm/asset.c ../gpgpu-llm/qwen_asset.c ../gpgpu-llm/hash.c ../gpgpu-llm/qwen_storage.c -Wl,--wrap=chat_engine_open,--wrap=chat_engine_step,--wrap=chat_engine_reset,--wrap=chat_engine_close -pthread -lm -o "build/gpgpu-chat-worker-verified"
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O2 -g -Wall -Wextra -Werror worker.c engine.c tests/engine_snapshot.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/operators.c ../gpgpu-ops/stream.c ../gpgpu-ops/quantize.c ../gpgpu-llm/llm.c ../gpgpu-llm/layout.c ../gpgpu-llm/asset.c ../gpgpu-llm/qwen_asset.c ../gpgpu-llm/hash.c ../gpgpu-llm/qwen_storage.c -Wl,--wrap=chat_engine_open -pthread -lm -o "build/gpgpu-chat-worker-snapshot"
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O2 -g -Wall -Wextra -Werror worker.c tests/engine_tiny.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/operators.c ../gpgpu-ops/stream.c ../gpgpu-ops/quantize.c ../gpgpu-llm/llm.c ../gpgpu-llm/layout.c ../gpgpu-llm/asset.c ../gpgpu-llm/qwen_asset.c ../gpgpu-llm/hash.c ../gpgpu-llm/qwen_storage.c -pthread -lm -o "build/gpgpu-chat-worker-tiny"
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O2 -g -Wall -Wextra -Werror tests/gpgpu-chat-numeric.c engine.c tests/engine_profile.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/operators.c ../gpgpu-ops/stream.c ../gpgpu-ops/quantize.c ../gpgpu-llm/llm.c ../gpgpu-llm/layout.c ../gpgpu-llm/asset.c ../gpgpu-llm/qwen_asset.c ../gpgpu-llm/hash.c ../gpgpu-llm/qwen_storage.c -Wl,--wrap=chat_engine_open,--wrap=chat_engine_step -pthread -lm -o "build/gpgpu-chat-numeric-profile"
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O2 -g -Wall -Wextra -Werror worker.c engine.c tests/engine_causal.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/operators.c ../gpgpu-ops/stream.c ../gpgpu-ops/quantize.c ../gpgpu-llm/llm.c ../gpgpu-llm/layout.c ../gpgpu-llm/asset.c ../gpgpu-llm/qwen_asset.c ../gpgpu-llm/hash.c ../gpgpu-llm/qwen_storage.c -Wl,--wrap=chat_engine_open -pthread -lm -o "build/gpgpu-chat-worker-causal"
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O2 -g -Wall -Wextra -Werror -DCHAT_VERIFY_CAUSAL=1 worker.c engine.c tests/engine_verify.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/operators.c ../gpgpu-ops/stream.c ../gpgpu-ops/quantize.c ../gpgpu-llm/llm.c ../gpgpu-llm/layout.c ../gpgpu-llm/asset.c ../gpgpu-llm/qwen_asset.c ../gpgpu-llm/hash.c ../gpgpu-llm/qwen_storage.c -Wl,--wrap=chat_engine_open,--wrap=chat_engine_step,--wrap=chat_engine_reset,--wrap=chat_engine_close -pthread -lm -o "build/gpgpu-chat-worker-verified-causal"
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O2 -g -Wall -Wextra -Werror tests/gpgpu-chat-numeric.c engine.c tests/engine_causal_profile.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/operators.c ../gpgpu-ops/stream.c ../gpgpu-ops/quantize.c ../gpgpu-llm/llm.c ../gpgpu-llm/layout.c ../gpgpu-llm/asset.c ../gpgpu-llm/qwen_asset.c ../gpgpu-llm/hash.c ../gpgpu-llm/qwen_storage.c -Wl,--wrap=chat_engine_open,--wrap=chat_engine_step -pthread -lm -o "build/gpgpu-chat-numeric-causal"
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O2 -g -Wall -Wextra -Werror worker.c engine.c engine_pooled.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/operators.c ../gpgpu-ops/stream.c ../gpgpu-ops/quantize.c ../gpgpu-llm/llm.c ../gpgpu-llm/layout.c ../gpgpu-llm/asset.c ../gpgpu-llm/qwen_asset.c ../gpgpu-llm/hash.c ../gpgpu-llm/qwen_storage.c -Wl,--wrap=chat_engine_open -pthread -lm -o "build/gpgpu-chat-worker-pooled"
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O2 -g -Wall -Wextra -Werror -DCHAT_VERIFY_CAUSAL=1 -DCHAT_VERIFY_POOLED=1 worker.c engine.c tests/engine_verify.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/operators.c ../gpgpu-ops/stream.c ../gpgpu-ops/quantize.c ../gpgpu-llm/llm.c ../gpgpu-llm/layout.c ../gpgpu-llm/asset.c ../gpgpu-llm/qwen_asset.c ../gpgpu-llm/hash.c ../gpgpu-llm/qwen_storage.c -Wl,--wrap=chat_engine_open,--wrap=chat_engine_step,--wrap=chat_engine_reset,--wrap=chat_engine_close -pthread -lm -o "build/gpgpu-chat-worker-verified-pooled"
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O2 -g -Wall -Wextra -Werror tests/gpgpu-launch-cache-guest.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/operators.c ../gpgpu-ops/quantize.c -pthread -lm -o "build/gpgpu-launch-cache-guest"
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O2 -g -Wall -Wextra -Werror worker.c tests/engine_fake.c ../gpgpu-llm/hash.c -pthread -lm -o "build/worker-fake"
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O2 -g -Wall -Wextra -Werror -ffunction-sections -fdata-sections tests/attention-bounds-test.c -Wl,--gc-sections -pthread -lm -o "build/attention-bounds-test"
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O2 -g -Wall -Wextra -Werror tests/worker-publication-test.c ../gpgpu-llm/hash.c -pthread -lm -o "build/worker-publication-test"
+cc -D_GNU_SOURCE -I../gpgpu-runtime/include -I../include/uapi -std=c11 -O2 -g -Wall -Wextra -Werror tests/verify-metric-test.c ../gpgpu-llm/hash.c -pthread -lm -o "build/verify-metric-test"
+build/attention-bounds-test
+ATTENTION_BOUNDS pos=0 input=1 enabled=0 tap=0 fail=0 keys=1 PASS
+ATTENTION_BOUNDS pos=7 input=17 enabled=0 tap=0 fail=0 keys=408 PASS
+ATTENTION_BOUNDS pos=0 input=256 enabled=0 tap=0 fail=0 keys=65536 PASS
+ATTENTION_BOUNDS pos=255 input=1 enabled=0 tap=0 fail=0 keys=256 PASS
+ATTENTION_BOUNDS pos=7 input=17 enabled=0 tap=1 fail=0 keys=408 PASS
+ATTENTION_BOUNDS pos=7 input=17 enabled=0 tap=0 fail=1 keys=48 PASS
+ATTENTION_BOUNDS pos=0 input=1 enabled=1 tap=0 fail=0 keys=1 PASS
+ATTENTION_BOUNDS pos=7 input=17 enabled=1 tap=0 fail=0 keys=272 PASS
+ATTENTION_BOUNDS pos=0 input=256 enabled=1 tap=0 fail=0 keys=32896 PASS
+ATTENTION_BOUNDS pos=255 input=1 enabled=1 tap=0 fail=0 keys=256 PASS
+ATTENTION_BOUNDS pos=7 input=17 enabled=1 tap=1 fail=0 keys=408 PASS
+ATTENTION_BOUNDS pos=7 input=17 enabled=1 tap=0 fail=1 keys=17 PASS
+ATTENTION_BOUNDS_TOTAL=PASS
+build/worker-publication-test
+6_REQUEST_PROFILE id=1 weight_upload_total=0 memory_status=0 allocations=0 h2d_total=0 d2h_total=0 vram=0 system=0
+6_PUBLICATION=PASS old-epoch never admitted during final snapshot
+build/verify-metric-test
+6_VERIFY step=1 valid=1 logits=151936 next=0 max_abs=0 cosine=1 top5=5 PASS
+6_VERIFY_FAIL next=0 expected=0 top5=5 cosine=nan
+6_VERIFY_FAIL next=0 expected=0 top5=5 cosine=nan
+6_VERIFY_FAIL vocab=0 actual=nan reference=1
+6_VERIFY_FAIL vocab=0 actual=1 reference=nan
+6_VERIFY_METRIC=PASS finite-match + four invalid-metric cases
+../gpgpu-llm/build/reference-venv/bin/python -B -m unittest discover -s tests -p 'test_*.py' -v
+test_connected_socket_is_not_reconnected (test_cli.CLI.test_connected_socket_is_not_reconnected) ... ok
+test_empty_one_shot_fails_without_generation (test_cli.CLI.test_empty_one_shot_fails_without_generation) ... ok
+test_generation_failure_not_masked_by_close_failure (test_cli.CLI.test_generation_failure_not_masked_by_close_failure) ... ok
+test_new_reports_real_device_recreation (test_cli.CLI.test_new_reports_real_device_recreation) ... ok
+test_one_shot_and_literal_slash (test_cli.CLI.test_one_shot_and_literal_slash) ... ok
+test_protocol_failure_never_accepts_next_question (test_cli.CLI.test_protocol_failure_never_accepts_next_question) ... ok
+test_invalid_budget_precedes_asset_and_vm_side_effects (test_demo.Entry.test_invalid_budget_precedes_asset_and_vm_side_effects) ... ok
+test_original_error_is_recorded_before_owned_vm_cleanup (test_demo.Entry.test_original_error_is_recorded_before_owned_vm_cleanup) ... ok
+test_same_connection_product_route_and_single_owner (test_demo.Entry.test_same_connection_product_route_and_single_owner) ... ok
+test_every_split_and_coalesced_frames (test_protocol_worker.Protocol.test_every_split_and_coalesced_frames) ... ok
+test_reject_headers_and_lengths (test_protocol_worker.Protocol.test_reject_headers_and_lengths) ... ok
+test_admission_errors_preserve_health (test_protocol_worker.Worker.test_admission_errors_preserve_health) ... ERROR
+test_close_drains_inflight_events (test_protocol_worker.Worker.test_close_drains_inflight_events) ... ERROR
+test_compute_error_and_device_reopen (test_protocol_worker.Worker.test_compute_error_and_device_reopen) ... ERROR
+test_decoder_failure_drains_and_resets (test_protocol_worker.Worker.test_decoder_failure_drains_and_resets) ... ERROR
+test_disconnect_inflight (test_protocol_worker.Worker.test_disconnect_inflight) ... ERROR
+test_duplicate_request_id_rejected (test_protocol_worker.Worker.test_duplicate_request_id_rejected) ... ERROR
+test_eos_sample_not_committed (test_protocol_worker.Worker.test_eos_sample_not_committed) ... ERROR
+test_ledger_last_token_and_prefix_reuse (test_protocol_worker.Worker.test_ledger_last_token_and_prefix_reuse) ... ERROR
+test_log_failure_after_publish_still_tracks_inflight (test_protocol_worker.Worker.test_log_failure_after_publish_still_tracks_inflight) ... ERROR
+test_partial_eof_never_loads (test_protocol_worker.Worker.test_partial_eof_never_loads) ... ERROR
+test_partial_frame_absolute_deadline (test_protocol_worker.Worker.test_partial_frame_absolute_deadline) ... ERROR
+test_slow_reader_flood_is_bounded (test_protocol_worker.Worker.test_slow_reader_flood_is_bounded) ... ERROR
+test_stop_and_new_request (test_protocol_worker.Worker.test_stop_and_new_request) ... ERROR
+test_stop_callback_failure_is_safe (test_protocol_worker.Worker.test_stop_callback_failure_is_safe) ... ERROR
+test_unknown_version_never_loads (test_protocol_worker.Worker.test_unknown_version_never_loads) ... ERROR
+test_wrong_model_identity_does_not_load (test_protocol_worker.Worker.test_wrong_model_identity_does_not_load) ... ERROR
+test_frozen_chat_prompt_ids (test_text_session.Text.test_frozen_chat_prompt_ids) ... ok
+test_stream_matches_whole_decode (test_text_session.Text.test_stream_matches_whole_decode) ... ok
+test_strict_token_prefix_not_text_guess (test_text_session.Text.test_strict_token_prefix_not_text_guess) ... ok
+test_unknown_or_corrupt_manifest_rejected (test_text_session.Text.test_unknown_or_corrupt_manifest_rejected) ... ok
+test_whole_turn_trimming_and_admission (test_text_session.Text.test_whole_turn_trimming_and_admission) ... ok
+
+======================================================================
+ERROR: test_admission_errors_preserve_health (test_protocol_worker.Worker.test_admission_errors_preserve_health)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 118, in test_admission_errors_preserve_health
+    self.hello();state=self.client.snapshot
+    ^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 68, in hello
+    self.client.hello(timeout=5)
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 95, in hello
+    rid = self.send(wire.Type.HELLO, self.identity)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 38, in send
+    self.sock.sendall(wire.frame(kind, self.next_id, payload))
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_close_drains_inflight_events (test_protocol_worker.Worker.test_close_drains_inflight_events)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 152, in test_close_drains_inflight_events
+    self.hello()
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 68, in hello
+    self.client.hello(timeout=5)
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 95, in hello
+    rid = self.send(wire.Type.HELLO, self.identity)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 38, in send
+    self.sock.sendall(wire.frame(kind, self.next_id, payload))
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_compute_error_and_device_reopen (test_protocol_worker.Worker.test_compute_error_and_device_reopen)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 171, in test_compute_error_and_device_reopen
+    self.hello()
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 68, in hello
+    self.client.hello(timeout=5)
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 95, in hello
+    rid = self.send(wire.Type.HELLO, self.identity)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 38, in send
+    self.sock.sendall(wire.frame(kind, self.next_id, payload))
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_decoder_failure_drains_and_resets (test_protocol_worker.Worker.test_decoder_failure_drains_and_resets)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 95, in test_decoder_failure_drains_and_resets
+    self.hello()
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 68, in hello
+    self.client.hello(timeout=5)
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 95, in hello
+    rid = self.send(wire.Type.HELLO, self.identity)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 38, in send
+    self.sock.sendall(wire.frame(kind, self.next_id, payload))
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_disconnect_inflight (test_protocol_worker.Worker.test_disconnect_inflight)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 147, in test_disconnect_inflight
+    self.hello()
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 68, in hello
+    self.client.hello(timeout=5)
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 95, in hello
+    rid = self.send(wire.Type.HELLO, self.identity)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 38, in send
+    self.sock.sendall(wire.frame(kind, self.next_id, payload))
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_duplicate_request_id_rejected (test_protocol_worker.Worker.test_duplicate_request_id_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 139, in test_duplicate_request_id_rejected
+    self.hello();rid=self.client.next_id
+    ^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 68, in hello
+    self.client.hello(timeout=5)
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 95, in hello
+    rid = self.send(wire.Type.HELLO, self.identity)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 38, in send
+    self.sock.sendall(wire.frame(kind, self.next_id, payload))
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_eos_sample_not_committed (test_protocol_worker.Worker.test_eos_sample_not_committed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 83, in test_eos_sample_not_committed
+    self.hello();r=self.client.generate([151644],8,timeout=5)
+    ^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 68, in hello
+    self.client.hello(timeout=5)
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 95, in hello
+    rid = self.send(wire.Type.HELLO, self.identity)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 38, in send
+    self.sock.sendall(wire.frame(kind, self.next_id, payload))
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_ledger_last_token_and_prefix_reuse (test_protocol_worker.Worker.test_ledger_last_token_and_prefix_reuse)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 72, in test_ledger_last_token_and_prefix_reuse
+    self.hello()
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 68, in hello
+    self.client.hello(timeout=5)
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 95, in hello
+    rid = self.send(wire.Type.HELLO, self.identity)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 38, in send
+    self.sock.sendall(wire.frame(kind, self.next_id, payload))
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_log_failure_after_publish_still_tracks_inflight (test_protocol_worker.Worker.test_log_failure_after_publish_still_tracks_inflight)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 158, in test_log_failure_after_publish_still_tracks_inflight
+    self.hello()
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 68, in hello
+    self.client.hello(timeout=5)
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 95, in hello
+    rid = self.send(wire.Type.HELLO, self.identity)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 38, in send
+    self.sock.sendall(wire.frame(kind, self.next_id, payload))
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_partial_eof_never_loads (test_protocol_worker.Worker.test_partial_eof_never_loads)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 188, in test_partial_eof_never_loads
+    self.sock.sendall(p.frame(p.Type.HELLO,1,self.identity)[:7])
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_partial_frame_absolute_deadline (test_protocol_worker.Worker.test_partial_frame_absolute_deadline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 193, in test_partial_frame_absolute_deadline
+    started=time.monotonic();self.sock.sendall(p.frame(p.Type.HELLO,1,self.identity)[:7])
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_slow_reader_flood_is_bounded (test_protocol_worker.Worker.test_slow_reader_flood_is_bounded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 199, in test_slow_reader_flood_is_bounded
+    try:self.sock.sendall(data)
+        ^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_stop_and_new_request (test_protocol_worker.Worker.test_stop_and_new_request)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 88, in test_stop_and_new_request
+    self.hello();epoch=self.client.snapshot['epoch']
+    ^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 68, in hello
+    self.client.hello(timeout=5)
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 95, in hello
+    rid = self.send(wire.Type.HELLO, self.identity)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 38, in send
+    self.sock.sendall(wire.frame(kind, self.next_id, payload))
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_stop_callback_failure_is_safe (test_protocol_worker.Worker.test_stop_callback_failure_is_safe)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 109, in test_stop_callback_failure_is_safe
+    self.hello()
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 68, in hello
+    self.client.hello(timeout=5)
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 95, in hello
+    rid = self.send(wire.Type.HELLO, self.identity)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 38, in send
+    self.sock.sendall(wire.frame(kind, self.next_id, payload))
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_unknown_version_never_loads (test_protocol_worker.Worker.test_unknown_version_never_loads)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 184, in test_unknown_version_never_loads
+    self.sock.sendall(bad);self.assertEqual(self.proc.wait(timeout=5),0)
+    ^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_wrong_model_identity_does_not_load (test_protocol_worker.Worker.test_wrong_model_identity_does_not_load)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/tests/test_protocol_worker.py", line 132, in test_wrong_model_identity_does_not_load
+    with self.assertRaises(ChatError) as cm:self.client.hello(timeout=5)
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 95, in hello
+    rid = self.send(wire.Type.HELLO, self.identity)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat/host/client.py", line 38, in send
+    self.sock.sendall(wire.frame(kind, self.next_id, payload))
+PermissionError: [Errno 1] Operation not permitted
+
+----------------------------------------------------------------------
+Ran 32 tests in 1.876s
+
+FAILED (errors=16)
+make: *** [Makefile:56: check] Error 1
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat'

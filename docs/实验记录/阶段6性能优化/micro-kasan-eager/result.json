@@ -1,0 +1,67 @@
+{
+  "status": "PASS",
+  "diagnostic": true,
+  "samples": [
+    {
+      "round": 0,
+      "pages": 0,
+      "calls": 64,
+      "ns": 880789767,
+      "allocations": 64,
+      "vm_binds": 128,
+      "system_bytes": 0
+    },
+    {
+      "round": 1,
+      "pages": 1,
+      "calls": 64,
+      "ns": 241833627,
+      "allocations": 1,
+      "vm_binds": 1,
+      "system_bytes": 4096
+    },
+    {
+      "round": 2,
+      "pages": 0,
+      "calls": 64,
+      "ns": 858041372,
+      "allocations": 64,
+      "vm_binds": 128,
+      "system_bytes": 0
+    },
+    {
+      "round": 3,
+      "pages": 1,
+      "calls": 64,
+      "ns": 274975941,
+      "allocations": 1,
+      "vm_binds": 1,
+      "system_bytes": 4096
+    },
+    {
+      "round": 4,
+      "pages": 0,
+      "calls": 64,
+      "ns": 894118232,
+      "allocations": 64,
+      "vm_binds": 128,
+      "system_bytes": 0
+    },
+    {
+      "round": 5,
+      "pages": 1,
+      "calls": 64,
+      "ns": 248019616,
+      "allocations": 1,
+      "vm_binds": 1,
+      "system_bytes": 4096
+    }
+  ],
+  "median_seconds": {
+    "0": 0.880789767,
+    "1": 0.248019616
+  },
+  "speedup": 3.551290745486841,
+  "qemu_build": "optimized",
+  "queue_scheduling": "eager"
+}

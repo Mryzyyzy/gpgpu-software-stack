@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "new_ttft_median_seconds": 129.624258917,
+  "new_decode_median_seconds": 10.466256171,
+  "historical_ttft_median_seconds": 889.564323827,
+  "historical_decode_median_seconds": 50.720692815,
+  "combined_speedup": 6.862637682631605,
+  "cache_only_speedup_same_build_and_queue": 2.2021928838164624,
+  "product_core_header_files_checked": 48,
+  "device_files_checked": 29,
+  "qtest_each_mode": 129,
+  "host_tests": 33,
+  "source_scope": "actual product and strategy C/headers, executed host modules/runner, all device C/headers; unused demo defaults/tests separate",
+  "host_execution_files_checked": 8
+}

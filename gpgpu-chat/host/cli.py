@@ -12,23 +12,19 @@ import time
 from .client import Client, ChatError
 from .session import Conversation
 from .text import ModelText
-from .protocol import Type, ProtocolError
+from .protocol import Type, ProtocolError, CONTEXT
+from .terminal import Terminal
 
 
-def run(args, text=None, connected_socket=None):
+def run(args, text=None, connected_socket=None, terminal=None):
     text = text or ModelText(args.manifest)
+    ui=terminal or Terminal()
     log_file = Path(args.log).open('x') if args.log else None
     cancel = [False];active = [False]
     def log(event, **fields):
         if log_file:
             log_file.write(json.dumps({'event':event,'monotonic_ns':time.monotonic_ns(),**fields},ensure_ascii=False)+'\n');log_file.flush()
-        descriptions = {'loading':'模型校验/装载中……','prefill':'正在处理输入……',
-                        'stopping':'已请求停止，等待当前GPU计算安全结束……'}
-        if event in descriptions:
-            print(descriptions[event], file=sys.stderr, flush=True)
-        if event=='waiting':
-            phase={'loading':'模型校验/装载','prefill':'输入预填充','generating':'GPU生成','stopping':'等待安全停止'}[fields['phase']]
-            print(f"{phase}中，已等待{fields['elapsed_ns']/1e9:.0f}秒……",file=sys.stderr,flush=True)
+        ui.event(event,fields)
     def interrupt(signum, frame):
         if active[0]:
             cancel[0] = True
@@ -46,13 +42,13 @@ def run(args, text=None, connected_socket=None):
         client = Client(sock, text.identity, text.stop_ids, log)
         client.hello()
         handshaken = True
-        print('已就绪：Qwen2.5-0.5B-Instruct，QEMU GPGPU fast，context=256',file=sys.stderr)
+        ui.ready(client.snapshot.get('context',CONTEXT))
         while True:
             try:
                 if args.prompt is not None:
                     question = args.prompt
                 else:
-                    print('你> ',end='',file=sys.stderr,flush=True)
+                    ui.prompt()
                     line = sys.stdin.readline(16385)
                     if not line:
                         break
@@ -72,9 +68,11 @@ def run(args, text=None, connected_socket=None):
                     # 必须按实际Create计数说明，不能始终宣称“权重保持”。
                     message=('已重建设备并重新装载权重，开始新对话。' if state['creates']>before
                              else '已清空对话，权重保持装载。')
-                    print(message,file=sys.stderr);continue
+                    ui.notice(message);continue
                 if interactive and question == '/help':
-                    print('/new 新对话；/stats 统计；/quit 退出；生成中Ctrl-C停止。',file=sys.stderr);continue
+                    ui.notice('\n可用命令\n  /new    清空对话，保留已加载的权重\n'
+                              '  /stats  查看会话和最近一轮统计\n  /quit   退出聊天\n'
+                              '  Ctrl-C  生成时请求停止，等待当前计算安全结束');continue
                 if interactive and question == '/stats':
                     s=client.command(Type.INFO,Type.INFORMATION)
                     summary={k:v for k,v in s.items() if not isinstance(v,bytes)}
@@ -84,33 +82,38 @@ def run(args, text=None, connected_socket=None):
                             'generated_tokens':len(last_result['ids']),'reason':last_result['reason'],
                             'prefill_tokens':last_result['prefill_tokens'],'reused_tokens':last_result['reused_tokens'],
                             'ttft_seconds':last_result['ttft_ns']/1e9,'total_seconds':last_result['total_ns']/1e9}
-                    print(json.dumps(summary,ensure_ascii=False));continue
+                    if ui.tty:ui.statistics(summary)
+                    else:print(json.dumps(summary,ensure_ascii=False))
+                    continue
                 if not question.strip():
                     if not interactive:raise ValueError('问题不能为空')
                     continue
                 user_started=time.monotonic_ns()
                 tokens, retained, removed = conversation.prepare(question,args.max_new)
                 log('question',text=question,tokens=tokens,removed_turns=removed)
-                if removed:print(f'已裁剪{removed}个旧轮次，将核对并重建KV。',file=sys.stderr)
+                if removed:ui.notice(f'已裁剪{removed}个旧轮次，将核对并重建KV。')
                 stream = text.stream();parts=[];cancel[0]=False;active[0]=True;visible=[False]
                 def token(value):
                     chunk=stream.put(value);parts.append(chunk)
                     if chunk and not visible[0]:
+                        ui.begin_answer()
                         visible[0]=True;log('first_visible_text',elapsed_ns=time.monotonic_ns()-user_started)
-                    print(chunk,end='',flush=True)
+                    ui.write_answer(chunk)
                 result=client.generate(tokens,args.max_new,on_token=token,stopped=lambda:cancel[0])
                 last_result=result
-                ending=stream.finish();parts.append(ending);print(ending,flush=True)
+                ending=stream.finish();parts.append(ending)
+                if ending and not visible[0]:ui.begin_answer()
+                ui.write_answer(ending)
+                print(flush=True);ui.end_answer()
                 answer=''.join(parts)
                 log('answer',text=answer,reason=result['reason'])
                 if answer != text.decode(result['ids']):
                     raise ValueError('增量文字与完整decode不符')
                 if result['reason'] != 'stopped':conversation.commit(retained,question,answer)
-                reason={'eos':'模型结束标记','length':'达到长度上限，回答可能被截断','stopped':'用户停止'}[result['reason']]
-                print(f"[结束：{reason}；生成{len(result['ids'])} token；首token {result['ttft_ns']/1e9:.2f}秒]",file=sys.stderr)
+                ui.finished(result)
             except KeyboardInterrupt:
                 if client.active_request is not None:raise
-                print('\n输入已取消。',file=sys.stderr)
+                ui.notice('\n输入已取消。')
             except ProtocolError as error:
                 # 错帧/错request不是一句用户输入的问题，不能带着未确认的
                 # GPU请求继续接下一问。外层finally负责关闭/清理自己的VM。
@@ -119,7 +122,7 @@ def run(args, text=None, connected_socket=None):
             except (ValueError, ChatError) as error:
                 if client.active_request is not None:raise
                 log('frontend_error',error_type=type(error).__name__,message=str(error)[:512])
-                print('错误：'+str(error),file=sys.stderr)
+                ui.notice('错误：'+str(error))
                 if args.prompt is not None:return 1
             finally:
                 active[0]=False

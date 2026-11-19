@@ -34,6 +34,9 @@ put "$DEST/programs$suffix/gpgpu-chat-worker" /gpgpu-chat-worker
 put "$DEST/programs$suffix/gpgpu-chat-worker-verified" /gpgpu-chat-worker-verified
 put "$DEST/programs$suffix/gpgpu-chat-worker-snapshot" /gpgpu-chat-worker-snapshot
 put "$DEST/programs$suffix/gpgpu-chat-worker-causal" /gpgpu-chat-worker-causal
+put "$DEST/programs$suffix/gpgpu-chat-worker-pooled" /gpgpu-chat-worker-pooled
+put "$DEST/programs$suffix/gpgpu-chat-worker-verified-pooled" /gpgpu-chat-worker-verified-pooled
+put "$DEST/programs$suffix/gpgpu-launch-cache-guest" /gpgpu-launch-cache-guest
 put "$DEST/programs$suffix/gpgpu-chat-worker-verified-causal" /gpgpu-chat-worker-verified-causal
 put "$DEST/programs$suffix/gpgpu-chat-numeric" /gpgpu-chat-numeric
 put "$DEST/programs$suffix/gpgpu-chat-numeric-profile" /gpgpu-chat-numeric-profile

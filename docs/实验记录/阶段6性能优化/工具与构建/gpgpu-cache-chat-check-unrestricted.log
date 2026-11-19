@@ -1,0 +1,64 @@
+make: Entering directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat'
+build/attention-bounds-test
+ATTENTION_BOUNDS pos=0 input=1 enabled=0 tap=0 fail=0 keys=1 PASS
+ATTENTION_BOUNDS pos=7 input=17 enabled=0 tap=0 fail=0 keys=408 PASS
+ATTENTION_BOUNDS pos=0 input=256 enabled=0 tap=0 fail=0 keys=65536 PASS
+ATTENTION_BOUNDS pos=255 input=1 enabled=0 tap=0 fail=0 keys=256 PASS
+ATTENTION_BOUNDS pos=7 input=17 enabled=0 tap=1 fail=0 keys=408 PASS
+ATTENTION_BOUNDS pos=7 input=17 enabled=0 tap=0 fail=1 keys=48 PASS
+ATTENTION_BOUNDS pos=0 input=1 enabled=1 tap=0 fail=0 keys=1 PASS
+ATTENTION_BOUNDS pos=7 input=17 enabled=1 tap=0 fail=0 keys=272 PASS
+ATTENTION_BOUNDS pos=0 input=256 enabled=1 tap=0 fail=0 keys=32896 PASS
+ATTENTION_BOUNDS pos=255 input=1 enabled=1 tap=0 fail=0 keys=256 PASS
+ATTENTION_BOUNDS pos=7 input=17 enabled=1 tap=1 fail=0 keys=408 PASS
+ATTENTION_BOUNDS pos=7 input=17 enabled=1 tap=0 fail=1 keys=17 PASS
+ATTENTION_BOUNDS_TOTAL=PASS
+build/worker-publication-test
+6_REQUEST_PROFILE id=1 weight_upload_total=0 memory_status=0 allocations=0 h2d_total=0 d2h_total=0 vram=0 system=0
+6_PUBLICATION=PASS old-epoch never admitted during final snapshot
+build/verify-metric-test
+6_VERIFY step=1 valid=1 logits=151936 next=0 max_abs=0 cosine=1 top5=5 PASS
+6_VERIFY_FAIL next=0 expected=0 top5=5 cosine=nan
+6_VERIFY_FAIL next=0 expected=0 top5=5 cosine=nan
+6_VERIFY_FAIL vocab=0 actual=nan reference=1
+6_VERIFY_FAIL vocab=0 actual=1 reference=nan
+6_VERIFY_METRIC=PASS finite-match + four invalid-metric cases
+../gpgpu-llm/build/reference-venv/bin/python -B -m unittest discover -s tests -p 'test_*.py' -v
+test_connected_socket_is_not_reconnected (test_cli.CLI.test_connected_socket_is_not_reconnected) ... ok
+test_empty_one_shot_fails_without_generation (test_cli.CLI.test_empty_one_shot_fails_without_generation) ... ok
+test_generation_failure_not_masked_by_close_failure (test_cli.CLI.test_generation_failure_not_masked_by_close_failure) ... ok
+test_new_reports_real_device_recreation (test_cli.CLI.test_new_reports_real_device_recreation) ... ok
+test_one_shot_and_literal_slash (test_cli.CLI.test_one_shot_and_literal_slash) ... ok
+test_protocol_failure_never_accepts_next_question (test_cli.CLI.test_protocol_failure_never_accepts_next_question) ... ok
+test_invalid_budget_precedes_asset_and_vm_side_effects (test_demo.Entry.test_invalid_budget_precedes_asset_and_vm_side_effects) ... ok
+test_original_error_is_recorded_before_owned_vm_cleanup (test_demo.Entry.test_original_error_is_recorded_before_owned_vm_cleanup) ... ok
+test_same_connection_product_route_and_single_owner (test_demo.Entry.test_same_connection_product_route_and_single_owner) ... ok
+test_every_split_and_coalesced_frames (test_protocol_worker.Protocol.test_every_split_and_coalesced_frames) ... ok
+test_reject_headers_and_lengths (test_protocol_worker.Protocol.test_reject_headers_and_lengths) ... ok
+test_admission_errors_preserve_health (test_protocol_worker.Worker.test_admission_errors_preserve_health) ... ok
+test_close_drains_inflight_events (test_protocol_worker.Worker.test_close_drains_inflight_events) ... ok
+test_compute_error_and_device_reopen (test_protocol_worker.Worker.test_compute_error_and_device_reopen) ... ok
+test_decoder_failure_drains_and_resets (test_protocol_worker.Worker.test_decoder_failure_drains_and_resets) ... ok
+test_disconnect_inflight (test_protocol_worker.Worker.test_disconnect_inflight) ... ok
+test_duplicate_request_id_rejected (test_protocol_worker.Worker.test_duplicate_request_id_rejected) ... ok
+test_eos_sample_not_committed (test_protocol_worker.Worker.test_eos_sample_not_committed) ... ok
+test_ledger_last_token_and_prefix_reuse (test_protocol_worker.Worker.test_ledger_last_token_and_prefix_reuse) ... ok
+test_log_failure_after_publish_still_tracks_inflight (test_protocol_worker.Worker.test_log_failure_after_publish_still_tracks_inflight) ... ok
+test_partial_eof_never_loads (test_protocol_worker.Worker.test_partial_eof_never_loads) ... ok
+test_partial_frame_absolute_deadline (test_protocol_worker.Worker.test_partial_frame_absolute_deadline) ... ok
+test_slow_reader_flood_is_bounded (test_protocol_worker.Worker.test_slow_reader_flood_is_bounded) ... ok
+test_stop_and_new_request (test_protocol_worker.Worker.test_stop_and_new_request) ... ok
+test_stop_callback_failure_is_safe (test_protocol_worker.Worker.test_stop_callback_failure_is_safe) ... ok
+test_unknown_version_never_loads (test_protocol_worker.Worker.test_unknown_version_never_loads) ... ok
+test_wrong_model_identity_does_not_load (test_protocol_worker.Worker.test_wrong_model_identity_does_not_load) ... ok
+test_frozen_chat_prompt_ids (test_text_session.Text.test_frozen_chat_prompt_ids) ... ok
+test_stream_matches_whole_decode (test_text_session.Text.test_stream_matches_whole_decode) ... ok
+test_strict_token_prefix_not_text_guess (test_text_session.Text.test_strict_token_prefix_not_text_guess) ... ok
+test_unknown_or_corrupt_manifest_rejected (test_text_session.Text.test_unknown_or_corrupt_manifest_rejected) ... ok
+test_whole_turn_trimming_and_admission (test_text_session.Text.test_whole_turn_trimming_and_admission) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 33.373s
+
+OK
+make: Leaving directory '/home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-chat'

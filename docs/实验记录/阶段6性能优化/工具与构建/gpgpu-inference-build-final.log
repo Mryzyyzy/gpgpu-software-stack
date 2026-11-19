@@ -1,0 +1,7 @@
+[1/38] Generating rust_x86_64_softmmu.rs with a custom command (wrapped by meson to capture output)
+[2/37] Generating rust_riscv64_softmmu.rs with a custom command (wrapped by meson to capture output)
+[3/36] Generating qemu-version.h with a custom command (wrapped by meson to capture output)
+gpgpu_stream.c: effective optimization=-O2
+gpgpu_operators.c: effective optimization=-O2
+gpgpu_vm.c: effective optimization=-O2
+推理版已构建：/home/yzy/work/gpgpu/qemu-camp-2026-exper-Mryzyyzy/build-inference/qemu-system-x86_64

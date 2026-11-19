@@ -36,6 +36,12 @@ gpgpu_status __wrap_chat_engine_open(ChatEngine *e,const char *path,const uint8_
     if(r){__real_chat_engine_close(e);return r;}
     fprintf(stderr,"6_CAUSAL_BOUNDS=1\n");
 #endif
+#if defined(CHAT_VERIFY_POOLED) && CHAT_VERIFY_POOLED
+    /* 与产品使用同一runtime缓存，后面的全词表黄金比较不参与计算结果。 */
+    r=gpgpuSetLaunchCache(e->device,1);
+    if(r){__real_chat_engine_close(e);return r;}
+    fprintf(stderr,"6_LAUNCH_CACHE_PAGES=1\n");
+#endif
     char name[1024];const char *slash=strrchr(path,'/');
     if(!slash||snprintf(name,sizeof(name),"%.*s/reference.bin",(int)(slash-path),path)>=(int)sizeof(name))goto bad;
     file=fopen(name,"rb");if(!file)goto bad;

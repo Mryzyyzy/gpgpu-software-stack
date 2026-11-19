@@ -27,22 +27,35 @@ def sha(path):
 
 
 class VM:
-    def __init__(self, run_dir, profile='mixed', diagnostic=False, mode='worker'):
-        if profile not in ('mixed','fp32') or mode not in ('worker','worker-verified','worker-snapshot','worker-tiny','short','long','prefix-1','prefix-2','prefix-4','profile-prefill','worker-causal','worker-verified-causal','long-causal','profile-causal'):
+    def __init__(self, run_dir, profile='mixed', diagnostic=False, mode='worker', qemu_build='debug', queue_scheduling='idle'):
+        if qemu_build not in ('debug','optimized'):
+            raise ValueError('QEMU构建只能选择debug或optimized')
+        if queue_scheduling not in ('idle','eager'):
+            raise ValueError('队列调度只能选择idle或eager')
+        if queue_scheduling=='eager' and qemu_build!='optimized':
+            raise ValueError('eager续跑请使用已构建的optimized QEMU')
+        if profile not in ('mixed','fp32') or mode not in ('worker','worker-verified','worker-snapshot','worker-tiny','short','long','prefix-1','prefix-2','prefix-4','profile-prefill','worker-causal','worker-verified-causal','long-causal','profile-causal','worker-pooled','worker-verified-pooled','launch-cache-test'):
             raise ValueError('不支持的运行模式')
         self.run=Path(run_dir).resolve();self.run.mkdir(parents=True,exist_ok=False)
         self.profile=profile;self.mode=mode;self.diagnostic=diagnostic
         suffix='-debug' if diagnostic else ''
         self.kernel=WORK/f'linux-7.2/build-gpgpu-4b0{suffix}/arch/x86/boot/bzImage'
-        self.qemu=WORK/'qemu-camp-2026-exper-Mryzyyzy/build/qemu-system-x86_64'
+        # 调试版保持原位置；优化版单独构建，不能在运行中覆盖已有QEMU。
+        # 缺优化版明确报错，不静默退回-O0后让用户误以为正在测新路径。
+        qemu_dir='build-inference' if qemu_build=='optimized' else 'build'
+        self.qemu=WORK/f'qemu-camp-2026-exper-Mryzyyzy/{qemu_dir}/qemu-system-x86_64'
+        if qemu_build=='optimized' and not self.qemu.is_file():
+            raise FileNotFoundError('请先运行gpgpu-chat/scripts/构建推理优化QEMU.sh')
         self.root=DEST/f'rootfs{suffix}.ext2'
         self.disk=DEST/f'model-{profile}.ext2'
-        worker_name={'worker-verified':'gpgpu-chat-worker-verified','worker-snapshot':'gpgpu-chat-worker-snapshot','worker-tiny':'gpgpu-chat-worker-tiny','worker-causal':'gpgpu-chat-worker-causal','worker-verified-causal':'gpgpu-chat-worker-verified-causal'}.get(mode,'gpgpu-chat-worker')
+        worker_name={'worker-verified':'gpgpu-chat-worker-verified','worker-snapshot':'gpgpu-chat-worker-snapshot','worker-tiny':'gpgpu-chat-worker-tiny','worker-causal':'gpgpu-chat-worker-causal','worker-verified-causal':'gpgpu-chat-worker-verified-causal','worker-pooled':'gpgpu-chat-worker-pooled','worker-verified-pooled':'gpgpu-chat-worker-verified-pooled'}.get(mode,'gpgpu-chat-worker')
         self.worker=DEST/f'programs{suffix}/{worker_name}'
         self.module=DEST/f'module{suffix}/gpgpu_accel.ko'
         self.manifest=STACK/f'gpgpu-llm/build/6-chat/{profile}/chat-model.json'
         paths=[self.kernel,self.qemu,self.root,self.disk,self.worker,self.module,self.manifest,
                DEST/f'programs{suffix}/gpgpu-chat-numeric']
+        if mode=='launch-cache-test':
+            paths.append(DEST/f'programs{suffix}/gpgpu-launch-cache-guest')
         if mode in ('profile-prefill','profile-causal'):
             paths.extend([DEST/f'programs{suffix}/gpgpu-chat-numeric-profile',DEST/'chat-prefill-probe.bin'])
         if mode in ('long-causal','profile-causal'):
@@ -68,7 +81,7 @@ class VM:
             '-drive',f'file={self.run}/rootfs.ext2,format=raw,if=none,id=rootfs',
             '-device','virtio-blk-pci,drive=rootfs','-drive',f'file={self.run}/model.ext2,format=raw,if=none,id=model,readonly=on',
             '-device','virtio-blk-pci,drive=model,addr=05.0',
-            '-device','gpgpu,addr=04.0,vram_size=4G,experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on,experimental-access=on,experimental-vram=on,experimental-kernel-abi=on,compute-backend=fast,compute-native-rne=on',
+            '-device','gpgpu,addr=04.0,vram_size=4G,experimental-gpuvm=on,experimental-replay=on,experimental-maintenance=on,experimental-access=on,experimental-vram=on,experimental-kernel-abi=on,compute-backend=fast,compute-native-rne=on'+(',x-queue-eager=on' if queue_scheduling=='eager' else ''),
             '-chardev',f'socket,id=chat,path={self.port},server=on,wait=off',
             '-device','virtio-serial-pci,addr=06.0','-device','virtserialport,chardev=chat,name=gpgpu.chat']
         source={}
@@ -80,7 +93,7 @@ class VM:
         device_source={str(p.relative_to(WORK)):sha(p) for p in
                        (WORK/'qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu').glob('*')
                        if p.is_file() and p.suffix in ('.c','.h')}
-        self.identity={'format':'gpgpu-chat-run-v1','command':self.command,'mode':mode,'diagnostic':diagnostic,
+        self.identity={'format':'gpgpu-chat-run-v1','command':self.command,'mode':mode,'diagnostic':diagnostic,'qemu_build':qemu_build,'queue_scheduling':queue_scheduling,
              'source':source,'device_source':device_source,'artifacts':{str(p.relative_to(WORK)):sha(p) for p in paths},
              'kernel_config_sha256':sha(config),'created_unix_ns':time.time_ns(),
              'host_cpu':next(x.split(':',1)[1].strip() for x in Path('/proc/cpuinfo').read_text().splitlines() if x.startswith('model name')),

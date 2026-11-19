@@ -14,6 +14,13 @@ all: $(BUILD_DIR)/gpgpu-chat-worker-verified $(BUILD_DIR)/gpgpu-chat-worker-snap
 all: $(BUILD_DIR)/gpgpu-chat-worker-tiny
 all: $(BUILD_DIR)/gpgpu-chat-numeric-profile
 all: $(BUILD_DIR)/gpgpu-chat-worker-causal $(BUILD_DIR)/gpgpu-chat-worker-verified-causal $(BUILD_DIR)/gpgpu-chat-numeric-causal
+all: $(BUILD_DIR)/gpgpu-chat-worker-pooled $(BUILD_DIR)/gpgpu-chat-worker-verified-pooled $(BUILD_DIR)/gpgpu-launch-cache-guest
+$(BUILD_DIR)/gpgpu-chat-worker-pooled: worker.c engine.c engine_pooled.c $(COMMON) $(HEADERS) | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) worker.c engine.c engine_pooled.c $(COMMON) -Wl,--wrap=chat_engine_open -pthread -lm -o "$@"
+$(BUILD_DIR)/gpgpu-chat-worker-verified-pooled: worker.c engine.c tests/engine_verify.c $(COMMON) $(HEADERS) | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DCHAT_VERIFY_CAUSAL=1 -DCHAT_VERIFY_POOLED=1 worker.c engine.c tests/engine_verify.c $(COMMON) -Wl,--wrap=chat_engine_open,--wrap=chat_engine_step,--wrap=chat_engine_reset,--wrap=chat_engine_close -pthread -lm -o "$@"
+$(BUILD_DIR)/gpgpu-launch-cache-guest: tests/gpgpu-launch-cache-guest.c ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/operators.c ../gpgpu-ops/quantize.c $(HEADERS) | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $< ../gpgpu-runtime/gpgpu_runtime.c ../gpgpu-ops/operators.c ../gpgpu-ops/quantize.c -pthread -lm -o "$@"
 $(BUILD_DIR):
 	mkdir -p "$@"
 $(BUILD_DIR)/gpgpu-chat-worker: worker.c engine.c $(COMMON) $(HEADERS) | $(BUILD_DIR)

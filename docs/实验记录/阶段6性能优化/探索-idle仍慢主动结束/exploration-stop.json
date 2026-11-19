@@ -1,0 +1,5 @@
+{
+  "status": "STOPPED_EXPLORATORY",
+  "reason": "O2+parameter cache still waiting beyond 330 seconds; preserve incomplete evidence and test runnable-BH scheduling next",
+  "monotonic_ns": 12127063834451
+}

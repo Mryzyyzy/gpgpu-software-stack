@@ -9,33 +9,40 @@ import uuid
 from .launch import VM,STACK
 from .text import ModelText
 from . import cli
+from .terminal import Terminal
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--profile',choices=['mixed','fp32'],default='mixed')
     p.add_argument('--diagnostic',action='store_true')
-    p.add_argument('--strategy',choices=['direct','snapshot','causal'],default='causal',help='direct基线；snapshot参数对照；causal开启可见KV范围裁剪')
+    p.add_argument('--qemu-build',choices=['debug','optimized'],default='optimized',help='默认独立-O2推理版；debug为原-O0调试版')
+    p.add_argument('--queue-scheduling',choices=['auto','idle','eager'],default='auto',help='auto在推理版用eager、调试版用idle；eager立即安排有界续跑')
+    p.add_argument('--strategy',choices=['direct','snapshot','causal','pooled'],default='pooled',help='默认pooled复用已完成参数页；causal/direct/snapshot保留旧对照')
     p.add_argument('--run-dir',type=Path)
     p.add_argument('--max-new',type=int,default=16)
     p.add_argument('--system',default='你是一个简洁的助手。')
     p.add_argument('--prompt',help='只回答这一问后退出；省略进入连续对话')
     a=p.parse_args()
     if not 1<=a.max_new<=64:p.error('max-new须为1–64')
+    scheduling=a.queue_scheduling
+    if scheduling=='auto':scheduling='eager' if a.qemu_build=='optimized' else 'idle'
+    if scheduling=='eager' and a.qemu_build=='debug':p.error('eager请搭配--qemu-build optimized')
     directory=a.run_dir or Path(tempfile.gettempdir())/('gchat-'+uuid.uuid4().hex[:12])
     manifest=STACK/f'gpgpu-llm/build/6-chat/{a.profile}/chat-model.json'
-    print('正在检查冻结模型与tokenizer……',file=sys.stderr,flush=True)
+    ui=Terminal()
+    ui.notice('启动准备\n  正在检查模型与分词器…')
     text=ModelText(manifest,verify_weights=True)
-    mode={'direct':'worker','snapshot':'worker-snapshot','causal':'worker-causal'}[a.strategy]
-    vm=VM(directory,a.profile,a.diagnostic,mode=mode)
+    mode={'direct':'worker','snapshot':'worker-snapshot','causal':'worker-causal','pooled':'worker-pooled'}[a.strategy]
+    vm=VM(directory,a.profile,a.diagnostic,mode=mode,qemu_build=a.qemu_build,queue_scheduling=scheduling)
     try:
-        print(f'QEMU已启动；启动日志：{vm.run}/guest.log',file=sys.stderr,flush=True)
+        ui.notice(f'  QEMU 已启动\n  启动日志：{vm.run}/guest.log\n')
         # connect只等待QEMU创建本机端口，模型装载由HELLO/READY协议报告。
         # 此处探测连接必须交给同一Client使用，不能连上又关闭造成guest EOF。
         sock=vm.connect()
         args=argparse.Namespace(manifest=str(manifest),socket=str(vm.port),
             max_new=a.max_new,system=a.system,prompt=a.prompt,log=str(vm.run/'chat.jsonl'))
-        result=cli.run(args,text=text,connected_socket=sock)
+        result=cli.run(args,text=text,connected_socket=sock,terminal=ui)
         vm.identity.update(application_outcome='SUCCESS' if not result else 'FAIL',application_exit_code=result)
         return result
     except BaseException as error:
