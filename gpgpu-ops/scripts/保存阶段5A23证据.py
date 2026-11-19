@@ -95,6 +95,6 @@ for rel in artifacts:m['artifacts'][rel]=sha(ROOT/rel)
 
 串口日志按原始字节保存，保留CRLF。HEAD为本次测试父提交、源码dirty SHA为实际工作身份，不在以后commit时倒填。生命周期注释后的最终二进制重新跑完整新增门禁与fast guest；builtin/诊断/旧129项的功能代码相同。
 
-QTest时延包含协议往返；计数是本次有界执行的观察值，不能视为实际GPU吞吐或完整模型性能报告。完整问题解释和操作步骤见[实现记录](../../阶段5A2-5A3实现记录.md)。
+QTest时延包含协议往返；计数是本次有界执行的观察值，不能视为实际GPU吞吐或完整模型性能报告。完整问题解释和操作步骤见[实现记录](../../03-实现与复审/阶段5-算子与模型/阶段5A2-5A3实现记录.md)。
 ''')
 print('5A23_EVIDENCE=PASS',len(m['sources']),len(m['artifacts']),len(m['evidence']))

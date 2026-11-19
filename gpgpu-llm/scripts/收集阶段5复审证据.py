@@ -137,7 +137,7 @@ def freeze(run_dir, output):
                      for r in runs)
     (output / 'README.md').write_text(
         '# 阶段5整阶段复审证据\n\n'
-        '[逐项核对及问题复盘](../../阶段5A-5B复审记录.md) · [源码/真实产物/原始记录](manifest.json) · [历史只读审计](history.json)\n\n'
+        '[逐项核对及问题复盘](../../03-实现与复审/阶段5-算子与模型/阶段5A-5B复审记录.md) · [源码/真实产物/原始记录](manifest.json) · [历史只读审计](history.json)\n\n'
         '| 当前组 | 内核 | 总秒数（含启动/装载） | fast |\n| --- | --- | ---: | ---: |\n' + rows + '\n\n'
         '7组定向guest独立于原5B78的14组；129QTest本轮重跑。primitives每组验证17/31/256行，'
         'tiny每组5499fast/12个模型，recovery每组11例和16×8 token。完整mixed组为context=256容量、'

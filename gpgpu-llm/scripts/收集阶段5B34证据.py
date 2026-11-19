@@ -477,8 +477,8 @@ def main():
                    '', '时钟source降级/remote CPU watchdog提示是已记录环境事件，见逐轮clocksource_events与raw日志；未关闭时钟或GPU watchdog。无GPGPU错误、WARN_ON、KASAN、lockdep；这不等于宣称所有kernel日志级别均无warning。',
                    '', '原129 QTest、新旧算子、旧tiny、12case/640tensor prefix、142资产负例、88fixture检查及ASan/UBSan/LSan通过。三轮大尺寸A/B 72条，另有8条特殊工作/缓存记录；CSV仅局部软件模拟器观测。',
                    '', '## 复查','',
-                   '- [实现、真实问题与带注释命令](../../阶段5B3-5B4实现记录.md)',
-                   '- [完整资产/存储/KV/数值契约](../../gpgpu-qwen-full-v1.md)',
+                   '- [实现、真实问题与带注释命令](../../03-实现与复审/阶段5-算子与模型/阶段5B3-5B4实现记录.md)',
+                   '- [完整资产/存储/KV/数值契约](../../02-接口协议/gpgpu-qwen-full-v1.md)',
                    '- `manifest.json`包含当前源码hash、各轮实际结果、memory/errors与本目录文件hash；大权重/模型盘/二进制留在忽略的build中。',
                    '- 日志`.gitattributes`禁用文本过滤，复查直接计算SHA，不改CRLF。', '']
         (target/'README.md').write_text('\n'.join(readme))

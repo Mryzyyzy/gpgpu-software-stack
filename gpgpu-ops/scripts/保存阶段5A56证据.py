@@ -80,6 +80,6 @@ for rel in artifacts:m['artifacts'][rel]=sha(ROOT/rel)
 - [编译宏冲突](build-first-failure.log)、[oracle大数精度问题](oracle-first-failure.log)、[沙箱启动失败](qtest-sandbox.log)保留失败原文，成功日志单独存放。
 - 普通/诊断部署和QEMU构建日志、五个新算子反汇编/静态栈报告均在同目录。二进制只存hash。
 
-详见[实现、调试与负结果](../../阶段5A5-5A6实现记录.md)和[契约](../../gpgpu-stream-v1.md)。这是算子与有界执行门禁，未声称tiny transformer/真实Qwen已运行。
+详见[实现、调试与负结果](../../03-实现与复审/阶段5-算子与模型/阶段5A5-5A6实现记录.md)和[契约](../../02-接口协议/gpgpu-stream-v1.md)。这是算子与有界执行门禁，未声称tiny transformer/真实Qwen已运行。
 ''')
 print('5A56_EVIDENCE=PASS',len(m['sources']),len(m['artifacts']),len(m['evidence']))

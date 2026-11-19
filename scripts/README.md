@@ -1,6 +1,6 @@
 # 阶段 2 脚本说明
 
-阶段3的完整双内核/故障/性能验收位于 [运行阶段3F完整验收.sh](../gpgpu-accel/scripts/运行阶段3F完整验收.sh)，说明见 [3F记录](../docs/阶段3F实现记录.md)。本目录旧脚本仍保留cdev基线。
+阶段3的完整双内核/故障/性能验收位于 [运行阶段3F完整验收.sh](../gpgpu-accel/scripts/运行阶段3F完整验收.sh)，说明见 [3F记录](../docs/03-实现与复审/阶段3-DRM与GPUVM/阶段3F实现记录.md)。本目录旧脚本仍保留cdev基线。
 
 本目录有两类脚本：**host 脚本在 WSL/Ubuntu 宿主机运行**，**guest 脚本在 QEMU 启动后的 Buildroot shell 运行**。不要把它们混用。
 
@@ -54,4 +54,4 @@ QEMU_MEMORY=4G QEMU_SMP=4 \
 
 ## 4A–4B当前完整入口
 
-当前DRM/accel迁移验收脚本在`../gpgpu-accel/scripts/`，本目录保留旧阶段2部署用途。使用新的RUN_DIR运行`运行阶段4B56全门禁.sh`，包含本轮4review（原4B56加4项真实复审、热页A/B与内存trace）。不要在已冻结目录重跑部署/证据保存。实际命令及失败排查见[4A–4B复审记录](../docs/阶段4A-4B复审记录.md)。
+当前DRM/accel迁移验收脚本在`../gpgpu-accel/scripts/`，本目录保留旧阶段2部署用途。使用新的RUN_DIR运行`运行阶段4B56全门禁.sh`，包含本轮4review（原4B56加4项真实复审、热页A/B与内存trace）。不要在已冻结目录重跑部署/证据保存。实际命令及失败排查见[4A–4B复审记录](../docs/03-实现与复审/阶段4-统一内存/阶段4A-4B复审记录.md)。

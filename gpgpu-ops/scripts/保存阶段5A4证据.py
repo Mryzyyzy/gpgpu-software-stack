@@ -82,6 +82,6 @@ for rel in artifacts:m['artifacts'][rel]=sha(ROOT/rel)
 
 二进制只保存hash、不放进Git；串口保留原始CRLF。旧5P/5A1/5A23日志与manifest不改。当前是连续FP32基线，不是量化/online attention/完整Qwen，也没有把QTest时延当模型吞吐。
 
-详细实现/问题/操作入口见[实现记录](../../阶段5A4实现记录.md)。
+详细实现/问题/操作入口见[实现记录](../../03-实现与复审/阶段5-算子与模型/阶段5A4实现记录.md)。
 ''')
 print('5A4_EVIDENCE=PASS',len(m['sources']),len(m['artifacts']),len(names))

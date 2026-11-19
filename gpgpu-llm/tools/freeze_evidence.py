@@ -88,6 +88,6 @@ shutil.copyfile(LLM/'build/tiny-manifest.json',a.dest/'tiny-manifest.json');m['e
 - [链接依赖失败](link-first-failure.log)、[runner拼接错误](runner-first-failure.log)是本轮真实失败原文；host-final补充CLI/语法门禁。
 - 构建镜像/模块/随机权重/golden二进制只保存hash，资产可用固定seed工具重建；原始串口保留CRLF，旧5A1/5A23/5A4/5A56证据不改。
 
-详见[契约](../../gpgpu-tiny-v1.md)、[实现与调试记录](../../阶段5A7-5A8实现记录.md)。5A完成不代表5B真实Qwen已运行，Vortex按用户要求跳过。
+详见[契约](../../02-接口协议/gpgpu-tiny-v1.md)、[实现与调试记录](../../03-实现与复审/阶段5-算子与模型/阶段5A7-5A8实现记录.md)。5A完成不代表5B真实Qwen已运行，Vortex按用户要求跳过。
 ''')
 print('5A78_EVIDENCE=PASS',len(m['sources']),len(m['artifacts']),len(m['evidence']))

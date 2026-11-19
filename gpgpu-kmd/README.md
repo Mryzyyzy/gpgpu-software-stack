@@ -57,7 +57,7 @@ cat /proc/interrupts | grep gpgpu
 ## 阶段 2B/2C 接口
 
 公开 UAPI 位于 `include/uapi/linux/gpgpu.h`，字段和语义说明见
-[`../docs/gpgpu-uapi-v0.md`](../docs/gpgpu-uapi-v0.md)。当前已实现：
+[`../docs/02-接口协议/gpgpu-uapi-v0.md`](../docs/02-接口协议/gpgpu-uapi-v0.md)。当前已实现：
 
 - `GPGPU_IOCTL_GET_INFO`：协商 UAPI/设备 ABI、caps、VRAM、ring 容量和 args 大小；
 - `GPGPU_IOCTL_BO_CREATE`：以 4 KiB 粒度分配每文件私有 BO，返回 handle 和 mmap offset token；

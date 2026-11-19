@@ -1,6 +1,6 @@
 # 阶段6：终端问答入口
 
-状态：**阶段6已完成，2026-11-19整合回归通过**；实际范围见[实施记录](../docs/阶段6实现记录.md)。模型为独立锁定的Qwen2.5-0.5B-Instruct；原Base实验不变。
+状态：**阶段6已完成，2026-11-19整合回归通过**；实际范围见[实施记录](../docs/03-实现与复审/阶段6-问答与性能/阶段6实现记录.md)。模型为独立锁定的Qwen2.5-0.5B-Instruct；原Base实验不变。
 
 ## 小目录
 
@@ -49,7 +49,7 @@ bash gpgpu-chat/scripts/启动聊天演示.sh
 
 前端入口只加载tokenizer，关闭Transformers的CPU模型框架自动导入；独立CPU参考脚本保留原环境，正常问答仍由guest GPU计算。
 
-默认采用独立`-O2`推理版QEMU、`eager`有界续跑、direct参数、可见KV裁剪与单页参数缓存（`--strategy pooled`）。`--strategy causal`关闭缓存保留KV裁剪，`--strategy direct`再保留完整Tk对照，`--strategy snapshot`关闭direct参数。`--queue-scheduling idle`恢复原空闲续跑；`--qemu-build debug`选择原调试版，调度默认自动改回idle。原Base/API默认策略保留。机制、对照命令和完整证据见[性能优化记录](../docs/阶段6性能优化记录.md)。
+默认采用独立`-O2`推理版QEMU、`eager`有界续跑、direct参数、可见KV裁剪与单页参数缓存（`--strategy pooled`）。`--strategy causal`关闭缓存保留KV裁剪，`--strategy direct`再保留完整Tk对照，`--strategy snapshot`关闭direct参数。`--queue-scheduling idle`恢复原空闲续跑；`--qemu-build debug`选择原调试版，调度默认自动改回idle。原Base/API默认策略保留。机制、对照命令和完整证据见[性能优化记录](../docs/03-实现与复审/阶段6-问答与性能/阶段6性能优化记录.md)。
 
 默认2GiB guest、4GiB VRAM、context=256、greedy、最多16个新token；可用`--max-new 1..64`，仍受上下文预算限制。模型是小型模型，回答可能错误或因长度截断。本机同一29-token短问题的新默认三轮首token中位数约129.6秒，后续token间隔约10.5秒；原调试构建+causal记录分别约890秒和51秒。仍是CPU上的软件GPU模拟，不能当作实际显卡速度；不同问题和历史长度不保证相同时延。`--profile fp32`需先以`PROFILE=fp32`部署对应模型盘，guest内存使用8GiB；本轮新性能样本为mixed，不宣称完整FP32重测。
 
@@ -125,7 +125,7 @@ PY=gpgpu-llm/build/reference-venv/bin/python
 
 ## 代码阅读顺序
 
-1. [协议契约](../docs/gpgpu-chat-v1.md)：先分清request ID、epoch、已计算token账本和生成token。
+1. [协议契约](../docs/02-接口协议/gpgpu-chat-v1.md)：先分清request ID、epoch、已计算token账本和生成token。
 2. [host/session.py](host/session.py)：整轮历史、模板后重新分词、严格前缀、超长拒绝。
 3. [host/text.py](host/text.py)：官方tokenizer、资产身份、跨token UTF-8输出；不包含模型forward。
 4. [host/client.py](host/client.py)：HELLO→GENERATE→TOKEN→DONE；验证尾token未入KV。
@@ -195,7 +195,7 @@ cat /proc/meminfo
 dmesg | tail -40
 ```
 
-详细地址、内存类型和驱动初始化可对照[寄存器手册](../docs/GPGPU寄存器手册.md)、[PCI配置反馈](../docs/PCI配置空间与驱动反馈.md)。
+详细地址、内存类型和驱动初始化可对照[寄存器手册](../docs/01-学习指南/GPGPU寄存器手册.md)、[PCI配置反馈](../docs/01-学习指南/PCI配置空间与驱动反馈.md)。
 
 容量与预算边界：context=256不是“任意256-token对话都能在普通请求7200秒内回答”的保证。完整256输入的数值压力组独立冻结14400秒；日常CLI保留7200秒普通请求预算，复杂/较长问题可能明确超时并关闭本次VM，不自动续期、重放或转CPU。
 
