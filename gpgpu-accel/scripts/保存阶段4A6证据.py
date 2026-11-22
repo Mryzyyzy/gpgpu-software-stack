@@ -79,7 +79,7 @@ def main():
                     name.startswith("tests/qtest/gpgpu") or name == "Makefile.camp"):
                 continue
             if key == "software" and not (name.startswith(("gpgpu-accel/", "gpgpu-runtime/", "include/")) or
-                    name in ("README.md", "docs/README.md", "docs/02-接口协议/gpgpu-accel-uapi-v1.md", "docs/03-实现与复审/阶段4-统一内存/阶段4A6-4A7实现记录.md")):
+                    name in ("README.md", "docs/README.md", "docs/02-接口协议/03-gpgpu-accel-uapi-v1.md", "docs/03-实现与复审/阶段4-统一内存/05-阶段4A6-4A7实现记录.md")):
                 continue
             sources[f"{key}/{name}"] = sha(path)
     artifacts = []

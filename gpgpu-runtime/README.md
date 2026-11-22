@@ -1,25 +1,29 @@
-# GPGPU Runtime（默认阶段3E accel）
+# GPGPU Runtime（默认 accel）
 
-5P新增`gpgpuStorageAlloc/Free/Map/Unmap`，存储不全量占GPUVA，view可用于原Memcpy/Launch；需要驱动VRAM_STORAGE能力。普通GPUVA窗口仍2GiB，managed仍1MiB。使用与生命周期见[显存协议](../docs/02-接口协议/gpgpu-vram-v1.md)。
+当前 accel runtime 的文件分工、主路径调用树和 guest 调试见[《当前 GPGPU UMD 架构与函数调用详解》](../docs/01-学习指南/09-GPGPU-UMD架构与函数调用详解.md)。
+
+5P新增`gpgpuStorageAlloc/Free/Map/Unmap`，存储不全量占GPUVA，view可用于原Memcpy/Launch；需要驱动VRAM_STORAGE能力。普通GPUVA窗口仍2GiB，managed仍1MiB。使用与生命周期见[显存协议](../docs/02-接口协议/06-gpgpu-vram-v1.md)。
 
 默认使用 `/dev/accel/accel0` 的正式 GPUVA UAPI，需要研究线 ABI1.1。
 不向应用暴露 ring、doorbell、页表根或 DMA 地址。`TRANSPORT=legacy` 显式构建旧 `/dev/gpgpu0`
-路径，**不会在 accel 打开失败时自动降级**。设计和调试见 [3E实现记录](../docs/03-实现与复审/阶段3-DRM与GPUVM/阶段3E实现记录.md)。
+路径，**不会在 accel 打开失败时自动降级**。设计和调试见 [3E实现记录](../docs/03-实现与复审/阶段3-DRM与GPUVM/03-阶段3E实现记录.md)。
+
+阶段 2 原版的实现和调用树见[阶段 2 UMD 架构与函数调用详解](../docs/01-学习指南/14-阶段2-UMD架构与函数调用详解.md)，手册中的行号对应提交 `9146f2a`。
 
 ## API
 
 - `gpgpuOpen/Close`：打开设备、协商 UAPI 并管理 runtime mutex；
-- `gpgpuGetInfo`：获取打开时协商得到的 ABI、capability、VRAM 和 ring 信息；
+- `gpgpuGetInfo` 返回打开时协商得到的 ABI、设备 capability 和 VRAM 容量，accel 的 `queue_entries` 为 0。
 - `gpgpuMalloc/Free`：管理当前 file 私有 BO handle；
 - `gpgpuMemcpyH2D/D2H`：返回可等待的异步 job；
 - `gpgpuLaunchKernel`：提交 RV32 kernel、64B args BO 和地址参数绑定；
 - `gpgpuWait/DeviceSynchronize`：等待精确的 sync_file，并收尾全部待完成 D2H CPU copy；
 - `gpgpuReset`：仅 legacy 请求设备 reset；accel 返回 DEVICE_LOST，需 Close/Open。
 
-`gpgpu_arg_binding` 使用 `buffer + offset`，accel runtime 重定位为本file的GPUVA。
-每次launch先COPY最新参数到独立SYSTEM BO，再写入地址槽，原始args不被修改。此参数快照
-步骤同步，实际计算仍异步。KMD页表只映射授权BO，设备R/W/X校验才是访存安全边界。
-Malloc/Free等待MAP/UNMAP ACK后才复用VA；普通路径不做参数池或无阻塞分配；4A-6仅对managed临时根提供可选L2 COW。
+`gpgpu_arg_binding` 使用 `buffer + offset`，accel runtime 将它重定位为当前 file 的 GPUVA。
+`gpgpuLaunchKernel()` 同步 COPY 最新参数到独立 SYSTEM BO，再重定位地址槽，实际计算仍异步。
+`gpgpuLaunchValues()` 直接从 CPU 值准备参数，可通过 `gpgpuSetLaunchCache()` 复用已完成的参数页，默认容量为 0。
+KMD 页表只映射授权 BO，设备检查每次访存的 R/W/X 权限。Malloc/Free 同步等待 MAP/UNMAP 完成，4A-6 的可选 L2 COW 作用于 managed 临时根。
 
 同一 `gpgpu_device` 可供多个提交线程使用；但 `gpgpuClose()` 是所有持有该 device 或其 buffer
 的线程都结束后的最终操作，不能与其他 runtime API 并发调用。
@@ -81,7 +85,7 @@ if (status == GPGPU_STATUS_OK) {
 }
 ```
 
-真实三算子与非幂等性能测试在[managed测试](tests/gpgpu-managed-test.c)，完整设计和原始证据入口在[4A-6/7记录](../docs/03-实现与复审/阶段4-统一内存/阶段4A6-4A7实现记录.md)。
+真实三算子与非幂等性能测试在[managed测试](tests/gpgpu-managed-test.c)，完整设计和原始证据入口在[4A-6/7记录](../docs/03-实现与复审/阶段4-统一内存/05-阶段4A6-4A7实现记录.md)。
 
 
 ## 4B：显式PRIVATE预取与按需迁入
@@ -90,14 +94,14 @@ if (status == GPGPU_STATUS_OK) {
 
 预取先同步本device任务，输入必须属于已分配子块或Register范围。PRIVATE为尽力策略，返回成功不保证所有页最终驻留；结果中保留窗口部分成功。单范围1MiB、低于2GiB和单managed租期限制不变，16MiB明确拒绝；固定VRAM池另保留等量回迁RAM，不宣称净RAM节省。
 
-源码中`launch_managed`共用提交，`migration_snapshot`区分累计复制/当前驻留；测试`private/demand`复用三算子CPU reference，`migration-perf`执行972+270条普通内核样本。详细示例、源码顺序和真实失败见[4B-5/6记录](../docs/03-实现与复审/阶段4-统一内存/阶段4B5-4B6实现记录.md)。
+源码中`launch_managed`共用提交，`migration_snapshot`区分累计复制/当前驻留；测试`private/demand`复用三算子CPU reference，`migration-perf`执行972+270条普通内核样本。详细示例、源码顺序和真实失败见[4B-5/6记录](../docs/03-实现与复审/阶段4-统一内存/09-阶段4B5-4B6实现记录.md)。
 
 
 ## LOST与清理合同（4A–4B复审）
 
 device已LOST时，ManagedAlloc/Register/Query/Prefetch/Launch拒绝新工作，有效参数的分配请求因LOST被拒绝时，输出为NULL。空任务表不能证明内核未接受过任务；DeviceSynchronize在没有更具体的缓存任务错误时返回DEVICE_LOST，既有TIMEOUT等仍保留。ManagedFree不会将无法同步的块重新出借；Unregister/Close继续尝试撤销授权和归还资源。
 
-权限、跨mm、越界与缺能力的EPERM/EXDEV/ERANGE/EOPNOTSUPP归为INVALID，不能据此声称设备丢失；该枚举不提供细分errno ABI。根因、主机契约测试及真实PRIVATE测试见[复审记录](../docs/03-实现与复审/阶段4-统一内存/阶段4A-4B复审记录.md)。
+权限、跨mm、越界与缺能力的EPERM/EXDEV/ERANGE/EOPNOTSUPP归为INVALID，不能据此声称设备丢失；该枚举不提供细分errno ABI。根因、主机契约测试及真实PRIVATE测试见[复审记录](../docs/03-实现与复审/阶段4-统一内存/10-阶段4A-4B复审记录.md)。
 
 
 ## 5B-5/6：CPU值参数与任务前准备
@@ -112,7 +116,7 @@ device已LOST时，ManagedAlloc/Register/Query/Prefetch/Launch拒绝新工作，
 SYSTEM/PRIVATE仅选驻留策略，新flag不永久pin；Wait后才读取结果，跨任务重新验证。
 准备失败、完成fd导出失败等仍沿原LOST/Close合同，不因参数策略额外“自动恢复”。
 本轮实现位于正式accel runtime，旧legacy没有自动降级。契约和带注释操作见
-[准备/参数合同](../docs/02-接口协议/gpgpu-prefetch-start-v1.md)、[真实问题与调试](../docs/03-实现与复审/阶段5-算子与模型/阶段5B5-5B6实现记录.md)。
+[准备/参数合同](../docs/02-接口协议/07-gpgpu-prefetch-start-v1.md)、[真实问题与调试](../docs/03-实现与复审/阶段5-算子与模型/09-阶段5B5-5B6实现记录.md)。
 
 
 共用头的新LaunchValues/LaunchManagedStart/GetRuntimeProfile在legacy也提供可链接符号，但明确返回INVALID。
@@ -122,4 +126,4 @@ SYSTEM/PRIVATE仅选驻留策略，新flag不永久pin；Wait后才读取结果�
 
 同步MAP/UNMAP也经过异步scheduler/fence。ioctl准入前的ENOMEM/ENOSPC没有接受任务，保留原状态并返回NO_MEMORY；ioctl成功后出现错误fence、终态超时或完成fd导出失败，则保留本次错误并把runtime置为LOST。下一次调用拒绝，必须Close/Open重建；不能通过模型逻辑Reset复用可能不可信的映射。有限Wait到期但任务仍在途则继续保活job/fd/临时BO，不当作终态释放。
 
-回归：[8项真实bind_one边界](tests/gpgpu-bind-failure-test.c)、[真实guest的模型错误/恢复](../gpgpu-llm/tests/gpgpu-llm-recovery.c)，问题定位见[5B-7/8记录](../docs/03-实现与复审/阶段5-算子与模型/阶段5B7-5B8实现记录.md)。
+回归：[8项真实bind_one边界](tests/gpgpu-bind-failure-test.c)、[真实guest的模型错误/恢复](../gpgpu-llm/tests/gpgpu-llm-recovery.c)，问题定位见[5B-7/8记录](../docs/03-实现与复审/阶段5-算子与模型/10-阶段5B7-5B8实现记录.md)。

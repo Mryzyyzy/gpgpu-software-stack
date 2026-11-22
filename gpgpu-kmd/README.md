@@ -3,6 +3,8 @@
 这是教学 GPGPU 的 Linux 内核模块源码。它有意放在 Linux 源码树外，以便由
 `gpgpu-software-stack` Git 仓库独立跟踪；编译时仍使用 `linux-7.2` 提供的 Kbuild、配置和头文件。
 
+读源码可以从[阶段 2 KMD 架构与函数调用详解](../docs/01-学习指南/13-阶段2-KMD架构与函数调用详解.md)开始，沿 BO、DMA、计算提交和中断的调用树走一遍。
+
 ## 编译
 
 ```bash
@@ -57,7 +59,7 @@ cat /proc/interrupts | grep gpgpu
 ## 阶段 2B/2C 接口
 
 公开 UAPI 位于 `include/uapi/linux/gpgpu.h`，字段和语义说明见
-[`../docs/02-接口协议/gpgpu-uapi-v0.md`](../docs/02-接口协议/gpgpu-uapi-v0.md)。当前已实现：
+[`../docs/02-接口协议/02-gpgpu-uapi-v0.md`](../docs/02-接口协议/02-gpgpu-uapi-v0.md)。当前已实现：
 
 - `GPGPU_IOCTL_GET_INFO`：协商 UAPI/设备 ABI、caps、VRAM、ring 容量和 args 大小；
 - `GPGPU_IOCTL_BO_CREATE`：以 4 KiB 粒度分配每文件私有 BO，返回 handle 和 mmap offset token；
@@ -76,7 +78,7 @@ cat /proc/interrupts | grep gpgpu
 
 ## 可观察性与基线
 
-先挂载 debugfs、再加载模块，才能看到只读观察节点：
+读取只读观察节点前，需要挂载 debugfs 并加载模块。两步顺序可以互换。
 
 ```sh
 # debugfs 只用于查看 ring、job、BO、统计和最近错误，不参与正常工作。

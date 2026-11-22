@@ -1,12 +1,14 @@
 # 阶段3：DRM/accel、GEM/PRIME、调度与GPUVM
 
-5B-6新增有界PREFETCH_ON_START：在原短租期中，依赖之后、COMPUTE之前复用HMM准备≤64页。reserved/96B布局、原故障token和终态撤销保持原合同。新增准备/sync/PT/queue统计只作诊断。见[合同](../docs/02-接口协议/gpgpu-prefetch-start-v1.md)与[实现/实际问题](../docs/03-实现与复审/阶段5-算子与模型/阶段5B5-5B6实现记录.md)。
+读驱动源码可从 [GPGPU accel 架构与函数调用详解](../docs/01-学习指南/08-GPGPU-accel架构与函数调用详解.md) 开始。手册用调用树串起 BO、VM_BIND、COPY/SUBMIT、fence、缺页和迁移，并附有带注释的 guest 实验。
 
-阶段5P支持启动可配64MiB–16GiB显存；大BO由独立同步邮箱分段零化后发布，SYSTEM/PRIVATE应急预算独立。部署/门禁与详细限制见[5P记录](../docs/03-实现与复审/阶段5-算子与模型/阶段5P实现记录.md)。
+5B-6新增有界PREFETCH_ON_START：在原短租期中，依赖之后、COMPUTE之前复用HMM准备≤64页。reserved/96B布局、原故障token和终态撤销保持原合同。新增准备/sync/PT/queue统计只作诊断。见[合同](../docs/02-接口协议/07-gpgpu-prefetch-start-v1.md)与[实现/实际问题](../docs/03-实现与复审/阶段5-算子与模型/09-阶段5B5-5B6实现记录.md)。
 
-这里是独立于Linux源码树的驱动正本。3A/3B提供PCI/accel和GEM/PRIME；3C提供调度同步；3E接通drm_gpuvm、事务化VM_BIND、GPUVA SUBMIT/COPY及runtime。完整接口见 [UAPI v1](../docs/02-接口协议/gpgpu-accel-uapi-v1.md)、[设备ABI v2](../docs/02-接口协议/gpgpu-device-abi-v2.md)。不要同时加载阶段2的 `gpgpu.ko`，两者匹配同一个PCI ID。
+阶段5P支持启动可配64MiB–16GiB显存；大BO由独立同步邮箱分段零化后发布，SYSTEM/PRIVATE应急预算独立。部署/门禁与详细限制见[5P记录](../docs/03-实现与复审/阶段5-算子与模型/01-阶段5P实现记录.md)。
 
-学习与复审：[3C–3F总结](../项目总结文档/阶段3C-3F任务总结报告.md)。对外完成fence独立于scheduler/device；新增真实EMFILE、CPU接管顺序、完成fd跨模块卸载和32位DMA mask测试。`force_dma32=1`是只读加载参数，实际经DMA API限制streaming/coherent寻址，不是32位用户compat开关。完整脚本可用`STAGE3_EVIDENCE`另存证据，避免覆盖历史记录。
+这里是独立于Linux源码树的驱动正本。3A/3B提供PCI/accel和GEM/PRIME；3C提供调度同步；3E接通drm_gpuvm、事务化VM_BIND、GPUVA SUBMIT/COPY及runtime。完整接口见 [UAPI v1](../docs/02-接口协议/03-gpgpu-accel-uapi-v1.md)、[设备ABI v2](../docs/02-接口协议/04-gpgpu-device-abi-v2.md)。不要同时加载阶段2的 `gpgpu.ko`，两者匹配同一个PCI ID。
+
+学习与复审：[3C–3F总结](../docs/05-项目总结文档/09-阶段3C-3F任务总结报告.md)。对外完成fence独立于scheduler/device；新增真实EMFILE、CPU接管顺序、完成fd跨模块卸载和32位DMA mask测试。`force_dma32=1`是只读加载参数，实际经DMA API限制streaming/coherent寻址，不是32位用户compat开关。完整脚本可用`STAGE3_EVIDENCE`另存证据，避免覆盖历史记录。
 
 ## 目录
 
@@ -108,7 +110,7 @@ dmesg | tail -n 60
 
 当前 CPU_PREP 最多等5秒；SYSTEM 对本地与各 attachment 的 DMA mapping 做 cache 同步。它不是互斥锁，也不阻止另一个不合作进程直接写 mmap。GPU job/fence 的异步共享冲突由下面的3C独立验收，不把历史3B的CPU数据测试混称为GPU同步。
 
-2026-10-29 最终实测：三设备完整通过、卸载/重载后再次通过、QEMU exit=0。原始日志保留在 `build/stage3b-guest.log`；设计与问题详见 [本轮实现记录](../docs/03-实现与复审/阶段3-DRM与GPUVM/阶段3B与3D-1实现记录.md)。
+2026-10-29 最终实测：三设备完整通过、卸载/重载后再次通过、QEMU exit=0。原始日志保留在 `build/stage3b-guest.log`；设计与问题详见 [本轮实现记录](../docs/03-实现与复审/阶段3-DRM与GPUVM/01-阶段3B与3D-1实现记录.md)。
 
 ## 3C 调度同步验收
 
@@ -127,7 +129,7 @@ guest脚本用标准RR并显式启用特权TEST_JOB；此入口默认关闭。�
 
 测试包含 SG/尾部/H2D/D2H/VRAM复制、丢IRQ轮询、RAW/WAR/WAW/多reader、binary/timeline/sync_file、依赖错误、超时/旧epoch取消/恢复、整job容量和双file公平性；之后回归3B的解绑、PRIME/VMA，再卸载重载重复3C。进度wait与错误检查分开，错误来自预先保留的sync_file叶fence快照，不能把旧timeline点当永久错误日志。
 
-设计、实际内核崩溃/错误状态测试的排查，以及带注释的 lspci/sysfs/proc 命令见 [3C与3D-2实现记录](../docs/03-实现与复审/阶段3-DRM与GPUVM/阶段3C与3D-2实现记录.md)。
+设计、实际内核崩溃/错误状态测试的排查，以及带注释的 lspci/sysfs/proc 命令见 [3C与3D-2实现记录](../docs/03-实现与复审/阶段3-DRM与GPUVM/02-阶段3C与3D-2实现记录.md)。
 
 ## 3E 正式GPUVA验收
 
@@ -140,7 +142,7 @@ PHASE=3e bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/部�
 python3 /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段3B验收.py --phase 3e --gpuvm
 ```
 
-正式GPUVA用例不启用TEST_JOB；覆盖失败batch与输出校验回滚、部分unmap、重映射、旧TLB权限降级、handle关闭、恶意kernel隔离、三算子、并发args、双进程与全部D2H收尾。末尾混合回归才显式开启3C特权入口，验证GPUVA file关闭后旧COPY仍可用，再关闭测试参数返回正式计算，避免重载掩盖全局ring状态问题。原始日志在 `build/stage3e-guest.log`，实际问题、锁序和引用关系见 [3E实现记录](../docs/03-实现与复审/阶段3-DRM与GPUVM/阶段3E实现记录.md)。fault后旧file为FAULT/LOST，关闭重开，不自动重放。
+正式GPUVA用例不启用TEST_JOB；覆盖失败batch与输出校验回滚、部分unmap、重映射、旧TLB权限降级、handle关闭、恶意kernel隔离、三算子、并发args、双进程与全部D2H收尾。末尾混合回归才显式开启3C特权入口，验证GPUVA file关闭后旧COPY仍可用，再关闭测试参数返回正式计算，避免重载掩盖全局ring状态问题。原始日志在 `build/stage3e-guest.log`，实际问题、锁序和引用关系见 [3E实现记录](../docs/03-实现与复审/阶段3-DRM与GPUVM/03-阶段3E实现记录.md)。fault后旧file为FAULT/LOST，关闭重开，不自动重放。
 
 ## 3F 恢复与压力验收
 
@@ -156,11 +158,11 @@ python3 /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶�
 
 debugfs实际入口是 `/sys/kernel/debug/accel/0000:00:04.0/gpgpu/`，提供stats、contexts/vm_mappings、root专用control。trace分组 `gpgpu_accel`。普通与调试配置分开，性能不使用KASAN内核。RR参数通过镜像 `/etc/modprobe.d/gpgpu-scheduler.conf`在首次加载依赖前落实，避免3E先加载FIFO后3C改不动。
 
-engine reset保留VRAM；full reset清VRAM并让旧file报告CONTENT_LOST；两者都不重放旧job。SIGKILL、hung job、真实页表预算、pending拔除、保留VMA/dma-buf及probe unwind均有独立用例。设计/实际失败/手工命令见 [3F记录](../docs/03-实现与复审/阶段3-DRM与GPUVM/阶段3F实现记录.md)，原始结果见 [证据索引](../docs/实验记录/阶段3F/README.md)。
+engine reset保留VRAM；full reset清VRAM并让旧file报告CONTENT_LOST；两者都不重放旧job。SIGKILL、hung job、真实页表预算、pending拔除、保留VMA/dma-buf及probe unwind均有独立用例。设计/实际失败/手工命令见 [3F记录](../docs/03-实现与复审/阶段3-DRM与GPUVM/04-阶段3F实现记录.md)，原始结果见 [证据索引](../docs/实验记录/阶段3F/README.md)。
 
 ## 4A-3 最小主动镜像
 
-新增 `gpgpu_userptr.[ch]` 管理低地址匿名私有范围、MMU interval notifier、HMM快照和操作期短pin。主动USERPTR_COPY沿用已有调度器、COPY descriptor与完成fence，返回前撤销临时根并归还DMA mapping/pin。接口/限额见[UAPI](../docs/02-接口协议/gpgpu-accel-uapi-v1.md#30-userptr主动镜像接口)，真实问题及验证见[4A-3实现记录](../docs/03-实现与复审/阶段4-统一内存/阶段4A3最小镜像实现记录.md)。
+新增 `gpgpu_userptr.[ch]` 管理低地址匿名私有范围、MMU interval notifier、HMM快照和操作期短pin。主动USERPTR_COPY沿用已有调度器、COPY descriptor与完成fence，返回前撤销临时根并归还DMA mapping/pin。接口/限额见[UAPI](../docs/02-接口协议/03-gpgpu-accel-uapi-v1.md#30-userptr主动镜像接口)，真实问题及验证见[4A-3实现记录](../docs/03-实现与复审/阶段4-统一内存/02-阶段4A3最小镜像实现记录.md)。
 
 ```sh
 # host：从现有阶段3配置建立独立HMM内核并编译；不改普通build/.config。
@@ -173,11 +175,11 @@ bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/部署阶段4
 bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段4A3验收.sh
 ```
 
-上述ABI1.1脚本保持主动COPY语义。当前驱动另支持ABI1.2的DEMAND自动缺页路径，见下一节；手工设备恢复QTest继续独立运行，详见[设备协议](../docs/02-接口协议/gpgpu-abi-v1.2.md)。
+上述ABI1.1脚本保持主动COPY语义。当前驱动另支持ABI1.2的DEMAND自动缺页路径，见下一节；手工设备恢复QTest继续独立运行，详见[设备协议](../docs/02-接口协议/05-gpgpu-abi-v1.2.md)。
 
 ## 4A-4 自动缺页COPY
 
-新增 `gpgpu_fault.[ch]` 管理coherent FQ及IRQ/轮询唤醒；`gpgpu_userptr_repair()` 在后台对正确mm做HMM/remote GUP/DMA，再经独立mailbox换根并RESUME。新入口是原USERPTR_COPY的DEMAND flag，返回前归还全部短pin，不提供通用异步userptr kernel。详细设计、真实问题、21项测试和带注释命令见[4A-4实现记录](../docs/03-实现与复审/阶段4-统一内存/阶段4A4缺页闭环实现记录.md)。
+新增 `gpgpu_fault.[ch]` 管理coherent FQ及IRQ/轮询唤醒；`gpgpu_userptr_repair()` 在后台对正确mm做HMM/remote GUP/DMA，再经独立mailbox换根并RESUME。新入口是原USERPTR_COPY的DEMAND flag，返回前归还全部短pin，不提供通用异步userptr kernel。详细设计、真实问题、21项测试和带注释命令见[4A-4实现记录](../docs/03-实现与复审/阶段4-统一内存/03-阶段4A4缺页闭环实现记录.md)。
 
 ```bash
 # host：HMM内核尚未准备时，先执行上一节的准备脚本；已有时只编独立模块。
@@ -192,7 +194,7 @@ bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段4
 
 ## 4A-5 并发撤销与诊断验收
 
-合法invalidation现在精确暂停、清空临时PTE并取得失效ACK、归还旧页，后台验证新VMA后继续原COPY游标。注销/mm退出/权限失效走错误终态；DEMAND等待不持SRCU，unbind能够主动取消补页。旧主动COPY增加start gate，将可回收分配移到lease锁外。真实抓到的lockdep回收锁循环、SRCU收尾等待环及修复见[实现记录](../docs/03-实现与复审/阶段4-统一内存/阶段4A5并发撤销实现记录.md)。
+合法invalidation现在精确暂停、清空临时PTE并取得失效ACK、归还旧页，后台验证新VMA后继续原COPY游标。注销/mm退出/权限失效走错误终态；DEMAND等待不持SRCU，unbind能够主动取消补页。旧主动COPY增加start gate，将可回收分配移到lease锁外。真实抓到的lockdep回收锁循环、SRCU收尾等待环及修复见[实现记录](../docs/03-实现与复审/阶段4-统一内存/04-阶段4A5并发撤销实现记录.md)。
 
 ```bash
 # host：首次准备独立HMM+KASAN/lockdep内核，不覆盖正常内核或历史3F配置。
@@ -224,7 +226,7 @@ DIAGNOSTIC=1 bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/
 11. `gpgpu_debugfs.c`、`gpgpu_trace.h`、`tests/gpgpu-lifecycle-test.c`：统计、观测、故障注入和最后引用回收。
 12. `gpgpu_userptr.c`、`gpgpu_fault.c`、`tests/gpgpu-userptr-race-test.c`：从注册generation、HMM快照、暂停撤销到worker继续，按20项确定性竞争反查锁和引用。
 
-完整阅读问题清单和面试复盘见 [阶段3总结](../项目总结文档/阶段3任务总结报告.md)。
+完整阅读问题清单和面试复盘见 [阶段3总结](../docs/05-项目总结文档/07-阶段3任务总结报告.md)。
 
 ## 阶段边界
 
@@ -235,7 +237,7 @@ DIAGNOSTIC=1 bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/
 
 ## 4A-6/7 managed与全阶段门禁
 
-复用原SUBMIT与独立sync_file，新增heap短租期、跨线程可归还的单名额semaphore、注销/关闭/MM退出/解绑收尾。fault可选择1/4/16页窗口，L2 COW先共享普通BO表、修改前独占化；完整原理、失败复盘、中文注释阅读路线及216样本见[实现记录](../docs/03-实现与复审/阶段4-统一内存/阶段4A6-4A7实现记录.md)。
+复用原SUBMIT与独立sync_file，新增heap短租期、跨线程可归还的单名额semaphore、注销/关闭/MM退出/解绑收尾。fault可选择1/4/16页窗口，L2 COW先共享普通BO表、修改前独占化；完整原理、失败复盘、中文注释阅读路线及216样本见[实现记录](../docs/03-实现与复审/阶段4-统一内存/05-阶段4A6-4A7实现记录.md)。
 
 ```bash
 # host：先增量构建再部署新镜像，不覆盖已验收的4A5或基础rootfs。
@@ -252,7 +254,7 @@ bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段4
 
 默认关闭。仅在显式 `experimental-maintenance=on` 的ABI1.2设备、DEVICE_PRIVATE内核和 `private_spike=1` 模块参数共同满足时开放64B特权实验入口。PRIVATE PFN仅存身份，数据真正存于共用drm_mm的4KiB VRAM槽；CPU普通访问经migrate_to_ram和独立维护D2H回迁，不保留有效RAM shadow。
 
-本地申请2MiB元数据区间被资源分配器扩为128MiB，struct page估算约2MiB；数据配额仍只有一页。普通与独立KASAN/lockdep各14项单页测试、3项内核HMM selftest及完整旧4A通过，设备121项QTest通过。完整锁/引用、失败复盘、实际成本及运行命令见[4B-0可行性报告](../docs/03-实现与复审/阶段4-统一内存/阶段4B0真实迁移可行性报告.md)。
+本地申请2MiB元数据区间被资源分配器扩为128MiB，struct page估算约2MiB；数据配额仍只有一页。普通与独立KASAN/lockdep各14项单页测试、3项内核HMM selftest及完整旧4A通过，设备121项QTest通过。完整锁/引用、失败复盘、实际成本及运行命令见[4B-0可行性报告](../docs/03-实现与复审/阶段4-统一内存/06-阶段4B0真实迁移可行性报告.md)。
 
 ```bash
 # host：独立普通/诊断内核、镜像、121项设备回归与旧内核兼容构建。
@@ -270,7 +272,7 @@ bash /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-accel/scripts/运行阶段4
 bash gpgpu-accel/scripts/运行阶段4B12全门禁.sh
 ```
 
-普通/诊断各26项新测试、旧14项单页、3项HMM和完整4A回归，设备121题；布局/ABI副本、46项host自测及旧内核兼容构建。真实编译错误、mremap失败及修复见[4B-1/2记录](../docs/03-实现与复审/阶段4-统一内存/阶段4B1-4B2实现记录.md)和[证据索引](../docs/实验记录/阶段4B1-4B2/README.md)。LRU/超售/正式runtime预取和SIMT PRIVATE GPU PTE仍待后续，不由显式迁移能力推导。
+普通/诊断各26项新测试、旧14项单页、3项HMM和完整4A回归，设备121题；布局/ABI副本、46项host自测及旧内核兼容构建。真实编译错误、mremap失败及修复见[4B-1/2记录](../docs/03-实现与复审/阶段4-统一内存/07-阶段4B1-4B2实现记录.md)和[证据索引](../docs/实验记录/阶段4B1-4B2/README.md)。LRU/超售/正式runtime预取和SIMT PRIVATE GPU PTE仍待后续，不由显式迁移能力推导。
 
 ## 4B-3/4：采样策略和生命周期压力
 
@@ -281,7 +283,7 @@ bash gpgpu-accel/scripts/运行阶段4B12全门禁.sh
 bash gpgpu-accel/scripts/运行阶段4B34全门禁.sh
 ```
 
-普通/诊断各18项与三次模块重载通过。真实全局RESET遗漏、隔离minor变化和小窗口槽复用结果污染见[4B-3/4实现记录](../docs/03-实现与复审/阶段4-统一内存/阶段4B3-4B4实现记录.md)；原始配置/hash/日志见[证据目录](../docs/实验记录/阶段4B3-4B4/README.md)。正式runtime/PRIVATE GPU PTE/完整性能矩阵仍待后续，不以迁移字节下降冒称物理GPU性能提升。
+普通/诊断各18项与三次模块重载通过。真实全局RESET遗漏、隔离minor变化和小窗口槽复用结果污染见[4B-3/4实现记录](../docs/03-实现与复审/阶段4-统一内存/08-阶段4B3-4B4实现记录.md)；原始配置/hash/日志见[证据目录](../docs/实验记录/阶段4B3-4B4/README.md)。正式runtime/PRIVATE GPU PTE/完整性能矩阵仍待后续，不以迁移字节下降冒称物理GPU性能提升。
 
 
 ## 4B-5/6：PRIVATE GPU页表与应用闭环
@@ -296,7 +298,7 @@ RUN_DIR=/tmp/gpgpu-4b56-run bash gpgpu-accel/scripts/运行阶段4B56全门禁.s
   > /tmp/gpgpu-4b56-run/all.log 2>&1
 ```
 
-详细中文实现注释覆盖PRIVATE引用/锁序/地址域、fault迁移的mm身份、runtime窗口/部分成功、CPU reference与失败收尾。正式数据/负结果、实际失败、手动lspci/sysfs/debugfs验证见[4B-5/6记录](../docs/03-实现与复审/阶段4-统一内存/阶段4B5-4B6实现记录.md)。
+详细中文实现注释覆盖PRIVATE引用/锁序/地址域、fault迁移的mm身份、runtime窗口/部分成功、CPU reference与失败收尾。正式数据/负结果、实际失败、手动lspci/sysfs/debugfs验证见[4B-5/6记录](../docs/03-实现与复审/阶段4-统一内存/09-阶段4B5-4B6实现记录.md)。
 
 
 ## 4A–4B整阶段复审
@@ -305,4 +307,4 @@ RUN_DIR=/tmp/gpgpu-4b56-run bash gpgpu-accel/scripts/运行阶段4B56全门禁.s
 
 新增`gpgpu_accel_memory`独立trace事件，观察fault、装页、停止、撤销、unmap、释放、恢复与迁移，默认关闭，不打印PFN/DMA地址。`gpgpu-private-review-test`执行4项真实guest竞争/边界测试、采集并验证事件链，普通模式另有三轮×两档热页对照；诊断模式明确不计时。
 
-当前`运行阶段4B56全门禁.sh`已包含本轮测试，并拒绝复用旧RUN_DIR。单独部署默认使用`rootfs-stage4b56-current{,-debug}.ext2`，保留历史验收镜像；正式完整门禁为每轮分配独立镜像/模块目录。脚本默认phase为4review，仍执行完整旧4B56及4A门禁。协议、完成范围、失败与手动调试见[复审记录](../docs/03-实现与复审/阶段4-统一内存/阶段4A-4B复审记录.md)。
+当前`运行阶段4B56全门禁.sh`已包含本轮测试，并拒绝复用旧RUN_DIR。单独部署默认使用`rootfs-stage4b56-current{,-debug}.ext2`，保留历史验收镜像；正式完整门禁为每轮分配独立镜像/模块目录。脚本默认phase为4review，仍执行完整旧4B56及4A门禁。协议、完成范围、失败与手动调试见[复审记录](../docs/03-实现与复审/阶段4-统一内存/10-阶段4A-4B复审记录.md)。
