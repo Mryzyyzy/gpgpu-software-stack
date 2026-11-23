@@ -2,7 +2,41 @@
 
 当前 `gpgpu-accel/` 是运行在 **Buildroot guest 内核里**的计算驱动，模块叫 `gpgpu_accel.ko`，节点是 `/dev/accel/accel0`。最容易看懂它的方法，是追一块普通显存从创建到读回的过程。一路只问四个问题：**谁分配内存，谁把它映射给 GPU，谁提交命令，谁确认设备已经用完？**
 
-本文以软件栈 `872d241` 的驱动源码为阅读基准。阶段 2 的 `/dev/gpgpu0` 可对照 [KMD 手册](13-阶段2-KMD架构与函数调用详解.md) 和 [UMD 手册](14-阶段2-UMD架构与函数调用详解.md)。
+本文以软件栈 `872d241` 的驱动源码为阅读基准。阶段 2 的 `/dev/gpgpu0` 可对照 [KMD 手册](../01-阶段2-KMD与UMD/13-阶段2-KMD架构与函数调用详解.md) 和 [UMD 手册](../01-阶段2-KMD与UMD/14-阶段2-UMD架构与函数调用详解.md)。
+
+## 系统框图
+
+```mermaid
+---
+config:
+  htmlLabels: false
+  flowchart:
+    wrappingWidth: 320
+    nodeSpacing: 30
+    rankSpacing: 40
+---
+flowchart TB
+    UMD["Guest 用户态<br/>应用与 UMD"] -->|ioctl| Entry
+    subgraph Guest["Guest 内核 · gpgpu-accel"]
+        Entry["gpgpu_drv.c<br/>/dev/accel/accel0"]
+        Entry -->|BO_CREATE 和 PRIME| GEM["gpgpu_gem.c / gpgpu_prime.c<br/>分配、CPU 访问、共享"]
+        Entry -->|VM_BIND| VM["gpgpu_vm.c<br/>GPUVA 区间与两级页表"]
+        Entry -->|COPY / SUBMIT| Sched["gpgpu_sched.c<br/>等依赖、装根、提交 job"]
+        GEM -->|BO 引用与 backing| VM
+        VM -->|页表快照| Sched
+        Done["IRQ / 轮询<br/>推进完成，通知 fence"]
+        Fault["gpgpu_fault.c / gpgpu_userptr.c<br/>验证、撤销或补页"]
+    end
+    Sched -->|ring + BAR4 门铃| Dev["宿主 QEMU GPGPU<br/>查 GPU 页表 / TLB<br/>执行 COPY / COMPUTE"]
+    Dev -->|完成序号 / MSI-X| Done
+    Dev -->|可恢复缺页记录| Fault
+    Fault -->|INSTALL_ROOT / RESUME| Dev
+    Done -.->|sync_file 就绪| UMD
+    classDef focus fill:#dff4ef,stroke:#327d71,color:#123c34
+    class Entry,GEM,VM,Sched,Done,Fault focus
+```
+
+分配走 GEM，设备寻址走 GPUVM，命令执行和完成走 scheduler。查三个模块如何一起管理内存，可以接着读显存专题。 [GPGPU 显存管理专题](24-GPGPU显存管理专题.md)
 
 ## 目录
 
@@ -39,23 +73,23 @@ WSL 宿主 · QEMU GPGPU 设备模型
 驱动 IRQ / poll / fault worker → fence 完成 → 用户态继续
 ~~~
 
-DRM 是底层框架，accel 是 DRM 的计算设备入口。此驱动声明 `DRIVER_COMPUTE_ACCEL | DRIVER_GEM | DRIVER_SYNCOBJ | DRIVER_SYNCOBJ_TIMELINE`，由框架管理节点、GEM handle 和同步对象。驱动自己实现 QEMU 专用的页表格式、设备命令、MMIO 和完成处理。固定 ioctl 结构由 DRM core 复制，`VM_BIND` 操作数组等二级用户指针仍由驱动复制和校验。 [入口实现](../../gpgpu-accel/gpgpu_drv.c#L247) · [accel UAPI](../02-接口协议/03-gpgpu-accel-uapi-v1.md)
+DRM 是底层框架，accel 是 DRM 的计算设备入口。此驱动声明 `DRIVER_COMPUTE_ACCEL | DRIVER_GEM | DRIVER_SYNCOBJ | DRIVER_SYNCOBJ_TIMELINE`，由框架管理节点、GEM handle 和同步对象。驱动自己实现 QEMU 专用的页表格式、设备命令、MMIO 和完成处理。固定 ioctl 结构由 DRM core 复制，`VM_BIND` 操作数组等二级用户指针仍由驱动复制和校验。 [入口实现](../../../gpgpu-accel/gpgpu_drv.c#L247) · [accel UAPI](../../02-接口协议/03-gpgpu-accel-uapi-v1.md)
 
 | 文件 | 在解决什么问题 | 第一次先看 |
 | --- | --- | --- |
-| [`gpgpu_drv.c`](../../gpgpu-accel/gpgpu_drv.c) | PCI 绑定、capability 查询、每次打开的上下文、ioctl 分发 | `gpgpu_probe()`、`gpgpu_open()`、`gpgpu_ioctls[]` |
-| [`gpgpu_drv.h`](../../gpgpu-accel/gpgpu_drv.h) | 跨文件对象、锁与统计字段 | `struct gpgpu_accel`、`struct gpgpu_file` |
-| [`gpgpu_gem.c`](../../gpgpu-accel/gpgpu_gem.c) / [`.h`](../../gpgpu-accel/gpgpu_gem.h) | SYSTEM/VRAM BO、配额、mmap、CPU 可见性 | `gpgpu_bo_create()`、`gpgpu_bo_dma_pages()`、`gpgpu_cpu_access()` |
-| [`gpgpu_prime.c`](../../gpgpu-accel/gpgpu_prime.c) | dma-buf 共享、每个设备的 attachment 和 DMA 映射 | `gpgpu_prime_export()`、`gpgpu_prime_import()`、`gpgpu_dmabuf_map()` |
-| [`gpgpu_vm.c`](../../gpgpu-accel/gpgpu_vm.c) / [`.h`](../../gpgpu-accel/gpgpu_vm.h) | 软件 GPUVA 树、两级硬件页表、换根与旧根回收 | `gpgpu_vm_batch_build()`、`emit_pte()`、`gpgpu_vm_install()` |
-| [`gpgpu_sched.c`](../../gpgpu-accel/gpgpu_sched.c) | VM_BIND/COPY/SUBMIT 的入口、依赖、ring、完成与复位 | `gpgpu_job_publish()`、`gpgpu_run_job()`、`gpgpu_complete()`、`gpgpu_job_free()` |
-| [`gpgpu_userptr.c`](../../gpgpu-accel/gpgpu_userptr.c) / [`.h`](../../gpgpu-accel/gpgpu_userptr.h) | 注册 CPU VA，短期获得页和 DMA 地址，处理 Linux MM 失效 | `gpgpu_userptr_register()`、`invalidate()`、`repair_page()`、`gpgpu_userptr_finish()` |
-| [`gpgpu_fault.c`](../../gpgpu-accel/gpgpu_fault.c) / [`.h`](../../gpgpu-accel/gpgpu_fault.h) | 管故障记录队列 FQ，在 worker 校验并分发记录 | `gpgpu_fault_kick()`、`fault_work()` |
-| [`gpgpu_private.c`](../../gpgpu-accel/gpgpu_private.c) / [`.h`](../../gpgpu-accel/gpgpu_private.h) | 4B-0 单页 DEVICE_PRIVATE 实验，验证能迁入也能回迁 | `migrate_one()`、`private_to_ram()` |
-| [`gpgpu_migrate.c`](../../gpgpu-accel/gpgpu_migrate.c) / [`.h`](../../gpgpu-accel/gpgpu_migrate.h) | 有界私有页池、批量迁移、CPU 回迁、显存压力策略 | `gpgpu_migrate_ioctl()`、`migrate_chunk()`、`to_ram()` |
-| [`gpgpu_debugfs.c`](../../gpgpu-accel/gpgpu_debugfs.c) / [`gpgpu_trace.h`](../../gpgpu-accel/gpgpu_trace.h) | 计数、上下文、跟踪事件和特权测试控制 | `stats_show()`、`contexts_show()`、`gpgpu_accel_event` |
+| [`gpgpu_drv.c`](../../../gpgpu-accel/gpgpu_drv.c) | PCI 绑定、capability 查询、每次打开的上下文、ioctl 分发 | `gpgpu_probe()`、`gpgpu_open()`、`gpgpu_ioctls[]` |
+| [`gpgpu_drv.h`](../../../gpgpu-accel/gpgpu_drv.h) | 跨文件对象、锁与统计字段 | `struct gpgpu_accel`、`struct gpgpu_file` |
+| [`gpgpu_gem.c`](../../../gpgpu-accel/gpgpu_gem.c) / [`.h`](../../../gpgpu-accel/gpgpu_gem.h) | SYSTEM/VRAM BO、配额、mmap、CPU 可见性 | `gpgpu_bo_create()`、`gpgpu_bo_dma_pages()`、`gpgpu_cpu_access()` |
+| [`gpgpu_prime.c`](../../../gpgpu-accel/gpgpu_prime.c) | dma-buf 共享、每个设备的 attachment 和 DMA 映射 | `gpgpu_prime_export()`、`gpgpu_prime_import()`、`gpgpu_dmabuf_map()` |
+| [`gpgpu_vm.c`](../../../gpgpu-accel/gpgpu_vm.c) / [`.h`](../../../gpgpu-accel/gpgpu_vm.h) | 软件 GPUVA 树、两级硬件页表、换根与旧根回收 | `gpgpu_vm_batch_build()`、`emit_pte()`、`gpgpu_vm_install()` |
+| [`gpgpu_sched.c`](../../../gpgpu-accel/gpgpu_sched.c) | VM_BIND/COPY/SUBMIT 的入口、依赖、ring、完成与复位 | `gpgpu_job_publish()`、`gpgpu_run_job()`、`gpgpu_complete()`、`gpgpu_job_free()` |
+| [`gpgpu_userptr.c`](../../../gpgpu-accel/gpgpu_userptr.c) / [`.h`](../../../gpgpu-accel/gpgpu_userptr.h) | 注册 CPU VA，短期获得页和 DMA 地址，处理 Linux MM 失效 | `gpgpu_userptr_register()`、`invalidate()`、`repair_page()`、`gpgpu_userptr_finish()` |
+| [`gpgpu_fault.c`](../../../gpgpu-accel/gpgpu_fault.c) / [`.h`](../../../gpgpu-accel/gpgpu_fault.h) | 管故障记录队列 FQ，在 worker 校验并分发记录 | `gpgpu_fault_kick()`、`fault_work()` |
+| [`gpgpu_private.c`](../../../gpgpu-accel/gpgpu_private.c) / [`.h`](../../../gpgpu-accel/gpgpu_private.h) | 4B-0 单页 DEVICE_PRIVATE 实验，验证能迁入也能回迁 | `migrate_one()`、`private_to_ram()` |
+| [`gpgpu_migrate.c`](../../../gpgpu-accel/gpgpu_migrate.c) / [`.h`](../../../gpgpu-accel/gpgpu_migrate.h) | 有界私有页池、批量迁移、CPU 回迁、显存压力策略 | `gpgpu_migrate_ioctl()`、`migrate_chunk()`、`to_ram()` |
+| [`gpgpu_debugfs.c`](../../../gpgpu-accel/gpgpu_debugfs.c) / [`gpgpu_trace.h`](../../../gpgpu-accel/gpgpu_trace.h) | 计数、上下文、跟踪事件和特权测试控制 | `stats_show()`、`contexts_show()`、`gpgpu_accel_event` |
 
-第一次只需打开 `gpgpu_drv.c`、`gpgpu_gem.c`、`gpgpu_vm.c` 和 `gpgpu_sched.c`。普通 BO 的计算已经能沿这四个文件走完。QEMU 设备在对侧通过 `gpgpu_doorbell_write()` 接到门铃，后续由 `gpgpu_queue_bh()` 取命令。 [QEMU 设备入口](../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.c#L1373)
+第一次只需打开 `gpgpu_drv.c`、`gpgpu_gem.c`、`gpgpu_vm.c` 和 `gpgpu_sched.c`。普通 BO 的计算已经能沿这四个文件走完。QEMU 设备在对侧通过 `gpgpu_doorbell_write()` 接到门铃，后续由 `gpgpu_queue_bh()` 取命令。 [QEMU 设备入口](../../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.c#L1373)
 
 ## 2. 先认识对象和地址
 
@@ -79,7 +113,7 @@ gpgpu_job
 └── 持有硬件 fence、scheduler 任务和独立完成 fence
 ~~~
 
-**`planned` 用于接收下一笔 ioctl，`active_image` 给设备执行。** 例如 VM_BIND 已成功排队，但还等前序任务结束，此时 file 的计划可以先指向新根。随后 SUBMIT 按新计划检查 GPUVA，并持有自己的快照引用。它还依赖前序完成 fence，等真正轮到运行才安装该根。调试时从 `contexts` 看到的是计划。 [设备和文件结构](../../gpgpu-accel/gpgpu_drv.h) · [job 定义](../../gpgpu-accel/gpgpu_sched.c#L115)
+**`planned` 用于接收下一笔 ioctl，`active_image` 给设备执行。** 例如 VM_BIND 已成功排队，但还等前序任务结束，此时 file 的计划可以先指向新根。随后 SUBMIT 按新计划检查 GPUVA，并持有自己的快照引用。它还依赖前序完成 fence，等真正轮到运行才安装该根。调试时从 `contexts` 看到的是计划。 [设备和文件结构](../../../gpgpu-accel/gpgpu_drv.h) · [job 定义](../../../gpgpu-accel/gpgpu_sched.c#L115)
 
 | 代码中的值 | 用途 |
 | --- | --- |
@@ -121,7 +155,7 @@ open("/dev/accel/accel0")
     └── 发布 file->driver_priv 供 ioctl 取回
 ~~~
 
-节点出现代表 probe 已完成。能力要看 `gpgpu_query()` 的 `accel_caps`。设备 ABI 1.0 环境可做 BO/PRIME，正式 GPUVA 路径还要求设备的 GPUVM 和 ENGINE_RESET 能力。REPLAY 路径还要设备支持缺页协议。DEVICE_PRIVATE 与预取的公开位则受内核配置、设备和模块参数共同影响。因此就算两个 guest 都有 `/dev/accel/accel0`，能用的 ioctl 也可能不同。 [probe](../../gpgpu-accel/gpgpu_drv.c#L311) · [open](../../gpgpu-accel/gpgpu_drv.c#L51) · [QUERY](../../gpgpu-accel/gpgpu_drv.c#L146)
+节点出现代表 probe 已完成。能力要看 `gpgpu_query()` 的 `accel_caps`。设备 ABI 1.0 环境可做 BO/PRIME，正式 GPUVA 路径还要求设备的 GPUVM 和 ENGINE_RESET 能力。REPLAY 路径还要设备支持缺页协议。DEVICE_PRIVATE 与预取的公开位则受内核配置、设备和模块参数共同影响。因此就算两个 guest 都有 `/dev/accel/accel0`，能用的 ioctl 也可能不同。 [probe](../../../gpgpu-accel/gpgpu_drv.c#L311) · [open](../../../gpgpu-accel/gpgpu_drv.c#L51) · [QUERY](../../../gpgpu-accel/gpgpu_drv.c#L146)
 
 ## 4. GEM、PRIME 和 CPU 访问
 
@@ -145,9 +179,27 @@ mmap(fd, offset) → gpgpu_gem_mmap() → DRM 查对象和访问权限
 └── VRAM → gpgpu_vram_mmap() / gpgpu_vram_fault() · 按需映射 BAR2 PFN
 ~~~
 
-SYSTEM 的 backing 在 guest 系统 RAM，GPU 通过 SG 对应的 DMA 地址访问。VRAM BO 的 `drm_mm_node` 记录显存内部区间。CPU 可以 mmap 两种 BO，GPU 则还需要 VM_BIND。handle、CPU VMA、GPUVM 映射和任务各有引用，所以关闭一个 handle 后，仍存在的映射能继续保住对象。 [BO 创建](../../gpgpu-accel/gpgpu_gem.c#L668) · [mmap](../../gpgpu-accel/gpgpu_gem.c#L621)
+SYSTEM 的 backing 在 guest 系统 RAM，GPU 通过 SG 对应的 DMA 地址访问。VRAM BO 的 `drm_mm_node` 记录显存内部区间。CPU 可以 mmap 两种 BO，GPU 则还需要 VM_BIND。handle、CPU VMA、GPUVM 映射和任务各有引用，所以关闭一个 handle 后，仍存在的映射能继续保住对象。 [BO 创建](../../../gpgpu-accel/gpgpu_gem.c#L668) · [mmap](../../../gpgpu-accel/gpgpu_gem.c#L621)
 
 ### PRIME 保持同一份 backing，设备各拿各的 DMA 地址
+
+```mermaid
+---
+config:
+  htmlLabels: false
+  flowchart:
+    wrappingWidth: 320
+    nodeSpacing: 30
+    rankSpacing: 40
+---
+flowchart LR
+    E["exporter SYSTEM BO"] --> B["共享 backing 和 dma_resv"]
+    B -->|dma-buf fd| I["importer attachment"]
+    B --> D1["导出设备的 DMA 地址"]
+    I -->|映射 SG| D2["导入设备的 DMA 地址"]
+    D1 --> V1["file A 的 GPUVA / 权限"]
+    D2 --> V2["file B 的 GPUVA / 权限"]
+```
 
 ~~~text
 DRM PRIME_HANDLE_TO_FD → gpgpu_prime_export()
@@ -161,13 +213,34 @@ DRM PRIME_HANDLE_TO_FD → gpgpu_prime_export()
     └── gpgpu_prime_import_sg() · 包装已映射的 SG，建立进口 GEM 对象
 ~~~
 
-跨设备导入组合了三件事：**共享 backing、共享 reservation、各设备独立 DMA 映射**。它避免为了分享数据另复制一份 BO。两个设备的 IOVA 仍可能不同，所以不能把导出端自己的 DMA 地址直接给导入端用。本驱动的 VRAM BO 拒绝 PRIME export。 [PRIME 实现](../../gpgpu-accel/gpgpu_prime.c#L256) · [VRAM 对象回调](../../gpgpu-accel/gpgpu_gem.c#L510)
+跨设备导入组合了三件事：**共享 backing、共享 reservation、各设备独立 DMA 映射**。它避免为了分享数据另复制一份 BO。两个设备的 IOVA 仍可能不同，所以不能把导出端自己的 DMA 地址直接给导入端用。本驱动的 VRAM BO 拒绝 PRIME export。 [PRIME 实现](../../../gpgpu-accel/gpgpu_prime.c#L256) · [VRAM 对象回调](../../../gpgpu-accel/gpgpu_gem.c#L510)
 
-`CPU_PREP` 和 `CPU_FINI` 经 `gpgpu_cpu_access()` 处理。PREP 先等待 `dma_resv` 里的冲突 fence，再执行所需的 DMA cache 同步。CPU 读等待 GPU 写入，CPU 写还要等已有读者。FINI 负责配对结束并向设备同步 CPU 修改。SYSTEM 的本地映射与 PRIME attachment 都要考虑。VRAM 走 MMIO/WC 对应的屏障。这个配对记录 CPU 的使用阶段，其他进程仍需遵循同样的访问约定。 [CPU 访问实现](../../gpgpu-accel/gpgpu_gem.c#L765) · [PRIME cache 同步](../../gpgpu-accel/gpgpu_prime.c#L142)
+`CPU_PREP` 和 `CPU_FINI` 经 `gpgpu_cpu_access()` 处理。PREP 先等待 `dma_resv` 里的冲突 fence，再执行所需的 DMA cache 同步。CPU 读等待 GPU 写入，CPU 写还要等已有读者。FINI 负责配对结束并向设备同步 CPU 修改。SYSTEM 的本地映射与 PRIME attachment 都要考虑。VRAM 走 MMIO/WC 对应的屏障。这个配对记录 CPU 的使用阶段，其他进程仍需遵循同样的访问约定。 [CPU 访问实现](../../../gpgpu-accel/gpgpu_gem.c#L765) · [PRIME cache 同步](../../../gpgpu-accel/gpgpu_prime.c#L142)
 
 ## 5. VM_BIND 怎样把 BO 变成 GPUVA
 
-例如先创建一个 8 KiB SYSTEM BO，再将其 offset 0 的 8 KiB 以 RW 绑定到 `0x80000000`。设备访问 `0x80001234` 时，查到该 BO 的第 2 个 4 KiB 页，取该页的设备 DMA 地址再加 `0x234`。换成 VRAM BO 时，叶 PTE 给出的 backing 就是显存偏移。普通 runtime 把自己的 BO 放在 `0x80000000–0xffffffff`，低半留给同址 managed 范围。设备页表协议本身提供 32 位 GPUVA。 [页表格式](../02-接口协议/04-gpgpu-device-abi-v2.md) · [runtime 地址布局](../../gpgpu-runtime/gpgpu_runtime.c#L24)
+```mermaid
+---
+config:
+  sequence:
+    wrap: false
+---
+sequenceDiagram
+    participant U as Guest 应用
+    participant K as KMD GPUVM 和 scheduler
+    participant D as QEMU GPUVM
+    U->>K: 提交 A，引用旧快照
+    U->>K: VM_BIND 请求重绑同一 VA
+    Note over K: 构建候选页表<br/>发布后更新 planned
+    U->>K: 提交 B，引用新快照
+    K->>D: 先运行 A，用旧页表
+    D-->>K: A 完成
+    K->>D: REPLACE 安装新根<br/>推进代次，失效旧 TLB
+    D-->>K: BIND 完成，旧根可回收
+    K->>D: 运行 B，用新映射
+```
+
+例如先创建一个 8 KiB SYSTEM BO，再将其 offset 0 的 8 KiB 以 RW 绑定到 `0x80000000`。设备访问 `0x80001234` 时，查到该 BO 的第 2 个 4 KiB 页，取该页的设备 DMA 地址再加 `0x234`。换成 VRAM BO 时，叶 PTE 给出的 backing 就是显存偏移。普通 runtime 把自己的 BO 放在 `0x80000000–0xffffffff`，低半留给同址 managed 范围。设备页表协议本身提供 32 位 GPUVA。 [页表格式](../../02-接口协议/04-gpgpu-device-abi-v2.md) · [runtime 地址布局](../../../gpgpu-runtime/gpgpu_runtime.c#L24)
 
 ~~~text
 ioctl(VM_BIND) → gpgpu_vm_bind_ioctl() [sched.c]
@@ -194,7 +267,7 @@ ioctl(VM_BIND) → gpgpu_vm_bind_ioctl() [sched.c]
 
 页表把 32 位 VA 拆成 **10 位根索引、10 位 L2 索引、12 位页内偏移**。根与每张 L2 都是 1024 个小端 64 位条目，占 8 KiB。每张 L2 覆盖 4 MiB GPUVA，只有需要时才分配。根条目放 L2 的 DMA 地址，叶条目放 backing 和 R/W/X 权限。驱动检查 kernel 入口、参数和 COPY 两端已知范围，QEMU 执行中的动态 load/store 仍通过 GPUVM 检查。
 
-这份设计用「先构建，后发布」让批次回滚清楚。成本是普通 VM_BIND 会重建整个快照，绑定很多小段时会消耗 CPU 时间和页表预算。连续任务如果继续使用同一个 image，就可以复用已驻留的根和 TLB。可选 `userptr_l2_cow` 只涉及临时 userptr 根，修改共享 L2 之前会先复制。可对照诊断项 `pt_build_ns`、`vm_reuse`、`vm_replace`、`vm_switch`。 [建表](../../gpgpu-accel/gpgpu_vm.c#L350) · [硬件换根](../../gpgpu-accel/gpgpu_vm.c#L526)
+这份设计用「先构建，后发布」让批次回滚清楚。成本是普通 VM_BIND 会重建整个快照，绑定很多小段时会消耗 CPU 时间和页表预算。连续任务如果继续使用同一个 image，就可以复用已驻留的根和 TLB。可选 `userptr_l2_cow` 只涉及临时 userptr 根，修改共享 L2 之前会先复制。可对照诊断项 `pt_build_ns`、`vm_reuse`、`vm_replace`、`vm_switch`。 [建表](../../../gpgpu-accel/gpgpu_vm.c#L350) · [硬件换根](../../../gpgpu-accel/gpgpu_vm.c#L526)
 
 ## 6. 从 COPY 或 SUBMIT 走完一次任务
 
@@ -221,7 +294,7 @@ formal_publish()
     └── drm_sched_job_arm() → 发布 done fence → drm_sched_entity_push_job()
 ~~~
 
-`COPY` 两端都是 GPUVA，可以覆盖 SYSTEM↔VRAM 等组合。`SUBMIT` 传入 GPU 代码与参数的 GPUVA，由 QEMU 执行。驱动不可能提前枚举通用 RV32 程序所有动态访问，所以 COMPUTE 从可信映射快照保守收集 BO，用户的 access 列表只补充信息。隐式依赖中的典型例子是 A 写一个 BO、B 读同一块 BO，B 必须等 A 的写 fence。跨设备导入后的两个对象也可以通过共享的 resv 建立这种关系。 [COPY](../../gpgpu-accel/gpgpu_sched.c#L1491) · [SUBMIT](../../gpgpu-accel/gpgpu_sched.c#L1386) · [发布与依赖](../../gpgpu-accel/gpgpu_sched.c#L891)
+`COPY` 两端都是 GPUVA，可以覆盖 SYSTEM↔VRAM 等组合。`SUBMIT` 传入 GPU 代码与参数的 GPUVA，由 QEMU 执行。驱动不可能提前枚举通用 RV32 程序所有动态访问，所以 COMPUTE 从可信映射快照保守收集 BO，用户的 access 列表只补充信息。隐式依赖中的典型例子是 A 写一个 BO、B 读同一块 BO，B 必须等 A 的写 fence。跨设备导入后的两个对象也可以通过共享的 resv 建立这种关系。 [COPY](../../../gpgpu-accel/gpgpu_sched.c#L1491) · [SUBMIT](../../../gpgpu-accel/gpgpu_sched.c#L1386) · [发布与依赖](../../../gpgpu-accel/gpgpu_sched.c#L891)
 
 ### 6.2 真到设备运行时才写 ring
 
@@ -249,9 +322,26 @@ DRM scheduler 等待依赖
                 └── 归还 BO/页表等剩余引用，最终 DRM put 排到回收队列
 ~~~
 
-预取可能睡眠，`run_job` 在持 `ring_lock` 前完成准备，再检查这一期间是否已复位或撤销。单个 file 允许积压的 job 由 `GPGPU_PENDING_LIMIT=128` 背压，硬件同一时刻只有 **1 个在途批次**。多个 file 各有 entity，验收镜像可配置 RR 调度。若支持 `BATCH_IRQ`，数据命令带 QUIET，FENCE 负责终态通知。 [运行](../../gpgpu-accel/gpgpu_sched.c#L506) · [完成仲裁](../../gpgpu-accel/gpgpu_sched.c#L258)
+预取可能睡眠，`run_job` 在持 `ring_lock` 前完成准备，再检查这一期间是否已复位或撤销。单个 file 允许积压的 job 由 `GPGPU_PENDING_LIMIT=128` 背压，硬件同一时刻只有 **1 个在途批次**。多个 file 各有 entity，验收镜像可配置 RR 调度。若支持 `BATCH_IRQ`，数据命令带 QUIET，FENCE 负责终态通知。 [运行](../../../gpgpu-accel/gpgpu_sched.c#L506) · [完成仲裁](../../../gpgpu-accel/gpgpu_sched.c#L258)
 
 ### 6.3 三种 fence 为什么都存在
+
+```mermaid
+---
+config:
+  htmlLabels: false
+  flowchart:
+    wrappingWidth: 320
+    nodeSpacing: 30
+    rankSpacing: 40
+---
+flowchart TB
+    D["设备完成或驱动确认终止"] --> H["gpgpu_hw_fence<br/>反馈给 DRM scheduler"]
+    H --> S["scheduler 完成 fence<br/>进入任务收尾"]
+    S --> C["free_job<br/>先撤销 userptr 访问"]
+    C --> F["独立 done fence<br/>发布到 dma_resv 和 syncobj<br/>用户经 sync_file 读取"]
+    F --> R["归还剩余的 BO 和普通页表引用"]
+```
 
 | 源码中的 fence | 谁用它，何时完成 |
 | --- | --- |
@@ -259,11 +349,11 @@ DRM scheduler 等待依赖
 | `job->base.s_fence->finished` | DRM scheduler 跟踪自己的任务终态，依赖失败或旧 epoch 任务也能走到回收 |
 | `job->done->base` | 对外独立 fence，放进 resv、syncobj 与 VM 顺序依赖。短期用户页已撤销后再 signal，可由 sync_file fd 持有 |
 
-独立 done fence 不需要保留 job 或 scheduler 指针，由 fence 对象自己的引用控制寿命。一份 file 共用一个 `done_context`，每次发布递增序号，让 resv 可以合并同一时间线的旧项。否则连续提交给同一 BO 的任务可能累计大量依赖。非零输出 point 用 timeline chain，point 0 用 binary syncobj。当前 runtime 会从 syncobj 导出可等待的 sync_file，并查终态错误。D2H 的 GPU COPY 完成后，runtime 还会把 SYSTEM staging 的数据拷给应用缓冲区。 [回收路径](../../gpgpu-accel/gpgpu_sched.c#L658) · [runtime 完成处理](../../gpgpu-runtime/gpgpu_runtime.c#L327)
+独立 done fence 不需要保留 job 或 scheduler 指针，由 fence 对象自己的引用控制寿命。一份 file 共用一个 `done_context`，每次发布递增序号，让 resv 可以合并同一时间线的旧项。否则连续提交给同一 BO 的任务可能累计大量依赖。非零输出 point 用 timeline chain，point 0 用 binary syncobj。当前 runtime 会从 syncobj 导出可等待的 sync_file，并查终态错误。D2H 的 GPU COPY 完成后，runtime 还会把 SYSTEM staging 的数据拷给应用缓冲区。 [回收路径](../../../gpgpu-accel/gpgpu_sched.c#L658) · [runtime 完成处理](../../../gpgpu-runtime/gpgpu_runtime.c#L327)
 
 ## 7. userptr、GPU 缺页和短期映射
 
-普通 BO 的 backing 由 GEM 管理。userptr 从 **进程已经存在的 CPU 虚拟地址区间**出发，希望 GPU 用同一个数字访问。这段可映射的低地址范围必须先登记。驱动记录 owner mm、权限，安装 `mmu_interval_notifier`，为这段 GPUVA 留出位置。单独 REGISTER 时还没有把对应页长期 pin 住，也没有给设备发布叶 PTE。当前路径的准入条件是 x86-64、4 KiB 页、HMM、GPUVM 和 DMA 一致设备。 [能力门禁](../../gpgpu-accel/gpgpu_userptr.c#L108)
+普通 BO 的 backing 由 GEM 管理。userptr 从 **进程已经存在的 CPU 虚拟地址区间**出发，希望 GPU 用同一个数字访问。这段可映射的低地址范围必须先登记。驱动记录 owner mm、权限，安装 `mmu_interval_notifier`，为这段 GPUVA 留出位置。单独 REGISTER 时还没有把对应页长期 pin 住，也没有给设备发布叶 PTE。当前路径的准入条件是 x86-64、4 KiB 页、HMM、GPUVM 和 DMA 一致设备。 [能力门禁](../../../gpgpu-accel/gpgpu_userptr.c#L108)
 
 ~~~text
 USERPTR_REGISTER → gpgpu_userptr_register()
@@ -291,6 +381,27 @@ USERPTR_REGISTER → gpgpu_userptr_register()
 
 ### 设备报告一次可恢复缺页后
 
+```mermaid
+---
+config:
+  sequence:
+    wrap: false
+---
+sequenceDiagram
+    participant D as QEMU GPGPU
+    participant W as Guest fault worker
+    participant M as Linux MM
+    D->>D: 访问失败并暂停在可重放点
+    D-->>W: fault ring<br/>GPUVA 与任务身份
+    W->>M: HMM 查页<br/>复核权限与失效序列
+    M-->>W: SYSTEM 或本设备 PRIVATE 页
+    W->>W: SYSTEM 建短期 DMA map<br/>PRIVATE 取得页引用
+    W->>D: 写私有 PTE 后 INSTALL_ROOT
+    D-->>W: 新代次的 ACK
+    W->>D: RESUME
+    M-->>W: CPU 映射失效<br/>先撤设备访问，再归还引用
+```
+
 ~~~text
 QEMU 执行 COPY/COMPUTE 访问空叶
 └── 暂停在可重放访问，写故障记录到 FQ
@@ -308,11 +419,27 @@ QEMU 执行 COPY/COMPUTE 访问空叶
 
 worker 校验失败时区分已经过期的记录和当前任务的不可恢复错误。它不会拿过期 token 恢复另一个任务。补页只处理当前租期允许的范围，必需页之外可尝试少量邻近页。CPU 的 `munmap`、`mprotect` 或退出会使旧证明失效，`invalidate()` 与租期逻辑配合，先让设备访问停止或旧映射不可达，再归还 pin/map。通用完成路径随后唤醒用户。
 
-`PREFETCH_ON_START` 是 5B 新增的同一套页准备的提前执行方式。它在 scheduler 依赖满足后、首次安装硬件根前运行，最多准备 64 页，仍以本 job 终态为访问寿命。可以用 `start_prepare_*` 与 `fault_received` 区分提前准备和设备真正报缺页。 [notifier](../../gpgpu-accel/gpgpu_userptr.c#L119) · [FQ worker](../../gpgpu-accel/gpgpu_fault.c#L63) · [提前准备](../../gpgpu-accel/gpgpu_userptr.c#L1076) · [租期收尾](../../gpgpu-accel/gpgpu_userptr.c#L1277) · [REPLAY 协议](../02-接口协议/05-gpgpu-abi-v1.2.md)
+`PREFETCH_ON_START` 是 5B 新增的同一套页准备的提前执行方式。它在 scheduler 依赖满足后、首次安装硬件根前运行，最多准备 64 页，仍以本 job 终态为访问寿命。可以用 `start_prepare_*` 与 `fault_received` 区分提前准备和设备真正报缺页。 [notifier](../../../gpgpu-accel/gpgpu_userptr.c#L119) · [FQ worker](../../../gpgpu-accel/gpgpu_fault.c#L63) · [提前准备](../../../gpgpu-accel/gpgpu_userptr.c#L1076) · [租期收尾](../../../gpgpu-accel/gpgpu_userptr.c#L1277) · [REPLAY 协议](../../02-接口协议/05-gpgpu-abi-v1.2.md)
 
 ## 8. DEVICE_PRIVATE 迁移与大显存
 
 ### 物理 backing 跟着数据换位置
+
+```mermaid
+---
+config:
+  htmlLabels: false
+  flowchart:
+    wrappingWidth: 320
+    nodeSpacing: 30
+    rankSpacing: 40
+---
+flowchart LR
+    RAM["Guest RAM · CPU 页"] -->|H2D 后提交迁移| VRAM["VRAM · PRIVATE 槽"]
+    VRAM -->|CPU 访问触发回迁| Back["预留 RAM 页"]
+    Back -->|D2H 后提交回迁| CPU["CPU 继续访问原 VA"]
+    VRAM -.->|HMM 识别 PRIVATE 页| GPU["GPU PTE 记录<br/>实际 VRAM 偏移"]
+```
 
 把 userptr 的 SYSTEM 页映射给 GPU 时，数据仍在系统 RAM。DEVICE_PRIVATE 则用 Linux `ZONE_DEVICE` 和 `dev_pagemap` 表示设备私有页，把数据实际搬到模拟 VRAM，并更新 CPU 那边的 PTE。应用通常还能用原来的 CPU VA。CPU 访问驻留在 PRIVATE 的页时，Linux 会通过回调把数据迁回 RAM。
 
@@ -343,13 +470,13 @@ CPU 访问已迁入的页 → dev_pagemap.migrate_to_ram → to_ram()
 └── 恢复 CPU 映射，回收 PRIVATE 引用或槽
 ~~~
 
-维护邮箱和用户任务 ring 是不同入口。CPU 回迁可能发生在 GPU 已暂停等缺页处理的时候，如果把回迁 COPY 排到同一个阻塞中的队列后面，就可能等自己。用独立同步邮箱可以在维护路径完成搬运。批量池按页所有权与代次管理，采用采样访问位、冷热顺序、软水位和扫描限额控制驱逐成本。允许 SYSTEM fallback 的请求在有限配额下仍可继续执行。显式迁移对外给逐页结果，`migrated` 也会统计已在目标域的成功页。 [迁移事务](../../gpgpu-accel/gpgpu_migrate.c#L479) · [CPU 回迁](../../gpgpu-accel/gpgpu_migrate.c#L236) · [策略入口](../../gpgpu-accel/gpgpu_migrate.c#L967) · [阶段 4 实现记录](../03-实现与复审/阶段4-统一内存/README.md)
+维护邮箱和用户任务 ring 是不同入口。CPU 回迁可能发生在 GPU 已暂停等缺页处理的时候，如果把回迁 COPY 排到同一个阻塞中的队列后面，就可能等自己。用独立同步邮箱可以在维护路径完成搬运。批量池按页所有权与代次管理，采用采样访问位、冷热顺序、软水位和扫描限额控制驱逐成本。允许 SYSTEM fallback 的请求在有限配额下仍可继续执行。显式迁移对外给逐页结果，`migrated` 也会统计已在目标域的成功页。 [迁移事务](../../../gpgpu-accel/gpgpu_migrate.c#L479) · [CPU 回迁](../../../gpgpu-accel/gpgpu_migrate.c#L236) · [策略入口](../../../gpgpu-accel/gpgpu_migrate.c#L967) · [阶段 4 实现记录](../../03-实现与复审/阶段4-统一内存/README.md)
 
 ### 容量很大的 BO 如何放进有限 GPUVA
 
-设备支持启动配置更大的 BAR2 和按访问分配的宿主 backing。驱动协商到清零能力后，`gpgpu_vram_create()` 先留出 VRAM 区间，再由 `gpgpu_zero_bo()` 用带序号和 epoch 的同步邮箱分段清零，确认全部完成后才发布 GEM handle。容量更大时 SYSTEM 配额仍独立受限。 [大 BO 创建](../../gpgpu-accel/gpgpu_gem.c#L527) · [显存协议](../02-接口协议/06-gpgpu-vram-v1.md)
+设备支持启动配置更大的 BAR2 和按访问分配的宿主 backing。驱动协商到清零能力后，`gpgpu_vram_create()` 先留出 VRAM 区间，再由 `gpgpu_zero_bo()` 用带序号和 epoch 的同步邮箱分段清零，确认全部完成后才发布 GEM handle。容量更大时 SYSTEM 配额仍独立受限。 [大 BO 创建](../../../gpgpu-accel/gpgpu_gem.c#L527) · [显存协议](../../02-接口协议/06-gpgpu-vram-v1.md)
 
-storage/view 是 runtime 在这些原语上加的封装。它允许一个大 VRAM BO 保持存储所有权，只把当前使用的片段以 `bo_offset + length` 做 VM_BIND。8 GiB 存储里位于 4 GiB 以上的一页，仍可以映射到 32 位 GPUVA，因为 **页表叶保存宽显存偏移，GPUVA 只用来查这一片映射**。读取 5P 测试时，沿 `gpgpuStorageMap()` → `bind_one()` → `gpgpu_vm_bind_ioctl()` 追即可。 [storage/view 实现](../../gpgpu-runtime/gpgpu_runtime.c#L960) · [5P 验收](../../gpgpu-accel/tests/gpgpu-vram-test.c#L20)
+storage/view 是 runtime 在这些原语上加的封装。它允许一个大 VRAM BO 保持存储所有权，只把当前使用的片段以 `bo_offset + length` 做 VM_BIND。8 GiB 存储里位于 4 GiB 以上的一页，仍可以映射到 32 位 GPUVA，因为 **页表叶保存宽显存偏移，GPUVA 只用来查这一片映射**。读取 5P 测试时，沿 `gpgpuStorageMap()` → `bind_one()` → `gpgpu_vm_bind_ioctl()` 追即可。 [storage/view 实现](../../../gpgpu-runtime/gpgpu_runtime.c#L960) · [5P 验收](../../../gpgpu-accel/tests/gpgpu-vram-test.c#L20)
 
 ## 9. 复位、关闭和解绑
 
@@ -380,7 +507,7 @@ PCI remove → gpgpu_remove()
 
 `CONTEXT_STATUS` 能报告 READY、FAULT、LOST 或 CONTENT_LOST。旧 context 的 epoch 不符时不能继续提交，应用需要关闭后重新打开，并按状态重建映射或内容。REPLAY 恢复的是**仍停在当前任务里的那次访问**。engine reset 则切断旧 epoch，取消旧任务。两者都可能出现在日志，判断时先数是否推进 `reset_epoch`。
 
-拆除硬件和释放软件对象也是不同时间点。解绑后，已有 VMA、dma-buf、job 或诊断文件可能仍持 DRM 引用。代码借 `drm_dev_enter()/exit()` 保护短期 MMIO，靠独立的回收工作队列归还最后的引用。解绑要先通知 `dma_stopped` 再排空缺页 worker，否则持 `lease_lock` 等停止的 notifier 和等这把锁的 worker 可能互相卡住。 [复位](../../gpgpu-accel/gpgpu_sched.c#L412) · [上下文状态](../../gpgpu-accel/gpgpu_sched.c#L1537) · [卸载](../../gpgpu-accel/gpgpu_drv.c#L441)
+拆除硬件和释放软件对象也是不同时间点。解绑后，已有 VMA、dma-buf、job 或诊断文件可能仍持 DRM 引用。代码借 `drm_dev_enter()/exit()` 保护短期 MMIO，靠独立的回收工作队列归还最后的引用。解绑要先通知 `dma_stopped` 再排空缺页 worker，否则持 `lease_lock` 等停止的 notifier 和等这把锁的 worker 可能互相卡住。 [复位](../../../gpgpu-accel/gpgpu_sched.c#L412) · [上下文状态](../../../gpgpu-accel/gpgpu_sched.c#L1537) · [卸载](../../../gpgpu-accel/gpgpu_drv.c#L441)
 
 | 看见的锁或保护 | 它管什么 |
 | --- | --- |
@@ -393,7 +520,7 @@ PCI remove → gpgpu_remove()
 
 ## 10. 在 guest 里调试验证
 
-下面用已有 5P 根盘制作临时副本，保留其中的 DRM 依赖，用源码重编模块和三个小测试。普通内核、HMM 内核与 4B 内核的配对关系见 [环境版本与启动速查](02-GPGPU环境版本与启动速查.md)。
+下面用已有 5P 根盘制作临时副本，保留其中的 DRM 依赖，用源码重编模块和三个小测试。普通内核、HMM 内核与 4B 内核的配对关系见 [环境版本与启动速查](../02-GPGPU环境版本与启动速查.md)。
 
 ```bash
 # WSL：选 4B 普通内核，以及与 Buildroot 用户态匹配的 gcc。
@@ -480,9 +607,9 @@ poweroff -f
 | 512 MiB 显存 | storage/view 在偏移 0、64 MiB 和 256 MiB 前最后一页完成绑定、COPY、计算和读回 |
 | USERPTR REPLAY | 21 项通过。该组收到并修复 569 条缺页记录，结束时 `userptr_pins=0`、`userptr_dma_maps=0`。只开轮询的子测期间 fault 向量计数未变，任务仍完成 |
 
-第一次直接运行缺页测试时，程序按自身默认路径查 `/sys/kernel/debug/accel/0/gpgpu/stats`，在 `fopen()` 得到 `ENOENT`。用 `lspci` 确认 BDF，传入 `/sys/kernel/debug/accel/0000:00:04.0/gpgpu/stats` 后整组通过。遇到这个报错时，先核对 stats 路径和挂载状态。 [测试的默认路径与参数](../../gpgpu-accel/tests/gpgpu-userptr-fault-test.c#L53)
+第一次直接运行缺页测试时，程序按自身默认路径查 `/sys/kernel/debug/accel/0/gpgpu/stats`，在 `fopen()` 得到 `ENOENT`。用 `lspci` 确认 BDF，传入 `/sys/kernel/debug/accel/0000:00:04.0/gpgpu/stats` 后整组通过。遇到这个报错时，先核对 stats 路径和挂载状态。 [测试的默认路径与参数](../../../gpgpu-accel/tests/gpgpu-userptr-fault-test.c#L53)
 
-本次收尾看到 `submitted=154`、`finished=154`、`jobs=0`、`images=0`。两个错误终态来自 GPUVA 测试刻意触发的故障。DEVICE_PRIVATE 专项和跨设备 PRIME 需要各自的配套验收。 [各阶段测试入口](../../gpgpu-accel/README.md)
+本次收尾看到 `submitted=154`、`finished=154`、`jobs=0`、`images=0`。两个错误终态来自 GPUVA 测试刻意触发的故障。DEVICE_PRIVATE 专项和跨设备 PRIME 需要各自的配套验收。 [各阶段测试入口](../../../gpgpu-accel/README.md)
 
 ### 看输出时对照哪段源码
 
@@ -494,7 +621,7 @@ poweroff -f
 | fault 增加但任务失败 | `fault_repaired/fault_stale/fault_fatal`、`last_gpuva/last_reason`，同时查 epoch |
 | 程序结束后怀疑资源没回收 | 等异步析构完成后再看 `jobs/images/userptr_pins/dma_maps` 等存活量 |
 
-`gpgpu_accel_event` 的 phase 1、2、3、4 依次对应接受、下发、硬件完成及驱动回收，phase 5 记录出错复位。phase 1 时还没分配 transport seqno，通常是 `seq=0`。看 `ctx`、`epoch`、`seq` 和时间列可以把剩下的事件配起来。测试退出且 worker 清理完成后，`contexts` 和 `vm_mappings` 可能是空的。`stats` 是多字段独立快照，累计的 `submitted` 不会跟着当前 `jobs` 归零。 [诊断文件实现](../../gpgpu-accel/gpgpu_debugfs.c#L44)
+`gpgpu_accel_event` 的 phase 1、2、3、4 依次对应接受、下发、硬件完成及驱动回收，phase 5 记录出错复位。phase 1 时还没分配 transport seqno，通常是 `seq=0`。看 `ctx`、`epoch`、`seq` 和时间列可以把剩下的事件配起来。测试退出且 worker 清理完成后，`contexts` 和 `vm_mappings` 可能是空的。`stats` 是多字段独立快照，累计的 `submitted` 不会跟着当前 `jobs` 归零。 [诊断文件实现](../../../gpgpu-accel/gpgpu_debugfs.c#L44)
 
 下面是本次最后一个任务的实际 trace，保留匹配所需的字段。
 
@@ -507,8 +634,8 @@ phase=4 ctx=15 epoch=2 seq=375 status=0
 
 ## 11. 推荐的源码阅读顺序
 
-1. **先走一条普通 COPY。** 从 [`gpgpu-vm-test.c`](../../gpgpu-accel/tests/gpgpu-vm-test.c) 对照 [`gpgpu_copy_ioctl()`](../../gpgpu-accel/gpgpu_sched.c#L1491) → `formal_publish()` → `gpgpu_job_publish()` → `gpgpu_run_job()`。先认输入 GPUVA、输出 syncobj 和末尾 FENCE。
-2. **追一个地址到底。** 从 [`gpgpu_bo_create()`](../../gpgpu-accel/gpgpu_gem.c#L668) 找 BO backing，再从 [`gpgpu_vm_batch_build()`](../../gpgpu-accel/gpgpu_vm.c#L350) 追 `gpgpu_bo_dma_pages()` 和 `emit_pte()`。分别对 SYSTEM 和 VRAM 手算一条叶 PTE。
-3. **看同一任务怎样返回。** 从 [`gpgpu_complete()`](../../gpgpu-accel/gpgpu_sched.c#L258) 走到 [`gpgpu_job_free()`](../../gpgpu-accel/gpgpu_sched.c#L658)，对照 phase 2/3/4，解释三个 fence 各自保护什么。
-4. **把普通 BO 换成一个需要补页的范围。** 从 [`gpgpu_userptr_register()`](../../gpgpu-accel/gpgpu_userptr.c#L319) 和 [`gpgpu_userptr_prepare()`](../../gpgpu-accel/gpgpu_userptr.c#L1217) 追到 `fault_work()`、`gpgpu_userptr_repair()` 和 `gpgpu_userptr_finish()`。最后再加 DEVICE_PRIVATE，结合 CPU 回迁读 `migrate_chunk()` 和 `to_ram()`。
-5. **对照设计是怎么来的。** 阶段 3A/3B 引入 accel、GEM 和 PRIME，3C 接入 scheduler 与同步，3E 完成正式 GPUVA，3F 处理生命周期与错误。阶段 4 增加用户页短期映射、精确恢复和迁移，5P 让大 BO 按片映射，5B 再为常用 managed 页做有界启动准备。 [阶段 3 记录](../03-实现与复审/阶段3-DRM与GPUVM/README.md) · [阶段 4 记录](../03-实现与复审/阶段4-统一内存/README.md) · [阶段 5 记录](../03-实现与复审/阶段5-算子与模型/README.md)
+1. **先走一条普通 COPY。** 从 [`gpgpu-vm-test.c`](../../../gpgpu-accel/tests/gpgpu-vm-test.c) 对照 [`gpgpu_copy_ioctl()`](../../../gpgpu-accel/gpgpu_sched.c#L1491) → `formal_publish()` → `gpgpu_job_publish()` → `gpgpu_run_job()`。先认输入 GPUVA、输出 syncobj 和末尾 FENCE。
+2. **追一个地址到底。** 从 [`gpgpu_bo_create()`](../../../gpgpu-accel/gpgpu_gem.c#L668) 找 BO backing，再从 [`gpgpu_vm_batch_build()`](../../../gpgpu-accel/gpgpu_vm.c#L350) 追 `gpgpu_bo_dma_pages()` 和 `emit_pte()`。分别对 SYSTEM 和 VRAM 手算一条叶 PTE。
+3. **看同一任务怎样返回。** 从 [`gpgpu_complete()`](../../../gpgpu-accel/gpgpu_sched.c#L258) 走到 [`gpgpu_job_free()`](../../../gpgpu-accel/gpgpu_sched.c#L658)，对照 phase 2/3/4，解释三个 fence 各自保护什么。
+4. **把普通 BO 换成一个需要补页的范围。** 从 [`gpgpu_userptr_register()`](../../../gpgpu-accel/gpgpu_userptr.c#L319) 和 [`gpgpu_userptr_prepare()`](../../../gpgpu-accel/gpgpu_userptr.c#L1217) 追到 `fault_work()`、`gpgpu_userptr_repair()` 和 `gpgpu_userptr_finish()`。最后再加 DEVICE_PRIVATE，结合 CPU 回迁读 `migrate_chunk()` 和 `to_ram()`。
+5. **对照设计是怎么来的。** 阶段 3A/3B 引入 accel、GEM 和 PRIME，3C 接入 scheduler 与同步，3E 完成正式 GPUVA，3F 处理生命周期与错误。阶段 4 增加用户页短期映射、精确恢复和迁移，5P 让大 BO 按片映射，5B 再为常用 managed 页做有界启动准备。 [阶段 3 记录](../../03-实现与复审/阶段3-DRM与GPUVM/README.md) · [阶段 4 记录](../../03-实现与复审/阶段4-统一内存/README.md) · [阶段 5 记录](../../03-实现与复审/阶段5-算子与模型/README.md)

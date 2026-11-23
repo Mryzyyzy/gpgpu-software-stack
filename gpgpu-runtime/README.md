@@ -1,6 +1,6 @@
 # GPGPU Runtime（默认 accel）
 
-当前 accel runtime 的文件分工、主路径调用树和 guest 调试见[《当前 GPGPU UMD 架构与函数调用详解》](../docs/01-学习指南/09-GPGPU-UMD架构与函数调用详解.md)。
+当前 accel runtime 的文件分工、主路径调用树和 guest 调试见[《当前 GPGPU UMD 架构与函数调用详解》](../docs/01-学习指南/02-阶段3及之后/09-GPGPU-UMD架构与函数调用详解.md)。
 
 5P新增`gpgpuStorageAlloc/Free/Map/Unmap`，存储不全量占GPUVA，view可用于原Memcpy/Launch；需要驱动VRAM_STORAGE能力。普通GPUVA窗口仍2GiB，managed仍1MiB。使用与生命周期见[显存协议](../docs/02-接口协议/06-gpgpu-vram-v1.md)。
 
@@ -8,7 +8,7 @@
 不向应用暴露 ring、doorbell、页表根或 DMA 地址。`TRANSPORT=legacy` 显式构建旧 `/dev/gpgpu0`
 路径，**不会在 accel 打开失败时自动降级**。设计和调试见 [3E实现记录](../docs/03-实现与复审/阶段3-DRM与GPUVM/03-阶段3E实现记录.md)。
 
-阶段 2 原版的实现和调用树见[阶段 2 UMD 架构与函数调用详解](../docs/01-学习指南/14-阶段2-UMD架构与函数调用详解.md)，手册中的行号对应提交 `9146f2a`。
+阶段 2 原版的实现和调用树见[阶段 2 UMD 架构与函数调用详解](../docs/01-学习指南/01-阶段2-KMD与UMD/14-阶段2-UMD架构与函数调用详解.md)，手册中的行号对应提交 `9146f2a`。
 
 ## API
 
@@ -33,6 +33,8 @@ KMD 页表只映射授权 BO，设备检查每次访存的 R/W/X 权限。Malloc
 1024个未消费条目，应用应逐项Wait。临时BO峰值另受KMD映射/内存限额约束。
 
 ## 构建与验收
+
+九个测试的目的、执行流程、通过条件和运行命令见 [GPGPU runtime 测试逐项详解](../docs/01-学习指南/02-阶段3及之后/22-GPGPU-runtime测试逐项详解.md)。
 
 ```sh
 # 默认accel：使用Buildroot交叉工具链构建，不能直接在宿主上运行guest程序。

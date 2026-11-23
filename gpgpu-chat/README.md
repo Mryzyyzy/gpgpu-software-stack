@@ -125,7 +125,7 @@ PY=gpgpu-llm/build/reference-venv/bin/python
 
 ## 代码阅读顺序
 
-想贯穿启动、生成、取消和退出，可以先看[《GPGPU Chat 架构与函数调用详解》](../docs/01-学习指南/12-GPGPU-Chat架构与函数调用详解.md)，再用下面的入口逐个打开源文件。
+想贯穿启动、生成、取消和退出，可以先看[《GPGPU Chat 架构与函数调用详解》](../docs/01-学习指南/02-阶段3及之后/12-GPGPU-Chat架构与函数调用详解.md)，再用下面的入口逐个打开源文件。
 
 1. [协议契约](../docs/02-接口协议/14-gpgpu-chat-v1.md)：先分清request ID、epoch、已计算token账本和生成token。
 2. [host/session.py](host/session.py)：整轮历史、模板后重新分词、严格前缀、超长拒绝。

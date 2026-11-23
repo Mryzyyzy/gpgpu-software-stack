@@ -1,6 +1,6 @@
 # GPGPU KMD：内核子系统与 API 详解
 
-[返回分类索引](README.md) · [返回文档总目录](../README.md)
+[返回分类索引](README.md) · [返回文档总目录](../../README.md)
 
 这份文档从 `gpgpu-kmd/` 的实际实现出发，解释它用到的 Linux 内核子系统、API、
 并发模型和资源生命周期。它不是函数参数速查表；目标是理解“为什么要用这个 API、
@@ -1060,10 +1060,10 @@ DMA-BUF：导出为文件描述符，可通过 Unix socket 传递给其他进程
 
 ### 16.1 第一次阅读：先建立边界
 
-1. [`include/uapi/linux/gpgpu.h`](../../gpgpu-kmd/include/uapi/linux/gpgpu.h)：用户能调用什么。
-2. [`gpgpu_drv.h`](../../gpgpu-kmd/gpgpu_drv.h)：核心对象有哪些字段。
-3. [`gpgpu_drv.c`](../../gpgpu-kmd/gpgpu_drv.c)：probe、open、ioctl、release、remove。
-4. [`gpgpu_hw.h`](../../gpgpu-kmd/gpgpu_hw.h)：BAR 和 descriptor 的硬件 ABI。
+1. [`include/uapi/linux/gpgpu.h`](../../../gpgpu-kmd/include/uapi/linux/gpgpu.h)：用户能调用什么。
+2. [`gpgpu_drv.h`](../../../gpgpu-kmd/gpgpu_drv.h)：核心对象有哪些字段。
+3. [`gpgpu_drv.c`](../../../gpgpu-kmd/gpgpu_drv.c)：probe、open、ioctl、release、remove。
+4. [`gpgpu_hw.h`](../../../gpgpu-kmd/gpgpu_hw.h)：BAR 和 descriptor 的硬件 ABI。
 
 ### 16.2 第二次阅读：顺着一条 H2D DMA 走
 

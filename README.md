@@ -1,6 +1,6 @@
 # gpgpu-software-stack
 
-**从哪里开始学习整个项目**：[GPGPU项目学习与掌握手册](docs/01-学习指南/01-GPGPU项目学习与掌握手册.md)。先建立当前全栈地图，再追一次小任务；包含阶段0到聊天与性能优化的历史提交、源码路线、真实故障复盘、动手实验和自测标准。
+**学习入口**。想先读 Linux 驱动，从阶段 2 的 DMA、队列和中断入手。想看整个项目的架构和历史，打开项目学习手册。 [学习指南](docs/01-学习指南/README.md) · [项目学习手册](docs/01-学习指南/01-GPGPU项目学习与掌握手册.md)
 
 2026-11-19性能优化：[机制、真实问题和复现命令](docs/03-实现与复审/阶段6-问答与性能/02-阶段6性能优化记录.md)。默认采用独立O2推理版、有界立即续跑及参数页缓存，同一问题三轮首token中位从原889.6秒降至129.6秒，后续间隔从50.7秒降至10.5秒；129题两种调度、全词表对照、真实诊断与33项host通过。下方890秒是本次优化前的历史记录。
 
@@ -38,12 +38,8 @@
 - gpgpu-runtime/：最小用户态 runtime 和 smoke 测试。
 - scripts/：host 部署、QEMU 启动、guest 回归和 BAR2 基准脚本，见 [scripts/README.md](scripts/README.md)。
 - docs/：QEMU 设备与 KMD 共用的 ABI/UAPI、寄存器和调试文档，见 [docs/README.md](docs/README.md)。
-- docs/01-学习指南/GPGPU代码阅读入门.md：UAPI、BO、queue、ring、DMA 和源码阅读路线。
-- docs/01-学习指南/GPGPU寄存器手册.md：QEMU GPGPU 全部 BAR、寄存器、位定义和 devmem 验证方法。
-- docs/01-学习指南/PCI配置空间与驱动反馈.md：Linux PCI 驱动启用设备、Bus Master 和 QEMU 反馈路径。
-- docs/01-学习指南/加载驱动前后PCI状态对比.md：对比未加载 gpgpu.ko 和驱动上线后的 lspci 输出。
-- docs/01-学习指南/KMD内核子系统与API详解.md：从当前 KMD 出发理解 PCI、DMA、IRQ、内存、并发和调试 API。
-- docs/01-学习指南/Linux物理内存与PCIe地址空间入门.md：从 `/proc/iomem` 出发理解 RAM、BAR、ECAM、DMA 地址和 PCIe MMIO。
+- [阶段 2 KMD 与 UMD 学习路线](docs/01-学习指南/01-阶段2-KMD与UMD/README.md)
+- [阶段 3 及之后学习路线](docs/01-学习指南/02-阶段3及之后/README.md)
 - [项目计划书](docs/00-项目计划书.md)、[项目规划](docs/04-项目规划/README.md)与[项目总结文档](docs/05-项目总结文档/README.md)统一位于 `docs/` 下。
 - [阶段3A、3B与3D-1总结学习报告](docs/05-项目总结文档/08-阶段3A-3B-3D1任务总结报告.md)：从代码设计到实际问题、定位过程和手工验收的完整复盘。
 - [阶段3C与3D-2实现记录](docs/03-实现与复审/阶段3-DRM与GPUVM/02-阶段3C与3D-2实现记录.md)：调度/fence/TLB/reset设计、真实失败排查及复现命令。

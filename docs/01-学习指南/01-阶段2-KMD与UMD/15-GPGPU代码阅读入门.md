@@ -1,8 +1,8 @@
 # GPGPU 代码阅读入门
 
-[返回分类索引](README.md) · [返回文档总目录](../README.md)
+[返回分类索引](README.md) · [返回文档总目录](../../README.md)
 
-阅读范围：本文主要保留阶段2的旧cdev驱动、`/dev/gpgpu0`与WAIT/REAP学习路线。**当前主线已采用DRM/accel**；想系统理解现有模型问答链与历史演进，请先读[《GPGPU项目学习与掌握手册》](01-GPGPU项目学习与掌握手册.md)，再把本文作为旧版基础知识补充。
+本文从阶段 2 的 `/dev/gpgpu0` 入手。可以先用第 3 节熟悉 BO、ring 和 DMA，再读 KMD 详解里的 `MEMCPY`。查当前 DRM/accel 和版本演进时，打开项目学习手册。 [阶段 2 KMD 详解](13-阶段2-KMD架构与函数调用详解.md) · [项目学习手册](../01-GPGPU项目学习与掌握手册.md)
 
 这份文档面向刚开始阅读本项目代码的同学。你不需要先掌握真实 NVIDIA/AMD 驱动的全部知识，只要先理解一次请求怎样从用户程序走到 QEMU 设备，就能逐步读懂其余代码。
 
@@ -89,7 +89,7 @@ struct gpgpu_ioctl_bo_create {
 
 UAPI 不是普通内部函数接口，因为用户程序和内核模块是两个独立编译的对象。双方必须约定结构体大小、字节序、reserved 字段、错误码以及 handle 的权限范围。
 
-本项目的 UAPI 规则写在 [`../02-接口协议/02-gpgpu-uapi-v0.md`](../02-接口协议/02-gpgpu-uapi-v0.md)，公共头文件在 [`gpgpu.h`](../../gpgpu-kmd/include/uapi/linux/gpgpu.h)。阅读代码时先看这两个文件，能避免把 UAPI 字段误认为硬件寄存器。
+本项目的 UAPI 规则写在 [`../02-接口协议/02-gpgpu-uapi-v0.md`](../../02-接口协议/02-gpgpu-uapi-v0.md)，公共头文件在 [`gpgpu.h`](../../../gpgpu-kmd/include/uapi/linux/gpgpu.h)。阅读代码时先看这两个文件，能避免把 UAPI 字段误认为硬件寄存器。
 
 ### 3.2 KMD 和 UMD
 
@@ -113,7 +113,7 @@ KMD file context：handle 7 -> gpgpu_bo -> VRAM offset 0x20000
 
 这样做可以防止用户态伪造任意 VRAM 地址，也能让不同进程的 handle 互相隔离。BO 被 job、VMA 或 handle 同时使用时，通过引用计数延迟释放。
 
-重点文件是 [`gpgpu_bo.c`](../../gpgpu-kmd/gpgpu_bo.c)，重点关注 `gpgpu_bo_create()`、`gpgpu_bo_lookup()`、`gpgpu_bo_destroy()` 和 close 路径。
+重点文件是 [`gpgpu_bo.c`](../../../gpgpu-kmd/gpgpu_bo.c)，重点关注 `gpgpu_bo_create()`、`gpgpu_bo_lookup()`、`gpgpu_bo_destroy()` 和 close 路径。
 
 ### 3.4 command descriptor 是什么
 
@@ -153,7 +153,7 @@ ring[0] ring[1] ring[2] ... ring[255]
 
 ring 大小是 2 的幂时，按位与就能完成回绕，例如 `256 & 255 == 0`。
 
-KMD ring 初始化和提交主要在 [`gpgpu_queue.c`](../../gpgpu-kmd/gpgpu_queue.c)，QEMU 消费 ring 的代码在 [`gpgpu.c`](../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.c) 的 `gpgpu_queue_bh()`。
+KMD ring 初始化和提交主要在 [`gpgpu_queue.c`](../../../gpgpu-kmd/gpgpu_queue.c)，QEMU 消费 ring 的代码在 [`gpgpu.c`](../../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.c) 的 `gpgpu_queue_bh()`。
 
 ### 3.6 doorbell 是什么
 
@@ -252,11 +252,11 @@ gpgpuLaunchKernel()
 
 ### 第 1 步：先读两个协议文档
 
-先读 [`../02-接口协议/02-gpgpu-uapi-v0.md`](../02-接口协议/02-gpgpu-uapi-v0.md) 和 [`../02-接口协议/01-gpgpu-abi-v1.md`](../02-接口协议/01-gpgpu-abi-v1.md)。读完后应该能回答：一个 BO 如何标识？一个 job 如何等待？一个 descriptor 有多大？doorbell 写什么？
+先读 [`../02-接口协议/02-gpgpu-uapi-v0.md`](../../02-接口协议/02-gpgpu-uapi-v0.md) 和 [`../02-接口协议/01-gpgpu-abi-v1.md`](../../02-接口协议/01-gpgpu-abi-v1.md)。读完后应该能回答：一个 BO 如何标识？一个 job 如何等待？一个 descriptor 有多大？doorbell 写什么？
 
 ### 第 2 步：只看公共头文件
 
-阅读 [`gpgpu.h`](../../gpgpu-kmd/include/uapi/linux/gpgpu.h) 和 [`gpgpu_hw.h`](../../gpgpu-kmd/gpgpu_hw.h)。先记住 `gpgpu_ioctl_*`、`gpgpu_command_descriptor`、`GPGPU_REG_*`、`GPGPU_CMD_*`、`GPGPU_QUEUE_*`，暂时不要追每一个 flags。
+阅读 [`gpgpu.h`](../../../gpgpu-kmd/include/uapi/linux/gpgpu.h) 和 [`gpgpu_hw.h`](../../../gpgpu-kmd/gpgpu_hw.h)。先记住 `gpgpu_ioctl_*`、`gpgpu_command_descriptor`、`GPGPU_REG_*`、`GPGPU_CMD_*`、`GPGPU_QUEUE_*`，暂时不要追每一个 flags。
 
 ### 第 3 步：看 runtime
 
@@ -266,21 +266,21 @@ gpgpuLaunchKernel()
 
 ### 第 4 步：看 KMD 入口和生命周期
 
-阅读 [`gpgpu_drv.c`](../../gpgpu-kmd/gpgpu_drv.c) 中的 `probe`、`open`、`release`、`unlocked_ioctl`、`poll` 和 reset 路径。
+阅读 [`gpgpu_drv.c`](../../../gpgpu-kmd/gpgpu_drv.c) 中的 `probe`、`open`、`release`、`unlocked_ioctl`、`poll` 和 reset 路径。
 
 重点理解：一个进程打开 `/dev/gpgpu0` 时创建什么上下文；ioctl 如何分发；完成 job 怎样让 `poll()` 变为可读。
 
 ### 第 5 步：分别看 BO、DMA、queue
 
-依次阅读 [`gpgpu_bo.c`](../../gpgpu-kmd/gpgpu_bo.c)、[`gpgpu_dma.c`](../../gpgpu-kmd/gpgpu_dma.c)、[`gpgpu_queue.c`](../../gpgpu-kmd/gpgpu_queue.c)。这一阶段画出自己的图：`file context -> BO handle -> job -> descriptor -> seqno`。
+依次阅读 [`gpgpu_bo.c`](../../../gpgpu-kmd/gpgpu_bo.c)、[`gpgpu_dma.c`](../../../gpgpu-kmd/gpgpu_dma.c)、[`gpgpu_queue.c`](../../../gpgpu-kmd/gpgpu_queue.c)。这一阶段画出自己的图：`file context -> BO handle -> job -> descriptor -> seqno`。
 
 ### 第 6 步：看 QEMU 设备模型
 
-先看 [`gpgpu.h`](../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.h) 的状态结构，再按 BAR 创建 -> BAR0 寄存器 -> `gpgpu_doorbell_write()` -> `gpgpu_queue_bh()` -> `gpgpu_queue_execute_desc()` -> DMA/COMPUTE -> `gpgpu_raise_irq()` -> reset 的顺序看 [`gpgpu.c`](../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.c)。
+先看 [`gpgpu.h`](../../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.h) 的状态结构，再按 BAR 创建 -> BAR0 寄存器 -> `gpgpu_doorbell_write()` -> `gpgpu_queue_bh()` -> `gpgpu_queue_execute_desc()` -> DMA/COMPUTE -> `gpgpu_raise_irq()` -> reset 的顺序看 [`gpgpu.c`](../../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.c)。
 
 ### 第 7 步：最后看 GPU 核心
 
-阅读 [`gpgpu_core.c`](../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_core.c) 中的 `gpgpu_core_exec_kernel()`、`gpgpu_core_init_warp()`、`gpgpu_core_exec_warp()` 和 backend ops。第一次只跟踪 `addi`、`lw/sw`、`mul`、`fmadd.s`，不要一开始理解全部 RV32F。
+阅读 [`gpgpu_core.c`](../../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu_core.c) 中的 `gpgpu_core_exec_kernel()`、`gpgpu_core_init_warp()`、`gpgpu_core_exec_warp()` 和 backend ops。第一次只跟踪 `addi`、`lw/sw`、`mul`、`fmadd.s`，不要一开始理解全部 RV32F。
 
 ### 第 8 步：用测试反向验证理解
 

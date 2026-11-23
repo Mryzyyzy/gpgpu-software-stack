@@ -1,27 +1,27 @@
-# 学习指南：按顺序入门
+# GPGPU 学习指南
 
-[返回文档总目录](../README.md)
+**想先看懂 Linux 驱动，从阶段 2 KMD 开始。** 先用一笔 DMA 把 ioctl、ring、doorbell、MSI-X 和等待串起来，再读当前 DRM/accel 的对象管理、地址映射和调度。
 
-## 推荐阅读顺序
+| 入口 | 适合什么时候读 |
+| --- | --- |
+| [阶段 2 KMD 与 UMD](01-阶段2-KMD与UMD/README.md) | 先看应用提出什么请求，再跟驱动源码、跑测试、抓 trace。 |
+| [阶段 3 及之后](02-阶段3及之后/README.md) | 接着学 DRM/accel、现版 UMD、GPUVM、DMA-BUF，再读算子、LLM 和聊天。 |
+| [GPGPU 项目学习与掌握手册](01-GPGPU项目学习与掌握手册.md) | 随时查全项目架构、源码地图和版本演进。 |
 
-| 顺序 | 文档 | 适合什么时候读 |
+已经打开第 13 篇时，先跟一笔 `MEMCPY`，再看中断如何唤醒等待方。 [MEMCPY 调用链](01-阶段2-KMD与UMD/13-阶段2-KMD架构与函数调用详解.md#5-跟一次-memcpy-走完整条链) · [IRQ、WAIT、poll 和 REAP](01-阶段2-KMD与UMD/13-阶段2-KMD架构与函数调用详解.md#7-irqwaitpoll-和-reap)
+
+## 环境与 PCIe 调试速查
+
+准备 Guest 时先查 02。驱动绑不上或读 BAR 有疑问时，按现象查下面几篇。
+
+| 文件编号 | 文档 | 什么时候打开 |
 | --- | --- | --- |
-| 01 | [GPGPU项目学习与掌握手册](01-GPGPU项目学习与掌握手册.md) | 第一入口：项目地图、八站源码路线、历史迭代与实验 |
-| 02 | [GPGPU环境版本与启动速查](02-GPGPU环境版本与启动速查.md) | 挑选 QEMU、内核和根盘，启动各阶段并加载驱动 |
-| 03 | [Linux物理内存与PCIe地址空间入门](03-Linux物理内存与PCIe地址空间入门.md) | 分不清CPU地址、DMA地址、BAR和GPUVA时 |
-| 04 | [GPGPU寄存器手册](04-GPGPU寄存器手册.md) | 查配置空间、BAR寄存器、地址与功能 |
-| 05 | [加载驱动前后PCI状态对比](05-加载驱动前后PCI状态对比.md) | 把lspci输出与驱动probe对应起来 |
-| 06 | [PCI配置空间与驱动反馈](06-PCI配置空间与驱动反馈.md) | 深入enable/master、配置空间和设备模型的反馈 |
-| 07 | [KMD内核子系统与API详解](07-KMD内核子系统与API详解.md) | 理解PCI、DMA、IRQ、内存、并发及底层机制 |
-| 08 | [GPGPU accel 架构与函数调用详解](08-GPGPU-accel架构与函数调用详解.md) | 从 BO、VM_BIND、COPY/SUBMIT 追到 fence，再读缺页、迁移和销毁 |
-| 09 | [当前 GPGPU UMD 架构与函数调用详解](09-GPGPU-UMD架构与函数调用详解.md) | 用 accel runtime 追 BO、GPUVA、参数快照、独立 fence、大显存与 managed |
-| 10 | [GPGPU ops 架构与函数调用详解](10-GPGPU-ops架构与函数调用详解.md) | 从计算包和 session 追到设备执行，再看量化、分块、MLP 和 attention |
-| 11 | [GPGPU LLM 架构与函数调用详解](11-GPGPU-LLM架构与函数调用详解.md) | 从 token 追到 24 层 forward、KV cache、权重供应和 GPU Argmax |
-| 12 | [GPGPU Chat 架构与函数调用详解](12-GPGPU-Chat架构与函数调用详解.md) | 从启动 QEMU 追到流式问答、多轮状态、异步取消和收尾 |
-| 13 | [阶段 2 KMD 架构与函数调用详解](13-阶段2-KMD架构与函数调用详解.md) | 沿 BO、DMA、COMPUTE、IRQ 和 reset 的调用树读懂 `gpgpu-kmd/` |
-| 14 | [阶段 2 UMD 架构与函数调用详解](14-阶段2-UMD架构与函数调用详解.md) | 沿历史提交 `9146f2a` 阅读应用 API、参数绑定、WAIT/REAP 和 smoke |
-| 15 | [GPGPU代码阅读入门](15-GPGPU代码阅读入门.md) | 学习阶段2旧cdev闭环；节点和提交接口与当前accel不同 |
+| 02 | [GPGPU 环境版本与启动速查](02-GPGPU环境版本与启动速查.md) | 确认阶段对应的 QEMU、内核、根盘和驱动。 |
+| 03 | [Linux 物理内存与 PCIe 地址空间入门](03-Linux物理内存与PCIe地址空间入门.md) | 读 `/proc/iomem` 和 PCI 资源，理解 BAR 基址与设备窗口。 |
+| 04 | [GPGPU 寄存器手册](04-GPGPU寄存器手册.md) | 查 PCI 配置空间、BAR 内寄存器偏移和位定义。 |
+| 05 | [加载驱动前后 PCI 状态对比](05-加载驱动前后PCI状态对比.md) | 对照实际 `lspci` 输出，核实驱动绑定、BusMaster 和 MSI-X。 |
+| 06 | [PCI 配置空间与驱动反馈](06-PCI配置空间与驱动反馈.md) | 追 `pcim_enable_device()`、`pci_set_master()` 与 QEMU PCI 核心的关系。 |
 
-Linux基础命令另见[Linux与PCIe调试指令入门](../05-项目总结文档/02-Linux与PCIe调试指令入门.md)，构建与启动另见[环境记录](../05-项目总结文档/01-环境搭建问题排查记录.md)。
+基础命令与环境排查见 [Linux 与 PCIe 调试指令入门](../05-项目总结文档/02-Linux与PCIe调试指令入门.md) 和 [环境搭建问题排查记录](../05-项目总结文档/01-环境搭建问题排查记录.md)。
 
-读完概念后，转到[接口协议](../02-接口协议/README.md)与[阶段实现记录](../03-实现与复审/README.md)，沿一个真实任务追源码。
+查字段、位定义和约束时看 [接口协议](../02-接口协议/README.md)。看某个设计怎么演进、当时怎么验证时查 [实现与复审](../03-实现与复审/README.md)。

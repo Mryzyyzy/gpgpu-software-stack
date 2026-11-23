@@ -1,6 +1,8 @@
 # 阶段3：DRM/accel、GEM/PRIME、调度与GPUVM
 
-读驱动源码可从 [GPGPU accel 架构与函数调用详解](../docs/01-学习指南/08-GPGPU-accel架构与函数调用详解.md) 开始。手册用调用树串起 BO、VM_BIND、COPY/SUBMIT、fence、缺页和迁移，并附有带注释的 guest 实验。
+读驱动源码可从 [GPGPU accel 架构与函数调用详解](../docs/01-学习指南/02-阶段3及之后/08-GPGPU-accel架构与函数调用详解.md) 开始。手册用调用树串起 BO、VM_BIND、COPY/SUBMIT、fence、缺页和迁移，并附有带注释的 guest 实验。
+
+测试的用途、操作顺序、通过条件及带注释的运行命令见 [GPGPU accel 测试逐项详解](../docs/01-学习指南/02-阶段3及之后/23-GPGPU-accel测试逐项详解.md)。
 
 5B-6新增有界PREFETCH_ON_START：在原短租期中，依赖之后、COMPUTE之前复用HMM准备≤64页。reserved/96B布局、原故障token和终态撤销保持原合同。新增准备/sync/PT/queue统计只作诊断。见[合同](../docs/02-接口协议/07-gpgpu-prefetch-start-v1.md)与[实现/实际问题](../docs/03-实现与复审/阶段5-算子与模型/09-阶段5B5-5B6实现记录.md)。
 

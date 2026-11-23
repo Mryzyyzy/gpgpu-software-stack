@@ -111,7 +111,7 @@
 
 ### 2.3 现有老文档该怎样读
 
-[GPGPU代码阅读入门](15-GPGPU代码阅读入门.md)主要讲阶段2：旧UAPI、旧驱动、旧节点与旧WAIT/REAP路径。用它理解基础概念很合适；学习当前主线时，换用本手册的accel路线。
+[GPGPU代码阅读入门](01-阶段2-KMD与UMD/15-GPGPU代码阅读入门.md)主要讲阶段2：旧UAPI、旧驱动、旧节点与旧WAIT/REAP路径。用它理解基础概念很合适；学习当前主线时，换用本手册的accel路线。
 
 阶段报告中“还没有实现”“下一步开始”的句子描述的是**写报告当时**。判断今天的状态，先看最新状态说明，再看源码、能力查询和对应验收范围。不能把历史报告里的默认值当成当前默认值。
 
@@ -827,7 +827,7 @@ Vortex、RDMA、实体GPU、任意SVA、所有模型都适配等未实现能力�
 | Linux命令、proc/sys/dev到底是什么 | [Linux与PCIe调试入门](../05-项目总结文档/02-Linux与PCIe调试指令入门.md) |
 | RAM、BAR、ECAM和地址空间 | [Linux物理内存与PCIe地址空间入门](03-Linux物理内存与PCIe地址空间入门.md) |
 | 每个寄存器与配置空间字段 | [GPGPU寄存器手册](04-GPGPU寄存器手册.md) |
-| 旧KMD的DMA/PCI/内核API | [KMD内核子系统与API详解](07-KMD内核子系统与API详解.md)、[阶段2面试复盘](../05-项目总结文档/15-阶段2面试复盘手册.md) |
+| 旧KMD的DMA/PCI/内核API | [KMD内核子系统与API详解](01-阶段2-KMD与UMD/07-KMD内核子系统与API详解.md)、[阶段2面试复盘](../05-项目总结文档/15-阶段2面试复盘手册.md) |
 | 当前UAPI、映射和提交合同 | [accel UAPI](../02-接口协议/03-gpgpu-accel-uapi-v1.md)、[设备GPUVM ABI](../02-接口协议/04-gpgpu-device-abi-v2.md)、[恢复ABI](../02-接口协议/05-gpgpu-abi-v1.2.md) |
 | 显存容量与storage/view | [显存ABI](../02-接口协议/06-gpgpu-vram-v1.md)、[5前置总结](../05-项目总结文档/11-阶段5前置任务总结报告.md) |
 | 计算包、算子、低精度 | [kernel ABI](../02-接口协议/08-gpgpu-kernel-abi-v1.md)、[FP32算子](../02-接口协议/09-gpgpu-operators-v1.md)、[stream契约](../02-接口协议/10-gpgpu-stream-v1.md) |
