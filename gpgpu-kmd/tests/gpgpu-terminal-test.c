@@ -17,6 +17,11 @@ struct stats {
 	long long interrupts;
 };
 
+/*
+ * read_stats - 从 debugfs 读取四个累计计数。
+ * fopen/fscanf 只是普通文件读取；debugfs 节点由驱动在 probe 时创建，
+ * 内容是驱动当时的只读快照，不改变设备状态。
+ */
 static int read_stats(struct stats *stats)
 {
 	/* debugfs 是只读快照；这里只提取本测试关心的四个计数器。 */
@@ -41,6 +46,12 @@ static int read_stats(struct stats *stats)
 	return 0;
 }
 
+/*
+ * main - 验证单笔 DMA job 的发布与终态边界。
+ * 提交一笔 4 KiB H2D，WAIT/REAP 后比较前后 stats：
+ * submitted/completed/doorbells/interrupts 应各增加 1。
+ * 测试要在设备空闲时单独运行，避免其他进程的提交混入计数。
+ */
 int main(void)
 {
 	/* 用一个 H2D job 比较提交前后的统计，验证“一 job 一 doorbell/终态 IRQ”。 */

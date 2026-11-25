@@ -5,6 +5,12 @@
 
 #include "gpgpu_drv.h"
 
+/*
+ * gpgpu_irq_top - 硬中断顶半部：读原因、ACK、记录 pending 位。
+ * 返回 IRQ_WAKE_THREAD 让内核唤醒 gpgpu_irq_thread()；
+ * 返回 IRQ_NONE 表示不是本设备的中断（例如设备已在拆除）。
+ * atomic_or() 合并并发到达的多条 MSI-X 原因，不会丢中断。
+ */
 static irqreturn_t gpgpu_irq_top(int irq, void *data)
 {
 	/* 顶半部只读取、ACK 和记录原因，避免在硬中断上下文做复杂工作。 */
@@ -27,6 +33,11 @@ static irqreturn_t gpgpu_irq_top(int irq, void *data)
 	return IRQ_WAKE_THREAD;
 }
 
+/*
+ * gpgpu_irq_thread - 线程化下半部：刷新队列、收割 job、必要时安排复位。
+ * atomic_xchg() 原子地“取走并清零”本轮原因，新中断会为下一轮重新置位。
+ * 这里可以拿 mutex、睡眠，所以 error 路径只 schedule_work()，不直接复位。
+ */
 static irqreturn_t gpgpu_irq_thread(int irq, void *data)
 {
 	/* 线程化下半部可以访问锁、完成队列和 reset workqueue。 */
@@ -56,6 +67,13 @@ static irqreturn_t gpgpu_irq_thread(int irq, void *data)
 	return IRQ_HANDLED;
 }
 
+/*
+ * gpgpu_irq_init - 申请并注册三路 MSI-X 中断。
+ * pci_alloc_irq_vectors(..., 3, 3, PCI_IRQ_MSIX) 要求恰好 3 条向量；
+ * pci_irq_vector() 把向量号换成 Linux IRQ 号；
+ * request_threaded_irq() 注册“顶半部 + 线程化下半部”，IRQF_ONESHOT 防止
+ * 线程处理完成前同一条中断重入。失败时按逆序 free_irq 并释放向量。
+ */
 int gpgpu_irq_init(struct gpgpu_device *gdev)
 {
 	/* 申请三条 MSI-X：kernel 完成、DMA 完成和 error。 */
@@ -93,6 +111,7 @@ err_free_irqs:
 	return ret;
 }
 
+/* gpgpu_irq_fini - 按 init 逆序注销 IRQ handler 并释放 MSI-X 向量。 */
 void gpgpu_irq_fini(struct gpgpu_device *gdev)
 {
 	/* 按 init 的逆序释放每条向量，避免 remove 后仍有回调进入。 */

@@ -4,7 +4,7 @@
 
 这份手册面向 Linux 内核驱动、用户态驱动和 BSP 岗位。先用一次向量加法介绍完整驱动链路，再从五个专题里选一到两个展开。前四个依次讲共享缓冲区、完成凭据失败、参数页优化和 PCIe bring-up。第五个单独讲 GPU 显存管理。Qwen 多轮问答放在结尾，作为端到端演示。
 
-本文按软件栈提交 `872d241` 的当前 accel 主线梳理。阶段 2 的字符设备用于讲演进背景。性能、故障和压力结果引用项目已有验收记录。 [当前 accel](../01-学习指南/02-阶段3及之后/08-GPGPU-accel架构与函数调用详解.md) · [当前 UMD](../01-学习指南/02-阶段3及之后/09-GPGPU-UMD架构与函数调用详解.md) · [阶段 2 面试复盘](15-阶段2面试复盘手册.md)
+本文按软件栈提交 `872d241` 的当前 accel 主线梳理。阶段 2 的字符设备用于讲演进背景，三个基本功设计和常见易错点见第 6 节。性能、故障和压力结果引用项目已有验收记录。 [当前 accel](../01-学习指南/02-阶段3及之后/08-GPGPU-accel架构与函数调用详解.md) · [当前 UMD](../01-学习指南/02-阶段3及之后/09-GPGPU-UMD架构与函数调用详解.md) · [阶段 2 面试复盘](15-阶段2面试复盘手册.md)
 
 ## 小目录
 
@@ -19,6 +19,7 @@
     - [两级 GPU 页表的设计与实现](#352-两级-gpu-页表的设计与实现)
 - [4. 高频追问和证据](#4-高频追问和证据)
 - [5. 一分钟开场和准备顺序](#5-一分钟开场和准备顺序)
+- [6. 附：阶段 2 KMD 的设计点与易错点](#6-附阶段-2-kmd-的设计点与易错点)
 
 ## 1. 三类岗位各讲什么
 
@@ -48,7 +49,7 @@
 └── UNMAP 并等待完成 → 归还对象引用
 ~~~
 
-面试时用这一条链衔接内存和异步。**设备完成 COPY 时，D2H 只保证 staging 已完成。** 应用目标数组要等 runtime 收尾后才能读。逆序等待 B 时，runtime 会收尾链表中先前的 A，再消费 B 的记录，允许之后读取 A 的缓存状态。 [向量加实测代码](../../gpgpu-runtime/tests/gpgpu-smoke.c#L170) · [D2H 与 CPU 收尾](../../gpgpu-runtime/gpgpu_runtime.c#L345) · [逆序 Wait](../../gpgpu-runtime/gpgpu_runtime.c#L611)
+面试时用这一条链衔接内存和异步。**设备完成 COPY 时，D2H 只保证 staging 已完成。** 应用目标数组要等 runtime 收尾后才能读。逆序等待 B 时，runtime 会收尾链表中先前的 A，再消费 B 的记录，允许之后读取 A 的缓存状态。 [向量加实测代码](../../gpgpu-runtime/tests/gpgpu-smoke.c#L221) · [D2H 与 CPU 收尾](../../gpgpu-runtime/gpgpu_runtime.c#L345) · [逆序 Wait](../../gpgpu-runtime/gpgpu_runtime.c#L611)
 
 ## 3. 五个面试重点
 
@@ -289,3 +290,138 @@ Managed SUBMIT → GPU fault
 4. 最后把测试日志、性能对照和问答演示准备好，用于回答追问。
 
 [当前 UMD 源码路线](../01-学习指南/02-阶段3及之后/09-GPGPU-UMD架构与函数调用详解.md) · [当前 accel 源码路线](../01-学习指南/02-阶段3及之后/08-GPGPU-accel架构与函数调用详解.md) · [交互与演示源码路线](../01-学习指南/02-阶段3及之后/12-GPGPU-Chat架构与函数调用详解.md)
+
+## 6. 附：阶段 2 KMD 的设计点与易错点
+
+阶段 2 的 `/dev/gpgpu0` 不追求大而全，但三个基本功很适合回答“驱动基础是否扎实”：**两条 DMA 地址路径、ring 的发布/完成模型、用 Linux genalloc 管显存**。一句话版本：
+
+> 阶段 2 用 16 KiB coherent ring 发布 64 字节 descriptor，设备按 `ring->dma` 取命令；命令里的 SYSTEM 侧写 `sg_dma_address()`，VRAM 侧写 `bo->offset`。ring 用单调 head/tail 和 FENCE seqno 管理，完成以 `completed_seqno` 为准，中断只负责提醒。显存用 `gen_pool` 按 4 KiB 粒度分配偏移，`gen_pool_alloc_algo()` 返回 `bo->offset`，handle 和 mmap token 只做权限隔离。
+
+### 6.1 两条 DMA 地址路径
+
+一笔 H2D 有两层地址，不能混：
+
+```text
+第一层：设备取命令
+  BAR0 QUEUE_BASE_LO/HI = ring->dma
+  设备：pci_dma_read(ring->dma + slot*64) → 64 B descriptor
+
+第二层：设备搬数据
+  descriptor.src_space = SYSTEM(0)
+    src_addr = sg_dma_address(sg)      ← 用户页的 DMA 地址
+  descriptor.dst_space = VRAM(1)
+    dst_addr = bo->offset + bo_offset  ← 模拟显存偏移
+```
+
+| 地址 | 指向 | 放在哪里 | 关键点 |
+| --- | --- | --- | --- |
+| `ring->dma` | 16 KiB descriptor 数组 | BAR0 `QUEUE_BASE` | 只用于取命令 |
+| `sg_dma_address(sg)` | 被 pin 的用户页 | descriptor 的 SYSTEM 侧 | 由 `dma_map_sgtable()` 产生，不是 `ring->dma` |
+| `bo->offset + bo_offset` | 显存里的 BO | descriptor 的 VRAM 侧 | 设备用 `s_vram_ptr + offset` 访问 |
+
+**面试口径：** “`ring->dma` 和 `sg_dma_address()` 都是 DMA 地址，但生命周期和用途不同：前者是长期 coherent ring 的地址，后者是单笔 job 的流式映射。descriptor 里的 `src_space/dst_space` 决定这个字段是 DMA 地址还是 VRAM 偏移。”
+
+### 6.2 ring 的设计
+
+- **本体**：`dma_alloc_coherent()` 分配 `256 × 64 B = 16 KiB`，在 guest RAM，不在 BAR0/VRAM。
+- **寄存器**：BAR0 存 `QUEUE_BASE_LO/HI`、`QUEUE_SIZE`、`QUEUE_HEAD`；BAR4 写 doorbell。
+- **计数**：`head_shadow/tail_shadow` 单调递增，数组下标 `counter & (entries-1)`，已用槽位 `tail - head`。
+- **发布**：先合并相邻 SG、算出整单槽数、一次性预留；写 N 条 DMA + 1 条 FENCE；`dma_wmb()` 后只敲一次 doorbell。
+- **完成**：DMA job 的 FENCE seqno 是 `terminal_seqno`；COMPUTE 用计算 descriptor 的 seqno。IRQ 线程重新读 `completed_seqno`（高-低-高），覆盖终态才把 job 放入完成 FIFO。
+- **等待**：`WAIT(job_id)` 查指定 job，`poll` 看有无完成记录，`REAP` 取走并释放；用户 job 由 IRQ 线程刷新完成边界后入 FIFO，队列自检则直接读 `completed_seqno` 轮询。
+
+**为什么好：** 发布是事务边界，不会出现“半个 job 已写进 ring、后半个没空间”；完成以设备 seqno 为事实，不依赖 IRQ 次数；一个 job 一次 doorbell，中断合并也不会误判。
+
+### 6.3 显存：Linux genalloc (`gen_pool`)
+
+- `gen_pool_create(PAGE_SHIFT, -1)`：最小粒度 4 KiB，一个 bit 管一个页。
+- `gen_pool_add(pool, 0x10000, vram_size - 0x10000, -1)`：低 64 KiB 留给 probe 自检，可分配区间从 `0x10000` 开始。
+- `gen_pool_alloc_algo(..., gen_pool_best_fit, ...)`：按位图找连续空闲 bit，优先小空洞，返回 **VRAM 偏移**，不是 CPU 指针。
+- `gen_pool_free(pool, bo->offset, bo->size)`：最后一个 BO 引用消失时归还区间。
+- 返回 0 表示失败，所以池从 `0x10000` 开始，合法分配不会和“失败 0”混淆。
+
+BO 这一层再叠两套编号：
+
+| 值 | 用途 |
+| --- | --- |
+| `handle` | ioctl 查 BO：`MEMCPY`、`SUBMIT`、`BO_DESTROY` |
+| `mmap token` | `mmap_offset = token << PAGE_SHIFT`，只用于 `mmap()` 查表 |
+| `bo->offset` | 真正的 VRAM 偏移，用户看不到 |
+
+`BO_DESTROY` 只删 handle/token 表项；VMA 和在途 job 还持有 `kref`，最后一份引用才 `gen_pool_free()`。
+
+**为什么好：** `gen_pool` 管的是“设备地址区间”，不需要 `struct page`、不经过页分配器，适合 VRAM、片上 SRAM、固定 I/O 窗口；best-fit 优先填小空洞、保留大连续区间，代价是扫描更久，仍可能留下小碎片。
+
+### 6.4 常见追问
+
+| 追问 | 回答 |
+| --- | --- |
+| ring 为什么放 guest RAM？ | 放 BAR0 会把每次 descriptor 写变 MMIO；放 VRAM 会占显存且 ring 是控制面数据。放 guest RAM 正好利用 PCIe Bus Master DMA，BAR0 只存 `ring->dma` |
+| 为什么用 seqno，不数 IRQ？ | IRQ 会合并、丢失、早到；`completed_seqno` 是设备推进的事实，队列自检/ring 等待会主动读它确认，用户 WAIT 则依赖 IRQ 线程推进完成 FIFO |
+| 为什么 handle 和 token 分开？ | ioctl 需要 BO 编号，`mmap` 需要页对齐的查找键；两者都只在当前 file 有效，用户拿不到全局 VRAM 偏移 |
+| `gen_pool_alloc_algo()` 返回 0 怎么办？ | 0 表示失败；池从 `0x10000` 开始，合法偏移不会为 0。这也是低 64 KiB guard 的第二个理由 |
+| genalloc 能管 SYSTEM BO 吗？ | 不适合。SYSTEM 需要普通页、DMA 映射和 shmem/PRIME 语义；阶段 2 的 gen_pool 只适合“有地址但不是页分配器管理”的设备内存 |
+
+### 6.5 DMA 建表最容易错的几个点
+
+面试里问“用户态地址怎么给设备用”，不要只答 `dma_map_sgtable()`。完整顺序是：
+
+```text
+access_ok 校验
+  → page_start = user_ptr & PAGE_MASK
+  → npages = ceil((bytes + offset_in_page(user_ptr)) / PAGE_SIZE)
+  → pin_user_pages_fast(page_start, npages, ...)
+  → sg_alloc_table_from_pages(..., page_offset, bytes, ...)
+  → dma_map_sgtable(..., direction, ...)
+  → descriptor 写 sg_dma_address()
+  → 挂入 pending_jobs
+  → dma_wmb()
+  → 写 BAR4 doorbell
+```
+
+最关键的三行：
+
+```c
+page_offset = offset_in_page(user_ptr);
+span = bytes + page_offset;
+npages = DIV_ROUND_UP_ULL(span, PAGE_SIZE);
+```
+
+`bytes = 8192`、页内偏移 `p != 0` 时，`span = 8192 + p`，所以需要 **3 页**，不是 2 页：
+
+```text
+第一页 4096-p 字节 + 第二页 4096 字节 + 第三页 p 字节
+```
+
+如果把 `npages` 写成 `DIV_ROUND_UP(bytes, PAGE_SIZE)`，最后一页不会被 pin，DMA 要么越界，要么丢掉最后 `p` 字节。
+
+对应代码：[page_offset/span/npages](../../gpgpu-kmd/gpgpu_dma.c#L126) · [pin 用户页](../../gpgpu-kmd/gpgpu_dma.c#L160) · [SG 建表](../../gpgpu-kmd/gpgpu_dma.c#L171) · [DMA 映射](../../gpgpu-kmd/gpgpu_dma.c#L177)。
+
+ring 发布的最后一步也有顺序：**写 descriptor → 挂 `pending_jobs` → `dma_wmb()` → 写 BAR4 doorbell**。doorbell 是 MMIO 写，设备收到后按 `ring->dma` 去取描述符；如果描述符还没对设备可见，就会读到旧的或半写的命令。`dma_wmb()` 不是 `dma_map_sgtable()`，它保证的是普通内存写先于 doorbell 的 MMIO 写。
+
+| 易错点 | 错误写法 | 后果 | 正确做法 |
+| --- | --- | --- | --- |
+| 直接把用户指针给设备 | descriptor 里写 `user_ptr` | 设备没有进程页表，地址非法 | pin + `dma_map_sgtable()`，写 `sg_dma_address()` |
+| 不校验地址或长度 | 直接 pin 或加偏移 | 非法用户地址、整数回绕绕过校验 | `access_ok()` + `check_add_overflow()` |
+| 按 `bytes` 算页数 | `DIV_ROUND_UP(bytes, PAGE_SIZE)` | 非页对齐时少 pin 最后一页 | `span = bytes + page_offset` 后再向上取整 |
+| 把 `user_ptr` 当页首用 | `pin_user_pages_fast(user_ptr, ...)` 且 `npages` 按 `bytes` 算 | 内核虽会向下取整，`npages` 仍可能少一页 | 显式算 `page_start` 和 `page_offset`，页数用 `span` |
+| 部分 pin 成功不清理 | 直接返回错误 | 已 pin 的页泄漏 | 先 unpin 已成功的那部分 |
+| SG 建表漏 `page_offset` | `sg_alloc_table_from_pages(..., 0, bytes, ...)` | 第一页从页首开始搬，数据整体错位 | 传 `page_offset` 和 `bytes`，首尾页用部分长度 |
+| 用 `page_to_phys()` 取设备地址 | `page_to_phys(pages[i])` | IOMMU 下地址错误 | 用 `dma_map_sgtable()` 后的 `sg_dma_address()` |
+| D2H 不加写权限、不标脏 | `FOLL_WRITE` 和 `unpin_user_pages()` 都省掉 | 设备写只读页或 COW 页，CPU 可能看不到结果 | D2H 带 `FOLL_WRITE`，完成后 `unpin_user_pages_dirty_lock(..., true)` |
+| DMA 方向写反 | H2D 用 `DMA_FROM_DEVICE` | 缓存/IOMMU 方向错误 | H2D `DMA_TO_DEVICE`，D2H `DMA_FROM_DEVICE` |
+| 释放顺序随意 | 先 `sg_free_table()` 再 `unmap` | DMA 访问已释放的 SG 或页 | `unmap → free SG → unpin → put BO` |
+| 映射失败不区分状态 | 直接 `sg_free_table()` 或 `unmap` | 未映射也 unmap，或资源泄漏 | `mapped` / `sgt_ready` 标志 + 幂等释放 |
+| 不持有 BO 引用 | 只记 `bo->offset` | 完成前 VRAM 被 `gen_pool` 复用 | `gpgpu_bo_lookup()` 持有，完成后 `put` |
+| 完成前就 unmap | DMA 还在跑就释放 | use-after-free | `terminal_seqno <= completed` 或 reset 停止设备后再释放 |
+| 用 `for_each_sgtable_sg` 取 DMA 地址 | 遍历 `orig_nents` | 拿到 page 而不是 DMA 地址 | 用 `for_each_sgtable_dma_sg` 遍历 `nents` |
+| 把 `npages` 当描述符数 | 用 `npages` 预留 ring 槽位 | 预留数和实际写入数不一致，可能半提交 | 两遍合并相邻 DMA 段，`needed = DMA 段数 + FENCE` |
+| doorbell 顺序错误 | 先写 BAR4，或没挂 `pending_jobs` / 没 `dma_wmb()` | 设备读到旧描述符，或快速完成 IRQ 找不到 job | 写 descriptor → 挂 `pending_jobs` → `dma_wmb()` → 写 BAR4 |
+
+一段能背下来的面试回答：
+
+> 用户态地址不能直接给设备。先 `access_ok` 校验，再从 `user_ptr & PAGE_MASK` 开始 pin `ceil((bytes + offset_in_page(user_ptr)) / PAGE_SIZE)` 页；然后用 `sg_alloc_table_from_pages()` 带上 `page_offset` 和 `bytes` 组 SG，`dma_map_sgtable()` 得到 `sg_dma_address`。H2D 用 `DMA_TO_DEVICE`，D2H 用 `DMA_FROM_DEVICE` 并带 `FOLL_WRITE`、unpin 时标脏。发布时先写 descriptor、挂 `pending_jobs`，`dma_wmb()` 之后再写 BAR4 doorbell；完成后严格逆序 `unmap → free SG → unpin → put BO`。
+
+**为什么容易错：** 用户缓冲区通常不是页对齐的，`bytes` 和 `npages` 不是一回事；`page_offset` 既影响 pin 的起始页，也影响首尾 SG 的长度。测试里故意用 `source + 3`、`result + 5`（相对 `malloc` 基址）和 8192 字节，就是为了让传输跨 3 页，逼出“少 pin 一页”或“SG 偏移错位”的 bug，见 [gpgpu-2b-test.c:135](../../gpgpu-kmd/tests/gpgpu-2b-test.c#L135)。另外，发布顺序不能反：doorbell 是 MMIO 写，必须排在 descriptor 和 `dma_wmb()` 之后。
+
+[阶段 2 地址与 DMA 详解](../01-学习指南/01-阶段2-KMD与UMD/30-阶段2-KMD内存与DMA地址详解.md#bo-alloc) · [DMA 建表与描述符匹配](../01-学习指南/01-阶段2-KMD与UMD/31-阶段2-KMD-DMA建表与Ring描述符匹配详解.md) · [阶段 2 调用链](../01-学习指南/01-阶段2-KMD与UMD/13-阶段2-KMD架构与函数调用详解.md#5-跟一次-memcpy-走完整条链) · [ring 初始化](../../gpgpu-kmd/gpgpu_queue.c#L95) · [DMA 提交](../../gpgpu-kmd/gpgpu_dma.c#L102) · [BO 分配](../../gpgpu-kmd/gpgpu_bo.c#L114)

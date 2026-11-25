@@ -8,6 +8,11 @@
 
 #include "linux/gpgpu.h"
 
+/*
+ * main - 打开 /dev/gpgpu0 并调用 GET_INFO。
+ * ioctl() 把请求结构体交给内核；驱动校验 size/uapi_version 后回填能力字段。
+ * 这是最短的驱动活性检查，不依赖 BO、mmap、DMA 或 UMD。
+ */
 int main(void)
 {
 	/* GET_INFO 是最短的驱动活性检查，不依赖 BO、mmap、DMA 或 UMD。 */

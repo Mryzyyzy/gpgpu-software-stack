@@ -50,7 +50,7 @@ flowchart TB
 
 | 测试源码 | 执行环境 | 测试要回答的问题 |
 | --- | --- | --- |
-| [`gpgpu-smoke.c`](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L496) | Guest，accel 或 legacy | 应用能否用公开 API 搬数据、算出正确结果，并按 job ID 等待？ |
+| [`gpgpu-smoke.c`](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L807) | Guest，accel 或 legacy | 应用能否用公开 API 搬数据、算出正确结果，并按 job ID 等待？ |
 | [`gpgpu-completion-test.c`](../../../gpgpu-runtime/tests/gpgpu-completion-test.c#L86) | 宿主机 | 等待预算用完与设备报超时，分别该保留还是回收完成 fd？ |
 | [`gpgpu-bind-failure-test.c`](../../../gpgpu-runtime/tests/gpgpu-bind-failure-test.c#L36) | 宿主机 | 映射提交前被拒绝与提交后 fence 报错，是否得到不同的可重试状态？ |
 | [`gpgpu-fd-pressure-test.c`](../../../gpgpu-runtime/tests/gpgpu-fd-pressure-test.c#L15) | Guest，accel | 真实耗尽 fd 之后，原 context 是否停止接受新分配，重新打开能否恢复？ |
@@ -77,16 +77,16 @@ gpgpuOpen
 
 | 子测试 | 怎样安排输入与提交 | 怎样判定通过 |
 | --- | --- | --- |
-| [`run_reverse_wait()`](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L123) | 同一 8 KiB BO 的偏移 `0`、`4096` 各提交一次 H2D，使用不同数据模式。先等第二个 job，再等第一个。 | 两次 Wait 都成功，分别下载后 `memcmp()` 都一致。legacy 必须缓存先被 FIFO REAP 的结果，accel 必须保留前序任务的完结状态供后续 Wait。 |
-| [`run_vector_add()`](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L170) | 建立 kernel、args、A/B/C 五个 BO。上传代码、参数和两路输入，用 `0x07` 绑定前三个地址槽，启动 `2 × 64` 个逻辑线程处理 97 项。线程超出范围时提前跳到 `ebreak`。 | 下载 C，逐项比较 97 个 FP32 位模式与 CPU 的 `A[i]+B[i]`。这一题检查数值和尾部调度，下一题还会专门检查尾部写入。 |
-| [`run_relu()`](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L253) | 输入含正值、负值和 `-0.0f`，按 `3 × 32` 个线程处理 67 项。输出连同额外 5 项全部先写 `0xdeadbeef`。 | 有效区逐项等于 CPU 参考，负零按规则得到正零。5 个哨兵保持原值，能发现越界写；有效区的非零哨兵还能发现本应写 `0` 的线程漏写。 |
-| [`run_gemm()`](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L318) | `8` 个 block 与每 block `8` 个线程枚举矩阵行列。每项输出在 kernel 中循环做浮点乘加。 | 下载 `8 × 8` 结果，与 CPU 三重循环的 64 项结果逐位比较。 |
-| [`run_concurrent()`](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L405) | accel 下让两个 pthread 共用设备、kernel 和原始 args BO，但把参数里的输出地址绑定到不同 BO。排队下载两份结果与原始参数，再调用 `gpgpuDeviceSynchronize()`。 | 两个输出都等于 `0x12345678`，原始参数一字节也没被改。Synchronize 完成 CPU 写回后，仍能逆序 `Wait` 逐笔领取结果。这验证并发调用的参数和完成隔离，未测设备是否同时执行两个 kernel。 |
-| [`run_timeout_reset()`](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L454) | legacy 下上传 `jal x0, 0` 自循环，把设备执行预算设成 `max_cycles=64`。用 `UINT64_MAX` 等设备给出终态。 | 必须收到 `GPGPU_STATUS_TIMEOUT`，随后 `gpgpuReset()` 成功，再跑向量加法且结果再次正确。这里的超时由设备产生。 |
+| [`run_reverse_wait()`](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L159) | 同一 8 KiB BO 的偏移 `0`、`4096` 各提交一次 H2D，使用不同数据模式。先等第二个 job，再等第一个。 | 两次 Wait 都成功，分别下载后 `memcmp()` 都一致。legacy 必须缓存先被 FIFO REAP 的结果，accel 必须保留前序任务的完结状态供后续 Wait。 |
+| [`run_vector_add()`](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L221) | 建立 kernel、args、A/B/C 五个 BO。上传代码、参数和两路输入，用 `0x07` 绑定前三个地址槽，启动 `2 × 64` 个逻辑线程处理 97 项。线程超出范围时提前跳到 `ebreak`。 | 下载 C，逐项比较 97 个 FP32 位模式与 CPU 的 `A[i]+B[i]`。这一题检查数值和尾部调度，下一题还会专门检查尾部写入。 |
+| [`run_relu()`](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L345) | 输入含正值、负值和 `-0.0f`，按 `3 × 32` 个线程处理 67 项。输出连同额外 5 项全部先写 `0xdeadbeef`。 | 有效区逐项等于 CPU 参考，负零按规则得到正零。5 个哨兵保持原值，能发现越界写；有效区的非零哨兵还能发现本应写 `0` 的线程漏写。 |
+| [`run_gemm()`](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L468) | `8` 个 block 与每 block `8` 个线程枚举矩阵行列。每项输出在 kernel 中循环做浮点乘加。 | 下载 `8 × 8` 结果，与 CPU 三重循环的 64 项结果逐位比较。 |
+| [`run_concurrent()`](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L632) | accel 下让两个 pthread 共用设备、kernel 和原始 args BO，但把参数里的输出地址绑定到不同 BO。排队下载两份结果与原始参数，再调用 `gpgpuDeviceSynchronize()`。 | 两个输出都等于 `0x12345678`，原始参数一字节也没被改。Synchronize 完成 CPU 写回后，仍能逆序 `Wait` 逐笔领取结果。这验证并发调用的参数和完成隔离，未测设备是否同时执行两个 kernel。 |
+| [`run_timeout_reset()`](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L737) | legacy 下上传 `jal x0, 0` 自循环，把设备执行预算设成 `max_cycles=64`。用 `UINT64_MAX` 等设备给出终态。 | 必须收到 `GPGPU_STATUS_TIMEOUT`，随后 `gpgpuReset()` 成功，再跑向量加法且结果再次正确。这里的超时由设备产生。 |
 
-跟向量加法时，可以先只看 `upload_wait()`、`launch_wait()`、`download_wait()`，再跳到 UMD 看 `transfer()` 怎样在 accel 里使用 staging BO。最后一次 D2H 的 Wait 很重要，GPU 搬到 staging 以后，还要由 UMD 把字节写回 CPU 数组。 [上传和下载辅助函数](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L101) · [UMD transfer](../../../gpgpu-runtime/gpgpu_runtime.c#L442) · [D2H 收尾](../../../gpgpu-runtime/gpgpu_runtime.c#L345)
+跟向量加法时，可以先只看 `upload_wait()`、`launch_wait()`、`download_wait()`，再跳到 UMD 看 `transfer()` 怎样在 accel 里使用 staging BO。最后一次 D2H 的 Wait 很重要，GPU 搬到 staging 以后，还要由 UMD 把字节写回 CPU 数组。 [上传和下载辅助函数](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L135) · [UMD transfer](../../../gpgpu-runtime/gpgpu_runtime.c#L442) · [D2H 收尾](../../../gpgpu-runtime/gpgpu_runtime.c#L345)
 
-`--bench` 进入单独的算子计时分支。每个算子预热 3 次、输出 21 条 `OPBENCH,算子,样本号,墙钟纳秒,进程CPU纳秒`，三个算子共 63 条。每次仍跑 CPU 参考和校验，墙钟包含分配、上传、提交、等候、下载、对照与释放。这个模式跳过逆序 Wait、并发和复位测试。普通模式成功时最后一行是 `阶段 3E accel smoke 通过…` 或 `阶段 2D UMD smoke 通过…`。 [主函数和 benchmark 分支](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L496)
+`--bench` 进入单独的算子计时分支。每个算子预热 3 次、输出 21 条 `OPBENCH,算子,样本号,墙钟纳秒,进程CPU纳秒`，三个算子共 63 条。每次仍跑 CPU 参考和校验，墙钟包含分配、上传、提交、等候、下载、对照与释放。这个模式跳过逆序 Wait、并发和复位测试。普通模式成功时最后一行是 `阶段 3E accel smoke 通过…` 或 `阶段 2D UMD smoke 通过…`。 [主函数和 benchmark 分支](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L807)
 
 ## 3. completion、bind 和真实 fd 耗尽
 

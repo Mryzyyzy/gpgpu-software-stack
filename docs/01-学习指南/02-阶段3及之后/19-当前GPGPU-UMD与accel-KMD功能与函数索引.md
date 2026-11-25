@@ -126,7 +126,7 @@ job_free → gpgpu_userptr_finish → 撤掉设备可达性 → 归还页资源
 | 确认能力、ABI 和 accel 节点 | [`gpgpu-query.c`](../../../gpgpu-accel/tests/gpgpu-query.c) 与 [`gpgpu-uapi-layout.c`](../../../gpgpu-accel/tests/gpgpu-uapi-layout.c)。 |
 | GEM、SYSTEM mmap、PRIME、配额 | [`gpgpu-bo-test.c`](../../../gpgpu-accel/tests/gpgpu-bo-test.c)。同时对照导入后的共享对象和 file 私有 handle。 |
 | GPUVA、映射权限、COPY 和 context 隔离 | [`gpgpu-vm-test.c`](../../../gpgpu-accel/tests/gpgpu-vm-test.c) 与 [3E Guest 验收](../../../gpgpu-accel/scripts/guest阶段3E验收.sh)。 |
-| UMD 端到端和逆序等待 | [`gpgpu-smoke.c`](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L496)。accel 分支跑 vector-add、ReLU、GEMM 和并发。 |
+| UMD 端到端和逆序等待 | [`gpgpu-smoke.c`](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L807)。accel 分支跑 vector-add、ReLU、GEMM 和并发。 |
 | timeout、完成 fd 生命周期、解绑 | [`gpgpu-lifecycle-test.c`](../../../gpgpu-accel/tests/gpgpu-lifecycle-test.c)、[`gpgpu-fd-pressure-test.c`](../../../gpgpu-runtime/tests/gpgpu-fd-pressure-test.c) 与 [3F Guest 验收](../../../gpgpu-accel/scripts/guest阶段3F验收.sh)。 |
 | userptr 登记、REPLAY、撤销 | [`gpgpu-userptr-test.c`](../../../gpgpu-accel/tests/gpgpu-userptr-test.c)、[`gpgpu-userptr-fault-test.c`](../../../gpgpu-accel/tests/gpgpu-userptr-fault-test.c)、[`gpgpu-userptr-race-test.c`](../../../gpgpu-accel/tests/gpgpu-userptr-race-test.c)。 |
 | PRIVATE、批量迁移、managed 计算 | [`gpgpu-private-test.c`](../../../gpgpu-accel/tests/gpgpu-private-test.c)、[`gpgpu-migrate-test.c`](../../../gpgpu-accel/tests/gpgpu-migrate-test.c)、[`gpgpu-managed-test.c`](../../../gpgpu-runtime/tests/gpgpu-managed-test.c) 与 [4B56 Guest 验收](../../../gpgpu-accel/scripts/guest阶段4B56验收.sh)。 |

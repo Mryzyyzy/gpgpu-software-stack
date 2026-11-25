@@ -17,6 +17,11 @@
 #include "gpgpu_drv.h"
 #include "gpgpu_trace.h"
 
+/*
+ * gpgpu_read_completed_seqno - 稳定读取 64 位完成序号。
+ * 设备把它拆成 HI/LO 两个 32 位寄存器，驱动按 高-低-高 读取；两次高半相同
+ * 才说明低半属于同一个快照，否则重试。readl() 每次都是一次真实 MMIO 读。
+ */
 static u64 gpgpu_read_completed_seqno(struct gpgpu_device *gdev)
 {
 	u32 hi_before, lo, hi_after;
@@ -31,7 +36,7 @@ static u64 gpgpu_read_completed_seqno(struct gpgpu_device *gdev)
 	return ((u64)hi_after << 32) | lo;
 }
 
-/* 调用者持有 ring.lock；从设备读取完成边界并同步软件影子状态。 */
+/* gpgpu_queue_refresh_locked - 读设备 HEAD/完成序号，更新软件影子；调用者持 ring.lock。 */
 static void gpgpu_queue_refresh_locked(struct gpgpu_device *gdev)
 {
 	struct gpgpu_ring *ring = &gdev->ring;
@@ -43,7 +48,12 @@ static void gpgpu_queue_refresh_locked(struct gpgpu_device *gdev)
 		ring->completed_seqno = completed;
 }
 
-/* 将驱动已经分配的 coherent ring 告诉设备。 */
+/*
+ * gpgpu_queue_program_locked - 把 coherent ring 的 DMA 地址和参数写给设备。
+ * 顺序遵循设备 ABI：先 RESET 清旧状态，再写 context/base/size/timeout，
+ * 最后 ENABLE。writel() 是 32 位 MMIO 写；读 QUEUE_STATUS 确认设备接受配置。
+ * 成功后软件影子 head/tail/seqno 全部归零，seqno 从 1 重新开始。
+ */
 static int gpgpu_queue_program_locked(struct gpgpu_device *gdev)
 {
 	struct gpgpu_ring *ring = &gdev->ring;
@@ -76,6 +86,12 @@ static int gpgpu_queue_program_locked(struct gpgpu_device *gdev)
 	return 0;
 }
 
+/*
+ * gpgpu_queue_init - 分配并配置 descriptor ring。
+ * dma_alloc_coherent() 同时返回 CPU 指针 ring->cpu 和设备 DMA 地址 ring->dma，
+ * 适合 CPU 写、设备异步读的长期共享内存；CPU 一致性由 DMA API 保证。
+ * mutex/completion/waitqueue 分别保护 ring、IRQ 短等待和 ring 空间等待。
+ */
 int gpgpu_queue_init(struct gpgpu_device *gdev)
 {
 	struct gpgpu_ring *ring = &gdev->ring;
@@ -110,6 +126,11 @@ err_free_ring:
 	return ret;
 }
 
+/*
+ * gpgpu_queue_fini - 停队列并释放 coherent ring。
+ * 必须先 STOP/RESET 让设备停止读取，再 dma_free_coherent()，否则设备可能
+ * 继续 DMA 到已经归还的内存。
+ */
 void gpgpu_queue_fini(struct gpgpu_device *gdev)
 {
 	struct gpgpu_ring *ring = &gdev->ring;
@@ -125,7 +146,7 @@ void gpgpu_queue_fini(struct gpgpu_device *gdev)
 	ring->cpu = NULL;
 }
 
-/* error recovery 使用：重置设备 queue，并以既有 coherent DMA 地址重新配置。 */
+/* gpgpu_queue_reset - 复位后复用原 coherent 内存，重新编程设备 queue。 */
 int gpgpu_queue_reset(struct gpgpu_device *gdev)
 {
 	struct gpgpu_ring *ring = &gdev->ring;
@@ -142,6 +163,11 @@ int gpgpu_queue_reset(struct gpgpu_device *gdev)
 	return ret;
 }
 
+/*
+ * gpgpu_queue_handle_irq - IRQ 线程侧刷新队列进度。
+ * complete_all() 唤醒等待 IRQ 的短等待者（允许多个），wake_up_all() 唤醒
+ * 等待 ring 空位的提交者。IRQ 可能早于序号更新到达，所以唤醒者仍会轮询确认。
+ */
 void gpgpu_queue_handle_irq(struct gpgpu_device *gdev)
 {
 	struct gpgpu_ring *ring = &gdev->ring;
@@ -156,7 +182,11 @@ void gpgpu_queue_handle_irq(struct gpgpu_device *gdev)
 	wake_up_all(&ring->space_wq);
 }
 
-/* ring.lock 已持有，且调用者保证至少存在一个空闲槽位。 */
+/*
+ * gpgpu_queue_append_locked - 在 ring 尾部写入一条描述符头并分配 seqno。
+ * 调用者必须持有 ring.lock 且已保证有空槽。tail_shadow 是单调计数器，
+ * 数组下标用 tail & mask 得到；memset() 先清零，保证 reserved/payload 合规。
+ */
 static u64 gpgpu_queue_append_locked(struct gpgpu_device *gdev, u8 opcode)
 {
 	struct gpgpu_ring *ring = &gdev->ring;
@@ -174,7 +204,11 @@ static u64 gpgpu_queue_append_locked(struct gpgpu_device *gdev, u8 opcode)
 	return seqno;
 }
 
-/* 等待目标序号完成；中断用于低延迟唤醒，轮询保证中断丢失时仍能恢复。 */
+/*
+ * gpgpu_queue_wait_seqno - 等待设备完成序号达到 target。
+ * 每轮先主动读寄存器；不够则 reinit_completion() 后最多等 20 ms。
+ * 这样 IRQ 只是低延迟唤醒，丢中断时轮询仍能恢复；总超时返回 -ETIMEDOUT。
+ */
 static int gpgpu_queue_wait_seqno(struct gpgpu_device *gdev, u64 target)
 {
 	struct gpgpu_ring *ring = &gdev->ring;
@@ -205,9 +239,10 @@ static int gpgpu_queue_wait_seqno(struct gpgpu_device *gdev, u64 target)
 }
 
 /*
- * 等到一整个用户 job 所需的槽位都空出后再取得 ring.lock。这样不会把半个
- * SG job 写入 ring；等待期间不持有 submit_lock 以外的对象锁，IRQ/reset 可继续
- * 推进 head。设备长期无进展时由上层获得 -ETIMEDOUT 并走既有恢复路径。
+ * gpgpu_queue_lock_space - 等到整笔 job 需要的槽位全部空出，并取得 ring.lock。
+ * 注意：成功返回时持有 ring->lock，调用者写完描述符后负责 unlock。
+ * 先整单预留，避免“前半个 job 已写入、后半个没空间”的半提交。
+ * 单笔超过 ring 容量直接返回 -E2BIG；总等待超时返回 -ETIMEDOUT。
  */
 static int gpgpu_queue_lock_space(struct gpgpu_device *gdev, u32 needed)
 {
@@ -238,7 +273,12 @@ static int gpgpu_queue_lock_space(struct gpgpu_device *gdev, u32 needed)
 	}
 }
 
-/* 2A 的可重复硬件自检：NOP -> FENCE -> VRAM 内部 DMA。 */
+/*
+ * gpgpu_queue_probe_selftest - probe 阶段的可重复硬件自检。
+ * 在保留区写模式值，提交 NOP → FENCE → VRAM 内部 DMA，再用
+ * gpgpu_queue_wait_seqno() 等完成并回读校验。
+ * dma_wmb() 是 DMA 写内存屏障：保证描述符先于 doorbell 对设备可见。
+ */
 int gpgpu_queue_probe_selftest(struct gpgpu_device *gdev)
 {
 	struct gpgpu_ring *ring = &gdev->ring;
@@ -296,6 +336,11 @@ int gpgpu_queue_probe_selftest(struct gpgpu_device *gdev)
 	return 0;
 }
 
+/*
+ * gpgpu_queue_append_dma_locked - 写一条 DMA 描述符。
+ * 按 h2d 决定 src/dst：一端是 SYSTEM DMA 地址，另一端是 VRAM 偏移；
+ * 地址空间字节 0 表示 SYSTEM、1 表示 VRAM。put_unaligned_le*() 负责小端编码。
+ */
 static u64 gpgpu_queue_append_dma_locked(struct gpgpu_device *gdev,
 					 dma_addr_t system, u64 vram,
 					 u32 length, bool h2d)
@@ -320,6 +365,13 @@ static u64 gpgpu_queue_append_dma_locked(struct gpgpu_device *gdev,
 	return seqno;
 }
 
+/*
+ * gpgpu_queue_submit_dma_job - 把一笔 DMA job 展开成描述符并发布。
+ * 两遍扫描 SG：第一遍合并相邻 DMA 地址、算出整单 needed；第二遍才写 ring。
+ * for_each_sgtable_dma_sg() 遍历的是 dma_map_sgtable() 之后的 DMA 段。
+ * 发布顺序：写描述符 → 挂 pending_jobs → dma_wmb() → 写 BAR4 doorbell。
+ * 成功返回时 job 已可被 IRQ 完成路径看见；ring.lock 由本函数释放。
+ */
 int gpgpu_queue_submit_dma_job(struct gpgpu_job *job)
 {
 	struct gpgpu_device *gdev = job->gdev;
@@ -401,6 +453,11 @@ int gpgpu_queue_submit_dma_job(struct gpgpu_job *job)
 	return 0;
 }
 
+/*
+ * gpgpu_queue_submit_compute_job - 写一条 COMPUTE 描述符并敲门铃。
+ * 该描述符自身就是终态边界，terminal_seqno 即它的 seqno。
+ * payload 里放 kernel/args 的 VRAM 偏移、grid/block、args_size 和 max_cycles。
+ */
 int gpgpu_queue_submit_compute_job(struct gpgpu_job *job, const u16 grid[3],
 				   const u16 block[3], u32 max_cycles)
 {

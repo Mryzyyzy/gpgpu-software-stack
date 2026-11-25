@@ -21,6 +21,20 @@
 #include "gpgpu_hw.h"
 #include "include/uapi/linux/gpgpu.h"
 
+/*
+ * 对象总览（详见 docs/01-学习指南/.../13-阶段2-KMD架构与函数调用详解.md 第 2 节）：
+ *
+ *   gpgpu_device  一台 PCI 设备：BAR、ring、VRAM 池、IRQ、复位状态和统计；
+ *   gpgpu_file    一次独立 open：本 fd 私有的 BO/token/job 表和完成 FIFO；
+ *   gpgpu_bo      BAR2 内一段 VRAM 区间：offset/size + kref；
+ *   gpgpu_job     一笔异步请求：资源、首尾 seqno、status 和两个链表节点。
+ *
+ * 锁顺序（同时持有多把锁时按此顺序，避免死锁）：
+ *   lifecycle_lock -> submit_lock -> ring.lock -> pending_lock -> object_lock
+ * 其中 object_lock 是每个 file 独立的，持有时不应等待硬件完成。
+ * IRQ 顶半部不得获取 mutex，复杂工作放到线程化下半部。
+ */
+
 enum gpgpu_state {
 	GPGPU_STATE_PROBING,  /* probe 尚未完成，不能 open 或提交。 */
 	GPGPU_STATE_ONLINE,   /* BAR、IRQ、ring 都已就绪，允许用户请求。 */
@@ -151,12 +165,14 @@ struct gpgpu_device {
 	struct dentry *debugfs_root;
 };
 
+/* gpgpu_readl - 读 BAR0 中一个 32 位寄存器；offset 是 BAR0 内字节偏移。 */
 static inline u32 gpgpu_readl(struct gpgpu_device *gdev, u32 offset)
 {
 	/* readl() 表达这是 __iomem MMIO，并提供架构要求的访问顺序。 */
 	return readl(gdev->bar0 + offset);
 }
 
+/* gpgpu_writel - 向 BAR0 中一个 32 位寄存器写入 value。 */
 static inline void gpgpu_writel(struct gpgpu_device *gdev, u32 offset,
 				 u32 value)
 {
@@ -164,6 +180,7 @@ static inline void gpgpu_writel(struct gpgpu_device *gdev, u32 offset,
 	writel(value, gdev->bar0 + offset);
 }
 
+/* ---- queue：coherent ring、描述符发布和完成进度 ---- */
 int gpgpu_queue_init(struct gpgpu_device *gdev);
 void gpgpu_queue_fini(struct gpgpu_device *gdev);
 int gpgpu_queue_reset(struct gpgpu_device *gdev);
@@ -173,6 +190,7 @@ int gpgpu_queue_submit_dma_job(struct gpgpu_job *job);
 int gpgpu_queue_submit_compute_job(struct gpgpu_job *job, const u16 grid[3],
 				   const u16 block[3], u32 max_cycles);
 
+/* ---- irq：三路 MSI-X 的注册、释放与复位调度 ---- */
 int gpgpu_irq_init(struct gpgpu_device *gdev);
 void gpgpu_irq_fini(struct gpgpu_device *gdev);
 void gpgpu_device_get(struct gpgpu_device *gdev);
@@ -180,6 +198,7 @@ void gpgpu_device_put(struct gpgpu_device *gdev);
 void gpgpu_schedule_reset(struct gpgpu_device *gdev, s32 status);
 int gpgpu_device_reset(struct gpgpu_device *gdev, s32 status, u64 *generation);
 
+/* ---- bo：VRAM 区间、handle/token、mmap 和引用计数 ---- */
 int gpgpu_bo_init(struct gpgpu_device *gdev);
 void gpgpu_bo_fini(struct gpgpu_device *gdev);
 void gpgpu_bo_get(struct gpgpu_bo *bo);
@@ -191,8 +210,10 @@ struct gpgpu_bo *gpgpu_bo_lookup(struct gpgpu_file *gfile, u32 handle);
 void gpgpu_bo_close_file(struct gpgpu_file *gfile);
 int gpgpu_bo_mmap(struct gpgpu_file *gfile, struct vm_area_struct *vma);
 
+/* ---- dma/compute：用户页 DMA、COMPUTE、job 生命周期 ---- */
 int gpgpu_dma_submit(struct gpgpu_file *gfile, u32 direction, u32 handle,
 		     u64 bo_offset, u64 user_ptr, u64 bytes, u64 *job_id);
+/* 历史声明：当前没有实现或调用；统一完成路径是 gpgpu_job_complete()。 */
 void gpgpu_dma_complete(struct gpgpu_device *gdev);
 void gpgpu_abort_all_jobs(struct gpgpu_device *gdev, s32 status);
 int gpgpu_compute_submit(struct gpgpu_file *gfile, u32 kernel_handle,
@@ -209,6 +230,7 @@ int gpgpu_job_register(struct gpgpu_job *job);
 void gpgpu_job_discard(struct gpgpu_job *job);
 bool gpgpu_file_jobs_done(struct gpgpu_file *gfile);
 
+/* ---- debugfs：只读观测节点，不参与正常提交/恢复 ---- */
 int gpgpu_debugfs_init(struct gpgpu_device *gdev);
 void gpgpu_debugfs_fini(struct gpgpu_device *gdev);
 

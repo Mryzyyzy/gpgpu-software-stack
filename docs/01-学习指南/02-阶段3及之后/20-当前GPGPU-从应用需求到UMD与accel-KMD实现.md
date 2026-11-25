@@ -107,13 +107,13 @@ sequenceDiagram
     U-->>A: CPU 写回应用输出 C
 ```
 
-现有 vector-add 测试分配代码 BO、参数 BO、输入 A/B 和输出 C，向设备上传代码、参数和 A/B。它用两个 block、每个 64 个线程处理 97 个元素，kernel 自己检查尾部范围。下面按应用动作读，第一次可以先跳过 RV32 指令编码。 [测试代码](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L170)
+现有 vector-add 测试分配代码 BO、参数 BO、输入 A/B 和输出 C，向设备上传代码、参数和 A/B。它用两个 block、每个 64 个线程处理 97 个元素，kernel 自己检查尾部范围。下面按应用动作读，第一次可以先跳过 RV32 指令编码。 [测试代码](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L221)
 
 1. **先分配。** `gpgpuMalloc()` 调 `buffer_new()`。普通 buffer 上限 64 MiB，逻辑大小和按页取整后的 backing 大小分别记录。驱动创建 BO 后，UMD 还要 `bind_one()`，等 MAP fence 成功才把 buffer 交给应用。KMD 的 `gpgpu_vm_batch_build()` 用 BO 的设备地址填两级页表。 [UMD 分配](../../../gpgpu-runtime/gpgpu_runtime.c#L251) · [KMD 建表](../../../gpgpu-accel/gpgpu_vm.c#L350)
 2. **上传代码和输入。** `transfer()` 用独占 SYSTEM BO 作为 staging。UMD 先 `CPU_PREP`，把应用源字节复制进去，`CPU_FINI` 后发 GPUVA COPY。H2D 返回时源字节已拍快照，设备 COPY 仍可能在执行。测试用 `upload_wait()` 确认数据到位再继续。 [传输实现](../../../gpgpu-runtime/gpgpu_runtime.c#L442) · [KMD COPY](../../../gpgpu-accel/gpgpu_sched.c#L1491)
 3. **准备参数并启动。** `gpgpuLaunchKernel()` 先用 COPY 取参数 BO 的最新 64 B。原参数 BO 可能刚被别的 GPU 任务写过，直接使用 CPU 影子会拿到旧数据。随后只在独占副本里把被 mask 选中的槽换成 A/B/C 的 GPUVA，再 `SUBMIT`；若八个值本来在 CPU，可用 `gpgpuLaunchValues()`，从 CPU 直接填快照。 [两种 launch 实现](../../../gpgpu-runtime/gpgpu_runtime.c#L506) · [KMD SUBMIT](../../../gpgpu-accel/gpgpu_sched.c#L1386)
 4. **设备开始执行。** KMD 在 `gpgpu_job_publish()` 中准备显式、VM 顺序和 BO reservation 依赖。等到 scheduler 回调 `gpgpu_run_job()` 才安装或复用页表根，把命令写入 coherent ring，执行写屏障并敲 BAR4 doorbell。 [提交依赖](../../../gpgpu-accel/gpgpu_sched.c#L891) · [真正下发](../../../gpgpu-accel/gpgpu_sched.c#L506)
-5. **等结果可以给 CPU 用。** `gpgpuWait()` 通过 `finish_job()` 收尾。有 D2H 时，设备先把 C 搬到 SYSTEM staging，再由 UMD 通过 `CPU_PREP/FINI` 向应用目标做 CPU memcpy。应用目标要保持有效到成功 Wait 或 Synchronize，再做 CPU reference 比较。 [等待和写回](../../../gpgpu-runtime/gpgpu_runtime.c#L345) · [逐元素比对](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L237)
+5. **等结果可以给 CPU 用。** `gpgpuWait()` 通过 `finish_job()` 收尾。有 D2H 时，设备先把 C 搬到 SYSTEM staging，再由 UMD 通过 `CPU_PREP/FINI` 向应用目标做 CPU memcpy。应用目标要保持有效到成功 Wait 或 Synchronize，再做 CPU reference 比较。 [等待和写回](../../../gpgpu-runtime/gpgpu_runtime.c#L345) · [逐元素比对](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L316)
 
 ### 普通、共享与 managed 的数据路径
 
@@ -153,7 +153,7 @@ SYSTEM 用户页与 PRIVATE 都受访问权限和寿命约束。普通 GEM 共�
 2. **scheduler 的 finished fence**。DRM 用它判断调度任务的终态，任务可能已执行，也可能因依赖失败或代次失效而结束。
 3. **对外 done fence**。`gpgpu_job_free()` 先收尾 managed 短租期，再 signal 独立 done fence。它可被外部持有。UMD 用自己的 sync_file 等它，普通 D2H 还要做最后的 CPU 写回。 [KMD 完成和回收](../../../gpgpu-accel/gpgpu_sched.c#L658) · [UMD 等待](../../../gpgpu-runtime/gpgpu_runtime.c#L611)
 
-同一个 UMD device 先发 A 再发 B，先 `Wait(B)` 时会把排在 B 前的 CPU 收尾也做掉。B 的记录被消费，A 的结果仍在，可供后续 `Wait(A)` 取走。`DeviceSynchronize()` 也会逐个收尾，但各 job 状态保留。CPU 通过该 UMD 写回完成后，才能使用 D2H 目标。 [任务收尾](../../../gpgpu-runtime/gpgpu_runtime.c#L345) · [逆序等待测试](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L123)
+同一个 UMD device 先发 A 再发 B，先 `Wait(B)` 时会把排在 B 前的 CPU 收尾也做掉。B 的记录被消费，A 的结果仍在，可供后续 `Wait(A)` 取走。`DeviceSynchronize()` 也会逐个收尾，但各 job 状态保留。CPU 通过该 UMD 写回完成后，才能使用 D2H 目标。 [任务收尾](../../../gpgpu-runtime/gpgpu_runtime.c#L345) · [逆序等待测试](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L159)
 
 ### 3.2 失败发生在哪个时刻
 

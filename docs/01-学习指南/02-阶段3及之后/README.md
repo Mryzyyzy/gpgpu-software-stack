@@ -8,10 +8,11 @@
 
 ## 1. 当前 DRM/accel 与 UMD
 
-当前驱动入口是 `/dev/accel/accel0`（只有一个 accel 设备时通常为这个编号）。带着阶段 2 的经验，重点看谁管理 BO、谁管理 GPUVA、谁调度任务、谁通知完成。
+当前驱动入口是 `/dev/accel/accel0`（只有一个 accel 设备时通常为这个编号）。带着阶段 2 的经验，重点看谁管理 BO、谁管理 GPUVA、谁调度任务、谁通知完成。如果刚读完阶段 2，先看 [28 的继承/替换表](28-从阶段2到阶段3-KMD继承与新增.md)，再进入 26 和 08。
 
 | 文件编号 | 文档 | 这一步学什么 |
 | --- | --- | --- |
+| 28 | [从阶段 2 到阶段 3 KMD：继承、改写与新增](28-从阶段2到阶段3-KMD继承与新增.md) | 先看阶段 2 的哪些对象、函数和 ABI 被保留、替换或新增，再进入 DRM 细节。 |
 | 26 | [DRM 入门与 GPGPU KMD 详解](26-DRM入门与GPGPU-KMD详解.md) | 先理解 DRM/accel、GEM、PRIME、GPUVM、scheduler 和 fence 各管什么。 |
 | 20 | [当前 GPGPU 从应用需求到 UMD 与 accel KMD 实现](20-当前GPGPU-从应用需求到UMD与accel-KMD实现.md) | 沿一个应用操作看 API、ioctl 和设备动作怎么对上。 |
 | 08 | [GPGPU accel 架构与函数调用详解](08-GPGPU-accel架构与函数调用详解.md) | 看当前内核驱动怎样绑定 PCI、管对象、提交任务，以及处理完成和错误。 |

@@ -12,6 +12,13 @@
 #include "include/uapi/linux/gpgpu.h"
 #include "gpgpu_trace.h"
 
+/*
+ * gpgpu_job_release_resources - 归还一个 job 占用的执行资源（幂等）。
+ * 清理顺序与申请顺序相反：dma_unmap_sgtable() 撤销设备 DMA 映射 →
+ * sg_free_table() 释放 SG 表 → unpin_user_pages[_dirty_lock]() 解除页固定
+ * （D2H 要标脏）→ kvfree() 释放页指针数组 → gpgpu_bo_put() 归还 BO 引用。
+ * job 正常完成、reset abort、提交失败回滚和 REAP 都走这一个函数。
+ */
 static void gpgpu_job_release_resources(struct gpgpu_job *job)
 {
 	/* 清理顺序与申请顺序相反：先 unmap，再释放 SG，最后 unpin 用户页和 BO。 */
@@ -50,6 +57,7 @@ static void gpgpu_job_release_resources(struct gpgpu_job *job)
 	}
 }
 
+/* gpgpu_job_discard - 释放执行资源后 kfree job 本身；失败提交和 REAP 共用。 */
 void gpgpu_job_discard(struct gpgpu_job *job)
 {
 	/* 失败提交或 REAP 都从这里销毁 job 软件对象。 */
@@ -57,6 +65,11 @@ void gpgpu_job_discard(struct gpgpu_job *job)
 	kfree(job);
 }
 
+/*
+ * gpgpu_job_register - 给 job 分配本 file 的 job_id 并登记到 xarray。
+ * ida_alloc_min() 发号，xa_store() 建立 job_id → job 映射；
+ * 必须先登记再敲门铃，否则极快完成的 IRQ 会找不到对应的软件对象。
+ */
 int gpgpu_job_register(struct gpgpu_job *job)
 {
 	struct gpgpu_file *gfile = job->gfile;
@@ -78,6 +91,14 @@ int gpgpu_job_register(struct gpgpu_job *job)
 	return ret;
 }
 
+/*
+ * gpgpu_dma_submit - 准备并提交一笔 H2D/D2H 用户页 DMA。
+ * 关键 API：access_ok() 先粗查用户地址范围；u64_to_user_ptr() 把 UAPI 的
+ * u64 转成用户指针；check_add_overflow() 防 offset+bytes 溢出；
+ * kvmalloc_array() 分配页指针数组；pin_user_pages_fast() 短期固定用户页；
+ * sg_alloc_table_from_pages() 把页组成 SG 表；dma_map_sgtable() 得到设备
+ * 可用的 DMA 地址。任何一步失败都按已取得的资源反向清理。
+ */
 int gpgpu_dma_submit(struct gpgpu_file *gfile, u32 direction, u32 handle,
 		     u64 bo_offset, u64 user_ptr, u64 bytes, u64 *job_id)
 {
@@ -183,6 +204,12 @@ out_put_bo:
 	return ret;
 }
 
+/*
+ * gpgpu_compute_submit - 校验并提交一次 COMPUTE。
+ * kernel/args/绑定 BO 都按当前 file 的 handle 查找并持有引用；地址参数槽由
+ * memcpy_toio() 就地改写成 VRAM 偏移（memcpy_toio 是写 MMIO/设备窗口的接口）。
+ * 注意：这会改写 args BO，复用同一参数块前必须等上一次 COMPUTE 结束。
+ */
 int gpgpu_compute_submit(struct gpgpu_file *gfile, u32 kernel_handle,
 			u32 args_handle, u64 kernel_offset, u64 args_offset,
 			u32 args_size, const u16 grid[3], const u16 block[3],
@@ -288,6 +315,13 @@ out_discard:
 	return ret;
 }
 
+/*
+ * gpgpu_job_complete - 把已完成边界的 job 批量收尾。
+ * 读取 completed_seqno 后，在 pending_lock 下用 list_move_tail() 把
+ * terminal_seqno <= completed 的 job 移到临时链表，缩小锁区间；随后逐个
+ * 释放执行资源、写 job->status、挂入所属 file 的 completed FIFO 并唤醒等待者。
+ * job 此时不能 kfree：WAIT/poll/REAP 还要读取结果。
+ */
 void gpgpu_job_complete(struct gpgpu_device *gdev)
 {
 	LIST_HEAD(done);
@@ -321,7 +355,11 @@ void gpgpu_job_complete(struct gpgpu_device *gdev)
 	}
 }
 
-/* reset/remove 的共同终态路径：任何类型 job 都必须在这里释放异步资源。 */
+/*
+ * gpgpu_abort_all_jobs - reset/remove 的共同终态路径。
+ * list_splice_init() 一次性把设备在途链表搬空，再逐个释放执行资源、
+ * 标记错误 status 并送入各 file 的完成 FIFO，唤醒等待者。
+ */
 void gpgpu_abort_all_jobs(struct gpgpu_device *gdev, s32 status)
 {
 	LIST_HEAD(aborted);
@@ -347,7 +385,7 @@ void gpgpu_abort_all_jobs(struct gpgpu_device *gdev, s32 status)
 	}
 }
 
-/* 只判断是否仍有未完成 job；completed FIFO 会由 close 或用户 REAP 消费。 */
+/* gpgpu_file_jobs_done - 判断本 file 是否还有未进入终态的 job。 */
 bool gpgpu_file_jobs_done(struct gpgpu_file *gfile)
 {
 	struct gpgpu_job *job;
@@ -366,6 +404,12 @@ bool gpgpu_file_jobs_done(struct gpgpu_file *gfile)
 	return done;
 }
 
+/*
+ * gpgpu_job_wait - 按 job_id 等待并读取终态，但不销毁 job。
+ * timeout_ns：-1 无限等、0 立即查、正数为纳秒超时。
+ * wait_event_interruptible_timeout() 是可被信号打断的等待；醒来后必须重新
+ * 查表，因为“被唤醒”不等于“目标 job 已完成”（等待的是整个 file 的 FIFO）。
+ */
 int gpgpu_job_wait(struct gpgpu_file *gfile, u64 job_id, s64 timeout_ns,
 		    s32 *status, u64 *terminal_seqno)
 {
@@ -403,6 +447,11 @@ int gpgpu_job_wait(struct gpgpu_file *gfile, u64 job_id, s64 timeout_ns,
 	}
 }
 
+/*
+ * gpgpu_job_reap - 从本 file 的完成 FIFO 取走队首记录。
+ * xa_erase() + ida_free() 使 job_id 可复用，随后 gpgpu_job_discard() 释放
+ * job 元数据。FIFO 为空返回 -EAGAIN。
+ */
 int gpgpu_job_reap(struct gpgpu_file *gfile, u64 *job_id, s32 *status,
 		    u64 *terminal_seqno)
 {

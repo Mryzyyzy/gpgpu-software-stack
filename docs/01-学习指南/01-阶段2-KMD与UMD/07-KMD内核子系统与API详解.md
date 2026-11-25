@@ -13,23 +13,25 @@
 
 ## 目录
 
-- [1. 一张全景图](#1-一张全景图)
-- [2. 本项目使用的内核子系统总表](#2-本项目使用的内核子系统总表)
-- [3. PCI 与 PCIe 驱动模型](#3-pci-与-pcie-驱动模型)
-- [4. DMA 子系统：一致性 ring 与流式用户数据](#4-dma-子系统一致性-ring-与流式用户数据)
-- [5. MMIO、BAR 与内存可见性](#5-mmiobar-与内存可见性)
-- [6. MSI-X、中断上下文与下半部](#6-msi-x中断上下文与下半部)
-- [7. 字符设备、file context 与 UAPI](#7-字符设备file-context-与-uapi)
-- [8. BO、gen_pool、XArray、IDA 与 capability](#8-bogen_poolxarrayida-与-capability)
-- [9. mmap、VMA 与设备内存映射](#9-mmapvma-与设备内存映射)
-- [10. 引用计数与对象生命周期](#10-引用计数与对象生命周期)
-- [11. 并发：mutex、atomic、READ_ONCE、等待队列与 completion](#11-并发mutexatomicread_once等待队列与-completion)
-- [12. command ring、seqno、FENCE 与异步 job](#12-command-ringseqnofence-与异步-job)
-- [13. reset、remove 与错误恢复](#13-resetremove-与错误恢复)
-- [14. debugfs、tracepoint 与可观测性](#14-debugfstracepoint-与可观测性)
-- [15. 本项目未使用但真实驱动常见的 API](#15-本项目未使用但真实驱动常见的-api)
-- [16. 推荐源码阅读顺序与动手实验](#16-推荐源码阅读顺序与动手实验)
-- [17. 常见错误清单](#17-常见错误清单)
+- [1. 一张全景图](#kmd-overview)
+- [2. 本项目使用的内核子系统总表](#kmd-subsystems)
+- [3. PCI 与 PCIe 驱动模型](#kmd-pci)
+- [4. DMA 子系统：一致性 ring 与流式用户数据](#kmd-dma)
+- [5. MMIO、BAR 与内存可见性](#kmd-mmio)
+- [6. MSI-X、中断上下文与下半部](#kmd-irq)
+- [7. 字符设备、file context 与 UAPI](#kmd-uapi)
+- [8. BO、gen_pool、XArray、IDA 与 capability](#kmd-bo)
+- [9. mmap、VMA 与设备内存映射](#kmd-mmap)
+- [10. 引用计数与对象生命周期](#kmd-refcount)
+- [11. 并发：mutex、atomic、READ_ONCE、等待队列与 completion](#kmd-concurrency)
+- [12. command ring、seqno、FENCE 与异步 job](#kmd-command-ring)
+- [13. reset、remove 与错误恢复](#kmd-reset)
+- [14. debugfs、tracepoint 与可观测性](#kmd-debugfs)
+- [15. 本项目未使用但真实驱动常见的 API](#kmd-common-apis)
+- [16. 推荐源码阅读顺序](#kmd-reading)
+- [17. 常见错误清单](#kmd-pitfalls)
+
+<a id="kmd-overview"></a>
 
 ## 1. 一张全景图
 
@@ -76,6 +78,8 @@ gpgpu_dma.c
 | KMD 与设备 | descriptor 是硬件 ABI，字段需要小端序和发布顺序 |
 | CPU 与 DMA | CPU 虚拟地址、物理地址、DMA 地址不是同一个概念 |
 
+<a id="kmd-subsystems"></a>
+
 ## 2. 本项目使用的内核子系统总表
 
 | 子系统 | 本项目的主要 API | 代码位置 | 解决的问题 |
@@ -102,6 +106,8 @@ gpgpu_dma.c
 | 延后执行 | `work_struct`、`schedule_work`、`cancel_work_sync` | `gpgpu_drv.c` | 在可睡眠上下文完成 reset |
 | 调试观测 | debugfs、seq_file、tracepoint | `gpgpu_debugfs.c`、`gpgpu_trace.h` | 低侵入观察内部状态 |
 
+<a id="kmd-pci"></a>
+
 ## 3. PCI 与 PCIe 驱动模型
 
 ### 3.1 `module_pci_driver()`：模块入口不是手写的 `init/exit`
@@ -123,59 +129,11 @@ module_pci_driver(gpgpu_pci_driver);
 注册 `struct pci_driver`。PCI core 枚举到 `1234:1337` 时，以 `id_table` 匹配，
 然后调用 `probe()`；模块卸载、设备热拔出或解绑时调用 `remove()`。
 
-真实驱动的基本规则：
+probe/remove 的基本规则只有两句：probe 只在资源全部就绪后让用户可见；remove 先阻止新用户，再停止异步活动，最后释放资源。本项目的 probe 顺序和逐项调用见 [13 第 3 节](13-阶段2-KMD架构与函数调用详解.md#3-模块加载与设备上线)。
 
-```text
-probe：只在资源全部就绪后让用户可见
-remove：先阻止新用户，再停止异步活动，最后释放资源
-```
+模块由 `obj-m += gpgpu.o` 和 `gpgpu-y := gpgpu_drv.o ...` 链接成一个 `gpgpu.ko`；树外构建命令和产物位置见 [gpgpu-kmd/README.md](../../../gpgpu-kmd/README.md)。`MODULE_DEVICE_TABLE(pci, gpgpu_pci_ids)` 生成 PCI modalias，当前教学 guest 仍用 `insmod` 手动绑定。
 
-#### 树外模块如何进入内核：Kbuild、`obj-m` 与 `gpgpu-y`
-
-`gpgpu-kmd/Makefile` 中：
-
-```make
-obj-m += gpgpu.o
-gpgpu-y := gpgpu_drv.o gpgpu_queue.o gpgpu_irq.o gpgpu_bo.o gpgpu_dma.o \
-           gpgpu_debugfs.o gpgpu_trace.o
-```
-
-这表示最终生成一个名为 `gpgpu.ko` 的模块；它由多个 `.o` 文件链接而成。树外
-模块使用：
-
-```sh
-# KDIR 指向采用 O=build 后的 Linux 输出目录；模块产物集中写入 gpgpu-kmd/build/。
-make -C /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-kmd \
-  KDIR=/home/yzy/work/gpgpu/linux-7.2/build
-```
-
-Kbuild 会复用内核的编译选项、头文件、配置、符号版本和 `modpost` 检查。它产出的
-`.o`、`.cmd`、`gpgpu.mod.c`、`Module.symvers` 都在 `gpgpu-kmd/build/`，是构建中间物，不属于业务源码。
-
-`MODULE_DEVICE_TABLE(pci, gpgpu_pci_ids)` 会为模块生成 PCI modalias 信息。桌面发行
-版可据此由 udev 自动加载匹配模块；当前 Buildroot 教学 guest 直接 `insmod /gpgpu.ko`，
-所以你会手动触发绑定。
-
-本项目的 `probe()` 顺序值得直接背下来：
-
-```text
-设备使能
-  -> DMA 地址掩码
-  -> Bus Master
-  -> BAR 映射
-  -> 读取 ABI/capability
-  -> 创建 VRAM allocator
-  -> 申请 MSI-X
-  -> 创建 command ring
-  -> ring 自检
-  -> misc_register，出现 /dev/gpgpu0
-```
-
-这避免了用户在设备半初始化时就打开设备节点。
-
-`pci_set_drvdata(pdev, gdev)` 与 `pci_get_drvdata(pdev)` 是 PCI core 提供的“把你的
-私有对象挂到设备对象上”的槽位。probe 放入 `gdev`，remove 再取回；它不是引用计数，
-也不自动保证对象有效，因此 remove 最后会清成 `NULL`，对象本身仍由 `kref` 管理。
+`pci_set_drvdata(pdev, gdev)` 与 `pci_get_drvdata(pdev)` 只是把私有对象挂到 `pci_dev` 上的槽位，不是引用计数；remove 最后会清成 `NULL`，对象本身仍由 `kref` 管理。
 
 ### 3.2 `pcim_enable_device()` 与 devres
 
@@ -231,63 +189,23 @@ pci_set_master(pdev);
 发起正常 DMA。QEMU 对此也有模拟：Bus Master 打开后才开启该 PCI 设备的 DMA 地址
 空间。
 
+<a id="kmd-dma"></a>
+
 ## 4. DMA 子系统：一致性 ring 与流式用户数据
 
 DMA 是本项目最值得认真理解的部分。它存在两条完全不同的内存路径。
 
 ### 4.1 先区分四种地址
 
-| 名称 | 谁使用 | 示例 | 能否直接互换 |
-|---|---|---|---|
-| 用户虚拟地址 | 用户进程 | `user_ptr` | 不能直接给设备 |
-| 内核虚拟地址 | CPU 内核代码 | `ring->cpu` | 不能直接给设备 |
-| CPU 物理地址 | CPU/MMU 概念 | 某页的 PFN | 通常不应手工给设备 |
-| DMA 地址 / IOVA | 设备 | `ring->dma`、`sg_dma_address()` | 只能通过 DMA API 获得 |
-
-最常见的严重错误是把 `virt_to_phys()` 得到的值当 DMA 地址。它在简单平台上可能
-“碰巧可用”，但在 IOMMU、内存加密或 bounce buffer 环境下不成立。
+用户 VA、内核 VA、CPU 物理地址、DMA 地址/IOVA 的完整对照和本项目实例见 [30 第 6 节](30-阶段2-KMD内存与DMA地址详解.md#6-地址总表)。这里只记一条：设备只能使用 DMA API 返回的 `dma_addr_t`，不能把 `virt_to_phys()`、`page_to_phys()` 或 `user_ptr` 直接写进 descriptor。
 
 ### 4.2 coherent DMA：命令 ring 为什么用 `dma_alloc_coherent()`
 
-```c
-ring->cpu = dma_alloc_coherent(&pdev->dev, bytes, &ring->dma,
-                               DMA_BIDIRECTIONAL);
-```
+`dma_alloc_coherent()` 同时返回 CPU 虚拟地址 `ring->cpu` 和 DMA 地址 `ring->dma`。coherent 表示缓存一致性由 DMA API/平台处理，驱动不需要每次提交都 `dma_sync_*()`；它适合长期存在、设备反复读取的 ring。
 
-它返回两样东西：
+coherent 不等于不需要顺序控制。发布前仍要 `dma_wmb()`，保证 descriptor 写先于 doorbell 对设备可见；否则设备可能看到新 tail，却读到旧或半写入的 descriptor。
 
-```text
-ring->cpu：CPU 写 descriptor 的内核虚拟地址
-ring->dma：设备读取 descriptor 的 DMA 地址
-```
-
-coherent 的含义是 CPU 与设备看到的数据在缓存一致性方面由平台/DMA API 处理，
-驱动不需要每次提交都显式 `dma_sync_*()`。这很适合长期存在、设备反复读取的 ring。
-
-但 coherent 不等于“不需要顺序控制”。本项目仍然必须：
-
-```c
-/* 先完成 descriptor 的普通内存写，再向设备发布 tail。 */
-dma_wmb();
-writel(ring->tail_shadow, gdev->bar4 + GPGPU_DOORBELL_QUEUE0);
-```
-
-`dma_wmb()` 约束的是“descriptor 写入必须先于 doorbell 对设备可见”。若交换顺序，
-设备可能看到新的 tail，却读到旧 descriptor 或半写入 descriptor。这类 bug 往往
-只在高并发、弱内存序架构或真实设备上出现，最难排查。
-
-注意：`dma_alloc_coherent()` 通常提供适合 DMA 的连续 DMA 地址区间，但不要把它
-简单等同于“永远连续的 CPU 物理页”。在 IOMMU 下，DMA 连续性可以由 IOVA 提供。
-驱动需要依赖 API 的 DMA 语义，而不是猜底层页布局。
-
-释放必须配对：
-
-```c
-dma_free_coherent(&pdev->dev, bytes, ring->cpu, ring->dma);
-```
-
-并且要先停止设备读取 ring。本项目在 `gpgpu_queue_fini()` 中先 STOP/RESET queue，
-再释放 coherent 内存，避免设备 DMA 到已经归还的内存。
+释放用 `dma_free_coherent()`，并且先停止设备读取 ring。本项目在 `gpgpu_queue_fini()` 中先 STOP/RESET queue，再释放内存，避免设备 DMA 到已归还内存。注意 `dma_alloc_coherent()` 保证的是 DMA 地址连续，不是 CPU 物理页连续；IOMMU 下连续性由 IOVA 提供。
 
 ### 4.3 streaming DMA：用户数据为什么不能直接 DMA
 
@@ -297,19 +215,7 @@ dma_free_coherent(&pdev->dev, bytes, ring->cpu, ring->dma);
 2. 缓冲区通常跨多个不连续的物理页；
 3. 用户进程可以在 DMA 未结束前解除映射、修改或退出。
 
-因此 H2D/D2H 采用如下链条：
-
-```text
-user_ptr
-  -> pin_user_pages_fast()
-  -> struct page *[]
-  -> sg_alloc_table_from_pages()
-  -> struct sg_table
-  -> dma_map_sgtable()
-  -> 设备可用的 DMA 段
-```
-
-本项目代码位于 `gpgpu_dma.c:gpgpu_dma_submit()`。
+因此 H2D/D2H 先 `pin_user_pages_fast()` 固定用户页，再用 `sg_alloc_table_from_pages()` 描述跨页缓冲区，最后 `dma_map_sgtable()` 得到设备可用的 DMA 段。完整调用树和地址变化见 [13 第 5 节](13-阶段2-KMD架构与函数调用详解.md#5-跟一次-memcpy-走完整条链) 和 [30 第 7.2 节](30-阶段2-KMD内存与DMA地址详解.md#72-h2d)。
 
 ### 4.4 `pin_user_pages_fast()`：pin 不是普通引用
 
@@ -406,6 +312,8 @@ job->pages = kvmalloc_array(npages, sizeof(*job->pages), GFP_KERNEL);
 IRQ 和 worker。硬中断、持有 spinlock 或其它不可睡眠上下文不能使用它；那类极少数场景
 才考虑 `GFP_ATOMIC`，但 `GFP_ATOMIC` 不是解决内存泄漏或错误锁设计的万能开关。
 
+<a id="kmd-mmio"></a>
+
 ## 5. MMIO、BAR 与内存可见性
 
 ### 5.1 BAR 映射后得到的是 `__iomem`，不是普通指针
@@ -459,6 +367,8 @@ memcpy_toio(gdev->bar2 + offset, &value, sizeof(value));
 
 这是软件读“非原子 64 位硬件寄存器”的常见模式。另一种硬件设计是提供 latch 寄存器、
 read-clear 语义或单次 64 位访问；驱动必须以硬件手册为准。
+
+<a id="kmd-irq"></a>
 
 ## 6. MSI-X、中断上下文与下半部
 
@@ -515,15 +425,9 @@ request_threaded_irq(irq, gpgpu_irq_top, gpgpu_irq_thread,
 
 ### 6.3 中断不是唯一正确性来源
 
-项目在 `gpgpu_queue_wait_seqno()` 中采用：
+`gpgpu_queue_wait_seqno()` 采用“中断快速唤醒 + 定期读 `completed_seqno` 轮询确认”。中断可能丢失、合并、早于寄存器更新被观察到，或被暂时屏蔽；真正的完成事实是 seqno，不是“收到过一次 IRQ”。完整等待路径见 [13 第 7 节](13-阶段2-KMD架构与函数调用详解.md#7-irqwaitpoll-和-reap)。
 
-```text
-中断快速唤醒 + 定期读取 completed_seqno 轮询确认
-```
-
-原因是中断可能丢失、合并、早于寄存器更新被观察到，或被暂时屏蔽。真正的完成事实是
-设备的 completed seqno，不是“收到过一次 IRQ”。这是 GPU、NVMe 和网络驱动都常见的
-思路：中断通知“建议你检查”，状态寄存器/队列指针决定“是否真的完成”。
+<a id="kmd-uapi"></a>
 
 ## 7. 字符设备、file context 与 UAPI
 
@@ -544,17 +448,7 @@ class/device。它帮项目建立 `/dev/gpgpu0`。
 
 ### 7.2 一个 `open()` 对应一个 `gpgpu_file`
 
-`miscdevice` 在进入 `.open` 前会把 `file->private_data` 指向 `miscdevice`。项目从中
-找到 `gpgpu_device`，然后创建新的 `gpgpu_file` 并覆盖 `file->private_data`。
-
-```text
-每个 fd
-  -> 一个 gpgpu_file
-  -> 一套私有 BO handle 表、mmap token 表、job ID 表和完成 FIFO
-```
-
-这不是硬件 context；当前所有 file 仍共享一条硬件 ring。但它已经实现了对象命名空间
-隔离：进程 A 的 handle 7 不等于进程 B 的 handle 7。
+`miscdevice` 进入 `.open` 前把 `file->private_data` 指向 `miscdevice`；驱动用 `container_of()` 找到 `gpgpu_device`，再创建 `gpgpu_file` 覆盖 `file->private_data`。每个 fd 有独立的 BO/token/job 表和完成 FIFO，但仍共享一条硬件 ring。对象关系见 [13 第 2 节](13-阶段2-KMD架构与函数调用详解.md#2-四种对象和三种编号)。
 
 ### 7.3 `file_operations` 是系统调用分发表
 
@@ -601,63 +495,23 @@ copy_from_user
 `struct_size` 协商和 `.compat_ioctl`；当前 v0 故意要求 `size == sizeof(struct)`，
 接口简单但不追求向前兼容。
 
+<a id="kmd-bo"></a>
+
 ## 8. BO、gen_pool、XArray、IDA 与 capability
 
-### 8.1 `gen_pool`：把 VRAM 当成可分配地址区间
+这三个工具的 API 参数、返回值和 BO 创建到回收的完整例子见 [30 第 5 节](30-阶段2-KMD内存与DMA地址详解.md#bo-alloc)。
 
-BAR2 是设备 VRAM 窗口，不是内核普通页。项目读取 VRAM 大小后建立：
+### 8.1 gen_pool、IDA、XArray 各自解决什么
 
-```c
-gdev->vram_pool = gen_pool_create(PAGE_SHIFT, -1);
-gen_pool_add(gdev->vram_pool, GPGPU_VRAM_GUARD_BYTES, usable, -1);
-```
-
-`gen_pool` 是通用地址区间分配器，适合片上 SRAM、设备内存、固定 I/O 窗口等“有地址
-但不是由页分配器管理”的资源。这里分配出来的是 VRAM **offset**，不是 CPU 指针。
-
-项目使用 `gen_pool_best_fit`，优先填补小空洞以降低反复创建/销毁 BO 后的碎片。
-代价是分配路径可能比 first-fit 更复杂；对 64 MiB 教学 VRAM 是合理折中。
-
-### 8.2 为什么 BO 需要 handle 和 mmap token 两套 ID
-
-```text
-handle      用于 ioctl 中引用 BO
-mmap token  用于 mmap 的 vm_pgoff
-```
-
-两者都只在当前 `gpgpu_file` 的表内有效。用户无法通过猜测一个全局 VRAM offset
-直接映射别人的 BO。
-
-这是一种 capability 风格的设计：一个不透明整数只有在持有它的 file context 中才
-有权限。真实 DRM 驱动会进一步引入 GEM handle、全局对象名、dma-buf FD 等多种命名
-空间；当前设计保持“每 fd 私有”的最小安全模型。
-
-### 8.3 XArray 与 IDA：一个存对象，一个发编号
-
-| API | 本质 | 项目用途 |
+| 工具 | 作用 | 本项目用途 |
 |---|---|---|
-| `struct ida` | 分配/回收无符号整数 ID | BO handle、mmap token、job ID |
-| `struct xarray` | key -> pointer 的可扩展映射 | handle -> BO、job ID -> job |
+| `gen_pool` | 通用地址区间分配器 | 在 BAR2 的 VRAM 偏移空间里分配 BO 区间，使用 best-fit |
+| `IDA` | 分配/回收整数 ID | BO handle、mmap token、job ID |
+| `XArray` | 整数下标到指针的映射 | handle → BO、token → BO、job ID → job |
 
-典型操作：
+`gen_pool` 分配出来的是 VRAM **offset**，不是 CPU 指针。handle 和 token 都只在当前 `gpgpu_file` 的表内有效，用户无法猜一个全局 VRAM offset 就映射别人的 BO；这保持了“每 fd 私有”的能力模型。完整 API 参数、best-fit 例子和 BO_CREATE 全过程见 [30 第 5 节](30-阶段2-KMD内存与DMA地址详解.md#bo-alloc)。多步事务仍由 `object_lock` 保护，`xa_store(..., GFP_KERNEL)` 只能出现在可睡眠路径。
 
-```c
-id = ida_alloc_min(&gfile->handles, 1, GFP_KERNEL);
-xa_store(&gfile->bos, id, bo, GFP_KERNEL);
-
-bo = xa_load(&gfile->bos, handle);
-xa_erase(&gfile->bos, handle);
-ida_free(&gfile->handles, handle);
-```
-
-XArray 内部带有自己的同步机制，但项目依然用 `object_lock` 包住多步事务。例如创建
-BO 时必须原子地完成“申请 handle、申请 token、写两个表”；只靠单次 `xa_store()` 不足
-以表达整个对象状态的一致性。
-
-在可睡眠路径中 `xa_store(..., GFP_KERNEL)` 可以分配节点；绝不能把这种调用放进硬
-中断上下文。硬中断只做 `atomic_or`，把复杂对象处理延后到线程化中断。
-
-### 8.4 链表：pending 与 completed 是两种不同顺序
+### 8.2 链表：pending 与 completed 是两种不同顺序
 
 每个 job 有两个 `list_head`：
 
@@ -670,28 +524,13 @@ completed_node  连接在 gfile->completed_jobs，按用户 REAP FIFO 返回
 `list_move_tail()` 将 terminal seqno 已达到的 job 从 pending 批量移到临时列表，再放入
 所属 file 的 completed FIFO，降低持锁时间。
 
+<a id="kmd-mmap"></a>
+
 ## 9. mmap、VMA 与设备内存映射
 
 ### 9.1 `mmap()` 的 `vm_pgoff` 不是物理地址
 
-用户态传入：
-
-```c
-mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, mmap_offset);
-```
-
-内核看到 `vma->vm_pgoff = mmap_offset >> PAGE_SHIFT`。项目把它解释为 file 私有
-token，而不是 PFN：
-
-```text
-vm_pgoff
-  -> mmap_tokens XArray
-  -> BO
-  -> BAR2 base + bo->offset
-  -> remap_pfn_range()
-```
-
-这一步避免用户把任意物理页号塞进 offset 后映射系统内存。
+内核把 `mmap_offset >> PAGE_SHIFT` 解释为 file 私有 token，用它查 `mmap_tokens` 得到 BO，再取 `BAR2 base + bo->offset`。这样用户无法把任意物理页号塞进 offset 映射系统内存。完整路径见 [30 第 7.6 节](30-阶段2-KMD内存与DMA地址详解.md#76-用户-mmap)。
 
 ### 9.2 `remap_pfn_range()`：映射设备 PFN，不是复制数据
 
@@ -723,17 +562,9 @@ vm_flags_set(vma, VM_IO | VM_DONTEXPAND | VM_DONTDUMP);
 
 ### 9.3 VMA 生命周期为什么也要引用 BO
 
-用户即使已经 `BO_DESTROY` 或 `close(fd)`，映射的 VMA 可能仍然存在。于是：
+用户即使已经 `BO_DESTROY` 或 `close(fd)`，映射的 VMA 仍可能存在。`vm_operations_struct.open/close` 负责 VMA 的打开、fork 复制和关闭，让 VMA 自己持有一份 BO 引用；否则用户继续访问时 BO 可能已被重新分配，形成 use-after-free 或信息泄漏。引用计数链条见 [30 第 5.6 节](30-阶段2-KMD内存与DMA地址详解.md#bo-release)。
 
-```text
-创建 BO：handle 表和 token 表分别持有引用
-mmap 成功：VMA 再持有引用
-job 提交：job 也持有引用
-最后一个引用消失：才真正释放 VRAM 区间
-```
-
-`vm_operations_struct.open/close` 处理 VMA 的打开、fork 复制和关闭。没有这些引用，
-用户仍访问映射时 BO 已被重新分配给别人，就是典型 use-after-free / 信息泄漏。
+<a id="kmd-refcount"></a>
 
 ## 10. 引用计数与对象生命周期
 
@@ -774,24 +605,13 @@ mutex 或其它同步。记忆法：
 因此设备状态可以是 `REMOVING/DEAD`，对象却暂时仍留在内存中，供旧 fd 安全地返回
 `-ENODEV`、`EPOLLHUP` 并完成最后清理。
 
+<a id="kmd-concurrency"></a>
+
 ## 11. 并发：mutex、atomic、READ_ONCE、等待队列与 completion
 
-### 11.1 三把 mutex 的职责
+### 11.1 五把 mutex 的职责
 
-| 锁 | 保护什么 | 为什么要分开 |
-|---|---|---|
-| `lifecycle_lock` | 设备状态、reset generation、open/remove 转换 | 状态机必须串行 |
-| `submit_lock` | descriptor 写入、doorbell 与 reset 的互斥 | 防止 reset 清 ring 时仍发布命令 |
-| `object_lock` | 某个 file 的 BO/job/XArray/FIFO | 避免不同 fd 互相阻塞 |
-| `ring.lock` | head/tail/seqno 与 ring 内存 | 多个 submit 和 IRQ 共同访问 |
-| `pending_lock` | 全局 pending job 链表 | 完成/abort 与提交并发 |
-
-这些锁都是 `mutex`，因为它们所在路径会睡眠、会做内存分配或会等待硬件。不能在硬
-中断顶半部持有 mutex，这正是项目把复杂工作放到线程化 IRQ 的原因。
-
-锁顺序尤其重要。当前重要的规则是：reset 先拿 `submit_lock`，阻止新 doorbell；
-ring 提交时在适当时机再拿 `pending_lock` 登记 job。若未来扩展代码需要同时拿多把
-锁，应先写清全局锁顺序，否则两条路径反向加锁会死锁。
+五把锁的分工和“看它时先问什么”见 [13 第 8 节](13-阶段2-KMD架构与函数调用详解.md#8-复位关闭与卸载)。这里只记两个原则：它们都是 mutex，因为路径会睡眠、分配内存或等硬件，不能在硬中断顶半部持有；同时拿多把锁时必须先写清全局锁顺序，否则反向加锁会死锁。reset 先拿 `submit_lock` 阻止新 doorbell，ring 提交随后再拿 `pending_lock` 登记 job。
 
 ### 11.2 `atomic_t/atomic64_t`：小状态与统计，不替代复杂事务
 
@@ -861,34 +681,17 @@ schedule_work(&gdev->reset_work);
 `schedule_work()` 将任务放到内核工作队列线程中。remove/error path 使用
 `cancel_work_sync()`，保证 work 不会在对象释放后继续访问 `gdev`。
 
+<a id="kmd-command-ring"></a>
+
 ## 12. command ring、seqno、FENCE 与异步 job
 
 ### 12.1 ring 的数学模型
 
-ring 有 256 个槽位，`head_shadow` 与 `tail_shadow` 用单调递增计数器表示：
-
-```text
-数组下标 = counter & (entries - 1)
-已使用槽位 = tail - head
-空闲条件 = used + needed <= entries
-```
-
-`entries` 必须是 2 的幂，项目用 `BUILD_BUG_ON()` 在编译期强制检查。采用单调计数器
-而不是只保存回绕后的下标，能区分 empty 和 full，也能简化跨越回绕的已用槽位计算。
+`head_shadow`/`tail_shadow` 用单调递增计数器：数组下标 = `counter & (entries - 1)`，已用槽位 = `tail - head`，空闲条件 = `used + needed <= entries`。单调计数器能区分空和满；`entries` 必须是 2 的幂，项目用 `BUILD_BUG_ON()` 编译期检查。图见 [13 第 5 节](13-阶段2-KMD架构与函数调用详解.md#5-跟一次-memcpy-走完整条链)。
 
 ### 12.2 为什么一个 DMA job 可能有多个 descriptor
 
-用户缓冲区可能对应多个 DMA SG 段，所以一个 DMA job 是：
-
-```text
-DMA desc 0 -> DMA desc 1 -> ... -> DMA desc N -> FENCE
-```
-
-项目先扫描并合并相邻 DMA 地址，再计算 `needed`，然后一次性等到 ring 有足够空间。
-这样不会出现“前半个 job 已写入 ring，后半个没空间”的半提交状态。
-
-这是驱动设计的一个亮点：**先预留完整资源，再发布整笔事务。** 真实队列驱动中，
-命令批次、doorbell 和 fence 也通常要按事务边界设计。
+用户缓冲区可能对应多个 DMA SG 段，所以一个 job 是 `DMA desc 0 ... DMA desc N -> FENCE`。驱动先合并相邻 DMA 地址、算出 `needed`，再一次性等够 ring 空间，避免“前半个 job 已写入、后半个没空间”的半提交。**先预留完整资源，再发布整笔事务**，这是队列驱动的通用做法。细节见 [13 第 5 节](13-阶段2-KMD架构与函数调用详解.md#5-跟一次-memcpy-走完整条链)。
 
 ### 12.3 seqno 与 FENCE
 
@@ -922,6 +725,8 @@ job->terminal_seqno <= completed_seqno
 拆开后，用户可以先 `poll()`，再选择 `WAIT(job_id)` 或连续 `REAP`；close 则能把所有
 已完成 job 统一 REAP。真实 GPU 中类似概念常以 fence、eventfd、sync_file 或 DRM
 timeline 的形式出现。
+
+<a id="kmd-reset"></a>
 
 ## 13. reset、remove 与错误恢复
 
@@ -957,22 +762,9 @@ IOMMU 映射遗留在系统中。
 
 ### 13.3 remove 的顺序为什么不同于普通释放
 
-设备 remove 时，硬件随时可能不再可靠，因此先后关系是：
+设备 remove 时硬件随时可能不可靠，顺序是：先 `state = REMOVING` 阻止新 open/submit，再撤销 `/dev` 和 debugfs，`cancel_work_sync()` 停 reset worker，abort pending job，关闭 IRQ，停止 queue 并释放 ring，最后 `pci_clear_master()` 和放设备引用。完整树见 [13 第 8 节](13-阶段2-KMD架构与函数调用详解.md#8-复位关闭与卸载)。很多 bug 来自“先释放 ring，后来才同步 IRQ/workqueue”，晚到的中断或 work 会访问已释放内存。
 
-```text
-state = REMOVING，阻止新 open/submit
-  -> misc_deregister，移除 /dev 新入口
-  -> 删除 debugfs
-  -> cancel_work_sync，停止 reset worker
-  -> abort pending job
-  -> 关闭设备 IRQ，free IRQ vectors
-  -> 停止 queue，释放 coherent ring
-  -> pci_clear_master
-  -> 放掉设备初始引用
-```
-
-很多驱动 bug 都来自“先释放 ring，后来才同步 IRQ/workqueue”。任何晚到的中断或 work
-一旦访问已释放内存，就是 use-after-free。
+<a id="kmd-debugfs"></a>
 
 ## 14. debugfs、tracepoint 与可观测性
 
@@ -1010,21 +802,9 @@ tracepoint 的优势是可由 ftrace、perf、trace-cmd 等工具按时间顺序
 `pr_debug()` 更低侵入、更容易过滤。项目把它放在提交、完成、DMA map、reset 的边界，
 不把 trace 当成控制逻辑的一部分。
 
-常用 guest 命令：
+挂载、开启事件、过滤和读取 trace 的完整命令见 [16](16-GPGPU-Trace与ftrace调试入门.md#4-在-guest-里抓一笔-dma)。
 
-```sh
-# 挂载 debugfs；若系统已自动挂载，这条命令会失败，可忽略。
-mount -t debugfs none /sys/kernel/debug
-
-# 读取驱动内部统计快照。
-cat /sys/kernel/debug/gpgpu0/stats
-
-# 启用本驱动 tracepoint。
-echo 1 > /sys/kernel/debug/tracing/events/gpgpu/enable
-
-# 运行一个 DMA/COMPUTE 测试后查看事件时间线。
-cat /sys/kernel/debug/tracing/trace
-```
+<a id="kmd-common-apis"></a>
 
 ## 15. 本项目未使用但真实驱动常见的 API
 
@@ -1056,68 +836,13 @@ DMA-BUF：导出为文件描述符，可通过 Unix socket 传递给其他进程
 真实 GPU 驱动若要与显示、视频编解码、AI 加速器互操作，DMA-BUF 往往是关键接口；
 但它会带来 attachment、scatter-gather、cache 同步、fence 和权限管理等更复杂问题。
 
-## 16. 推荐源码阅读顺序与动手实验
+<a id="kmd-reading"></a>
 
-### 16.1 第一次阅读：先建立边界
+## 16. 推荐源码阅读顺序
 
-1. [`include/uapi/linux/gpgpu.h`](../../../gpgpu-kmd/include/uapi/linux/gpgpu.h)：用户能调用什么。
-2. [`gpgpu_drv.h`](../../../gpgpu-kmd/gpgpu_drv.h)：核心对象有哪些字段。
-3. [`gpgpu_drv.c`](../../../gpgpu-kmd/gpgpu_drv.c)：probe、open、ioctl、release、remove。
-4. [`gpgpu_hw.h`](../../../gpgpu-kmd/gpgpu_hw.h)：BAR 和 descriptor 的硬件 ABI。
+第一遍按 [15 第 5 节](15-GPGPU代码阅读入门.md#5-推荐源码阅读路线) 建立分层；第二遍按 [13 第 5 节](13-阶段2-KMD架构与函数调用详解.md#5-跟一次-memcpy-走完整条链) 跟一笔 H2D；第三遍按 [13 第 2、5、7 节](13-阶段2-KMD架构与函数调用详解.md#2-四种对象和三种编号) 和 [30 第 5 节](30-阶段2-KMD内存与DMA地址详解.md#bo-alloc) 整理对象、地址和编号；最后按 [21](21-阶段2-KMD测试逐项详解.md) 跑测试、按 [16](16-GPGPU-Trace与ftrace调试入门.md) 抓 trace。
 
-### 16.2 第二次阅读：顺着一条 H2D DMA 走
-
-```text
-gpgpu_ioctl(GPGPU_IOCTL_MEMCPY)
-  -> gpgpu_dma_submit()
-  -> gpgpu_queue_submit_dma_job()
-  -> gpgpu_irq_top()/gpgpu_irq_thread()
-  -> gpgpu_job_complete()
-  -> gpgpu_job_wait()/gpgpu_job_reap()
-```
-
-阅读时每一步问自己：
-
-```text
-当前 job 谁持有？
-用户页是否已 pin？
-SG 是否已 map？
-descriptor 是否已发布？
-完成后谁负责 unmap/unpin？
-```
-
-### 16.3 第三次阅读：看 BO 和 `mmap`
-
-```text
-gpgpu_bo_create()
-  -> gen_pool 分配 VRAM offset
-  -> IDA 分配 handle/token
-  -> XArray 建立 capability
-  -> gpgpu_bo_mmap()
-  -> remap_pfn_range()
-  -> VMA open/close 引用计数
-```
-
-### 16.4 可直接运行的观察实验
-
-```sh
-# 1. 加载驱动后确认 PCI 绑定、Bus Master 与 MSI-X。
-lspci -k -vv -s 00:04.0
-
-# 2. 观察三条 MSI-X 的名字和中断计数。
-cat /proc/interrupts | grep gpgpu
-
-# 3. 观察 ring、job、BO 与累计统计。
-cat /sys/kernel/debug/gpgpu0/ring
-cat /sys/kernel/debug/gpgpu0/jobs
-cat /sys/kernel/debug/gpgpu0/bos
-cat /sys/kernel/debug/gpgpu0/stats
-
-# 4. 运行 DMA/COMPUTE 回归，再次读取统计，比较 doorbell、descriptor、interrupts。
-/gpgpu-2b-test
-/gpgpu-smoke
-cat /sys/kernel/debug/gpgpu0/stats
-```
+<a id="kmd-pitfalls"></a>
 
 ## 17. 常见错误清单
 
@@ -1136,13 +861,4 @@ cat /sys/kernel/debug/gpgpu0/stats
 
 ## 结语
 
-这个 KMD 的核心不是某一个 API，而是三条工程原则：
-
-```text
-对象要有清晰的所有权和终态释放路径。
-硬件命令要先准备完整，再用 doorbell 一次性发布。
-中断只负责通知，设备状态和 seqno 才决定事实。
-```
-
-把 PCI、DMA、BO、ring 和 IRQ 放在同一张生命周期图里理解，你就能自然推导出大部分
-API 为什么出现在这里，也能更容易阅读真实 GPU、NPU、NVMe 或高性能网卡驱动。
+这个 KMD 的三条工程原则是：对象要有清晰的所有权和终态释放路径；硬件命令要先准备完整，再用 doorbell 一次性发布；中断只负责通知，设备状态和 seqno 才决定事实。把 PCI、DMA、BO、ring 和 IRQ 放在同一张生命周期图里理解，就能推导出大部分 API 为什么存在。

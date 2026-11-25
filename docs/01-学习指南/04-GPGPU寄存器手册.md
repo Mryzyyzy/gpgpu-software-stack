@@ -58,9 +58,9 @@ BAR0 里的 GPGPU 自定义寄存器不是同一套地址。
 <tr><td colspan="2">Status</td><td colspan="2">Command</td><td>04h</td></tr>
 <tr><td colspan="3">Class Code</td><td>Revision ID</td><td>08h</td></tr>
 <tr><td>BIST</td><td>Header Type</td><td>Latency Timer</td><td>Cache Line Size</td><td>0Ch</td></tr>
-<tr><td colspan="4">BAR0：控制寄存器 MMIO 地址（64 位 BAR 占用 BAR0/BAR1）</td><td>10h</td></tr>
+<tr><td colspan="4">BAR0 低 32 位，含控制窗口基地址的低地址位及 BAR 属性</td><td>10h</td></tr>
 <tr><td colspan="4">BAR0 高 32 位（BAR1）</td><td>14h</td></tr>
-<tr><td colspan="4">BAR2：VRAM MMIO 地址（64 位 BAR 占用 BAR2/BAR3）</td><td>18h</td></tr>
+<tr><td colspan="4">BAR2 低 32 位，含 VRAM 窗口基地址的低地址位及 BAR 属性</td><td>18h</td></tr>
 <tr><td colspan="4">BAR2 高 32 位（BAR3）</td><td>1Ch</td></tr>
 <tr><td colspan="4">BAR4：queue doorbell MMIO 地址</td><td>20h</td></tr>
 <tr><td colspan="4">BAR5：未使用</td><td>24h</td></tr>
@@ -76,6 +76,11 @@ BAR0 里的 GPGPU 自定义寄存器不是同一套地址。
 这里的排版与 PCI 规范中的 Type 0 Configuration Space Header 一致。注意图中的
 `00h` 是一行的起始 offset，不是 Vendor ID 只有一个字节；Vendor ID 位于这一行
 的低 16 位，也就是 offset `0x00-0x01`。
+
+**每个偏移都要带上它所属的空间。** 上图的偏移从 PCI 配置空间起点算，
+`GPGPU_REG_*` 的偏移从 BAR0 窗口基址算。PCI 配置空间中 BAR0/BAR1 两个
+32 位槽位共同编码控制窗口的 64 位地址和属性。映射该窗口后，驱动才用
+`gdev->bar0 + offset` 访问 GPGPU 寄存器。 [查看两个空间的同偏移对照](#vram_size_lohi-怎么读)
 
 | 配置空间偏移 | 字段 | 访问 | 功能 |
 |---:|---|---|---|
@@ -264,8 +269,8 @@ lspci -vv -s 00:04.0
 | `0x0408` | `DMA_DST_LO` | legacy DMA 目标地址低半部 |
 | `0x040c` | `DMA_DST_HI` | legacy DMA 目标地址高半部 |
 | `0x0410` | `DMA_SIZE` | legacy DMA 长度 |
-| `0x0414` | `DMA_CTRL` | legacy DMA 控制 |
-| `0x0418` | `DMA_STATUS` | legacy DMA 状态 |
+| `0x0414` | `DMA_CTRL` | legacy DMA 控制值，读写回显 |
+| `0x0418` | `DMA_STATUS` | legacy DMA 状态值，读写回显 |
 | `0x0500` | `QUEUE_CONTEXT_ID` | queue context，当前为 0 |
 | `0x0504` | `QUEUE_BASE_LO` | ring guest DMA 地址低半部 |
 | `0x0508` | `QUEUE_BASE_HI` | ring guest DMA 地址高半部 |
@@ -667,6 +672,22 @@ BAR4 -> doorbell，例如 feb90000
 | `0x0018` | `QUEUE_COUNT` | RO | `1`，当前只有 queue 0 |
 | `0x001c` | `DESC_SIZE` | RO | `64`，每条 descriptor 64 字节 |
 
+### VRAM_SIZE_LO/HI 怎么读
+
+| 字节偏移 | PCI Type 0 配置空间 | BAR0 控制窗口 |
+| --- | --- | --- |
+| `0x0c` | 4 字节这一行从 Cache Line Size 开始，后面是 Latency Timer、Header Type 和 BIST | `VRAM_SIZE_LO`，显存容量的 bit[31:0] |
+| `0x10` | BAR0 的低 32 位槽位，包含控制窗口基地址的低地址位和 BAR 属性 | `VRAM_SIZE_HI`，显存容量的 bit[63:32] |
+
+比如 `lspci` 显示本次启动的 Region 0 基址为 `0xfea00000`，那么两个容量寄存器
+的 Guest 物理地址就是 `0xfea0000c` 和 `0xfea00010`。驱动通过映射后的
+`gdev->bar0` 分别读两个 32 位值，再用 `((u64)hi << 32) | lo` 拼成字节数。
+64 MiB 时，`lo = 0x04000000`，`hi = 0x00000000`。8 GiB 时，`lo = 0x00000000`，
+`hi = 0x00000002`。
+
+BAR2 是用来访问显存内容的窗口。当前 QEMU 设备用同一个 `vram_size` 注册 BAR2 的
+窗口大小，并通过 BAR0 的这对寄存器报告显存容量。
+
 ### 3.1 `DEV_CAPS` 能力位
 
 | 位 | 宏 | 含义 |
@@ -765,8 +786,9 @@ QEMU 配置了 4 个 MSI-X vector，vector 3 目前保留给未来功能。
 
 ## 7. BAR0 legacy DMA 寄存器
 
-这组寄存器描述早期 DMA 控制路径。阶段 1A 的正式软件栈通过 command ring 的
-DMA descriptor 搬运数据，但寄存器仍可用于查看和兼容测试。
+这组寄存器用于早期 BAR0 读写回显。当前 QEMU 把写入值保存在 `s->dma`，
+读取时原样返回。写 `DMA_CTRL.START` 只保存控制值，不会启动传输。
+阶段 0 的 `dma-regs` 测试写入源地址、目的地址和长度，再读回检查。
 
 | 偏移 | 名称 | 访问 | 功能 |
 |---:|---|---|---|
@@ -775,27 +797,30 @@ DMA descriptor 搬运数据，但寄存器仍可用于查看和兼容测试。
 | `0x0408` | `DMA_DST_LO` | RW | 目标地址低 32 位 |
 | `0x040c` | `DMA_DST_HI` | RW | 目标地址高 32 位 |
 | `0x0410` | `DMA_SIZE` | RW | 传输字节数 |
-| `0x0414` | `DMA_CTRL` | RW | 启动、方向和中断控制 |
-| `0x0418` | `DMA_STATUS` | RW | DMA 状态 |
+| `0x0414` | `DMA_CTRL` | RW | 保存 legacy 控制值 |
+| `0x0418` | `DMA_STATUS` | RW | 保存 legacy 状态值 |
 
-### `DMA_CTRL` 位定义
+### `DMA_CTRL` 的历史位编码
 
-| 位 | 宏 | 含义 |
+| 位 | 宏 | 原设计含义 |
 |---:|---|---|
 | 0 | `GPGPU_DMA_START` | 启动 DMA |
 | 1 | `GPGPU_DMA_DIR_TO_VRAM` / `FROM_VRAM` | 0 为主机到 VRAM，1 为 VRAM 到主机 |
 | 2 | `GPGPU_DMA_IRQ_ENABLE` | DMA 完成时允许产生中断 |
 
-### `DMA_STATUS` 位定义
+### `DMA_STATUS` 的历史位编码
 
-| 位 | 宏 | 含义 |
+| 位 | 宏 | 原设计含义 |
 |---:|---|---|
 | 0 | `GPGPU_DMA_BUSY` | DMA 正在执行 |
 | 1 | `GPGPU_DMA_COMPLETE` | DMA 完成 |
 | 2 | `GPGPU_DMA_ERROR` | DMA 出错 |
 
-注意：当前 QEMU 中正式的 H2D、D2H 和 VRAM-to-VRAM 搬运由 command ring 的
-`GPGPU_CMD_DMA` 执行；不要把这组 legacy 寄存器和 ring descriptor 混为一谈。
+阶段 2 KMD 把 DMA 的源地址、目的地址和长度填入 Guest RAM 里的 `GPGPU_CMD_DMA`
+描述符，然后写 BAR4 门铃。QEMU 从 ring 取出该描述符并执行，其中
+`GPGPU_DMA_PAYLOAD_SRC = 0x00` 是描述符 `payload` 内的字节偏移。
+`GPGPU_REG_DMA_SRC_LO = 0x0400` 是 BAR0 内的字节偏移。驱动通过中断和
+`COMPLETED_SEQ_LO/HI` 确认任务完成。 [DMA payload 格式](../02-接口协议/01-gpgpu-abi-v1.md#dma-payload)
 
 ## 8. BAR0 command queue 寄存器
 
@@ -870,7 +895,7 @@ ring 中每个 descriptor 固定 64 字节：
 | 3 | `FENCE` | 标记一组命令的完成边界 |
 | 4 | `VM_BIND` | 当前未实现，返回 unsupported |
 
-descriptor 的公共字段：
+以下偏移从整条 64 字节 descriptor 的第一个字节算起。
 
 | 字节偏移 | 字段 | 说明 |
 |---:|---|---|
@@ -883,6 +908,27 @@ descriptor 的公共字段：
 | `0x0c` | `reserved1` | 必须为 0 |
 | `0x10` | `seqno` | 严格递增的完成序号 |
 | `0x18` | `payload` | 40 字节命令专用数据 |
+
+#### 怎么从头文件对照 payload 表
+
+阶段 2 的 `gpgpu_hw.h` 和下表都用十六进制标记 payload 字段起点。
+换算到整条描述符时，在 payload 偏移上加 `0x18`（24 字节的通用头部）。
+[阶段 2 硬件头文件](../../gpgpu-kmd/gpgpu_hw.h)
+
+| 头文件中的宏 | 从 `payload[0]` 算 | 从描述符开头算 | 放在这里的值 |
+| --- | --- | --- | --- |
+| `GPGPU_COMPUTE_KERNEL_ADDR` | `0x00` | `0x18` 到 `0x1f` | kernel 代码的 64 位 VRAM 偏移 |
+| `GPGPU_COMPUTE_GRID_X` | `0x10` | `0x28` 到 `0x29` | `grid.x`，16 位 |
+| `GPGPU_COMPUTE_BLOCK_Z` | `0x1a` | `0x32` 到 `0x33` | `block.z`，16 位 |
+| `GPGPU_DMA_PAYLOAD_SRC_SPACE` | `0x14` | `0x2c` | 源地址所属的空间编号，8 位 |
+
+比如 `GPGPU_COMPUTE_KERNEL_ADDR = 0x00` 是写入位置。驱动从 `payload[0]`
+开始写入 8 字节，里面可以存 kernel 在显存中的偏移 `0x2000`。GPU 先看
+`opcode`，再按 COMPUTE 或 DMA 的格式解释这 40 字节。 [COMPUTE 字段表](../02-接口协议/01-gpgpu-abi-v1.md#compute-payload) · [DMA 字段表](../02-接口协议/01-gpgpu-abi-v1.md#dma-payload)
+
+`shared_mem_size` 从 `payload[28]`（`0x1c`）开始，占 4 字节。QEMU ABI
+为它留了位置并要求该值为 0。阶段 2 驱动构造命令时先清零整条描述符，
+随后保留这 4 字节的零值，所以驱动头文件里没有这个字段的偏移宏。
 
 ## 9. BAR0 SIMT 上下文寄存器
 

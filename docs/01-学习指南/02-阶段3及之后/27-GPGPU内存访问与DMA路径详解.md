@@ -70,13 +70,13 @@ Guest 用户态在 accel fd 上 mmap VRAM BO
 
 `mmap()` 的 offset 是用来定位对象的 GEM fake offset。实际插入 CPU 页表时，驱动才计算 `BAR2 Guest 物理基址 + bo->node.start + BO 内页偏移`。`pgprot_writecombine()` 设置的是 **CPU VMA** 的映射属性，适合顺序写。驱动访问 VRAM BO 的 CPU PREP/FINI 分支分别使用 `rmb()`、`wmb()`。BAR2 在 QEMU 中仍由 `MemoryRegionOps` 回调实现，所以 Guest 设置 WC 只能说明建立了该 CPU 映射语义，真实 PCIe 的事务合并、PAT/MTRR 和 ARM MAIR 行为要另有平台证据。 [GEM mmap 入口](../../../gpgpu-accel/gpgpu_gem.c#L621) · [WC 和 PFN](../../../gpgpu-accel/gpgpu_gem.c#L468) · [CPU 交接](../../../gpgpu-accel/gpgpu_gem.c#L765) · [QEMU BAR2 回调](../../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.c#L1301)
 
-阶段 2 的 `gpgpu_bo_mmap()` 使用 file 私有 mmap token 查 BO，再用 `remap_pfn_range()` 直接映射 BO 所在 BAR2 PFN。新驱动用 GEM offset 和 VMA fault 逐页建立，两代的目标都指向同一类设备窗口。容量实验线还用 `vram_size` 在 QEMU **启动时**决定 BAR2 的大小，可通过大显存 storage/view 按需映射 GPUVA。这里的启动参数与 PCIe Resizable BAR capability 是不同接口。 [旧 KMD mmap](../../../gpgpu-kmd/gpgpu_bo.c#L190) · [显存容量协议](../../02-接口协议/06-gpgpu-vram-v1.md)
+阶段 2 的 `gpgpu_bo_mmap()` 使用 file 私有 mmap token 查 BO，再用 `remap_pfn_range()` 直接映射 BO 所在 BAR2 PFN。新驱动用 GEM offset 和 VMA fault 逐页建立，两代的目标都指向同一类设备窗口。容量实验线还用 `vram_size` 在 QEMU **启动时**决定 BAR2 的大小，可通过大显存 storage/view 按需映射 GPUVA。这里的启动参数与 PCIe Resizable BAR capability 是不同接口。 [旧 KMD mmap](../../../gpgpu-kmd/gpgpu_bo.c#L250) · [显存容量协议](../../02-接口协议/06-gpgpu-vram-v1.md)
 
 ## 3. 显式搬运与设备 COPY
 
 ### 3.1 阶段 2 直接 pin 用户页并发 v1 DMA
 
-`/dev/gpgpu0` 的 `MEMCPY` 同时接收 `user_ptr`、VRAM `handle`、BO 内偏移和长度。`gpgpu_dma_submit()` 计算覆盖的页面并用 `pin_user_pages_fast()` 保活，D2H 的设备写入要求相应的可写页。随后 `sg_alloc_table_from_pages()` 描述原始页，`dma_map_sgtable(&pdev->dev, ...)` 为这块 PCI 设备取得 DMA 段。DMA 地址来自 `sg_dma_address()`，BO 侧使用内部 VRAM 偏移。 [阶段 2 DMA 提交](../../../gpgpu-kmd/gpgpu_dma.c#L81)
+`/dev/gpgpu0` 的 `MEMCPY` 同时接收 `user_ptr`、VRAM `handle`、BO 内偏移和长度。`gpgpu_dma_submit()` 计算覆盖的页面并用 `pin_user_pages_fast()` 保活，D2H 的设备写入要求相应的可写页。随后 `sg_alloc_table_from_pages()` 描述原始页，`dma_map_sgtable(&pdev->dev, ...)` 为这块 PCI 设备取得 DMA 段。DMA 地址来自 `sg_dma_address()`，BO 侧使用内部 VRAM 偏移。 [阶段 2 DMA 提交](../../../gpgpu-kmd/gpgpu_dma.c#L102)
 
 ```text
 MEMCPY ioctl
@@ -93,7 +93,7 @@ MEMCPY ioctl
   → 设备到达终态，KMD unmap → SG free → unpin → put BO
 ```
 
-队列先扫一遍计算合并后的描述符数，再扫一遍填 ring，确保同一 job 的描述符能整批放下。最终 `sgt.nents` 和原始 `orig_nents` 概念不同。KMD 遍历的是已映射 DMA 段，`dma_unmap_sgtable()` 由 API 处理匹配的原始项数。此路径省去了 UMD 到 staging BO 的那一次 CPU memcpy。QEMU 设备内部会用固定 4 KiB 宿主临时缓冲模拟 RAM ↔ VRAM 复制。阶段 1 的 v1 设备 `DMA` 还支持同设备 VRAM → VRAM 的 `memmove()`，v1 `SYSTEM → SYSTEM` 返回不支持，阶段 2 的 `MEMCPY` UAPI 主路径是 H2D/D2H。 [合并和下发](../../../gpgpu-kmd/gpgpu_queue.c#L323) · [释放 DMA 资源](../../../gpgpu-kmd/gpgpu_dma.c#L15) · [QEMU v1 DMA](../../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.c#L141)
+队列先扫一遍计算合并后的描述符数，再扫一遍填 ring，确保同一 job 的描述符能整批放下。最终 `sgt.nents` 和原始 `orig_nents` 概念不同。KMD 遍历的是已映射 DMA 段，`dma_unmap_sgtable()` 由 API 处理匹配的原始项数。此路径省去了 UMD 到 staging BO 的那一次 CPU memcpy。QEMU 设备内部会用固定 4 KiB 宿主临时缓冲模拟 RAM ↔ VRAM 复制。阶段 1 的 v1 设备 `DMA` 还支持同设备 VRAM → VRAM 的 `memmove()`，v1 `SYSTEM → SYSTEM` 返回不支持，阶段 2 的 `MEMCPY` UAPI 主路径是 H2D/D2H。 [合并和下发](../../../gpgpu-kmd/gpgpu_queue.c#L375) · [释放 DMA 资源](../../../gpgpu-kmd/gpgpu_dma.c#L22) · [QEMU v1 DMA](../../../../qemu-camp-2026-exper-Mryzyyzy/hw/gpgpu/gpgpu.c#L141)
 
 ### 3.2 当前 UMD 用 SYSTEM staging 和正式 GPUVA COPY
 

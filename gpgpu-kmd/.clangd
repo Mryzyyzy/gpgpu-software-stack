@@ -11,3 +11,13 @@ CompileFlags:
     - -mindirect-branch-register
     - -fno-allow-store-data-races
     - -fconserve-stack
+
+---
+If:
+  PathMatch: tests/.*\.c
+CompileFlags:
+  # tests 下是用户态程序。用 clangd 的默认编译命令查找 libc 头文件，
+  # 再按 tests/Makefile 加上项目的 UAPI 头文件目录。
+  CompilationDatabase: None
+  Add:
+    - -I../include/uapi

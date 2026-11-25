@@ -71,16 +71,16 @@ cat trace
 
 | 驱动调用 | 触发位置 | 读输出时怎么看 |
 | --- | --- | --- |
-| `trace_gpgpu_submit(job_id, first_seqno, terminal_seqno, descriptors)` | `gpgpu_queue_submit_dma_job()` 和 `gpgpu_queue_submit_compute_job()` 写完 BAR4 doorbell 后。 | `first` 和 `terminal` 是这个 job 的首尾描述符序号。此版本的 DMA job 通常是若干 DMA 描述符加 1 条 FENCE，COMPUTE job 是 1 条 COMPUTE 描述符。 [提交源码](../../../gpgpu-kmd/gpgpu_queue.c#L383) |
-| `trace_gpgpu_dma_map(bytes, pages, mapped_segments, descriptors)` | `gpgpu_dma_submit()` 在映射成功且队列发布成功后。 | `pages` 是固定的用户页数量，`sg` 是 DMA API 映射后的段数，`desc` 是驱动进一步合并相邻 DMA 地址后生成的 DMA 命令数，表尾 FENCE 另算。因为代码先发布队列再打这条事件，所以 **trace 上常看到 submit 在 dma_map 前面**。实际 DMA 映射在发布之前就完成了。 [DMA 提交源码](../../../gpgpu-kmd/gpgpu_dma.c#L149) |
-| `trace_gpgpu_complete(job_id, status, latency_ns)` | `gpgpu_job_complete()` 成功收尾，或 `gpgpu_abort_all_jobs()` 把在途任务记为失败。 | `status=0` 成功，负值是 Linux errno。`latency_ns` 从驱动准备敲 doorbell 前计时，到驱动处理终态且释放本次 DMA 等资源后取差，包含 Guest 和设备侧等待。 [完成源码](../../../gpgpu-kmd/gpgpu_dma.c#L291) |
-| `trace_gpgpu_reset(reason, generation)` | `gpgpu_finish_reset()` 处理完本轮设备级复位。 | `reason` 是本轮复位原因，`generation` 只在队列成功重建后递增。复位后描述符序号从 1 重新起步。 [复位源码](../../../gpgpu-kmd/gpgpu_drv.c#L63) |
+| `trace_gpgpu_submit(job_id, first_seqno, terminal_seqno, descriptors)` | `gpgpu_queue_submit_dma_job()` 和 `gpgpu_queue_submit_compute_job()` 写完 BAR4 doorbell 后。 | `first` 和 `terminal` 是这个 job 的首尾描述符序号。此版本的 DMA job 通常是若干 DMA 描述符加 1 条 FENCE，COMPUTE job 是 1 条 COMPUTE 描述符。 [提交源码](../../../gpgpu-kmd/gpgpu_queue.c#L448) |
+| `trace_gpgpu_dma_map(bytes, pages, mapped_segments, descriptors)` | `gpgpu_dma_submit()` 在映射成功且队列发布成功后。 | `pages` 是固定的用户页数量，`sg` 是 DMA API 映射后的段数，`desc` 是驱动进一步合并相邻 DMA 地址后生成的 DMA 命令数，表尾 FENCE 另算。因为代码先发布队列再打这条事件，所以 **trace 上常看到 submit 在 dma_map 前面**。实际 DMA 映射在发布之前就完成了。 [DMA 提交源码](../../../gpgpu-kmd/gpgpu_dma.c#L188) |
+| `trace_gpgpu_complete(job_id, status, latency_ns)` | `gpgpu_job_complete()` 成功收尾，或 `gpgpu_abort_all_jobs()` 把在途任务记为失败。 | `status=0` 成功，负值是 Linux errno。`latency_ns` 从驱动准备敲 doorbell 前计时，到驱动处理终态且释放本次 DMA 等资源后取差，包含 Guest 和设备侧等待。 [完成源码](../../../gpgpu-kmd/gpgpu_dma.c#L325) |
+| `trace_gpgpu_reset(reason, generation)` | `gpgpu_finish_reset()` 处理完本轮设备级复位。 | `reason` 是本轮复位原因，`generation` 只在队列成功重建后递增。复位后描述符序号从 1 重新起步。 [复位源码](../../../gpgpu-kmd/gpgpu_drv.c#L106) |
 
-`job_id` 是每次打开设备的 fd 私有编号，回收后可复用。`gpgpu_complete` 也可能打印在 IRQ 线程或复位工作线程名下。第一轮实验只跑一个测试进程，用事件时间和命令序号辅助关联。 [任务编号分配](../../../gpgpu-kmd/gpgpu_dma.c#L60) · [IRQ 线程入口](../../../gpgpu-kmd/gpgpu_irq.c#L30)
+`job_id` 是每次打开设备的 fd 私有编号，回收后可复用。`gpgpu_complete` 也可能打印在 IRQ 线程或复位工作线程名下。第一轮实验只跑一个测试进程，用事件时间和命令序号辅助关联。 [任务编号分配](../../../gpgpu-kmd/gpgpu_dma.c#L73) · [IRQ 线程入口](../../../gpgpu-kmd/gpgpu_irq.c#L41)
 
 ## 4. 在 Guest 里抓一笔 DMA
 
-在 **QEMU 内的 Buildroot 串口，以 root 登录后**执行。根盘里的测试程序位于 `/`，所以用 `/gpgpu-terminal-test`，从 debugfs 目录也能启动。下面新建一个 trace 实例，用它自己的缓冲区和事件开关做实验。 [阶段 2 启动方法](../02-GPGPU环境版本与启动速查.md#阶段-012-的基础环境) · [单 DMA 测试](../../../gpgpu-kmd/tests/gpgpu-terminal-test.c#L44)
+在 **QEMU 内的 Buildroot 串口，以 root 登录后**执行。根盘里的测试程序位于 `/`，所以用 `/gpgpu-terminal-test`，从 debugfs 目录也能启动。下面新建一个 trace 实例，用它自己的缓冲区和事件开关做实验。 [阶段 2 启动方法](../02-GPGPU环境版本与启动速查.md#阶段-012-的基础环境) · [单 DMA 测试](../../../gpgpu-kmd/tests/gpgpu-terminal-test.c#L55)
 
 ```sh
 # 确保阶段 2 设备节点已经出现。已加载模块时跳过 insmod。
@@ -132,7 +132,7 @@ irq/29-gpgpu-dm-126 [000] ..... 4.342199: gpgpu_complete: job=1 status=0 latency
 gpgpu-terminal--135 [000] ..... 4.342829: gpgpu_dma_map: bytes=4096 pages=0 sg=2 desc=2
 ```
 
-同一个 `job=1` 已经成功完成，3 条描述符对应 2 条 DMA 命令和 1 条 FENCE。本例的 `/gpgpu-terminal-test` 还用 debugfs 验证了提交、完成、doorbell 和中断计数各增加 1。注意这里 `gpgpu_complete` 比 `gpgpu_dma_map` 先出现。QEMU 执行很快，Guest IRQ 线程已经归还 DMA 资源，释放函数把 `job->npages` 清成了 0，提交线程之后才读取该字段打点。所以这版 `dma_map` 的 `pages`、`sg` 只能辅助观察，尤其不能用 `pages=0` 判断驱动没有固定过用户页。 [DMA 资源释放](../../../gpgpu-kmd/gpgpu_dma.c#L15) · [DMA 打点位置](../../../gpgpu-kmd/gpgpu_dma.c#L149)
+同一个 `job=1` 已经成功完成，3 条描述符对应 2 条 DMA 命令和 1 条 FENCE。本例的 `/gpgpu-terminal-test` 还用 debugfs 验证了提交、完成、doorbell 和中断计数各增加 1。注意这里 `gpgpu_complete` 比 `gpgpu_dma_map` 先出现。QEMU 执行很快，Guest IRQ 线程已经归还 DMA 资源，释放函数把 `job->npages` 清成了 0，提交线程之后才读取该字段打点。所以这版 `dma_map` 的 `pages`、`sg` 只能辅助观察，尤其不能用 `pages=0` 判断驱动没有固定过用户页。 [DMA 资源释放](../../../gpgpu-kmd/gpgpu_dma.c#L22) · [DMA 打点位置](../../../gpgpu-kmd/gpgpu_dma.c#L188)
 
 要实时看，用另一个 Guest 终端运行 `cat /sys/kernel/tracing/instances/gpgpu-stage2/trace_pipe`。它会阻塞等待更新，读过的记录会被消费。保存本轮结果时，通常先停止记录，再用 `cat "$T/trace" > /tmp/gpgpu-stage2.trace`。
 
@@ -166,7 +166,7 @@ cat /sys/kernel/debug/gpgpu0/jobs
 grep '^resets:' /sys/kernel/debug/gpgpu0/stats
 ```
 
-从干净启动的 Guest 试跑，`gpgpu_complete` 给出 `status=-110`（`-ETIMEDOUT`），随后 `gpgpu_reset` 给出 `reason=-110 generation=1`。smoke 还会发一次显式 RESET 请求。如果自动复位已结束，该请求可能再做一次复位，实测会多出一条 `reason=-5 generation=2`，`last_error` 最后显示 `-5`。这时看前面的 `-110` 找超时原因，用无过滤的 `gpgpu_complete status=0` 或 smoke 的通过结果验证后续任务已恢复。 [smoke 的复位请求](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L454) · [RESET ioctl 实现](../../../gpgpu-kmd/gpgpu_drv.c#L353)
+从干净启动的 Guest 试跑，`gpgpu_complete` 给出 `status=-110`（`-ETIMEDOUT`），随后 `gpgpu_reset` 给出 `reason=-110 generation=1`。smoke 还会发一次显式 RESET 请求。如果自动复位已结束，该请求可能再做一次复位，实测会多出一条 `reason=-5 generation=2`，`last_error` 最后显示 `-5`。这时看前面的 `-110` 找超时原因，用无过滤的 `gpgpu_complete status=0` 或 smoke 的通过结果验证后续任务已恢复。 [smoke 的复位请求](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L737) · [RESET ioctl 实现](../../../gpgpu-kmd/gpgpu_drv.c#L415)
 
 | 如果看到 | 可以这样排查 |
 | --- | --- |

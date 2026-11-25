@@ -17,7 +17,11 @@
 #include "include/uapi/linux/gpgpu.h"
 #include "gpgpu_trace.h"
 
-/* 最后一个打开文件和 PCI remove 都放手后，才允许释放整个设备对象。 */
+/*
+ * gpgpu_device_release - gdev 的 kref 归零回调。
+ * 最后一个 file、BO 和 PCI remove 都放手后，才真正销毁 VRAM 池并释放 gdev。
+ * container_of()：由内嵌的 refcount 成员反推出外层 struct gpgpu_device。
+ */
 static void gpgpu_device_release(struct kref *refcount)
 {
 	struct gpgpu_device *gdev = container_of(refcount, struct gpgpu_device,
@@ -28,17 +32,42 @@ static void gpgpu_device_release(struct kref *refcount)
 	kfree(gdev);
 }
 
+/*
+ * gpgpu_device_get - 为仍要访问设备对象的代码增加一份设备引用。
+ *
+ * kref_get() 只做原子自增，不会睡眠，也不会检查对象是否已经释放；调用者必须
+ * 已经持有一份有效引用（例如当前 file 自己的引用）才能继续 get。
+ * 典型调用点：open 时把设备交给新 file、BO 创建时让 BO 持有设备。
+ */
 void gpgpu_device_get(struct gpgpu_device *gdev)
 {
 	kref_get(&gdev->refcount);
 }
 
+/*
+ * gpgpu_device_put - 归还一份设备引用，必要时触发设备对象释放。
+ *
+ * kref_put() 原子减一；只有减到 0 时才调用 gpgpu_device_release()。
+ * 因此本函数可能睡眠（release 里会 gen_pool_destroy / kfree），不能在硬中断里调用。
+ */
 void gpgpu_device_put(struct gpgpu_device *gdev)
 {
 	kref_put(&gdev->refcount, gpgpu_device_release);
 }
 
-/* 返回 1 表示调用者取得 reset 所有权；0 表示已有 reset 正在执行。 */
+/*
+ * gpgpu_begin_reset - 尝试取得本轮设备复位的所有权。
+ *
+ * 返回值：
+ *   1  - 调用者成为 reset owner，必须继续调用 gpgpu_finish_reset()；
+ *   0  - 已有复位正在进行，调用者应等待 gdev->reset_done；
+ *   <0 - 设备不在可复位状态（例如已经 DEAD/REMOVING），返回 -ENODEV。
+ *
+ * lifecycle_lock 保护设备状态机，保证同一时刻只有一个 owner 把 ONLINE
+ * 切到 RESETTING。WRITE_ONCE() 避免编译器把状态写拆开或缓存在寄存器里。
+ * reinit_completion() 为这一轮复位重新初始化完成量：completion 是一次性
+ * 事件，复用前必须 reinit，否则上一次的 complete 会让等待者立即返回。
+ */
 static int gpgpu_begin_reset(struct gpgpu_device *gdev, s32 status)
 {
 	int ret = 0;
@@ -59,7 +88,21 @@ static int gpgpu_begin_reset(struct gpgpu_device *gdev, s32 status)
 	return ret;
 }
 
-/* 调用者已经将 state 切到 RESETTING；本函数负责完整的设备级恢复。 */
+/*
+ * gpgpu_finish_reset - 执行完整的设备级恢复，并结束这一轮复位。
+ *
+ * 调用者已经通过 gpgpu_begin_reset() 把 state 切到 RESETTING。
+ *
+ * 顺序很重要：
+ *   1. submit_lock：与“写 descriptor + 敲门铃”的提交路径互斥；
+ *   2. 关设备中断使能，避免复位过程中又收到完成/错误中断；
+ *   3. gpgpu_abort_all_jobs()：把在途 job 标为错误终态并送入各 file 的完成 FIFO；
+ *   4. gpgpu_queue_reset()：复用原 coherent 内存，重新写 base/size/ENABLE；
+ *   5. 成功时 generation++ 并回 ONLINE；失败则进入 DEAD，不再接受新工作。
+ *
+ * complete_all() 唤醒所有等待同一轮复位结果的线程；mutex_unlock() 在 complete
+ * 之后，保证等待者醒来时能读到已经写好的 reset_result/generation。
+ */
 static int gpgpu_finish_reset(struct gpgpu_device *gdev)
 {
 	s32 status;
@@ -95,12 +138,25 @@ static int gpgpu_finish_reset(struct gpgpu_device *gdev)
 	return ret;
 }
 
+/*
+ * gpgpu_schedule_reset - 在可睡眠的 workqueue 上下文中安排一次复位。
+ *
+ * 错误 IRQ 线程里不能直接做复位：复位要拿 mutex、释放 DMA 映射、重配 MMIO，
+ * 这些操作可能睡眠。schedule_work() 把 gdev->reset_work 交给内核工作队列线程，
+ * 由 gpgpu_reset_workfn() 稍后执行。
+ * 如果已有复位在进行（begin_reset 返回 0），这里什么也不做，让现有 owner 收尾。
+ */
 void gpgpu_schedule_reset(struct gpgpu_device *gdev, s32 status)
 {
 	if (gpgpu_begin_reset(gdev, status) > 0)
 		schedule_work(&gdev->reset_work);
 }
 
+/*
+ * gpgpu_device_reset - 同步复位入口。
+ * owner 直接执行复位；其他调用者等待同一轮 reset_done 后取结果。
+ * 成功时回填 generation，供用户区分复位前后的异步上下文。
+ */
 int gpgpu_device_reset(struct gpgpu_device *gdev, s32 status, u64 *generation)
 {
 	int owner, ret;
@@ -124,7 +180,7 @@ int gpgpu_device_reset(struct gpgpu_device *gdev, s32 status, u64 *generation)
 	return ret;
 }
 
-/* error IRQ 调度的恢复工作；正常 remove 会先把 state 切到 REMOVING。 */
+/* gpgpu_reset_workfn - workqueue 回调，实际执行 gpgpu_finish_reset()。 */
 static void gpgpu_reset_workfn(struct work_struct *work)
 {
 	struct gpgpu_device *gdev = container_of(work, struct gpgpu_device,
@@ -137,10 +193,11 @@ static void gpgpu_reset_workfn(struct work_struct *work)
 }
 
 /*
- * 用户 open("/dev/gpgpu0") 的入口。
- *
- * 每次 open 都创建一个 gpgpu_file：它拥有本进程私有的 BO handle、mmap token 和
- * job ID 表。注意它不是硬件 context；阶段 2 的所有 file 仍共享同一个硬件 ring。
+ * gpgpu_open - 每次 open 建立一个 gpgpu_file。
+ * 它持有本 fd 私有的 BO/token/job 表，但不是硬件 context；所有 file 共享一条 ring。
+ * 内核 API：container_of() 由内嵌 miscdev 找回 gdev；kref_get() 保住设备；
+ * kzalloc_obj() 分配并清零对象；xa_init()/ida_init() 初始化查表与编号器；
+ * init_waitqueue_head() 初始化 WAIT/poll 的等待队列。
  */
 static int gpgpu_open(struct inode *inode, struct file *file)
 {
@@ -181,8 +238,9 @@ static int gpgpu_open(struct inode *inode, struct file *file)
 }
 
 /*
- * 用户 close(fd) 的入口。不能直接 free gfile，因为已发布的 DMA/COMPUTE job 可能
- * 还在设备中运行。先等待；没有进展才 reset；最后 REAP 所有完成 job，才撤销 BO 表。
+ * gpgpu_release - 最后一个 fd 引用关闭时的收尾。
+ * 先禁止新提交，限时等待本 file 的在途 job；超时才请求设备级复位；
+ * 随后 REAP 清空完成 FIFO，销毁 ID/Object 表并归还设备引用。
  */
 static int gpgpu_release(struct inode *inode, struct file *file)
 {
@@ -208,7 +266,11 @@ static int gpgpu_release(struct inode *inode, struct file *file)
 	return 0;
 }
 
-/* 提交操作必须与 reset 串行；closing file 或非 ONLINE 设备都不能再发布 doorbell。 */
+/*
+ * gpgpu_submit_lock - 取得提交锁并检查 file/设备状态。
+ * 成功返回 0 时调用者持有 gdev->submit_lock，必须自行 unlock；
+ * 失败时函数内部已解锁，返回 -ESHUTDOWN（file 关闭中）或 -EAGAIN（设备非 ONLINE）。
+ */
 static int gpgpu_submit_lock(struct gpgpu_file *gfile)
 {
 	struct gpgpu_device *gdev = gfile->gdev;
@@ -226,11 +288,11 @@ static int gpgpu_submit_lock(struct gpgpu_file *gfile)
 }
 
 /*
- * 用户态 UAPI 的总入口。统一流程是：
- * 1. copy_from_user 把不可信参数复制进内核；2. 检查 size/flags/reserved；
- * 3. 仅把 handle/offset 交给下层；4. 成功后 copy_to_user 返回 job ID 或查询结果。
- *
- * 用户态始终不会把 descriptor、DMA address、VRAM 绝对 offset 传到这里。
+ * gpgpu_ioctl - 用户态 UAPI 的总入口。
+ * 统一流程：copy_from_user() 把不可信参数复制进内核（不能直接解引用用户指针）
+ * → 校验 size/flags/reserved → 分派到 BO/DMA/COMPUTE/WAIT/REAP/RESET
+ * → 需要返回结果时用 copy_to_user() 回填。
+ * 用户始终拿不到 descriptor、DMA 地址或 VRAM 绝对偏移。
  */
 static long gpgpu_ioctl(struct file *file, unsigned int command,
 			 unsigned long argument)
@@ -367,13 +429,21 @@ static long gpgpu_ioctl(struct file *file, unsigned int command,
 	}
 }
 
-/* mmap 只转交给 BO 层；它会按 file 私有 token 验证，不能映射 BAR0/BAR4。 */
+/*
+ * gpgpu_mmap - 把 mmap 请求转给 BO 层。
+ * vma 的 vm_pgoff 在本驱动中是 file 私有 token，不是物理页号；
+ * 因此用户无法借此映射 BAR0/BAR4 或别人的 VRAM。
+ */
 static int gpgpu_mmap(struct file *file, struct vm_area_struct *vma)
 {
 	return gpgpu_bo_mmap(file->private_data, vma);
 }
 
-/* poll 的可读含义是“至少有一个完成但还未 REAP 的 job”，不是可读 VRAM 数据。 */
+/*
+ * gpgpu_poll - 可读表示“有完成但尚未 REAP 的 job”，不是可读 VRAM 数据。
+ * poll_wait() 只登记等待队列；真实状态仍在 object_lock 下重新检查。
+ * 设备复位/死亡上报 EPOLLERR，移除上报 EPOLLHUP。
+ */
 static __poll_t gpgpu_poll(struct file *file, poll_table *wait)
 {
 	struct gpgpu_file *gfile = file->private_data;
@@ -405,8 +475,9 @@ static const struct file_operations gpgpu_fops = {
 };
 
 /*
- * BAR 已映射后先确认眼前确实是兼容的 GPGPU，而非只相信 PCI ID。
- * 这样未来设备 ABI 或 capability 不兼容时，驱动会在创建 /dev/gpgpu0 前失败。
+ * gpgpu_validate_device - 读 BAR0 确认 magic、ABI 主版本、必需能力和 VRAM 容量。
+ * readl() 是 MMIO 读接口，不能换成普通指针解引用。
+ * 只有全部匹配才让 probe 继续，避免把不兼容设备暴露成 /dev/gpgpu0。
  */
 static int gpgpu_validate_device(struct gpgpu_device *gdev)
 {
@@ -444,9 +515,13 @@ static int gpgpu_validate_device(struct gpgpu_device *gdev)
 }
 
 /*
- * PCI 枚举匹配 1234:1337 后由内核调用。资源取得顺序很重要：设备使能 -> DMA mask
- * -> BAR -> ABI 检查 -> BO allocator -> IRQ -> ring -> 自检 -> /dev/gpgpu0。
- * 下面每个 err_ 标签只回收此前已经成功取得的资源。
+ * gpgpu_probe - PCI 匹配 1234:1337 后由 PCI core 调用。
+ * 顺序：enable → DMA mask → Bus Master → BAR 映射 → ABI 校验 → BO 池 →
+ * MSI-X → ring → 自检 → /dev/gpgpu0。每个 err_ 标签只回收已经取得的资源。
+ * 关键 API：pcim_enable_device() 受 devres 管理的设备使能；
+ * dma_set_mask_and_coherent() 协商设备可寻址宽度；
+ * pci_set_master() 打开 Bus Master，允许设备发起 DMA；
+ * pcim_iomap_regions() 申请并映射 BAR，失败/移除时由 devres 自动回收。
  */
 static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
 {
@@ -458,18 +533,18 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
 	if (!gdev)
 		return -ENOMEM;
 
-	kref_init(&gdev->refcount);
-	gdev->pdev = pdev;
-	gdev->state = GPGPU_STATE_PROBING;
-	mutex_init(&gdev->lifecycle_lock);
-	mutex_init(&gdev->submit_lock);
-	init_completion(&gdev->reset_done);
-	atomic_set(&gdev->pending_irq_bits, 0);
-	mutex_init(&gdev->pending_lock);
-	INIT_LIST_HEAD(&gdev->pending_jobs);
-	INIT_WORK(&gdev->reset_work, gpgpu_reset_workfn);
-	atomic_set(&gdev->last_error, 0);
-	pci_set_drvdata(pdev, gdev);
+	kref_init(&gdev->refcount);                   /* 持有设备对象的初始引用，计数从 1 开始。 */
+	gdev->pdev = pdev;                                 /* 保存 PCI 设备指针，后续用它申请 MSI-X 等资源。 */
+	gdev->state = GPGPU_STATE_PROBING;                 /* 标记设备仍在初始化。 */
+	mutex_init(&gdev->lifecycle_lock);                 /* 保护设备状态切换和 open 时取引用。 */
+	mutex_init(&gdev->submit_lock);                    /* 让写命令、敲门铃与复位重配 ring 互斥。 */
+	init_completion(&gdev->reset_done);              /* 复位结束时用它唤醒等待者。 */
+	atomic_set(&gdev->pending_irq_bits, 0);        /* 清空待 IRQ 线程处理的原因位。 */
+	mutex_init(&gdev->pending_lock);                    /* 保护在途任务链表的增删和遍历。 */
+	INIT_LIST_HEAD(&gdev->pending_jobs);          /* 让链表头的前后指针都指向自身。 */
+	INIT_WORK(&gdev->reset_work, gpgpu_reset_workfn);   /* 登记异步复位的回调。 */
+	atomic_set(&gdev->last_error, 0);              /* 初始无错误，后续记录最近一次错误码。 */
+	pci_set_drvdata(pdev, gdev);                  /* 关联驱动私有对象，供 remove 时取回。 */
 
 	ret = pcim_enable_device(pdev);
 	/* pcim_ 前缀表示 BAR 映射等 devres 资源会在 probe 失败/remove 时自动回收。 */
@@ -561,7 +636,11 @@ err_put:
 	return ret;
 }
 
-/* PCI 设备卸载路径：先隔离新用户，再结束异步活动，最后归还硬件/DMA 资源。 */
+/*
+ * gpgpu_remove - PCI 解绑/热拔除路径。
+ * 先隔离新用户，再结束异步活动，最后归还硬件/DMA 资源；
+ * cancel_work_sync() 确保 reset worker 不会在资源释放后继续访问 gdev。
+ */
 static void gpgpu_remove(struct pci_dev *pdev)
 {
 	struct gpgpu_device *gdev = pci_get_drvdata(pdev);
@@ -584,6 +663,11 @@ static void gpgpu_remove(struct pci_dev *pdev)
 	gpgpu_device_put(gdev);
 }
 
+/*
+ * PCI ID 表：PCI_DEVICE() 生成 vendor/device 匹配项，PCI core 枚举到
+ * 1234:1337 时调用 probe。MODULE_DEVICE_TABLE() 把这张表导出到模块元数据，
+ * 供 udev/modprobe 做自动加载匹配（当前教学 guest 仍用 insmod 手动加载）。
+ */
 static const struct pci_device_id gpgpu_pci_ids[] = {
 	{ PCI_DEVICE(GPGPU_PCI_VENDOR_ID, GPGPU_PCI_DEVICE_ID) },
 	{ }
@@ -596,6 +680,7 @@ static struct pci_driver gpgpu_pci_driver = {
 	.probe = gpgpu_probe,
 	.remove = gpgpu_remove,
 };
+/* module_pci_driver() 宏生成 module_init/exit，向 PCI core 注册/注销本驱动。 */
 module_pci_driver(gpgpu_pci_driver);
 
 MODULE_DESCRIPTION("QEMU 教学 GPGPU PCI 驱动（阶段 2）");

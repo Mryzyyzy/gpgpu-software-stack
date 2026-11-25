@@ -15,6 +15,10 @@
 
 #define TRANSFER_BYTES 8192
 
+/*
+ * submit_copy - 提交一笔异步 H2D/D2H，并返回内核分配的 job_id。
+ * ioctl(MEMCPY) 只负责“发布”；数据搬运是否成功要用 WAIT/REAP 查询。
+ */
 static int submit_copy(int fd, uint32_t direction, uint32_t handle,
 		       uint64_t user_ptr, uint64_t bytes, uint64_t *job_id)
 {
@@ -34,7 +38,10 @@ static int submit_copy(int fd, uint32_t direction, uint32_t handle,
 	return ret;
 }
 
-/* WAIT 只查询 job；REAP 才按完成 FIFO 真正取走并释放它。 */
+/*
+ * wait_and_reap - 验证 WAIT、poll、REAP 的职责边界。
+ * WAIT 只查询指定 job；poll 报告完成 FIFO 是否可读；REAP 取走队首并释放记录。
+ */
 static int wait_and_reap(int fd, uint64_t expected_job_id)
 {
 	/* 验证 WAIT、poll 和 REAP 三个接口之间的职责边界。 */
@@ -67,7 +74,10 @@ static int wait_and_reap(int fd, uint64_t expected_job_id)
 	return 0;
 }
 
-/* 用户传入的 handle/offset/dimension 不合法时，必须在发布 doorbell 前拒绝。 */
+/*
+ * expect_submit_errno - 断言非法 SUBMIT 在发布 doorbell 前失败。
+ * ioctl 失败时返回 -1，具体原因从 errno 读取；成功则不产生新 job。
+ */
 static int expect_submit_errno(int fd, struct gpgpu_ioctl_submit *submit,
 			       int expected_errno, const char *name)
 {
@@ -81,6 +91,12 @@ static int expect_submit_errno(int fd, struct gpgpu_ioctl_submit *submit,
 	return 0;
 }
 
+/*
+ * main - 阶段 2B/2C 用户态回归。
+ * 覆盖 BO_CREATE → mmap → 非页对齐 H2D/D2H → 最小 COMPUTE → WAIT/poll/REAP，
+ * 以及 grid/handle/offset/args_size 的负向校验和完成 FIFO 清空语义。
+ * mmap() 的最后一个参数是 BO_CREATE 返回的 mmap_offset（token），不是物理地址。
+ */
 int main(void)
 {
 	/* 本测试覆盖：创建/映射 BO、非页对齐 DMA、COMPUTE，以及基本错误码。 */
@@ -104,6 +120,10 @@ int main(void)
 		perror("BO_CREATE");
 		goto out_close;
 	}
+	/*
+	 * fd 来自 /dev/gpgpu0，内核把这次 mmap 分发给 gpgpu_drv.c 的 gpgpu_mmap()。
+	 * gpgpu_bo_mmap() 根据 create.mmap_offset 查找 BO，并把对应的 BAR2 页映射给进程。
+	 */
 	vram = mmap(NULL, TRANSFER_BYTES, PROT_READ | PROT_WRITE, MAP_SHARED,
 		    fd, create.mmap_offset);
 	if (vram == MAP_FAILED) {

@@ -2,7 +2,7 @@
 
 [返回学习指南](README.md)
 
-从 [gpgpu-smoke.c 的 main()](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L496) 开始最容易。它先打开设备，再用一套公开 API 做上传、计算、下载和逆序等待。第一次读时只追一条链 `gpgpuOpen → Malloc → MemcpyH2D → LaunchKernel → Wait → MemcpyD2H → Wait → Free → Close`。遇到 `ioctl()` 时，对照下文的内核入口表即可。
+从 [gpgpu-smoke.c 的 main()](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L807) 开始最容易。它先打开设备，再用一套公开 API 做上传、计算、下载和逆序等待。第一次读时只追一条链 `gpgpuOpen → Malloc → MemcpyH2D → LaunchKernel → Wait → MemcpyD2H → Wait → Free → Close`。遇到 `ioctl()` 时，对照下文的内核入口表即可。
 
 本文按软件栈提交 `872d241` 的 **accel runtime** 梳理，主体是 `gpgpu-runtime/gpgpu_runtime.c`。阶段 2 的 UMD 调用图和行号另见对应历史手册。 [当前实现](../../../gpgpu-runtime/gpgpu_runtime.c)、[阶段 2 历史手册](../01-阶段2-KMD与UMD/14-阶段2-UMD架构与函数调用详解.md)
 
@@ -199,7 +199,7 @@ flowchart TB
     Fin -->|任务失败等边界| Drop["释放或走设备错误清理"]
 ```
 
-两条普通计算入口共用 `gpgpu_launch_info`。其中 kernel 是已上传的 BO，入口有 4 字节对齐检查。参数固定为 8 个小端 u64 槽。若槽号 `i` 的 mask 位为 1，runtime 用 `arg_bindings[i].buffer->va + offset` 写进该槽，绑定必须属于本 device。举例，向量加可将槽 0/1/2 绑定 A/B/C，槽 3 放长度，`address_arg_mask=0x07`。 [提交结构](../../../gpgpu-runtime/include/gpgpu.h)、[向量加实参](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L170)
+两条普通计算入口共用 `gpgpu_launch_info`。其中 kernel 是已上传的 BO，入口有 4 字节对齐检查。参数固定为 8 个小端 u64 槽。若槽号 `i` 的 mask 位为 1，runtime 用 `arg_bindings[i].buffer->va + offset` 写进该槽，绑定必须属于本 device。举例，向量加可将槽 0/1/2 绑定 A/B/C，槽 3 放长度，`address_arg_mask=0x07`。 [提交结构](../../../gpgpu-runtime/include/gpgpu.h)、[向量加实参](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L221)
 
 ~~~text
 gpgpuLaunchKernel(d, &info, &job)           参数源是设备上的 args BO
@@ -263,7 +263,7 @@ gpgpuWait(d, id, timeout)
 
 导出后等待的是这一次提交的 fence，runtime 的 job ID 只用于查自己的链表。单叶 fence 直接查询，一般容器可退到两步查询并读取叶项错误。`poll()` 被唤醒后，还需读 fence 状态来区分成功和设备报错。KMD 内部还使用 scheduler 和硬件 fence，往外只给 apps 需要的完成凭据。 [syncobj 和 fence](../../../gpgpu-runtime/gpgpu_runtime.c#L113)、[Wait](../../../gpgpu-runtime/gpgpu_runtime.c#L611)、[KMD 完成链](08-GPGPU-accel架构与函数调用详解.md#63-三种-fence-为什么都存在)
 
-跟着 smoke 算一次 **逆序 Wait**。假设先提交 `a = D2H(A)`，再提交 `b = D2H(B)`。先 `Wait(b)` 会按链顺序收尾 a 和 b，两个 CPU 目标都已处理，调用返回 b 的结果。a 的完成记录仍在，`Wait(a)` 可取得它的状态并消费它。再次等待已消费的同一 ID 返回 INVALID。 `DeviceSynchronize()` 则收尾全部记录，保留每个终态给后续 Wait。软件链表最多保留 1024 项，这是 runtime 未消费记录上限，驱动也有独立的准入额度。 [逆序 smoke](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L123)、[提交链与上限](../../../gpgpu-runtime/gpgpu_runtime.c#L365)
+跟着 smoke 算一次 **逆序 Wait**。假设先提交 `a = D2H(A)`，再提交 `b = D2H(B)`。先 `Wait(b)` 会按链顺序收尾 a 和 b，两个 CPU 目标都已处理，调用返回 b 的结果。a 的完成记录仍在，`Wait(a)` 可取得它的状态并消费它。再次等待已消费的同一 ID 返回 INVALID。 `DeviceSynchronize()` 则收尾全部记录，保留每个终态给后续 Wait。软件链表最多保留 1024 项，这是 runtime 未消费记录上限，驱动也有独立的准入额度。 [逆序 smoke](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L159)、[提交链与上限](../../../gpgpu-runtime/gpgpu_runtime.c#L365)
 
 ### 6.2 两种 TIMEOUT 和两个失败边界
 
@@ -471,6 +471,6 @@ fi
 
 1. **先把分配拆成 backing 与地址。** 找 `gpgpuMalloc()` 的 `BO_CREATE` 与 `VM_BIND` 两个 ioctl，再读驱动如何为每个 file 建 VM。 [buffer_new()](../../../gpgpu-runtime/gpgpu_runtime.c#L251)
 2. **完整追一次下载。** 顺着 `transfer → copy_fence → finish_job` 画出 GPU copy 和 CPU memcpy 的分界。 [transfer()](../../../gpgpu-runtime/gpgpu_runtime.c#L442)
-3. **跟一次向量加。** 将 `0x07` 画到三个地址槽，再比较同一计算用 args BO 或 CPU values 时的参数准备。 [smoke 实参](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L231)
+3. **跟一次向量加。** 将 `0x07` 画到三个地址槽，再比较同一计算用 args BO 或 CPU values 时的参数准备。 [smoke 实参](../../../gpgpu-runtime/tests/gpgpu-smoke.c#L298)
 4. **算一次逆序 Wait。** 先 Wait 后提交的任务，确认先提交任务的 CPU 收尾也完成，但自己的终态仍可被后续 Wait 取出。再看未完成超时和错误 fence 的不同结果。 [Wait](../../../gpgpu-runtime/gpgpu_runtime.c#L611)、[完成测试](../../../gpgpu-runtime/tests/gpgpu-completion-test.c)
 5. **最后读两种高级内存。** 分别画 storage 的“64 位物理偏移 → 32 位 GPUVA 窗口”与 managed 的“同数值 CPU VA → 内核短期授权”。 [storage](../../../gpgpu-runtime/gpgpu_runtime.c#L960)、[managed](../../../gpgpu-runtime/gpgpu_runtime.c#L782)

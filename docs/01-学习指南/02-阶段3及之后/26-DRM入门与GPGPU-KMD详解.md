@@ -94,7 +94,7 @@ flowchart TB
 
 ### 2.1 KMD 在系统里的位置
 
-项目里有两代驱动。阶段 2 的 `gpgpu-kmd/gpgpu_drv.c` 通过 misc 字符设备暴露 `/dev/gpgpu0`，维护自己的 BO 编号、job 和 `WAIT / REAP`。阶段 3 起的 `gpgpu-accel/` 把设备接入 DRM，当前计算路径用 `/dev/accel/accel0`，声明 `DRIVER_COMPUTE_ACCEL | DRIVER_GEM | DRIVER_SYNCOBJ | DRIVER_SYNCOBJ_TIMELINE`。这使计算设备可以复用 GEM、PRIME 和同步对象。 [阶段 2 注册入口](../../../gpgpu-kmd/gpgpu_drv.c#L533) · [当前能力声明](../../../gpgpu-accel/gpgpu_drv.c#L287)
+项目里有两代驱动。阶段 2 的 `gpgpu-kmd/gpgpu_drv.c` 通过 misc 字符设备暴露 `/dev/gpgpu0`，维护自己的 BO 编号、job 和 `WAIT / REAP`。阶段 3 起的 `gpgpu-accel/` 把设备接入 DRM，当前计算路径用 `/dev/accel/accel0`，声明 `DRIVER_COMPUTE_ACCEL | DRIVER_GEM | DRIVER_SYNCOBJ | DRIVER_SYNCOBJ_TIMELINE`。这使计算设备可以复用 GEM、PRIME 和同步对象。 [阶段 2 注册入口](../../../gpgpu-kmd/gpgpu_drv.c#L610) · [当前能力声明](../../../gpgpu-accel/gpgpu_drv.c#L287)
 
 ```mermaid
 ---

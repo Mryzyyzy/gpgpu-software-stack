@@ -28,6 +28,10 @@ make -C tests \
   CC=/home/yzy/work/gpgpu/buildroot-2025.02/output/host/bin/x86_64-buildroot-linux-gnu-gcc
 ```
 
+`gpgpu-kmd/*.c` 的 clangd 索引使用 Kbuild 生成的编译数据库。`tests/*.c` 是
+用户态程序，`.clangd` 为它们使用默认的用户态头文件路径，并加上
+`-I../include/uapi`，这样从测试里也能跳到 `linux/gpgpu.h` 的定义。
+
 ## Guest 验收
 
 ```bash

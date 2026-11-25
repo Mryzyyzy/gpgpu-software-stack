@@ -24,6 +24,7 @@
 #define VRAM_BYTES (64U * 1024U * 1024U)
 #define VRAM_GUARD_BYTES (64U * 1024U)
 
+/* wait_and_reap - 等待并取走一笔 job，确保压力测试不泄漏 job 元数据。 */
 static int wait_and_reap(int fd, uint64_t job_id)
 {
 	/* 压力测试中的 DMA 仍用 WAIT 后 REAP，确保 job 软件对象不泄漏。 */
@@ -41,6 +42,7 @@ static int wait_and_reap(int fd, uint64_t job_id)
 	return 0;
 }
 
+/* submit_copy - 提交一笔 H2D/D2H 并同步等到终态，供 worker 每轮调用。 */
 static int submit_copy(int fd, uint32_t direction, uint32_t handle,
 		       void *buffer, uint64_t bytes)
 {
@@ -55,7 +57,11 @@ static int submit_copy(int fd, uint32_t direction, uint32_t handle,
 	return wait_and_reap(fd, copy.job_id);
 }
 
-/* 每个进程使用各自 file/BO 做 H2D+D2H；数据不同才能发现串扰。 */
+/*
+ * dma_worker - 一个进程内的 DMA 回归循环。
+ * 每个进程独立 open/BO_CREATE，使用不同 seed；每轮 H2D → D2H → memcmp，
+ * 数据不同才能发现共享 VRAM/ring 上的串扰。
+ */
 static int dma_worker(unsigned int seed)
 {
 	/* 每个 worker 使用不同数据模式，能发现两个 file 的 VRAM 串扰。 */
@@ -102,9 +108,13 @@ out:
 	return ret;
 }
 
+/*
+ * test_handle_and_mmap_isolation - 验证 file 私有编号隔离。
+ * fork 后子进程重新 open，得到新的 gpgpu_file；父进程的 handle 查不到
+ * （BO_DESTROY 返回 ENOENT），父进程的 mmap token 也映射失败。
+ */
 static int test_handle_and_mmap_isolation(void)
 {
-	/* fork 后新 open 得到新的 file context，父进程的 handle/token 应全部失效。 */
 	struct gpgpu_ioctl_bo_create create = {
 		.size = sizeof(create), .bytes = TRANSFER_BYTES,
 	};
@@ -151,7 +161,11 @@ static int test_handle_and_mmap_isolation(void)
 	return 0;
 }
 
-/* child 持有全部可用 VRAM 后被 SIGKILL；其 file release 必须归还该 BO。 */
+/*
+ * test_sigkill_releases_bo - 进程被 SIGKILL 后显存必须归还。
+ * 子进程占满可分配 VRAM，父进程先确认 ENOSPC；杀死子进程后 close(fd) 触发
+ * gpgpu_release()，父进程再次分配应成功。pipe 用来同步“已占住显存”。
+ */
 static int test_sigkill_releases_bo(void)
 {
 	/* 子进程占满 VRAM 后被杀死，验证 release 路径能回收 file 私有 BO。 */
@@ -210,7 +224,10 @@ static int test_sigkill_releases_bo(void)
 	return 0;
 }
 
-/* 提交 COMPUTE 后立即 close，驱动必须等待或收尾而不能留下 pending job。 */
+/*
+ * test_close_after_submit - 提交后不 WAIT/REAP 直接 close。
+ * 驱动 release 路径必须等待或复位收尾，不能留下 pending job 或悬空资源。
+ */
 static int test_close_after_submit(void)
 {
 	/* 子进程提交 COMPUTE 后立即 close，验证驱动不会留下 pending job。 */
@@ -245,6 +262,10 @@ static int test_close_after_submit(void)
 	       WEXITSTATUS(status) ? -1 : 0;
 }
 
+/*
+ * main - 依次跑隔离、SIGKILL、提交后 close，再做双进程并发 DMA。
+ * 这是最小压力回归，不是吞吐 benchmark；目标是资源回收到零。
+ */
 int main(void)
 {
 	/* 先做隔离和异常退出，再启动两个同时提交 DMA 的进程。 */
