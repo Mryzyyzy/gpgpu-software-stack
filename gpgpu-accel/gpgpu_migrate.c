@@ -63,36 +63,39 @@ module_param(migration_stop_reached, uint, 0400);
 struct gpgpu_migration;
 struct migration_page {
     struct gpgpu_migration *pool;
-    struct page *page;              /* PRIVATE页，无CPU可访问数据。 */
-    struct page *emergency;         /* NULL表示上次已交给MM，重用前必须补足。 */
-    struct mm_struct *mm;           /* 仅mmgrab保身份，不能阻止进程退出。 */
+    struct page *page;   /* PRIVATE页，无CPU可访问数据。 */
+    struct page *emergency;   /* NULL表示上次已交给MM，重用前必须补足。 */
+    struct mm_struct *mm;   /* 仅mmgrab保身份，不能阻止进程退出。 */
     unsigned long va;
     struct hlist_node hash;
-    u64 generation;                 /* 每次接纳分配新代次，旧XOR不能碰复用槽。 */
+    u64 generation;   /* 每次接纳分配新代次，旧XOR不能碰复用槽。 */
     unsigned index;
-    atomic_t state;                 /* MM最后归还不取mutex，发布CPU状态后释放bitmap。 */
-    struct list_head lru;           /* gate下维护；folio_free只置CPU，扫描时惰性摘除。 */
-    u64 last_cpu_ns;                /* 最近CPU回迁，识别有界历史内的快速往返。 */
+    atomic_t state;   /* MM最后归还不取mutex，发布CPU状态后释放bitmap。 */
+    struct list_head lru;   /* gate下维护；folio_free只置CPU，扫描时惰性摘除。 */
+    u64 last_cpu_ns;   /* 最近CPU回迁，识别有界历史内的快速往返。 */
 };
 
 struct gpgpu_migration {
-    struct gpgpu_accel *gpu;        /* 持额外DRM引用，allocator比file活得久。 */
+    struct gpgpu_accel *gpu;   /* 持额外DRM引用，allocator比file活得久。 */
     struct dev_pagemap pgmap;
     struct resource *resource;
-    struct drm_mm_node vram;        /* 一次保留配额，所有BO共用同一allocator。 */
-    struct mutex gate;             /* mmap读锁→gate→memory_lock；gate内不分配RAM。 */
+    struct drm_mm_node vram;   /* 一次保留配额，所有BO共用同一allocator。 */
+    struct mutex gate;   /* mmap读锁→gate→memory_lock；gate内不分配RAM。 */
     struct migration_page *slots;
     DECLARE_BITMAP(busy, MIGRATION_MAX_SLOTS);
     DECLARE_HASHTABLE(owners, 8);
-    unsigned n;
-    atomic_t resident;
-    atomic64_t generation, h2d, d2h;
-    struct list_head lru;
+    unsigned n;   /* 实际池页数，来自migration_pages。 */
+    atomic_t resident;   /* 当前驻留PRIVATE页数，MM回调原子递减。 */
+    atomic64_t generation, h2d, d2h;   /* 代次单调递增；h2d/d2h统计成功复制字节。 */
+    struct list_head lru;   /* gate下维护的候选链，链尾最冷。 */
+    /* 4B-3 策略与故障注入开关。 */
     bool policy, replenish_oom, d2h_once, d2h_sticky;
+    /* LRU 高/低水位、扫描/预取上限、冷却。 */
     unsigned high, low, scan_limit, prefetch, cooldown_ms;
+    /* 诊断计数。 */
     u64 sampled, scanned, evicted, fallback, cpu_faults, bounce_skips, copy_errors;
     unsigned inject, inject_index;
-    struct page *test_pin;         /* root真实FOLL_PIN诊断，stop必须先归还。 */
+    struct page *test_pin;   /* root真实FOLL_PIN诊断，stop必须先归还。 */
     bool stopping, online, quarantine;
     atomic_t cleanup_once;
     struct work_struct cleanup;
@@ -108,7 +111,7 @@ static atomic_t quarantined_pools = ATOMIC_INIT(0);
 struct migration_batch {
     unsigned long src[GPGPU_MIGRATE_MAX_PAGES], dst[GPGPU_MIGRATE_MAX_PAGES];
     struct migration_page *target[GPGPU_MIGRATE_MAX_PAGES];
-    struct migration_page *identity[GPGPU_MIGRATE_MAX_PAGES]; /* 实际PTE隔离结果，不信缓存VA。 */
+    struct migration_page *identity[GPGPU_MIGRATE_MAX_PAGES];   /* 实际PTE隔离结果，不信缓存VA。 */
     struct mm_struct *old_mm[GPGPU_MIGRATE_MAX_PAGES];
     struct page *returned[GPGPU_MIGRATE_MAX_PAGES];
     struct drm_gpgpu_migrate_page result[GPGPU_MIGRATE_MAX_PAGES];
@@ -123,7 +126,8 @@ static unsigned long owner_key(struct mm_struct *mm, unsigned long va)
 
 /* gate保护哈希；folio_free只改状态/bitmap，不删节点，不睡眠。CPU态旧记录可供
  * INSPECT报告最后代次，直到这个槽被下一次接纳覆盖；不泄露其他mm的记录。 */
-static struct migration_page *lookup_mm(struct gpgpu_migration *p, struct mm_struct *mm, unsigned long va)
+static struct migration_page *lookup_mm(struct gpgpu_migration *p, struct mm_struct *mm,
+                                        unsigned long va)
 {
     struct migration_page *r;
 
@@ -149,7 +153,7 @@ static struct migration_page *from_page(struct gpgpu_migration *p, struct page *
  * 同步命令读回成功才unmap/提交PTE。BAD_DMA确实发到设备，普通COPY注入则不发。
  */
 static int migration_copy_page(struct migration_page *r, struct page *ram, bool to_vram,
-                     unsigned injection)
+                               unsigned injection)
 {
     struct gpgpu_migration *p = r->pool;
     struct gpgpu_accel *gpu = p->gpu;
@@ -191,6 +195,7 @@ static int migration_copy_page(struct migration_page *r, struct page *ram, bool 
     return 0;
 }
 
+/* MM回调：发布CPU态、归还bitmap槽并放module引用；不取gate、不睡眠。 */
 static void page_free(struct folio *folio)
 {
     struct migration_page *r = folio_zone_device_data(folio);
@@ -233,6 +238,8 @@ static int prepare_return(struct gpgpu_migration *p, unsigned long src,
     return 0;
 }
 
+/* dev_pagemap的migrate_to_ram回调：MM已持mmap/源folio约束，本函数再取gate。
+ * 只用栈数组与预置应急页，不解引用用户VA、不GFP分配、不等GPU fence。 */
 static vm_fault_t to_ram(struct vm_fault *vmf)
 {
     struct migration_page *r = vmf->page->zone_device_data;
@@ -251,16 +258,24 @@ static vm_fault_t to_ram(struct vm_fault *vmf)
      * 不解引用用户VA、不GFP分配、不等待原GPU任务fence。 */
     if (READ_ONCE(migration_fault_gate)) {
         unsigned long deadline = jiffies + msecs_to_jiffies(2000);
+
         WRITE_ONCE(migration_fault_reached, 1);
-        while (READ_ONCE(migration_fault_gate) && time_before(jiffies, deadline)) msleep(1);
+        while (READ_ONCE(migration_fault_gate) && time_before(jiffies, deadline))
+            msleep(1);
         WRITE_ONCE(migration_fault_reached, 0);
     }
     mutex_lock(&p->gate);
-    if (!p->online) { ret = -ENODEV; goto unlock; }
+    if (!p->online) {
+        ret = -ENODEV;
+        goto unlock;
+    }
     ret = migrate_vma_setup(&args);
     if (ret)
         goto unlock;
-    if (!args.cpages) { ret = 0; goto finalize; } /* 另一CPU已经回迁，允许重试。 */
+    if (!args.cpages) {   /* 另一CPU已经回迁，允许重试。 */
+        ret = 0;
+        goto finalize;
+    }
     ret = prepare_return(p, src, &dst, 0);
     if (!ret) {
         migrate_vma_pages(&args);
@@ -279,8 +294,9 @@ finalize:
     if (returned)
         r->emergency = returned;
 unlock:
-    trace_gpgpu_accel_memory(p->gpu->pdev->devfn,GPGPU_TRACE_MEM_MIGRATE,0,
-        READ_ONCE(p->gpu->reset_epoch),0,0,r->generation,args.start,ret);
+    trace_gpgpu_accel_memory(p->gpu->pdev->devfn, GPGPU_TRACE_MEM_MIGRATE, 0,
+                             READ_ONCE(p->gpu->reset_epoch), 0, 0, r->generation,
+                             args.start, ret);
     mutex_unlock(&p->gate);
     return ret ? VM_FAULT_SIGBUS : 0;
 }
@@ -298,7 +314,9 @@ static void replenish(struct gpgpu_migration *p)
 
     for (i = 0; i < p->n; i++) {
         struct page *candidate;
-        if (READ_ONCE(p->replenish_oom)) break;
+
+        if (READ_ONCE(p->replenish_oom))
+            break;
         if (READ_ONCE(p->slots[i].emergency))
             continue;
         candidate = alloc_page(GFP_HIGHUSER_MOVABLE | __GFP_ZERO);
@@ -319,6 +337,7 @@ static void replenish(struct gpgpu_migration *p)
 static unsigned injection_for(struct gpgpu_migration *p, unsigned index)
 {
     unsigned result = 0;
+
     if (p->inject && p->inject_index == index) {
         result = p->inject;
         p->inject = 0;
@@ -331,6 +350,7 @@ static unsigned injection_for(struct gpgpu_migration *p, unsigned index)
 static struct migration_page *allocate_slot(struct gpgpu_migration *p)
 {
     unsigned i;
+
     for_each_clear_bit(i, p->busy, p->n)
         if (p->slots[i].emergency)
             return &p->slots[i];
@@ -351,16 +371,20 @@ static bool supported_vma(struct vm_area_struct *vma)
 static void sample_access(struct gpgpu_migration *p)
 {
     unsigned first, last, word, i;
-    if (!p->policy) return;
+
+    if (!p->policy)
+        return;
     first = (p->vram.start >> PAGE_SHIFT) / 32;
     last = ((p->vram.start >> PAGE_SHIFT) + p->n - 1) / 32;
     for (word = first; word <= last; word++) {
         u32 bits;
+
         writel(word, p->gpu->bar0 + GPGPU_V5_REG_ACCESS_INDEX);
         bits = readl(p->gpu->bar0 + GPGPU_V5_REG_ACCESS_DATA);
         while (bits) {
             unsigned bit = __ffs(bits);
             long slot = (long)word * 32 + bit - (long)(p->vram.start >> PAGE_SHIFT);
+
             bits &= bits - 1;
             if (slot >= 0 && slot < p->n &&
                 atomic_read(&p->slots[slot].state) == GPGPU_PAGE_GPU) {
@@ -382,18 +406,21 @@ static int return_slot(struct gpgpu_migration *p, struct migration_page *r)
     unsigned long src = 0, dst = 0;
     struct page *returned = NULL;
     int ret;
+
     migrate_device_range(&src, page_to_pfn(r->page), 1);
     ret = prepare_return(p, src, &dst, 0);
     if (!ret) {
         migrate_device_pages(&src, &dst, 1);
         if (!(src & MIGRATE_PFN_MIGRATE)) {
-            returned = migrate_pfn_to_page(dst); get_page(returned);
+            returned = migrate_pfn_to_page(dst);
+            get_page(returned);
             atomic_set(&r->state, GPGPU_PAGE_GPU);
             ret = -EBUSY;
         }
     }
     migrate_device_finalize(&src, &dst, 1);
-    if (returned) r->emergency = returned;
+    if (returned)
+        r->emergency = returned;
     return ret;
 }
 
@@ -405,19 +432,29 @@ static void reclaim_pressure(struct gpgpu_migration *p, unsigned incoming)
     unsigned budget = p->scan_limit;
     unsigned high = max(1U, p->n * p->high / 100);
     unsigned low = p->n * p->low / 100;
+
     sample_access(p);
-    if (atomic_read(&p->resident) + incoming < high) return;
+    if (atomic_read(&p->resident) + incoming < high)
+        return;
     while (budget-- && atomic_read(&p->resident) > low && !list_empty(&p->lru)) {
         struct migration_page *r = list_last_entry(&p->lru, struct migration_page, lru);
         int ret;
+
         p->scanned++;
-        if (atomic_read(&r->state) != GPGPU_PAGE_GPU) { list_del_init(&r->lru); continue; }
+        if (atomic_read(&r->state) != GPGPU_PAGE_GPU) {
+            list_del_init(&r->lru);
+            continue;
+        }
         ret = return_slot(p, r);
-        if (!ret) { p->evicted++; list_del_init(&r->lru); }
-        else list_move(&r->lru, &p->lru);
+        if (!ret) {
+            p->evicted++;
+            list_del_init(&r->lru);
+        } else
+            list_move(&r->lru, &p->lru);
     }
 }
 
+/* 可选页降级为SYSTEM：result标记成功、状态CPU并计fallback，不占用迁移槽。 */
 static void fallback_page(struct gpgpu_migration *p, struct drm_gpgpu_migrate_page *out)
 {
     out->status = 0;
@@ -443,17 +480,24 @@ static int xor_owned(struct gpgpu_migration *p, struct migration_page *r,
     u64 offset;
     int ret;
 
-    if (!r || request->generation != r->generation) return -ESTALE;
-    if (atomic_read(&r->state) != GPGPU_PAGE_GPU) return -EBUSY;
+    if (!r || request->generation != r->generation)
+        return -ESTALE;
+    if (atomic_read(&r->state) != GPGPU_PAGE_GPU)
+        return -EBUSY;
     /* VMA可写不等于已经完成COW。隔离后mapcount会暂时降为0，因此先检查
      * 独占事实；mmap读锁阻止本mm并发fork，再由MM隔离源页和核对源PTE。 */
     if (!(vma->vm_flags & VM_WRITE) || !PageAnonExclusive(r->page) ||
-        folio_mapcount(page_folio(r->page)) != 1) return -EACCES;
+        folio_mapcount(page_folio(r->page)) != 1)
+        return -EACCES;
     ret = migrate_vma_setup(&args);
-    if (ret) return ret;
-    if (migrate_pfn_to_page(src) != r->page) ret = -ESTALE;
-    else if (!(src & MIGRATE_PFN_MIGRATE)) ret = -EBUSY;
-    else if (!(src & MIGRATE_PFN_WRITE)) ret = -EACCES;
+    if (ret)
+        return ret;
+    if (migrate_pfn_to_page(src) != r->page)
+        ret = -ESTALE;
+    else if (!(src & MIGRATE_PFN_MIGRATE))
+        ret = -EBUSY;
+    else if (!(src & MIGRATE_PFN_WRITE))
+        ret = -EACCES;
     else {
         offset = p->vram.start + (u64)r->index * PAGE_SIZE + request->word_offset;
         writel(lower_32_bits(offset), p->gpu->bar0 + GPGPU_V4_REG_MAINT_VRAM_LO);
@@ -461,7 +505,8 @@ static int xor_owned(struct gpgpu_migration *p, struct migration_page *r,
         writel(4, p->gpu->bar0 + GPGPU_V4_REG_MAINT_LENGTH);
         writel(request->value, p->gpu->bar0 + GPGPU_V4_REG_MAINT_VALUE);
         writel(GPGPU_V4_MAINT_XOR32, p->gpu->bar0 + GPGPU_V4_REG_MAINT_COMMAND);
-        if (readl(p->gpu->bar0 + GPGPU_V4_REG_MAINT_STATUS) != GPGPU_V4_MAINT_DONE) ret = -EIO;
+        if (readl(p->gpu->bar0 + GPGPU_V4_REG_MAINT_STATUS) != GPGPU_V4_MAINT_DONE)
+            ret = -EIO;
     }
     /* dst为空，三阶段只隔离/核验/还原原PRIVATE页，不改域、槽或generation。 */
     migrate_vma_pages(&args);
@@ -497,21 +542,22 @@ static void migrate_chunk(struct gpgpu_migration *p, struct migration_batch *b,
     memset(b->returned, 0, sizeof(b->returned));
     ret = migrate_vma_setup(&args);
     if (ret) {
-        for (i = 0; i < n; i++) b->result[first+i].status = ret;
+        for (i = 0; i < n; i++)
+            b->result[first + i].status = ret;
         return;
     }
     for (i = 0; i < n; i++) {
-        struct drm_gpgpu_migrate_page *out = &b->result[first+i];
+        struct drm_gpgpu_migrate_page *out = &b->result[first + i];
         struct migration_page *r;
         struct page *source = migrate_pfn_to_page(b->src[i]);
-        unsigned injection = inspect ? 0 : injection_for(p, first+i);
+        unsigned injection = inspect ? 0 : injection_for(p, first + i);
         unsigned long address = va + (u64)i * PAGE_SIZE;
 
         out->status = -EBUSY;
         if (!(b->src[i] & MIGRATE_PFN_MIGRATE))
             continue;
         r = from_page(p, source);
-        b->identity[first+i] = r;
+        b->identity[first + i] = r;
         out->state = r ? GPGPU_PAGE_GPU : GPGPU_PAGE_CPU;
         /* INSPECT也根据真实隔离结果；没有目标页，finalize原样还原CPU PTE。
          * 到目标域的幂等操作不复制、不改代次，也不分配第二个槽。 */
@@ -530,34 +576,47 @@ static void migrate_chunk(struct gpgpu_migration *p, struct migration_batch *b,
         }
         if (soft) {
             struct migration_page *history = lookup_mm(p, vma->vm_mm, address);
-            if (history && atomic_read(&history->state) == GPGPU_PAGE_CPU && history->last_cpu_ns &&
+
+            if (history && atomic_read(&history->state) == GPGPU_PAGE_CPU &&
+                history->last_cpu_ns &&
                 ktime_get_ns() - history->last_cpu_ns < (u64)p->cooldown_ms * NSEC_PER_MSEC) {
-                p->bounce_skips++; fallback_page(p, out); continue;
+                p->bounce_skips++;
+                fallback_page(p, out);
+                continue;
             }
             if (atomic_read(&p->resident) >= max(1U, p->n * p->high / 100)) {
-                fallback_page(p, out); continue;
+                fallback_page(p, out);
+                continue;
             }
         }
         r = allocate_slot(p);
         if (!r || injection == GPGPU_MIGRATE_FAIL_RESERVE) {
             out->status = -ENOSPC;
-            if (soft) fallback_page(p, out);
+            if (soft)
+                fallback_page(p, out);
             continue;
         }
         atomic_set(&r->state, GPGPU_PAGE_TO_GPU);
-        if (!source) { clear_highpage(r->emergency); source = r->emergency; }
+        if (!source) {
+            clear_highpage(r->emergency);
+            source = r->emergency;
+        }
         out->status = migration_copy_page(r, source, true, injection);
         if (out->status) {
             atomic_set(&r->state, GPGPU_PAGE_CPU);
-            if (soft && first+i) fallback_page(p, out); /* 可选邻页失败不破坏必需页。 */
+            if (soft && first + i)
+                fallback_page(p, out);   /* 可选邻页失败不破坏必需页。 */
             continue;
         }
         /* 复制完整页成功才初始化PRIVATE目标，并把释放责任交给MM核心。
          * 先记录身份/引用，再zone_device_page_init；失败finalize也会调用page_free。 */
-        if (r->mm != vma->vm_mm || r->va != address) r->last_cpu_ns = 0;
-        if (!hlist_unhashed(&r->hash)) hash_del(&r->hash);
-        b->old_mm[first+i] = r->mm;
-        r->mm = vma->vm_mm; mmgrab(r->mm);
+        if (r->mm != vma->vm_mm || r->va != address)
+            r->last_cpu_ns = 0;
+        if (!hlist_unhashed(&r->hash))
+            hash_del(&r->hash);
+        b->old_mm[first + i] = r->mm;
+        r->mm = vma->vm_mm;
+        mmgrab(r->mm);
         r->va = address;
         r->generation = atomic64_inc_return(&p->generation);
         hash_add(p->owners, &r->hash, owner_key(r->mm, address));
@@ -565,6 +624,7 @@ static void migrate_chunk(struct gpgpu_migration *p, struct migration_batch *b,
         if (p->policy) {
             /* 复用前只清本槽旧访问位，保留邻槽同时发生的真实热访问。 */
             unsigned page = (p->vram.start >> PAGE_SHIFT) + r->index;
+
             writel(page / 32, p->gpu->bar0 + GPGPU_V5_REG_ACCESS_INDEX);
             writel(BIT(page % 32), p->gpu->bar0 + GPGPU_V5_REG_ACCESS_CLEAR);
         }
@@ -574,14 +634,16 @@ static void migrate_chunk(struct gpgpu_migration *p, struct migration_batch *b,
         r->page->zone_device_data = r;
         b->dst[i] = migrate_pfn(page_to_pfn(r->page)) | (b->src[i] & MIGRATE_PFN_WRITE);
         b->target[i] = r;
-        b->identity[first+i] = r;
+        b->identity[first + i] = r;
         /* 只制造元数据提交拒绝，不丢目标引用；finalize将释放未提交目标。 */
-        if (injection == GPGPU_MIGRATE_FAIL_COMMIT) b->src[i] &= ~MIGRATE_PFN_MIGRATE;
+        if (injection == GPGPU_MIGRATE_FAIL_COMMIT)
+            b->src[i] &= ~MIGRATE_PFN_MIGRATE;
     }
     migrate_vma_pages(&args);
     for (i = 0; i < n; i++) {
         struct migration_page *r = b->target[i];
-        struct drm_gpgpu_migrate_page *out = &b->result[first+i];
+        struct drm_gpgpu_migrate_page *out = &b->result[first + i];
+
         if (!b->dst[i])
             continue;
         if (!(b->src[i] & MIGRATE_PFN_MIGRATE)) {
@@ -595,29 +657,32 @@ static void migrate_chunk(struct gpgpu_migration *p, struct migration_batch *b,
             /* 不依赖原页是否被CPU写脏；设备将来可写，回迁必须保留dirty事实。 */
             folio_mark_dirty(page_folio(r->page));
             atomic_set(&r->state, GPGPU_PAGE_GPU);
-            if (p->policy) list_move(&r->lru, &p->lru);
+            if (p->policy)
+                list_move(&r->lru, &p->lru);
         }
     }
     migrate_vma_finalize(&args);
     for (i = 0; i < n; i++) {
-        if (b->returned[i]) b->target[i]->emergency = b->returned[i];
+        if (b->returned[i])
+            b->target[i]->emergency = b->returned[i];
         /* 小窗口结束后空槽可立刻被后续窗口复用。结果必须在此刻按值拍下，
          * 不能把record指针留到整个ioctl末尾，否则失败页会串成新页的GPU状态。 */
-        if (b->identity[first+i]) {
-            b->result[first+i].state = atomic_read(&b->identity[first+i]->state);
-            b->result[first+i].generation = b->identity[first+i]->generation;
-            b->identity[first+i] = NULL;
+        if (b->identity[first + i]) {
+            b->result[first + i].state = atomic_read(&b->identity[first + i]->state);
+            b->result[first + i].generation = b->identity[first + i]->generation;
+            b->identity[first + i] = NULL;
         }
         /* 可选页的MM提交也可能被拒绝。finalize已确立CPU权威后才能降级，
          * 不能在仍有migration entry/设备权威时提前谎报SYSTEM成功。 */
-        if (soft && first+i && b->result[first+i].status && b->target[i] &&
+        if (soft && first + i && b->result[first + i].status && b->target[i] &&
             atomic_read(&b->target[i]->state) == GPGPU_PAGE_CPU)
-            fallback_page(p, &b->result[first+i]);
+            fallback_page(p, &b->result[first + i]);
         /* 记录finalize后的逐页结果；DMA成功而MM未提交时status仍可能失败。
          * 独立CPU迁移没有GPU job/token，用0明确表示，不能伪造任务归属。 */
-        trace_gpgpu_accel_memory(p->gpu->pdev->devfn,GPGPU_TRACE_MEM_MIGRATE,0,
-            READ_ONCE(p->gpu->reset_epoch),0,0,b->result[first+i].generation,
-            va+(u64)i*PAGE_SIZE,b->result[first+i].status);
+        trace_gpgpu_accel_memory(p->gpu->pdev->devfn, GPGPU_TRACE_MEM_MIGRATE, 0,
+                                 READ_ONCE(p->gpu->reset_epoch), 0, 0,
+                                 b->result[first + i].generation,
+                                 va + (u64)i * PAGE_SIZE, b->result[first + i].status);
     }
 }
 
@@ -641,7 +706,8 @@ int gpgpu_migrate_page_offset(struct gpgpu_accel *gpu, struct page *page, u64 *o
  * 不持lease锁，不等待原COMPUTE fence。只填空余配额，不在fault中反复淘汰
  * 同一工作集；无法隔离或容量不足时保留SYSTEM，由后续HMM正常授权。
  */
-int gpgpu_migrate_fault_page(struct gpgpu_accel *gpu, struct mm_struct *mm, unsigned long va, bool write)
+int gpgpu_migrate_fault_page(struct gpgpu_accel *gpu, struct mm_struct *mm,
+                             unsigned long va, bool write)
 {
     struct migration_batch *b;
     struct gpgpu_migration *p;
@@ -650,27 +716,40 @@ int gpgpu_migrate_fault_page(struct gpgpu_accel *gpu, struct mm_struct *mm, unsi
     int ret = 0, idx;
 
     b = kzalloc(sizeof(*b), GFP_KERNEL);
-    if (!b) return -ENOMEM;
-    if (!drm_dev_enter(&gpu->drm, &idx)) { kfree(b); return -ENODEV; }
+    if (!b)
+        return -ENOMEM;
+    if (!drm_dev_enter(&gpu->drm, &idx)) {
+        kfree(b);
+        return -ENODEV;
+    }
     p = gpu->migration;
-    if (!p || !p->policy) { ret = -EOPNOTSUPP; goto exit; }
+    if (!p || !p->policy) {
+        ret = -EOPNOTSUPP;
+        goto exit;
+    }
     replenish(p);
     mmap_read_lock(mm);
     mutex_lock(&p->gate);
     vma = find_vma(mm, va);
-    if (p->stopping || !p->online) ret = -ENODEV;
-    else if (!vma || va < vma->vm_start || !supported_vma(vma) || !(vma->vm_flags & VM_READ)) ret = -EFAULT;
-    else if (write && !(vma->vm_flags & VM_WRITE)) ret = -EACCES;
+    if (p->stopping || !p->online)
+        ret = -ENODEV;
+    else if (!vma || va < vma->vm_start || !supported_vma(vma) || !(vma->vm_flags & VM_READ))
+        ret = -EFAULT;
+    else if (write && !(vma->vm_flags & VM_WRITE))
+        ret = -EACCES;
     else {
         migrate_chunk(p, b, vma, va, 0, 1, GPGPU_MIGRATE_TO_VRAM, true);
         ret = b->result[0].status;
-        if (ret == -EBUSY || ret == -ENOSPC) ret = 0;
+        if (ret == -EBUSY || ret == -ENOSPC)
+            ret = 0;
     }
     mutex_unlock(&p->gate);
     mmap_read_unlock(mm);
 exit:
     drm_dev_exit(idx);
-    for (i = 0; i < GPGPU_MIGRATE_MAX_PAGES; i++) if (b->old_mm[i]) mmdrop(b->old_mm[i]);
+    for (i = 0; i < GPGPU_MIGRATE_MAX_PAGES; i++)
+        if (b->old_mm[i])
+            mmdrop(b->old_mm[i]);
     kfree(b);
     return ret;
 }
@@ -681,15 +760,21 @@ static int drain(struct gpgpu_migration *p)
 {
     unsigned i;
     int error = 0;
+
     for (i = 0; i < p->n; i++) {
         int ret;
-        if (!test_bit(i, p->busy)) continue;
+
+        if (!test_bit(i, p->busy))
+            continue;
         ret = return_slot(p, &p->slots[i]);
-        if (ret == -EIO) error = ret;
+        if (ret == -EIO)
+            error = ret;
     }
     return error;
 }
 
+/* 池的唯一销毁路径：先memunmap_pages等MM回调归还pgmap引用，再拆元数据/槽、
+ * 归还VRAM与DRM引用；调用时池已无驻留页。 */
 static void destroy(struct gpgpu_migration *p)
 {
     struct gpgpu_accel *gpu = p->gpu;
@@ -702,11 +787,14 @@ static void destroy(struct gpgpu_migration *p)
     drm_mm_remove_node(&p->vram);
     mutex_unlock(&gpu->memory_lock);
     for (i = 0; i < p->n; i++) {
-        if (p->slots[i].emergency) __free_page(p->slots[i].emergency);
-        if (p->slots[i].mm) mmdrop(p->slots[i].mm);
+        if (p->slots[i].emergency)
+            __free_page(p->slots[i].emergency);
+        if (p->slots[i].mm)
+            mmdrop(p->slots[i].mm);
     }
     kvfree(p->slots);
-    if (p->quarantine) atomic_dec(&quarantined_pools);
+    if (p->quarantine)
+        atomic_dec(&quarantined_pools);
     atomic_dec(&live_pools);
     kfree(p);
     drm_dev_put(&gpu->drm);
@@ -717,10 +805,13 @@ static void destroy(struct gpgpu_migration *p)
 static void cleanup(struct work_struct *work)
 {
     struct gpgpu_migration *p = container_of(work, struct gpgpu_migration, cleanup);
+
     destroy(p);
-    module_put(THIS_MODULE); /* quarantine额外持有，与驻留folio引用分开。 */
+    module_put(THIS_MODULE);   /* quarantine额外持有，与驻留folio引用分开。 */
 }
 
+/* probe阶段建池：按migration_pages预留VRAM、元数据PFN和等量应急页，
+ * 任一步失败按逆序释放；成功后池保持online直到stop/fini。 */
 int gpgpu_migrate_init(struct gpgpu_accel *gpu)
 {
     struct gpgpu_migration *p;
@@ -728,48 +819,81 @@ int gpgpu_migrate_init(struct gpgpu_accel *gpu)
     void *mapped;
     int ret;
 
-    if (!private_migrate) return 0;
-    if (!migration_pages || migration_pages > MIGRATION_MAX_SLOTS) return -EINVAL;
-    if (gpgpu_private_enabled(gpu)) return -EINVAL;
+    if (!private_migrate)
+        return 0;
+    if (!migration_pages || migration_pages > MIGRATION_MAX_SLOTS)
+        return -EINVAL;
+    if (gpgpu_private_enabled(gpu))
+        return -EINVAL;
     if (!gpu->replay || PAGE_SIZE != GPGPU_V4_MAINT_MAX_BYTES ||
-        !(readl(gpu->bar0 + GPGPU_REG_DEVICE_CAPS) & GPGPU_V4_CAP_MAINT)) return -EOPNOTSUPP;
-    if (migration_lru && !(readl(gpu->bar0 + GPGPU_REG_DEVICE_CAPS) & GPGPU_V5_CAP_ACCESS)) return -EOPNOTSUPP;
+        !(readl(gpu->bar0 + GPGPU_REG_DEVICE_CAPS) & GPGPU_V4_CAP_MAINT))
+        return -EOPNOTSUPP;
+    if (migration_lru && !(readl(gpu->bar0 + GPGPU_REG_DEVICE_CAPS) & GPGPU_V5_CAP_ACCESS))
+        return -EOPNOTSUPP;
     p = kzalloc(sizeof(*p), GFP_KERNEL);
-    if (!p) return -ENOMEM;
+    if (!p)
+        return -ENOMEM;
     /* 访问位图随容量变化，不能只相信CAP就访问高位索引。 */
     if (migration_lru && readl(gpu->bar0 + GPGPU_V5_REG_ACCESS_WORDS) !=
-        (gpu->vram_bytes >> PAGE_SHIFT) / 32) return -ENODEV;
-    p->gpu = gpu; p->n = migration_pages;
+        (gpu->vram_bytes >> PAGE_SHIFT) / 32)
+        return -ENODEV;
+    p->gpu = gpu;
+    p->n = migration_pages;
     mutex_init(&p->gate);
     INIT_LIST_HEAD(&p->lru);
-    p->policy = migration_lru; p->high = 90; p->low = 75;
-    p->scan_limit = 128; p->prefetch = 4; p->cooldown_ms = 100;
+    p->policy = migration_lru;
+    p->high = 90;
+    p->low = 75;
+    p->scan_limit = 128;
+    p->prefetch = 4;
+    p->cooldown_ms = 100;
     hash_init(p->owners);
     INIT_WORK(&p->cleanup, cleanup);
     p->slots = kvcalloc(p->n, sizeof(*p->slots), GFP_KERNEL);
-    if (!p->slots) { ret = -ENOMEM; goto free; }
+    if (!p->slots) {
+        ret = -ENOMEM;
+        goto free;
+    }
     for (i = 0; i < p->n; i++) {
-        p->slots[i].pool = p; p->slots[i].index = i;
+        p->slots[i].pool = p;
+        p->slots[i].index = i;
         INIT_LIST_HEAD(&p->slots[i].lru);
         p->slots[i].emergency = alloc_page(GFP_HIGHUSER_MOVABLE | __GFP_ZERO);
-        if (!p->slots[i].emergency) { ret = -ENOMEM; goto slots; }
+        if (!p->slots[i].emergency) {
+            ret = -ENOMEM;
+            goto slots;
+        }
     }
     mutex_lock(&gpu->memory_lock);
     ret = drm_mm_insert_node_generic(&gpu->vram_mm, &p->vram, (u64)p->n * PAGE_SIZE,
-                                     PAGE_SIZE, 0, migration_high ? DRM_MM_INSERT_HIGH : DRM_MM_INSERT_BEST);
+                                     PAGE_SIZE, 0,
+                                     migration_high ? DRM_MM_INSERT_HIGH : DRM_MM_INSERT_BEST);
     mutex_unlock(&gpu->memory_lock);
-    if (ret) goto slots;
-    p->resource = request_free_mem_region(&iomem_resource, MIGRATION_METADATA_BYTES, "gpgpu-migration");
-    if (IS_ERR(p->resource)) { ret = PTR_ERR(p->resource); goto vram; }
+    if (ret)
+        goto slots;
+    p->resource = request_free_mem_region(&iomem_resource, MIGRATION_METADATA_BYTES,
+                                          "gpgpu-migration");
+    if (IS_ERR(p->resource)) {
+        ret = PTR_ERR(p->resource);
+        goto vram;
+    }
     p->pgmap.type = MEMORY_DEVICE_PRIVATE;
-    p->pgmap.range.start = p->resource->start; p->pgmap.range.end = p->resource->end;
-    p->pgmap.nr_range = 1; p->pgmap.ops = &migration_ops; p->pgmap.owner = gpu;
+    p->pgmap.range.start = p->resource->start;
+    p->pgmap.range.end = p->resource->end;
+    p->pgmap.nr_range = 1;
+    p->pgmap.ops = &migration_ops;
+    p->pgmap.owner = gpu;
     mapped = memremap_pages(&p->pgmap, NUMA_NO_NODE);
-    if (IS_ERR(mapped)) { ret = PTR_ERR(mapped); goto resource; }
-    for (i = 0; i < p->n; i++) p->slots[i].page = pfn_to_page((p->resource->start >> PAGE_SHIFT) + i);
+    if (IS_ERR(mapped)) {
+        ret = PTR_ERR(mapped);
+        goto resource;
+    }
+    for (i = 0; i < p->n; i++)
+        p->slots[i].page = pfn_to_page((p->resource->start >> PAGE_SHIFT) + i);
     drm_dev_get(&gpu->drm);
     atomic_inc(&live_pools);
-    p->online = true; gpu->migration = p;
+    p->online = true;
+    gpu->migration = p;
     dev_info(&gpu->pdev->dev, "PRIVATE VRAM offset=%#llx high=%u\n", p->vram.start, migration_high);
     dev_info(&gpu->pdev->dev, "4B12: quota=%u KiB，回迁RAM=%u KiB，PFN身份=%llu KiB\n",
              p->n * 4, p->n * 4, (u64)resource_size(p->resource) >> 10);
@@ -777,60 +901,90 @@ int gpgpu_migrate_init(struct gpgpu_accel *gpu)
 resource:
     release_mem_region(p->resource->start, resource_size(p->resource));
 vram:
-    mutex_lock(&gpu->memory_lock); drm_mm_remove_node(&p->vram); mutex_unlock(&gpu->memory_lock);
+    mutex_lock(&gpu->memory_lock);
+    drm_mm_remove_node(&p->vram);
+    mutex_unlock(&gpu->memory_lock);
 slots:
-    for (i = 0; i < p->n; i++) if (p->slots[i].emergency) __free_page(p->slots[i].emergency);
+    for (i = 0; i < p->n; i++)
+        if (p->slots[i].emergency)
+            __free_page(p->slots[i].emergency);
     kvfree(p->slots);
 free:
     kfree(p);
     return ret;
 }
 
+/* 其他子系统查询用；online由init置true、stop/fini清false，READ_ONCE与之配对。 */
 bool gpgpu_migrate_enabled(struct gpgpu_accel *gpu)
 {
     return gpu->migration && READ_ONCE(gpu->migration->online);
 }
 
+/* full reset保护：检查无驻留页且未stopping后持gate直到reset_unlock。 */
 int gpgpu_migrate_reset_lock(struct gpgpu_accel *gpu)
 {
     struct gpgpu_migration *p = gpu->migration;
-    if (!p) return 0;
+
+    if (!p)
+        return 0;
     mutex_lock(&p->gate);
-    if (atomic_read(&p->resident) || p->stopping) { mutex_unlock(&p->gate); return -EBUSY; }
+    if (atomic_read(&p->resident) || p->stopping) {
+        mutex_unlock(&p->gate);
+        return -EBUSY;
+    }
     return 0;
 }
 
+/* 与reset_lock配对；gpu->migration可能已被fini清空。 */
 void gpgpu_migrate_reset_unlock(struct gpgpu_accel *gpu)
 {
-    if (gpu->migration) mutex_unlock(&gpu->migration->gate);
+    if (gpu->migration)
+        mutex_unlock(&gpu->migration->gate);
 }
 
+/* unplug前调用：置stopping并D2H回迁所有busy槽，最多重试MIGRATION_DRAIN_RETRIES次；
+ * 真复制错误累计3次即放弃，仍失败则关闭online并隔离，CPU fault只能SIGBUS。 */
 void gpgpu_migrate_stop(struct gpgpu_accel *gpu)
 {
     struct gpgpu_migration *p = gpu->migration;
     unsigned retry, errors = 0;
-    if (!p) return;
+
+    if (!p)
+        return;
     for (retry = 0; retry < MIGRATION_DRAIN_RETRIES; retry++) {
         mutex_lock(&p->gate);
         p->stopping = true;
         WRITE_ONCE(migration_stop_reached, READ_ONCE(migration_stop_reached) + 1);
-        if (p->test_pin) { unpin_user_page(p->test_pin); p->test_pin = NULL; }
-        if (drain(p) == -EIO) errors++;
+        if (p->test_pin) {
+            unpin_user_page(p->test_pin);
+            p->test_pin = NULL;
+        }
+        if (drain(p) == -EIO)
+            errors++;
         if (!atomic_read(&p->resident)) {
-            p->online = false; mutex_unlock(&p->gate); return;
+            p->online = false;
+            mutex_unlock(&p->gate);
+            return;
         }
         mutex_unlock(&p->gate);
-        if (errors >= 3) break; /* 真复制错误只重试有界次数，不对所有槽做无穷DMA。 */
+        if (errors >= 3)
+            break;   /* 真复制错误只重试有界次数，不对所有槽做无穷DMA。 */
         msleep(1);
     }
-    mutex_lock(&p->gate); p->online = false; mutex_unlock(&p->gate);
+    mutex_lock(&p->gate);
+    p->online = false;
+    mutex_unlock(&p->gate);
     dev_err(&gpu->pdev->dev, "4B12: 回迁失败，隔离PRIVATE资源，CPU访问报告SIGBUS\n");
 }
 
+/* 设备remove后调用。无驻留页同步销毁；还有驻留页时置quarantine并挂独立work，
+ * 由本函数或最后一个page_free排入一次，保证MM回调返回后才拆pgmap。 */
 void gpgpu_migrate_fini(struct gpgpu_accel *gpu)
 {
     struct gpgpu_migration *p = gpu->migration;
-    if (!p) return;
+
+    if (!p)
+        return;
     gpu->migration = NULL;
     if (atomic_read(&p->resident)) {
         __module_get(THIS_MODULE);
@@ -856,64 +1010,120 @@ int gpgpu_migrate_ioctl(struct drm_device *drm, void *data, struct drm_file *fil
     int ret = 0, idx;
     bool range_op, mm_locked = false, soft = a->flags & GPGPU_MIGRATE_ALLOW_SYSTEM;
 
-    if (!capable(CAP_SYS_ADMIN)) return -EPERM;
+    if (!capable(CAP_SYS_ADMIN))
+        return -EPERM;
     if (a->size != sizeof(*a) || a->version != GPGPU_ACCEL_UAPI_VERSION ||
-        (a->flags & ~GPGPU_MIGRATE_ALLOW_SYSTEM) || (a->flags && a->op != GPGPU_MIGRATE_TO_VRAM) || a->reserved ||
+        (a->flags & ~GPGPU_MIGRATE_ALLOW_SYSTEM) ||
+        (a->flags && a->op != GPGPU_MIGRATE_TO_VRAM) || a->reserved ||
         a->op > GPGPU_MIGRATE_UNPIN || a->migrated || a->resident || a->quota_bytes ||
-        a->emergency_bytes || a->h2d_bytes || a->d2h_bytes || a->owner_notifications) return -EINVAL;
-    if (current->mm != ((struct gpgpu_file *)file->driver_priv)->owner_mm) return -EXDEV;
+        a->emergency_bytes || a->h2d_bytes || a->d2h_bytes || a->owner_notifications)
+        return -EINVAL;
+    if (current->mm != ((struct gpgpu_file *)file->driver_priv)->owner_mm)
+        return -EXDEV;
     range_op = a->op >= GPGPU_MIGRATE_TO_VRAM && a->op <= GPGPU_MIGRATE_XOR32;
     if (range_op || a->op == GPGPU_MIGRATE_PIN) {
-        if (!a->count || a->count > GPGPU_MIGRATE_MAX_PAGES || !IS_ALIGNED(a->cpu_va, PAGE_SIZE) ||
+        if (!a->count || a->count > GPGPU_MIGRATE_MAX_PAGES ||
+            !IS_ALIGNED(a->cpu_va, PAGE_SIZE) ||
             a->cpu_va < GPGPU_V2_GPUVA_MIN || a->cpu_va >= 0x80000000ULL ||
-            a->cpu_va + (u64)a->count * PAGE_SIZE > 0x80000000ULL) return -EINVAL;
-    } else if (a->cpu_va || a->count) return -EINVAL;
-    if (a->op != GPGPU_MIGRATE_XOR32 && a->generation) return -EINVAL;
+            a->cpu_va + (u64)a->count * PAGE_SIZE > 0x80000000ULL)
+            return -EINVAL;
+    } else if (a->cpu_va || a->count)
+        return -EINVAL;
+    if (a->op != GPGPU_MIGRATE_XOR32 && a->generation)
+        return -EINVAL;
     if (a->op == GPGPU_MIGRATE_XOR32) {
-        if (a->count != 1 || !a->generation || !IS_ALIGNED(a->word_offset, 4) || a->word_offset >= PAGE_SIZE)
+        if (a->count != 1 || !a->generation || !IS_ALIGNED(a->word_offset, 4) ||
+            a->word_offset >= PAGE_SIZE)
             return -EINVAL;
     } else if (a->op == GPGPU_MIGRATE_INJECT) {
-        if (a->word_offset >= GPGPU_MIGRATE_MAX_PAGES || a->value > GPGPU_MIGRATE_FAIL_COMMIT) return -EINVAL;
-    } else if (a->word_offset || a->value) return -EINVAL;
+        if (a->word_offset >= GPGPU_MIGRATE_MAX_PAGES || a->value > GPGPU_MIGRATE_FAIL_COMMIT)
+            return -EINVAL;
+    } else if (a->word_offset || a->value)
+        return -EINVAL;
     if (range_op) {
         u64 end = a->results_ptr + (u64)a->count * sizeof(b->result[0]);
+
         if (!a->results_ptr || end < a->results_ptr ||
-            (a->results_ptr < a->cpu_va + (u64)a->count * PAGE_SIZE && end > a->cpu_va)) return -EINVAL;
-        if (fault_in_writeable(u64_to_user_ptr(a->results_ptr), end - a->results_ptr)) return -EFAULT;
+            (a->results_ptr < a->cpu_va + (u64)a->count * PAGE_SIZE && end > a->cpu_va))
+            return -EINVAL;
+        if (fault_in_writeable(u64_to_user_ptr(a->results_ptr), end - a->results_ptr))
+            return -EFAULT;
         b = kzalloc(sizeof(*b), GFP_KERNEL);
-        if (!b) return -ENOMEM;
-    } else if (a->results_ptr) return -EINVAL;
+        if (!b)
+            return -ENOMEM;
+    } else if (a->results_ptr)
+        return -EINVAL;
     if (a->op == GPGPU_MIGRATE_PIN) {
-        if (a->count != 1) { ret = -EINVAL; goto free; }
+        if (a->count != 1) {
+            ret = -EINVAL;
+            goto free;
+        }
         ret = pin_user_pages_fast(a->cpu_va, 1, FOLL_WRITE, &pin);
-        if (ret != 1) { ret = ret < 0 ? ret : -EFAULT; pin = NULL; goto free; }
+        if (ret != 1) {
+            ret = ret < 0 ? ret : -EFAULT;
+            pin = NULL;
+            goto free;
+        }
         ret = 0;
     }
-    if (!drm_dev_enter(drm, &idx)) { ret = -ENODEV; goto free; }
+    if (!drm_dev_enter(drm, &idx)) {
+        ret = -ENODEV;
+        goto free;
+    }
     p = gpu->migration;
-    if (!p) { ret = -EOPNOTSUPP; goto exit; }
-    if (soft && !p->policy) { ret = -EOPNOTSUPP; goto exit; }
-    if (a->op == GPGPU_MIGRATE_TO_VRAM) replenish(p);
-    if (range_op) { mmap_read_lock(current->mm); mm_locked = true; }
+    if (!p) {
+        ret = -EOPNOTSUPP;
+        goto exit;
+    }
+    if (soft && !p->policy) {
+        ret = -EOPNOTSUPP;
+        goto exit;
+    }
+    if (a->op == GPGPU_MIGRATE_TO_VRAM)
+        replenish(p);
+    if (range_op) {
+        mmap_read_lock(current->mm);
+        mm_locked = true;
+    }
     mutex_lock(&p->gate);
-    if (p->stopping || !p->online) { ret = -ENODEV; goto unlock; }
+    if (p->stopping || !p->online) {
+        ret = -ENODEV;
+        goto unlock;
+    }
     if (a->op == GPGPU_MIGRATE_INJECT) {
-        p->inject = a->value; p->inject_index = a->word_offset;
+        p->inject = a->value;
+        p->inject_index = a->word_offset;
     } else if (a->op == GPGPU_MIGRATE_PIN) {
-        if (p->test_pin) ret = -EBUSY;
-        else { p->test_pin = pin; pin = NULL; }
+        if (p->test_pin)
+            ret = -EBUSY;
+        else {
+            p->test_pin = pin;
+            pin = NULL;
+        }
     } else if (a->op == GPGPU_MIGRATE_UNPIN) {
-        pin = p->test_pin; p->test_pin = NULL;
+        pin = p->test_pin;
+        p->test_pin = NULL;
     } else if (range_op) {
-        for (i = 0; i < a->count; i++) b->result[i].state = GPGPU_PAGE_UNRESOLVED;
+        for (i = 0; i < a->count; i++)
+            b->result[i].state = GPGPU_PAGE_UNRESOLVED;
         for (i = 0; i < a->count; ) {
             unsigned long va = a->cpu_va + (u64)i * PAGE_SIZE;
             struct vm_area_struct *vma = find_vma(current->mm, va);
             struct migration_page *r = lookup_mm(p, current->mm, va);
             unsigned n;
-            if (!vma || va < vma->vm_start) { b->result[i++].status = -EFAULT; continue; }
-            if (!supported_vma(vma)) { b->result[i++].status = -EOPNOTSUPP; continue; }
-            if (!(vma->vm_flags & VM_READ)) { b->result[i++].status = -EACCES; continue; }
+
+            if (!vma || va < vma->vm_start) {
+                b->result[i++].status = -EFAULT;
+                continue;
+            }
+            if (!supported_vma(vma)) {
+                b->result[i++].status = -EOPNOTSUPP;
+                continue;
+            }
+            if (!(vma->vm_flags & VM_READ)) {
+                b->result[i++].status = -EACCES;
+                continue;
+            }
             if (a->op == GPGPU_MIGRATE_XOR32) {
                 b->result[i].status = xor_owned(p, r, vma, va, a);
                 if (!b->result[i].status) {
@@ -922,8 +1132,11 @@ int gpgpu_migrate_ioctl(struct drm_device *drm, void *data, struct drm_file *fil
                 }
                 i++;
             } else {
-                n = min_t(unsigned long, a->count-i, (vma->vm_end-va) >> PAGE_SHIFT);
-                if (soft) { n = min(n, p->prefetch); reclaim_pressure(p, n); }
+                n = min_t(unsigned long, a->count - i, (vma->vm_end - va) >> PAGE_SHIFT);
+                if (soft) {
+                    n = min(n, p->prefetch);
+                    reclaim_pressure(p, n);
+                }
                 migrate_chunk(p, b, vma, va, i, n, a->op, soft);
                 i += n;
             }
@@ -938,25 +1151,34 @@ int gpgpu_migrate_ioctl(struct drm_device *drm, void *data, struct drm_file *fil
     }
     a->resident = atomic_read(&p->resident);
     a->quota_bytes = (u64)p->n * PAGE_SIZE;
-    for (i = 0; i < p->n; i++) if (p->slots[i].emergency) a->emergency_bytes += PAGE_SIZE;
-    a->h2d_bytes = atomic64_read(&p->h2d); a->d2h_bytes = atomic64_read(&p->d2h);
+    for (i = 0; i < p->n; i++)
+        if (p->slots[i].emergency)
+            a->emergency_bytes += PAGE_SIZE;
+    a->h2d_bytes = atomic64_read(&p->h2d);
+    a->d2h_bytes = atomic64_read(&p->d2h);
     a->owner_notifications = atomic64_read(&gpu->migration_owner_notifications);
 unlock:
     mutex_unlock(&p->gate);
-    if (mm_locked) mmap_read_unlock(current->mm);
+    if (mm_locked)
+        mmap_read_unlock(current->mm);
     if (!ret && range_op && copy_to_user(u64_to_user_ptr(a->results_ptr), b->result,
-                                         a->count * sizeof(b->result[0]))) ret = -EFAULT;
+                                         a->count * sizeof(b->result[0])))
+        ret = -EFAULT;
 exit:
     drm_dev_exit(idx);
 free:
-    if (pin) unpin_user_page(pin);
+    if (pin)
+        unpin_user_page(pin);
     if (b) {
-        for (i = 0; i < GPGPU_MIGRATE_MAX_PAGES; i++) if (b->old_mm[i]) mmdrop(b->old_mm[i]);
+        for (i = 0; i < GPGPU_MIGRATE_MAX_PAGES; i++)
+            if (b->old_mm[i])
+                mmdrop(b->old_mm[i]);
         kfree(b);
     }
     return ret;
 }
 
+/* 策略查询/配置依赖池内策略状态；无池或未启用4B-3时统一拒绝。 */
 bool gpgpu_migrate_policy_enabled(struct gpgpu_accel *gpu)
 {
     return gpgpu_migrate_enabled(gpu) && gpu->migration->policy;
@@ -971,44 +1193,75 @@ int gpgpu_migrate_policy_ioctl(struct drm_device *drm, void *data, struct drm_fi
     struct gpgpu_migration *p;
     int idx, ret = 0;
     unsigned i;
-    if (!capable(CAP_SYS_ADMIN)) return -EPERM;
-    if (current->mm != ((struct gpgpu_file *)file->driver_priv)->owner_mm) return -EXDEV;
-    if (a->size != sizeof(*a) || a->version != GPGPU_ACCEL_UAPI_VERSION || a->flags || a->reserved ||
-        a->op > GPGPU_POLICY_INJECT || a->sampled || a->scanned || a->evicted || a->fallback ||
-        a->cpu_faults || a->bounce_skips || a->copy_errors || a->quarantined ||
-        a->emergency_pages || a->resident || a->pools) return -EINVAL;
+
+    if (!capable(CAP_SYS_ADMIN))
+        return -EPERM;
+    if (current->mm != ((struct gpgpu_file *)file->driver_priv)->owner_mm)
+        return -EXDEV;
+    if (a->size != sizeof(*a) || a->version != GPGPU_ACCEL_UAPI_VERSION ||
+        a->flags || a->reserved || a->op > GPGPU_POLICY_INJECT || a->sampled ||
+        a->scanned || a->evicted || a->fallback || a->cpu_faults || a->bounce_skips ||
+        a->copy_errors || a->quarantined || a->emergency_pages || a->resident || a->pools)
+        return -EINVAL;
     if (a->op == GPGPU_POLICY_CONFIG) {
         if (!a->low_percent || a->low_percent >= a->high_percent || a->high_percent > 100 ||
             !a->scan_limit || a->scan_limit > 256 || a->cooldown_ms > 10000 ||
             (a->prefetch_pages != 1 && a->prefetch_pages != 4 && a->prefetch_pages != 16) ||
-            a->inject || a->inject_arg) return -EINVAL;
+            a->inject || a->inject_arg)
+            return -EINVAL;
     } else {
-        if (a->high_percent || a->low_percent || a->scan_limit || a->prefetch_pages || a->cooldown_ms)
+        if (a->high_percent || a->low_percent || a->scan_limit ||
+            a->prefetch_pages || a->cooldown_ms)
             return -EINVAL;
         if (a->op == GPGPU_POLICY_QUERY ? a->inject || a->inject_arg :
-            !a->inject || a->inject > GPGPU_POLICY_D2H_STICKY || a->inject_arg > 1) return -EINVAL;
+            !a->inject || a->inject > GPGPU_POLICY_D2H_STICKY || a->inject_arg > 1)
+            return -EINVAL;
     }
-    if (!drm_dev_enter(drm, &idx)) return -ENODEV;
+    if (!drm_dev_enter(drm, &idx))
+        return -ENODEV;
     p = gpu->migration;
-    if (!p || !p->policy) { ret = -EOPNOTSUPP; goto exit; }
+    if (!p || !p->policy) {
+        ret = -EOPNOTSUPP;
+        goto exit;
+    }
     mutex_lock(&p->gate);
-    if (p->stopping || !p->online) { ret = -ENODEV; goto unlock; }
+    if (p->stopping || !p->online) {
+        ret = -ENODEV;
+        goto unlock;
+    }
     if (a->op == GPGPU_POLICY_CONFIG) {
-        p->high = a->high_percent; p->low = a->low_percent; p->scan_limit = a->scan_limit;
-        p->prefetch = a->prefetch_pages; p->cooldown_ms = a->cooldown_ms;
+        p->high = a->high_percent;
+        p->low = a->low_percent;
+        p->scan_limit = a->scan_limit;
+        p->prefetch = a->prefetch_pages;
+        p->cooldown_ms = a->cooldown_ms;
     } else if (a->op == GPGPU_POLICY_INJECT) {
-        if (a->inject == GPGPU_POLICY_REPLENISH_OOM) WRITE_ONCE(p->replenish_oom, !!a->inject_arg);
-        if (a->inject == GPGPU_POLICY_D2H_ONCE) p->d2h_once = a->inject_arg;
-        if (a->inject == GPGPU_POLICY_D2H_STICKY) p->d2h_sticky = a->inject_arg;
+        if (a->inject == GPGPU_POLICY_REPLENISH_OOM)
+            WRITE_ONCE(p->replenish_oom, !!a->inject_arg);
+        if (a->inject == GPGPU_POLICY_D2H_ONCE)
+            p->d2h_once = a->inject_arg;
+        if (a->inject == GPGPU_POLICY_D2H_STICKY)
+            p->d2h_sticky = a->inject_arg;
     }
     sample_access(p);
-    a->high_percent = p->high; a->low_percent = p->low; a->scan_limit = p->scan_limit;
-    a->prefetch_pages = p->prefetch; a->cooldown_ms = p->cooldown_ms;
-    a->sampled = p->sampled; a->scanned = p->scanned; a->evicted = p->evicted;
-    a->fallback = p->fallback; a->cpu_faults = p->cpu_faults; a->bounce_skips = p->bounce_skips;
-    a->copy_errors = p->copy_errors; a->quarantined = atomic_read(&quarantined_pools);
-    a->pools = atomic_read(&live_pools); a->resident = atomic_read(&p->resident);
-    for (i = 0; i < p->n; i++) if (p->slots[i].emergency) a->emergency_pages++;
+    a->high_percent = p->high;
+    a->low_percent = p->low;
+    a->scan_limit = p->scan_limit;
+    a->prefetch_pages = p->prefetch;
+    a->cooldown_ms = p->cooldown_ms;
+    a->sampled = p->sampled;
+    a->scanned = p->scanned;
+    a->evicted = p->evicted;
+    a->fallback = p->fallback;
+    a->cpu_faults = p->cpu_faults;
+    a->bounce_skips = p->bounce_skips;
+    a->copy_errors = p->copy_errors;
+    a->quarantined = atomic_read(&quarantined_pools);
+    a->pools = atomic_read(&live_pools);
+    a->resident = atomic_read(&p->resident);
+    for (i = 0; i < p->n; i++)
+        if (p->slots[i].emergency)
+            a->emergency_pages++;
 unlock:
     mutex_unlock(&p->gate);
 exit:
@@ -1025,16 +1278,60 @@ void gpgpu_migrate_debug(struct seq_file *s, struct gpgpu_accel *gpu)
 }
 #else
 /* 缺DEVICE_PRIVATE时旧设备/旧内核仍可构建使用；显式开启迁移必须拒绝。 */
-int gpgpu_migrate_page_offset(struct gpgpu_accel *gpu, struct page *page, u64 *offset) { return -EOPNOTSUPP; }
-int gpgpu_migrate_fault_page(struct gpgpu_accel *gpu, struct mm_struct *mm, unsigned long va, bool write) { return -EOPNOTSUPP; }
-int gpgpu_migrate_init(struct gpgpu_accel *gpu) { return private_migrate ? -EOPNOTSUPP : 0; }
-void gpgpu_migrate_stop(struct gpgpu_accel *gpu) { }
-void gpgpu_migrate_fini(struct gpgpu_accel *gpu) { }
-bool gpgpu_migrate_enabled(struct gpgpu_accel *gpu) { return false; }
-int gpgpu_migrate_reset_lock(struct gpgpu_accel *gpu) { return 0; }
-void gpgpu_migrate_reset_unlock(struct gpgpu_accel *gpu) { }
-int gpgpu_migrate_ioctl(struct drm_device *drm, void *data, struct drm_file *file) { return -EOPNOTSUPP; }
-bool gpgpu_migrate_policy_enabled(struct gpgpu_accel *gpu) { return false; }
-int gpgpu_migrate_policy_ioctl(struct drm_device *drm, void *data, struct drm_file *file) { return -EOPNOTSUPP; }
-void gpgpu_migrate_debug(struct seq_file *s, struct gpgpu_accel *gpu) { }
+int gpgpu_migrate_page_offset(struct gpgpu_accel *gpu, struct page *page, u64 *offset)
+{
+    return -EOPNOTSUPP;
+}
+
+int gpgpu_migrate_fault_page(struct gpgpu_accel *gpu, struct mm_struct *mm,
+                             unsigned long va, bool write)
+{
+    return -EOPNOTSUPP;
+}
+
+int gpgpu_migrate_init(struct gpgpu_accel *gpu)
+{
+    return private_migrate ? -EOPNOTSUPP : 0;
+}
+
+void gpgpu_migrate_stop(struct gpgpu_accel *gpu)
+{
+}
+
+void gpgpu_migrate_fini(struct gpgpu_accel *gpu)
+{
+}
+
+bool gpgpu_migrate_enabled(struct gpgpu_accel *gpu)
+{
+    return false;
+}
+
+int gpgpu_migrate_reset_lock(struct gpgpu_accel *gpu)
+{
+    return 0;
+}
+
+void gpgpu_migrate_reset_unlock(struct gpgpu_accel *gpu)
+{
+}
+
+int gpgpu_migrate_ioctl(struct drm_device *drm, void *data, struct drm_file *file)
+{
+    return -EOPNOTSUPP;
+}
+
+bool gpgpu_migrate_policy_enabled(struct gpgpu_accel *gpu)
+{
+    return false;
+}
+
+int gpgpu_migrate_policy_ioctl(struct drm_device *drm, void *data, struct drm_file *file)
+{
+    return -EOPNOTSUPP;
+}
+
+void gpgpu_migrate_debug(struct seq_file *s, struct gpgpu_accel *gpu)
+{
+}
 #endif

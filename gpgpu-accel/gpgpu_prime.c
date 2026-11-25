@@ -16,16 +16,19 @@
  * 的映射；全部使用共享resv串行化，与CPU同步遍历互斥，避免遍历中unmap。 */
 struct gpgpu_prime_attachment {
     struct list_head link;
-    struct list_head maps;
-    struct device *dev;
+    struct list_head maps;   /* 该attachment上的全部DMA映射，持resv访问。 */
+    struct device *dev;   /* 使用这些页的importer设备，不是exporter设备。 */
 };
 
+/* attachment 下的一次DMA映射；sgt只在该attachment的dev上有效，
+ * direction用于精确unmap和cache同步。 */
 struct gpgpu_prime_map {
     struct list_head link;
     struct sg_table *sgt;
     enum dma_data_direction direction;
 };
 
+/* 仅SYSTEM BO内嵌shmem；调用者须先确认对象类型。 */
 static struct gpgpu_system_bo *gpgpu_export_bo(struct drm_gem_object *obj)
 {
     return container_of(to_drm_gem_shmem_obj(obj), struct gpgpu_system_bo, shmem);
@@ -63,6 +66,8 @@ exit:
     return ret;
 }
 
+/* 摘除attachment记录并解除GEM固定页；遗留map会在此WARN。
+ * 内部自行持resv，调用者不持锁。 */
 static void gpgpu_dmabuf_detach(struct dma_buf *buf, struct dma_buf_attachment *attach)
 {
     struct drm_gem_object *obj = buf->priv;
@@ -117,8 +122,8 @@ exit:
 /* 以返回给调用者的sgt找回原方向，精确撤销一次映射并删除cache同步记录。
  * 已解绑也必须走释放，不把“不能继续工作”解释成“可以跳过unmap”。 */
 static void gpgpu_dmabuf_unmap(struct dma_buf_attachment *attach,
-                                struct sg_table *sgt,
-                                enum dma_data_direction direction)
+                               struct sg_table *sgt,
+                               enum dma_data_direction direction)
 {
     struct drm_gem_object *obj = attach->dmabuf->priv;
     struct gpgpu_prime_attachment *a = attach->priv;
@@ -173,6 +178,8 @@ void gpgpu_prime_sync_locked(struct drm_gem_object *obj, bool for_cpu)
     }
 }
 
+/* 包住drm_dev_enter与resv锁后执行一次同步；设备unplug时返回-ENODEV。
+ * 成功返回0，同步动作本身不返回值。 */
 static int gpgpu_dmabuf_cpu_sync(struct dma_buf *buf, bool for_cpu)
 {
     struct drm_gem_object *obj = buf->priv;
@@ -191,6 +198,8 @@ static int gpgpu_dmabuf_cpu_sync(struct dma_buf *buf, bool for_cpu)
     return 0;
 }
 
+/* begin_cpu_access回调：先等相关fence，再做CPU方向的cache同步。
+ * 等待必须发生在invalidate之前，失败错误码原样返回。 */
 static int gpgpu_dmabuf_begin_cpu(struct dma_buf *buf, enum dma_data_direction dir)
 {
     bool write = dir == DMA_TO_DEVICE || dir == DMA_BIDIRECTIONAL;
@@ -199,12 +208,13 @@ static int gpgpu_dmabuf_begin_cpu(struct dma_buf *buf, enum dma_data_direction d
     /* DMA-BUF核心先调用本回调、之后才做通用fence等待。非一致性DMA不能
      * 先invalidate cache再等设备写完，否则CPU仍可能读到设备写入前的旧数据。 */
     ret = dma_resv_wait_timeout(buf->resv, dma_resv_usage_rw(write), true,
-                               MAX_SCHEDULE_TIMEOUT);
+                                MAX_SCHEDULE_TIMEOUT);
     if (ret < 0)
         return ret;
     return gpgpu_dmabuf_cpu_sync(buf, true);
 }
 
+/* end_cpu_access回调：把CPU写入刷回并同步所有attachment的DMA映射。 */
 static int gpgpu_dmabuf_end_cpu(struct dma_buf *buf, enum dma_data_direction dir)
 {
     return gpgpu_dmabuf_cpu_sync(buf, false);
@@ -228,6 +238,8 @@ static int gpgpu_dmabuf_mmap(struct dma_buf *buf, struct vm_area_struct *vma)
     return ret;
 }
 
+/* vmap/vunmap/release沿用GEM shmem helper；attach/map/unmap与cache同步
+ * 由本文件按attachment记录扩展。 */
 static const struct dma_buf_ops gpgpu_dmabuf_ops = {
     .attach = gpgpu_dmabuf_attach,
     .detach = gpgpu_dmabuf_detach,
@@ -241,6 +253,7 @@ static const struct dma_buf_ops gpgpu_dmabuf_ops = {
     .end_cpu_access = gpgpu_dmabuf_end_cpu,
 };
 
+/* CPU_PREP 的 exporter 入口，fence 等待已由调用者完成。 */
 int gpgpu_prime_begin_cpu_access(struct dma_buf *buf, enum dma_data_direction dir)
 {
     /* importer的CPU_PREP已按用户预算等过resv；对本驱动的exporter直接进入
@@ -308,8 +321,8 @@ struct drm_gem_object *gpgpu_prime_import(struct drm_device *drm, struct dma_buf
  * 成功后外层helper设置import_attach/shared resv并接手资源；失败前所有权
  * 仍在外层，所以清掉临时shmem->sgt，避免内外层都unmap同一张表。 */
 struct drm_gem_object *gpgpu_prime_import_sg(struct drm_device *drm,
-                                            struct dma_buf_attachment *attach,
-                                            struct sg_table *sgt)
+                                             struct dma_buf_attachment *attach,
+                                             struct sg_table *sgt)
 {
     struct drm_gem_object *obj;
     int ret;

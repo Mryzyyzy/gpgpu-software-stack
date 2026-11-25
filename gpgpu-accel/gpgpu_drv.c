@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /* 入口层只负责PCI/DRM注册、能力协商和file生命周期；不在probe中偷做用户计算。
  * pcim管理BAR的绑定期资源，drmm管理可被BO/VM/job引用延长的DRM对象，二者寿命不同。
+ * submit_lock串行化context链表的增删；BAR访问由drm_dev_enter/unplug配对保护。
  * 阅读顺序：probe -> open -> ioctl表 -> postclose/remove -> 最后引用的release worker。 */
 #include <linux/atomic.h>
 #include <linux/io.h>
@@ -38,13 +39,17 @@
 #define GPGPU_ABI_V1 0x00010000U
 #define GPGPU_ABI_GPUVM 0x00010001U
 
+/* 一次性故障注入：probe 各阶段用 cmpxchg 消费，命中后自动恢复为 -1。 */
 static int fail_probe_step = -1;
 module_param(fail_probe_step, int, 0600);
-MODULE_PARM_DESC(fail_probe_step, "一次性probe失败注入：1=映射BAR后，2=GEM后，3=scheduler后；-1关闭");
+MODULE_PARM_DESC(fail_probe_step,
+                 "一次性probe失败注入：1=映射BAR后，2=GEM后，3=scheduler后；-1关闭");
 
+/* 诊断开关：true 强制 32 位 DMA mask，false 先试 64 位、失败再回退。 */
 static bool force_dma32;
 module_param(force_dma32, bool, 0444);
-MODULE_PARM_DESC(force_dma32, "验证32位DMA路径；默认优先64位，不改变硬件ABI或用户地址格式");
+MODULE_PARM_DESC(force_dma32,
+                 "验证32位DMA路径；默认优先64位，不改变硬件ABI或用户地址格式");
 
 /* accel_open经DRM核心调用这里：先建entity和VM，再发布driver_priv。
  * 任一步失败只回收已创建部分，不能把未初始化ctx交给postclose。 */
@@ -114,15 +119,17 @@ static void gpgpu_file_release_work(struct work_struct *work)
     module_put(THIS_MODULE);
 }
 
+/* kref 归零回调：coherent 页和 GEM 的最终释放可能睡眠，
+ * 不能借 IRQ/scheduler 栈完成，转交工作队列。 */
 static void gpgpu_file_release(struct kref *ref)
 {
     struct gpgpu_file *ctx = container_of(ref, struct gpgpu_file, ref);
 
-    /* coherent 页和 GEM 的最终释放可能睡眠，不能借 IRQ/scheduler 栈完成。 */
     INIT_WORK(&ctx->release_work, gpgpu_file_release_work);
     gpgpu_release_queue(&ctx->release_work);
 }
 
+/* 放掉一个 ctx 引用；最后一个引用触发 release 回调。 */
 void gpgpu_file_put(struct gpgpu_file *ctx)
 {
     kref_put(&ctx->ref, gpgpu_file_release);
@@ -143,6 +150,8 @@ static void gpgpu_postclose(struct drm_device *drm, struct drm_file *file)
     gpgpu_file_put(ctx);
 }
 
+/* 应答 QUERY：要求用户把输出字段清零，再在 drm_dev_enter 保护下读取硬件。
+ * accel_caps 是当前配置下用户可见的能力集合，不代表硬件全部特性。 */
 static int gpgpu_query(struct drm_device *drm, void *data,
                        struct drm_file *file)
 {
@@ -220,26 +229,34 @@ static int gpgpu_compute_info(struct drm_device *drm, void *data, struct drm_fil
     struct gpgpu_accel *gpu = to_gpgpu(drm);
     struct drm_gpgpu_compute_info *a = data;
     int idx;
+
     if (a->size != sizeof(*a) || a->version != GPGPU_ACCEL_UAPI_VERSION ||
         a->flags || a->reserved || a->kernel_abi || a->backend ||
         a->builtin_mask || a->fast_mask || a->package_limit || a->scratch_limit ||
-        a->step_bytes || a->step_macs) return -EINVAL;
-    if (!drm_dev_enter(drm,&idx)) return -ENODEV;
+        a->step_bytes || a->step_macs)
+        return -EINVAL;
+
+    if (!drm_dev_enter(drm, &idx))
+        return -ENODEV;
+
     if (!gpu->gpuvm || !(readl(gpu->bar0 + GPGPU_REG_CAPS) & GPGPU_V7_CAP_KERNEL_ABI)) {
-        drm_dev_exit(idx); return -EOPNOTSUPP;
+        drm_dev_exit(idx);
+        return -EOPNOTSUPP;
     }
-    a->kernel_abi = readl(gpu->bar0+GPGPU_V7_REG_KERNEL_ABI);
-    a->backend = readl(gpu->bar0+GPGPU_V7_REG_BACKEND);
-    a->builtin_mask = (u64)readl(gpu->bar0+GPGPU_V7_REG_BUILTIN_MASK_HI)<<32 |
-                     readl(gpu->bar0+GPGPU_V7_REG_BUILTIN_MASK_LO);
-    a->fast_mask = (u64)readl(gpu->bar0+GPGPU_V7_REG_FAST_MASK_HI)<<32 |
-                  readl(gpu->bar0+GPGPU_V7_REG_FAST_MASK_LO);
-    a->package_limit = readl(gpu->bar0+GPGPU_V7_REG_PACKAGE_LIMIT);
-    a->scratch_limit = readl(gpu->bar0+GPGPU_V7_REG_SCRATCH_LIMIT);
+
+    a->kernel_abi = readl(gpu->bar0 + GPGPU_V7_REG_KERNEL_ABI);
+    a->backend = readl(gpu->bar0 + GPGPU_V7_REG_BACKEND);
+    a->builtin_mask = (u64)readl(gpu->bar0 + GPGPU_V7_REG_BUILTIN_MASK_HI) << 32 |
+                      readl(gpu->bar0 + GPGPU_V7_REG_BUILTIN_MASK_LO);
+    a->fast_mask = (u64)readl(gpu->bar0 + GPGPU_V7_REG_FAST_MASK_HI) << 32 |
+                   readl(gpu->bar0 + GPGPU_V7_REG_FAST_MASK_LO);
+    a->package_limit = readl(gpu->bar0 + GPGPU_V7_REG_PACKAGE_LIMIT);
+    a->scratch_limit = readl(gpu->bar0 + GPGPU_V7_REG_SCRATCH_LIMIT);
     /* step预算目前只是冻结的下一阶段上限，不暗称builtin使用MAC计数器。 */
     a->step_bytes = GPGPU_V7_STEP_BYTES;
     a->step_macs = GPGPU_V7_STEP_MACS;
-    drm_dev_exit(idx); return 0;
+    drm_dev_exit(idx);
+    return 0;
 }
 
 /* 自定义命令只实现本设备语义；GEM_CLOSE、PRIME和syncobj等通用ioctl由DRM分发。
@@ -301,6 +318,7 @@ static const struct drm_driver gpgpu_drm_driver = {
     .minor = 1,
 };
 
+/* drmm 清理动作：销毁 context ID 分配器，在设备释放前执行。 */
 static void gpgpu_ids_fini(struct drm_device *drm, void *data)
 {
     ida_destroy(&to_gpgpu(drm)->context_ids);
@@ -320,15 +338,17 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
     if (ret)
         return ret;
     ret = pcim_iomap_regions(pdev, BIT(GPGPU_BAR_CTRL) | BIT(GPGPU_BAR_VRAM) |
-                                   BIT(GPGPU_BAR_DOORBELL),
+                             BIT(GPGPU_BAR_DOORBELL),
                              "gpgpu_accel");
     if (ret)
         return ret;
 
-    if (cmpxchg(&fail_probe_step, 1, -1) == 1) return -ENOMEM;
+    /* 一次性注入：命中后自动清除，避免重试时重复失败。 */
+    if (cmpxchg(&fail_probe_step, 1, -1) == 1)
+        return -ENOMEM;
     /* DRM引用可被file/GEM延长；devm解除绑定时放初始引用，而不是强制释放所有BO。 */
     gpu = devm_drm_dev_alloc(&pdev->dev, &gpgpu_drm_driver,
-                            struct gpgpu_accel, drm);
+                             struct gpgpu_accel, drm);
     if (IS_ERR(gpu))
         return PTR_ERR(gpu);
 
@@ -352,14 +372,18 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
         return -ENODEV;
     gpu->vram_bytes = vram_bytes;
     gpu->sparse_vram = abi >= GPGPU_V6_ABI_VERSION &&
-        (readl(gpu->bar0 + GPGPU_REG_CAPS) & GPGPU_V6_CAP_VRAM_ZERO);
+                       (readl(gpu->bar0 + GPGPU_REG_CAPS) & GPGPU_V6_CAP_VRAM_ZERO);
     /* 大容量不能降级成逐字节MMIO初始化；缺少清零协议直接拒绝probe。 */
     if (vram_bytes > GPGPU_BO_MAX_BYTES && !gpu->sparse_vram)
         return -EOPNOTSUPP;
+    /* 稀疏模式下单 BO 可覆盖整个 VRAM（留一页），否则受单 BO 上限约束。 */
     gpu->max_vram_bo = gpu->sparse_vram && vram_bytes > GPGPU_BO_MAX_BYTES ?
                        vram_bytes - PAGE_SIZE : GPGPU_BO_MAX_BYTES;
-    gpu->file_limit = gpu->sparse_vram ? max_t(u64, GPGPU_FILE_MAX_BYTES,
-                                            vram_bytes + GPGPU_BO_MAX_BYTES) : GPGPU_FILE_MAX_BYTES;
+    /* 稀疏 VRAM 的 per-file 预算同步放宽，否则用户无法映射大 BAR。 */
+    gpu->file_limit = gpu->sparse_vram ?
+                      max_t(u64, GPGPU_FILE_MAX_BYTES,
+                            vram_bytes + GPGPU_BO_MAX_BYTES) :
+                      GPGPU_FILE_MAX_BYTES;
     mutex_init(&gpu->zero_lock);
     gpu->vram_base = pci_resource_start(pdev, GPGPU_BAR_VRAM);
     /* streaming SG和coherent ring/PTE必须使用同一个可达范围。诊断选项
@@ -373,7 +397,8 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
     ret = gpgpu_gem_init(gpu);
     if (ret)
         return ret;
-    if (cmpxchg(&fail_probe_step, 2, -1) == 2) return -ENOMEM;
+    if (cmpxchg(&fail_probe_step, 2, -1) == 2)
+        return -ENOMEM;
 
     atomic64_set(&gpu->next_context_id, 0);
     atomic64_set(&gpu->pt_bytes, 0);
@@ -383,12 +408,13 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
     ret = drmm_add_action_or_reset(&gpu->drm, gpgpu_ids_fini, NULL);
     if (ret)
         return ret;
+    /* GPUVM 需要 ABI 版本与硬件 caps 同时声明，缺项则退回无 VM 路径。 */
     gpu->gpuvm = abi >= GPGPU_ABI_GPUVM &&
-        (readl(gpu->bar0 + GPGPU_REG_CAPS) &
-         (GPGPU_V2_CAP_GPUVM | GPGPU_V2_CAP_ENGINE_RESET)) ==
-         (GPGPU_V2_CAP_GPUVM | GPGPU_V2_CAP_ENGINE_RESET);
+                 (readl(gpu->bar0 + GPGPU_REG_CAPS) &
+                  (GPGPU_V2_CAP_GPUVM | GPGPU_V2_CAP_ENGINE_RESET)) ==
+                 (GPGPU_V2_CAP_GPUVM | GPGPU_V2_CAP_ENGINE_RESET);
     gpu->replay = abi >= GPGPU_V3_ABI_VERSION && gpu->gpuvm &&
-        (readl(gpu->bar0 + GPGPU_REG_CAPS) & GPGPU_V3_CAP_REPLAY);
+                  (readl(gpu->bar0 + GPGPU_REG_CAPS) & GPGPU_V3_CAP_REPLAY);
     /* 声称1.2却没有恢复协议的设备不能退回旧fatal路径继续使用。 */
     if (abi >= GPGPU_V3_ABI_VERSION && !gpu->replay)
         return -ENODEV;
@@ -438,6 +464,8 @@ static int gpgpu_probe(struct pci_dev *pdev, const struct pci_device_id *id)
     return ret;
 }
 
+/* 解绑：先让可能访问 BAR 的硬件与租期停下，再 unplug 用户入口，
+ * 最后校验所有 pin/map 均已归还；软件对象由最后的引用释放。 */
 static void gpgpu_remove(struct pci_dev *pdev)
 {
     struct gpgpu_accel *gpu = pci_get_drvdata(pdev);
@@ -471,9 +499,10 @@ static struct pci_driver gpgpu_pci_driver = {
     .probe = gpgpu_probe,
     .remove = gpgpu_remove,
 };
+
+/* PCI 注册会同步触发已有设备的 probe，回收工作队列必须提前可用。 */
 static int __init gpgpu_init(void)
 {
-    /* PCI注册会同步触发已有设备的probe，回收工作队列必须提前可用。 */
     int ret = gpgpu_sched_module_init();
 
     if (ret)
@@ -484,9 +513,9 @@ static int __init gpgpu_init(void)
     return ret;
 }
 
+/* 先让全部设备 remove，之后才能销毁它们仍可能使用的公共回收设施。 */
 static void __exit gpgpu_exit(void)
 {
-    /* 先让全部设备remove，之后才能销毁它们仍可能使用的公共回收设施。 */
     pci_unregister_driver(&gpgpu_pci_driver);
     /* 最后一个 job 的 module_put 可能正在 release worker 的尾部，退出前必须排空。 */
     gpgpu_sched_module_exit();

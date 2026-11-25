@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /* 4A-4故障传输层：FQ独立于command ring，修复命令走独立mailbox。
  * 不把补页控制排在已暂停COPY后面，否则唯一消费者永远到不了恢复命令。
- * 一个串行engine每次只暂停一个执行点，固定64项FQ + 一个work足够；这里
- * 没有为每次IRQ分配内存，也没有第二套fence完成逻辑。
- */
+ * ring_lock保护consumer/lease指针，fault_slot串行化租期；work是唯一消费者。
+ * 一个串行engine每次只暂停一个执行点，固定64项FQ + 一个work足够；
+ * 没有为每次IRQ分配内存，也没有第二套fence完成逻辑。 */
 #include <linux/dma-mapping.h>
 #include <linux/module.h>
 #include <linux/delay.h>
@@ -41,8 +41,9 @@ void gpgpu_fault_gate(struct gpgpu_accel *gpu, unsigned stage)
     /* gate6若无人放行，必须耗尽既有准备预算，使下一页检查失败；不能像
      * 旧500ms门闩那样自动放行后悄悄发布COMPUTE，破坏未发布竞争窗口。
      * 这里只改变新诊断门闩，不延长prepare/repair/硬件/scheduler期限。 */
-    unsigned elapsed = 0, limit = stage == 6 ? GPGPU_PREFETCH_START_TIMEOUT_MS :
-                                 stage == 5 ? 1500 : 500;
+    unsigned elapsed = 0,
+             limit = stage == 6 ? GPGPU_PREFETCH_START_TIMEOUT_MS :
+                     stage == 5 ? 1500 : 500;
 
     if (atomic_cmpxchg(&gpu->fault_gate, stage, -(int)stage) != stage)
         return;
@@ -55,11 +56,14 @@ void gpgpu_fault_gate(struct gpgpu_accel *gpu, unsigned stage)
     atomic_cmpxchg(&gpu->fault_gate, -(int)stage, 0);
 }
 
+/* 消费一次性注入码：仅当当前值等于 code 时清零并返回 true。 */
 bool gpgpu_fault_take_injection(struct gpgpu_accel *gpu, int code)
 {
     return atomic_cmpxchg(&gpu->fault_inject, code, 0) == code;
 }
 
+/* FQ 唯一消费者：先恢复挂起租期，再在 ring_lock 下取记录并前移 consumer；
+ * HMM 修复在锁外执行，非 ESTALE 失败走 fatal 路径。运行在可睡眠的 workqueue 上下文。 */
 static void fault_work(struct work_struct *work)
 {
     struct gpgpu_accel *gpu = container_of(work, struct gpgpu_accel, fault_work);
@@ -87,8 +91,10 @@ static void fault_work(struct work_struct *work)
                 gpgpu_fault_abort(gpu, lease->image, ret);
             }
         }
+
         if (!drm_dev_enter(&gpu->drm, &idx))
             break;
+
         spin_lock_irqsave(&gpu->ring_lock, flags);
         producer = readl(gpu->bar0 + GPGPU_V3_REG_FQ_PRODUCER);
         if (gpu->stopping || producer == gpu->fault_consumer) {
@@ -107,9 +113,11 @@ static void fault_work(struct work_struct *work)
             break;
         }
         dma_rmb();
-        memcpy(record, gpu->fault_ring +
-            (gpu->fault_consumer & (GPGPU_V3_FAULT_MAX_ENTRIES - 1)) *
-            GPGPU_V3_FAULT_BYTES, sizeof(record));
+        memcpy(record,
+               gpu->fault_ring +
+               (gpu->fault_consumer & (GPGPU_V3_FAULT_MAX_ENTRIES - 1)) *
+               GPGPU_V3_FAULT_BYTES,
+               sizeof(record));
         lease = gpu->fault_lease;
         valid = lease && gpgpu_fault_matches(gpu, lease, record);
         fatal = !valid && gpgpu_fault_live(gpu, record);
@@ -118,6 +126,7 @@ static void fault_work(struct work_struct *work)
         spin_unlock_irqrestore(&gpu->ring_lock, flags);
         drm_dev_exit(idx);
         gpgpu_count(gpu, GS_FAULT_RECEIVED, 1);
+
         if (!valid) {
             if (fatal) {
                 gpgpu_count(gpu, GS_FAULT_FATAL, 1);
@@ -127,8 +136,8 @@ static void fault_work(struct work_struct *work)
             }
             continue;
         }
-        gpgpu_userptr_trace(lease,record,GPGPU_TRACE_MEM_FAULT,
-                            get_unaligned_le64(record+GPGPU_V3_F_GPUVA),0);
+        gpgpu_userptr_trace(lease, record, GPGPU_TRACE_MEM_FAULT,
+                            get_unaligned_le64(record + GPGPU_V3_F_GPUVA), 0);
         gpgpu_fault_gate(gpu, 1);
         gpgpu_fault_gate(gpu, 5);
         /* 这两个注入调用真实校验函数：重复投递旧记录/非阻塞callback契约。
@@ -144,7 +153,8 @@ static void fault_work(struct work_struct *work)
             else
                 gpgpu_fault_abort(gpu, lease->image, -EIO);
         }
-        if (gpgpu_fault_take_injection(gpu, 3) && !gpgpu_userptr_probe_nonblock(lease))
+        if (gpgpu_fault_take_injection(gpu, 3) &&
+            !gpgpu_userptr_probe_nonblock(lease))
             gpgpu_fault_abort(gpu, lease->image, -EIO);
         ret = gpgpu_userptr_repair(lease, record);
         if (ret == -ESTALE) {
@@ -159,12 +169,15 @@ static void fault_work(struct work_struct *work)
     gpgpu_count(gpu, GS_UP_WORKERS, -1);
 }
 
+/* 调度 FQ 消费者；重复触发由 workqueue 合并，停机后不再排队。 */
 void gpgpu_fault_kick(struct gpgpu_accel *gpu)
 {
     if (gpu->replay && !READ_ONCE(gpu->stopping))
         schedule_work(&gpu->fault_work);
 }
 
+/* 初始化租期锁、门闩与 work；replay 设备额外分配 FQ 的 coherent 内存。
+ * 失败返回 -ENOMEM，调用方不会继续注册 IRQ。 */
 int gpgpu_fault_init(struct gpgpu_accel *gpu)
 {
     mutex_init(&gpu->fault_lifetime_lock);
@@ -181,6 +194,8 @@ int gpgpu_fault_init(struct gpgpu_accel *gpu)
     return gpu->fault_ring ? 0 : -ENOMEM;
 }
 
+/* 停止 FQ 消费者并排空在途租期，然后释放 coherent 环。
+ * 调用方保证 IRQ/轮询不再提交新 work；异步租期交出 DMA 映射后才返回。 */
 void gpgpu_fault_fini(struct gpgpu_accel *gpu)
 {
     /* stopping已经置位，IRQ/poll不会再提交；先排空使用FQ的worker再free。 */
@@ -199,17 +214,17 @@ void gpgpu_fault_fini(struct gpgpu_accel *gpu)
     }
     if (gpu->fault_ring)
         dma_free_coherent(&gpu->pdev->dev, GPGPU_FAULT_RING_BYTES,
-                            gpu->fault_ring, gpu->fault_dma);
+                          gpu->fault_ring, gpu->fault_dma);
     gpu->fault_ring = NULL;
 }
 
+/* fault_slot仍由租期持有，摘指针到排空work之间不能插入下一租期。
+ * IRQ稍后再排一个work也只会看到NULL，不会取得已释放的lease。 */
 void gpgpu_fault_detach(struct gpgpu_fault_lease *lease)
 {
     struct gpgpu_accel *gpu = lease->ctx->gpu;
     unsigned long flags;
 
-    /* fault_slot仍由租期持有，摘指针到排空work之间不能插入下一租期。
-     * IRQ稍后再排一个work也只会看到NULL，不会取得已释放的lease。 */
     spin_lock_irqsave(&gpu->ring_lock, flags);
     if (gpu->fault_lease == lease)
         gpu->fault_lease = NULL;
