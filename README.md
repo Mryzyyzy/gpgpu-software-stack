@@ -1,81 +1,60 @@
-# gpgpu-software-stack
+# GPGPU Software Stack
 
-**学习入口**。想先读 Linux 驱动，从阶段 2 的 DMA、队列和中断入手。想看整个项目的架构和历史，打开项目学习手册。 [学习指南](docs/01-学习指南/README.md) · [项目学习手册](docs/01-学习指南/01-GPGPU项目学习与掌握手册.md)
+这是一套面向 **QEMU 模拟 PCIe GPGPU** 的 Linux 软件栈，包含内核驱动、用户态 runtime、算子库、模型执行器和终端问答。可以从一笔 DMA 搬运或 kernel 提交学起，也可以跑通 **Qwen2.5-0.5B-Instruct 多轮问答**，观察上层请求怎样变成设备命令。
 
-2026-11-19性能优化：[机制、真实问题和复现命令](docs/03-实现与复审/阶段6-问答与性能/02-阶段6性能优化记录.md)。默认采用独立O2推理版、有界立即续跑及参数页缓存，同一问题三轮首token中位从原889.6秒降至129.6秒，后续间隔从50.7秒降至10.5秒；129题两种调度、全词表对照、真实诊断与33项host通过。下方890秒是本次优化前的历史记录。
+## 整体架构
 
-2026-11-19：阶段6已完成：[常驻文字问答入口](gpgpu-chat/README.md)、[协议契约](docs/02-接口协议/14-gpgpu-chat-v1.md)、[实现与真实问题](docs/03-实现与复审/阶段6-问答与性能/01-阶段6实现记录.md)、[学习报告](docs/05-项目总结文档/13-阶段6任务总结报告.md)。真实四问/三轮/取消恢复、完整256输入、三策略各三轮性能、32项host/sanitizer及最终真实tiny诊断通过；默认首token本机中位数约890秒。原129题通过，QEMU/KMD本轮未改，4.5跳过；下方为历史。
-
-
-2026-11-18：[阶段5A–5B整阶段复审](docs/03-实现与复审/阶段5-算子与模型/11-阶段5A-5B复审记录.md)与[7组当前证据](docs/实验记录/阶段5复审/README.md)。修复统计区间闭合、长prefill的norm/RoPE预算，减少pack重复清零并补中文注释。129QTest、host/sanitizer、普通/诊断长行/tiny/恢复及正常完整24层8步通过；容量256与完整256-token长prompt端到端压力分开，后者未新增实测。未commit/push。
-
-2026-11-17：**5A/5B限定阶段任务完成，4.5按用户要求跳过。** 新增[5B-7/8实现、真实问题与调试](docs/03-实现与复审/阶段5-算子与模型/10-阶段5B7-5B8实现记录.md)、[普通/真实诊断14组当前证据](docs/实验记录/阶段5B78/README.md)及[整阶段学习报告](docs/05-项目总结文档/12-阶段5A-5B任务总结报告.md)。当前完整24层mixed正常/诊断各8步、20824fast/fallback0；模型恢复各11例和128token压力、旧链路、129QTest通过；历史9阶段527份证据只读核验。统一入口`gpgpu-llm/scripts/运行阶段5B验收.sh`无skip，保存源码/实际根盘产物与失败。未commit/push；下方进度保留为历史。
-
-5B-5/6限定任务已完成：[合同](docs/02-接口协议/07-gpgpu-prefetch-start-v1.md)、[实现、真实问题与调试](docs/03-实现与复审/阶段5-算子与模型/09-阶段5B5-5B6实现记录.md)、[原始CSV/JSON与性能证据](docs/实验记录/阶段5B56/README.md)。完整24层普通六轮48步/诊断8步、当前direct tiny、真实片段/准备生命周期和原129题均通过。参数策略本机TCG中位393.88→306.15秒（约1.2865×）；三轮片段cold46fault、准备后0fault，PRIVATE驻留预取无fault下降亦保留。5B-7/8仍待后续，4.5跳过，未commit/push。下方为历史。
-
-阶段5B-3/4限定门禁已完成：[完整契约](docs/02-接口协议/13-gpgpu-qwen-full-v1.md)、[实现、真实问题与调试](docs/03-实现与复审/阶段5-算子与模型/08-阶段5B3-5B4实现记录.md)、[冻结证据](docs/实验记录/阶段5B34/README.md)。完整原24层，主集合160步、362408次fast dispatch、fallback=0；FP32三prompt三轮及teacher、2GiB混合普通/诊断路径通过。64MiB混合流式诊断曾超时，最终诊断采用4GiB显存/512KiB view，失败与中断记录单列。5B-5/6尚未实施，4.5继续跳过。下方较早进度保留为历史。
-
-最新5B-1/2：真实Qwen固定资产/独立参考与1/2/4层验证完成；普通/诊断完整矩阵通过，未开始完整GPU生成。见[实现、真实问题与复现](docs/03-实现与复审/阶段5-算子与模型/07-阶段5B1-5B2实现记录.md)。下方旧进度保留为历史。
-
-最新5A-7/8：[层执行器契约](docs/02-接口协议/11-gpgpu-tiny-v1.md)、[实现、真实问题与操作](docs/03-实现与复审/阶段5-算子与模型/06-阶段5A7-5A8实现记录.md)、[完整证据/首版性能](docs/实验记录/阶段5A78/README.md)。1/2/4层随机tiny与三路/真实guest/新旧协议17步门禁完成；5A限定任务完成，5B真实Qwen尚未开始。下方旧进度是历史。
-
-最新5A-5/6：[低精度与有界执行契约](docs/02-接口协议/10-gpgpu-stream-v1.md)、[实现、调试与负结果](docs/03-实现与复审/阶段5-算子与模型/05-阶段5A5-5A6实现记录.md)。BF16/INT4/FP8/FP4实际矩阵链、预算分块、online attention、activation复用和可关闭优化已通过三路与真实guest验证；64MiB设备运行大于总显存的权重。tiny/真实Qwen尚未开始。下面5A-4段落为历史。
-
-最新5A-4：[FP32算子契约](docs/02-接口协议/09-gpgpu-operators-v1.md)、[实现与实际问题](docs/03-实现与复审/阶段5-算子与模型/04-阶段5A4实现记录.md)。九个新算子、三路数值、真实runtime/fence及GQA/共享权重链已完成；量化、在线attention和真实模型未开始。
-
-5A-1入口：[计算契约与容量探针](docs/03-实现与复审/阶段5-算子与模型/02-阶段5A1实现记录.md)，保留当时契约/容量探针记录。历史阶段[5A-2/3数学、fast与恢复调试](docs/03-实现与复审/阶段5-算子与模型/03-阶段5A2-5A3实现记录.md)，含源码路线、真实问题、测试和带注释命令；当时后续算子/模型尚未实现，当前以顶部5A-5/6状态为准。
-
-学习入口：[阶段5前置任务总结报告](docs/05-项目总结文档/11-阶段5前置任务总结报告.md)，重点讲解设计、真实问题的定位修复和可操作的调试验证。
-
-新增[阶段5P动态显存](docs/03-实现与复审/阶段5-算子与模型/01-阶段5P实现记录.md)：启动64MiB–16GiB、宿主按需存储、安全清零与storage/view；协议见[显存ABI](docs/02-接口协议/06-gpgpu-vram-v1.md)。
-
-这是 GPGPU 项目的软件栈仓库，与同级的 GPU-guide 配套使用。
-
-仓库内容：
-
-- gpgpu-kmd/：Linux 树外 PCIe KMD，负责 UAPI、BO、DMA、command ring、MSI-X 和错误恢复。
-- [gpgpu-accel/](gpgpu-accel/README.md)：DRM/accel、GEM/PRIME、调度、GPUVM/VM_BIND与独立guest验收。
-- gpgpu-runtime/：最小用户态 runtime 和 smoke 测试。
-- scripts/：host 部署、QEMU 启动、guest 回归和 BAR2 基准脚本，见 [scripts/README.md](scripts/README.md)。
-- docs/：QEMU 设备与 KMD 共用的 ABI/UAPI、寄存器和调试文档，见 [docs/README.md](docs/README.md)。
-- [阶段 2 KMD 与 UMD 学习路线](docs/01-学习指南/01-阶段2-KMD与UMD/README.md)
-- [阶段 3 及之后学习路线](docs/01-学习指南/02-阶段3及之后/README.md)
-- [项目计划书](docs/00-项目计划书.md)、[项目规划](docs/04-项目规划/README.md)与[项目总结文档](docs/05-项目总结文档/README.md)统一位于 `docs/` 下。
-- [阶段3A、3B与3D-1总结学习报告](docs/05-项目总结文档/08-阶段3A-3B-3D1任务总结报告.md)：从代码设计到实际问题、定位过程和手工验收的完整复盘。
-- [阶段3C与3D-2实现记录](docs/03-实现与复审/阶段3-DRM与GPUVM/02-阶段3C与3D-2实现记录.md)：调度/fence/TLB/reset设计、真实失败排查及复现命令。
-- [阶段3E实现记录](docs/03-实现与复审/阶段3-DRM与GPUVM/03-阶段3E实现记录.md)：事务化页表快照、正式GPUVA/runtime、真实问题与验收命令。
-- [阶段3F实现记录](docs/03-实现与复审/阶段3-DRM与GPUVM/04-阶段3F实现记录.md)：异常生命周期、热拔、复位、KASAN/lockdep、统计trace、A/B实测与真实失败。
-- [阶段3任务总结报告](docs/05-项目总结文档/07-阶段3任务总结报告.md)：完整设计、源码阅读路线和针对本项目的面试问答。
-- [阶段4A–4B总结学习报告](docs/05-项目总结文档/10-阶段4A-4B任务总结报告.md)：从用户指针到HMM/精确恢复/真实迁移，重点记录失败定位、锁与所有权、性能代价，以及可操作的lspci/sysfs/trace实验。
-- [阶段3C–3F总结学习报告](docs/05-项目总结文档/09-阶段3C-3F任务总结报告.md)：后半阶段的完整调用链、真实问题排查、复审发现与修复，以及带注释的lspci/sysfs/trace验证步骤。
-
-QEMU 设备源码、Linux 内核、Buildroot 和阶段实现计划位于同级的 GPU-guide 仓库或工作区目录。
-
-阶段4A已完成限定低地址路径：managed异步kernel复用SUBMIT/fence，1/4/16页补页、L2 COW A/B及完整新旧门禁已交付。设计、真实问题、运行命令和证据见[4A-6/7实现记录](docs/03-实现与复审/阶段4-统一内存/05-阶段4A6-4A7实现记录.md)。单范围最多1MiB、一个提交一个范围、全设备一个managed租期，COW默认关闭；4B-0单页真实迁移可行性门禁已通过，实验默认关闭；4B-1/2的8MiB页池、64页批次真实双向迁移已完成；4B-3/4的采样LRU、有限预取和错误生命周期门禁已完成；4B-5/6现已接通PRIVATE GPU PTE、按需迁入及runtime预取；交付与验证见[4B-5/6实现记录](docs/03-实现与复审/阶段4-统一内存/09-阶段4B5-4B6实现记录.md)。详见[4B-0报告](docs/03-实现与复审/阶段4-统一内存/06-阶段4B0真实迁移可行性报告.md)。
-
-## 快速构建
-
-```bash
-# 在工作区根目录执行；KMD 的 .ko/.o/.cmd 都会写入 gpgpu-kmd/build/。
-make -C /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-kmd \
-  KDIR=/home/yzy/work/gpgpu/linux-7.2/build
-
-# 此处演示旧阶段2配套运行时，必须显式选择legacy；默认构建已迁移到accel。
-make -C /home/yzy/work/gpgpu/gpgpu-software-stack/gpgpu-runtime \
-  TRANSPORT=legacy \
-  CC=/home/yzy/work/gpgpu/buildroot-2025.02/output/host/bin/x86_64-buildroot-linux-gnu-gcc
-
-# 将模块和 guest 测试程序部署到 rootfs。
-bash /home/yzy/work/gpgpu/gpgpu-software-stack/scripts/部署阶段2A测试模块.sh
-
-# 启动 QEMU；guest 启动后可运行 sh /gpgpu-stage2-accept.sh 完整验收。
-bash /home/yzy/work/gpgpu/gpgpu-software-stack/scripts/启动QEMU-GPGPU.sh
+```text
+应用与 Guest 用户态
+  聊天前端 → Guest 推理服务 → gpgpu-llm → gpgpu-ops → gpgpu-runtime
+          普通计算应用也可以直接调用 gpgpu-runtime ──────────┘
+                                                        │
+                        open / ioctl / mmap / sync_file │
+                                                        ▼
+Guest Linux · /dev/accel/accelN
+  DRM core 分派文件操作与 ioctl，gpgpu-accel 实现设备回调
+  │
+  ├─ 设备接入    PCI probe → 映射 BAR → 配 DMA mask、Bus Master 和 MSI-X
+  │
+  ├─ 缓冲管理    DRM GEM → handle、引用、mmap 偏移
+  │                ├─ 本地 SYSTEM BO → GEM shmem helper → Guest RAM 页
+  │                │                                  └─ DMA API → 设备 SG 表
+  │                └─ VRAM BO        → drm_mm → 设备 VRAM 区间，CPU 可经 BAR2 访问
+  │
+  ├─ 共享与同步  DRM PRIME → dma-buf → 共享 SYSTEM backing 和 dma_resv
+  │                ├─ 导入设备建立自己的 DMA 映射
+  │                └─ CPU_PREP/FINI 等待冲突访问并做缓存交接
+  │
+  ├─ GPU 地址    VM_BIND → drm_gpuvm 软件区间 → 两级 GPU 页表
+  │                └─ GPUVA → SYSTEM DMA 地址 / VRAM 偏移
+  │
+  ├─ 执行与完成  DRM entity → scheduler → run_job → ring → BAR4 门铃
+  │                └─ IRQ / 轮询 → 硬件 fence → DRM finished → 对外 done
+  │
+  └─ 观测        debugfs 统计与上下文，tracepoint 跟踪任务阶段
+                        │
+         PCI 设备 ABI    │ BAR0 配置与状态、BAR2 显存窗口、BAR4 门铃
+         Guest RAM       │ 命令 ring、GPU 页表、本地 SYSTEM BO 数据页
+                        ▼
+宿主 QEMU · 模拟 PCI GPGPU
+  DMA 取描述符 → GPU MMU 查两级页表 / TLB → COPY 或 COMPUTE
+                                        ├─ SYSTEM 走 PCI DMA 访问 Guest RAM
+                                        └─ VRAM 走设备内部显存偏移
+  执行完成 → 更新 BAR0 的 QUEUE_COMPLETED → MSI-X 通知 Guest
 ```
 
-QEMU 启动参数、host/guest 脚本边界和常用环境变量见 [scripts/README.md](scripts/README.md)。
+普通计算程序也可以直接调用 runtime。驱动用 **GEM** 管 SYSTEM 和 VRAM 缓冲，用 **shmem** 提供本地 SYSTEM 页、用 **`drm_mm`** 分配 VRAM 区间。**GPUVM** 建立从 GPUVA 到数据页的映射。**DRM scheduler** 把任务送入设备 ring，驱动确认完成序号后，通过硬件 fence 和对外 done 传递执行结果。SYSTEM BO 可通过 **PRIME / DMA-BUF** 共享。
 
-批量迁移设计、COW/实际PTE身份和真实mremap失败复盘：[4B-1/2实现记录](docs/03-实现与复审/阶段4-统一内存/07-阶段4B1-4B2实现记录.md)。当时范围默认关闭；后续PRIVATE算子路径见[4B-5/6记录](docs/03-实现与复审/阶段4-统一内存/09-阶段4B5-4B6实现记录.md)。
+## 仓库目录
 
-采样LRU/压力与真实问题：[4B-3/4实现记录](docs/03-实现与复审/阶段4-统一内存/08-阶段4B3-4B4实现记录.md)，含访问位图、确定性CPU fault竞争、复制失败隔离和窗口结果复用修复。
-
-整阶段复审（2026-11-15）：[4A–4B复审记录](docs/03-实现与复审/阶段4-统一内存/10-阶段4A-4B复审记录.md)，包含LOST真实失败、能力条件、热PRIVATE页准备优化、内存trace顺序、脚本偶发问题与新旧全门禁；详细中文注释在对应实现及测试中。
+| 目录 | 主要内容 |
+| --- | --- |
+| [gpgpu-accel/](gpgpu-accel/README.md) | 当前 Linux 内核驱动。负责 PCIe 接入、BO 和 GPU 页表管理、任务调度、同步与错误恢复。 |
+| [gpgpu-kmd/](gpgpu-kmd/README.md) | 最初版kmd字符设备驱动，提供 `/dev/gpgpu0`。从这里看基础的 BO、DMA、命令 ring 和 MSI-X。 |
+| [gpgpu-runtime/](gpgpu-runtime/README.md) | 用户态接口。负责缓冲分配、GPUVA 绑定、上传下载、kernel 提交及等待。默认走 accel，阶段 2 通过 `TRANSPORT=legacy` 构建。 |
+| [gpgpu-ops/](gpgpu-ops/README.md) | GPU 算子与计算 kernel，包括矩阵乘法、归一化和注意力。 |
+| [gpgpu-llm/](gpgpu-llm/README.md) | 模型执行器，组织权重、KV cache、预填充和逐 token 生成。 |
+| [gpgpu-chat/](gpgpu-chat/README.md) | 终端聊天前端、Guest 常驻推理服务和镜像部署脚本。 |
+| [include/](include/) | 公共头文件。`uapi/` 定义用户态与驱动接口，`hw/` 定义驱动与模拟设备协议，`compute/` 存放计算契约。 |
+| [scripts/](scripts/README.md) | 阶段 2 部署、QEMU 启动、Guest 验收和 BAR2 基准脚本。其他阶段的脚本随对应模块存放。 |
+| [docs/](docs/README.md) | 项目计划、学习指南、接口协议、实现记录、阶段总结和实验数据。 |
